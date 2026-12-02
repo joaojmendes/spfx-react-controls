@@ -2,8 +2,10 @@
 
 Thank you for helping improve `@spteck/spfx-react-controls`. Anyone can open
 issues and pull requests. The maintainer, [@joaojmendes](https://github.com/joaojmendes),
-reviews every pull request and is the only person who approves and merges
-changes. See [GOVERNANCE.md](./GOVERNANCE.md) for how decisions are made.
+reviews every pull request and is the only person who merges changes. See
+[GOVERNANCE.md](./GOVERNANCE.md) for how decisions are made.
+
+All pull requests target the **`dev`** branch. `main` holds released code only.
 
 By participating, you agree to follow the [Code of Conduct](./CODE_OF_CONDUCT.md).
 
@@ -99,16 +101,27 @@ running) before you check the showcase.
 
 ## Workflow
 
-1. Fork the repository and create a branch from `main`:
+This repository uses a two-branch model:
+
+| Branch | Purpose |
+| --- | --- |
+| `dev` | Active development. **All pull requests target `dev`.** |
+| `main` | Released code only. Always matches the latest published version. |
+
+1. Fork the repository and create a branch from **`dev`**:
    `fix/folderpicker-root-site`, `feat/itempicker-tree-mode`, or `docs/getting-started`.
 2. Keep the pull request focused on one control or one fix. Do not mix
    refactoring, formatting, or dependency updates with your change.
 3. Write clear commit messages in the imperative mood, for example
    `FolderPicker: load root folders on the site root web`.
 4. Run `npm run verify` and fix every error before you push.
-5. Open the pull request against `main` and complete the template.
-6. Keep your branch up to date with `main`. The maintainer squashes the
+5. Open the pull request against **`dev`** and complete the template.
+6. Keep your branch up to date with `dev`. The maintainer squashes the
    commits when merging.
+
+The maintainer promotes `dev` to `main` when cutting a release. You never open
+a pull request against `main` yourself — see
+[docs/maintainers/releasing.md](./docs/maintainers/releasing.md).
 
 ## Coding standards
 
@@ -228,9 +241,9 @@ After the proposal is approved:
 
 - CI must pass: type checking, linting, tests, and builds of the library and
   the showcases.
-- The maintainer reviews every pull request. Only the maintainer can approve
-  and merge. Approvals from other people are welcome feedback but do not
-  count toward merging.
+- The maintainer reviews every pull request. Only the maintainer can merge.
+  Approvals from other people are welcome feedback but do not count toward
+  merging.
 - Expect questions and change requests. Reply in the conversation and push
   new commits to the same branch.
 - Pull requests without activity for 30 days after a change request may be

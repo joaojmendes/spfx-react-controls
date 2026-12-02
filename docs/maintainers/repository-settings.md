@@ -3,15 +3,23 @@
 Settings the maintainer configures on GitHub so that **only the maintainer can
 merge pull requests**, while anyone can contribute.
 
-## Branch protection for `main`
+## Branch model
 
-Configure under **Settings → Branches → Branch protection rules** for `main`:
+| Branch | Purpose | Protection |
+| --- | --- | --- |
+| `dev` | Active development. All pull requests target this branch. | PR required, 1 approval, CI must pass |
+| `main` | Released code only. Matches the latest published version. | PR required, CI must pass, admins enforced |
+
+The maintainer promotes `dev` to `main` when cutting a release. See
+[releasing.md](./releasing.md).
+
+## Branch protection for `dev`
 
 - [x] **Require a pull request before merging.**
-  - [ ] **Require approvals** — **off**. See the note below on why.
-  - [ ] **Require review from Code Owners** — **off**. See the note below on why.
-  - [ ] **Dismiss stale pull request approvals when new commits are pushed.**
-  - [ ] **Require approval of the most recent reviewable push.**
+  - [x] **Require approvals** — set to **1**. Contributor pull requests need the
+    maintainer's approval.
+  - [ ] **Require review from Code Owners** — off.
+  - [x] **Dismiss stale pull request approvals when new commits are pushed.**
 - [x] **Require status checks to pass before merging.**
   - [x] **Require branches to be up to date before merging.**
   - Required checks (from [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)):
@@ -20,16 +28,32 @@ Configure under **Settings → Branches → Branch protection rules** for `main`
     - `SPFx full-page showcase (spfx-showcase-spa)`
     - `SPFx web part (spfx-showcase-webpart)`
 - [x] **Require conversation resolution before merging.**
-- [x] **Require linear history** (the maintainer squashes on merge).
+- [x] **Require linear history.**
+- [ ] **Do not allow bypassing the above settings** — **off**. This lets the
+  maintainer merge their own pull requests, which GitHub would otherwise block
+  because a pull request author cannot approve their own pull request.
+- [ ] Allow force pushes — **off**.
+- [ ] Allow deletions — **off**.
+
+## Branch protection for `main`
+
+- [x] **Require a pull request before merging.**
+  - [ ] **Require approvals** — **off**. See the note below.
+  - [ ] **Require review from Code Owners** — **off**. See the note below.
+- [x] **Require status checks to pass before merging.**
+  - [x] **Require branches to be up to date before merging.**
+  - Same four checks as `dev`.
+- [x] **Require conversation resolution before merging.**
+- [x] **Require linear history.**
 - [x] **Do not allow bypassing the above settings** — applies to administrators too.
 - [ ] Allow force pushes — **off**.
 - [ ] Allow deletions — **off**.
 
-> **Why approvals are off.** GitHub does not allow a pull request author to
-> approve their own pull request. Because `@joaojmendes` is the sole maintainer
-> and the sole code owner, enabling "Require approvals" or "Require review from
-> Code Owners" creates a deadlock: no pull request can ever satisfy the
-> requirement, so nothing can be merged.
+> **Why approvals are off on `main`.** GitHub does not allow a pull request
+> author to approve their own pull request. Because `@joaojmendes` is the sole
+> maintainer and the sole code owner, enabling "Require approvals" or "Require
+> review from Code Owners" on `main` creates a deadlock: no pull request can
+> ever satisfy the requirement, so nothing can be merged.
 >
 > Merge control comes from **write access** instead. Only the maintainer has
 > `push`/`maintain`/`admin` on this repository, so only the maintainer can merge
@@ -37,8 +61,8 @@ Configure under **Settings → Branches → Branch protection rules** for `main`
 > them. CI must still pass before any merge is allowed.
 
 > **If a second trusted reviewer is ever added**, re-enable "Require approvals"
-> (count 1) and "Require review from Code Owners" so that every change needs a
-> second pair of eyes.
+> (count 1) and "Require review from Code Owners" on both branches so that every
+> change needs a second pair of eyes.
 
 ## Merge settings
 
