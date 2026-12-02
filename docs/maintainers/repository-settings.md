@@ -1,19 +1,17 @@
 # Repository settings
 
 Settings the maintainer configures on GitHub so that **only the maintainer can
-approve and merge pull requests**, while anyone can contribute.
+merge pull requests**, while anyone can contribute.
 
 ## Branch protection for `main`
 
 Configure under **Settings → Branches → Branch protection rules** for `main`:
 
 - [x] **Require a pull request before merging.**
-  - [x] **Require approvals** — set to **1**.
-  - [x] **Require review from Code Owners** — this is what restricts approval to
-    the maintainer, because [`.github/CODEOWNERS`](../../.github/CODEOWNERS)
-    assigns `*` to `@joaojmendes`.
-  - [x] **Dismiss stale pull request approvals when new commits are pushed.**
-  - [x] **Require approval of the most recent reviewable push.**
+  - [ ] **Require approvals** — **off**. See the note below on why.
+  - [ ] **Require review from Code Owners** — **off**. See the note below on why.
+  - [ ] **Dismiss stale pull request approvals when new commits are pushed.**
+  - [ ] **Require approval of the most recent reviewable push.**
 - [x] **Require status checks to pass before merging.**
   - [x] **Require branches to be up to date before merging.**
   - Required checks (from [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)):
@@ -27,10 +25,20 @@ Configure under **Settings → Branches → Branch protection rules** for `main`
 - [ ] Allow force pushes — **off**.
 - [ ] Allow deletions — **off**.
 
-> **Why Code Owners matters.** With "Require review from Code Owners" enabled and
-> `*  @joaojmendes` in `CODEOWNERS`, a pull request cannot be merged until the
-> maintainer approves it. Approvals from other contributors are welcome feedback
-> but do not satisfy the requirement.
+> **Why approvals are off.** GitHub does not allow a pull request author to
+> approve their own pull request. Because `@joaojmendes` is the sole maintainer
+> and the sole code owner, enabling "Require approvals" or "Require review from
+> Code Owners" creates a deadlock: no pull request can ever satisfy the
+> requirement, so nothing can be merged.
+>
+> Merge control comes from **write access** instead. Only the maintainer has
+> `push`/`maintain`/`admin` on this repository, so only the maintainer can merge
+> a pull request. External contributors can open pull requests but cannot merge
+> them. CI must still pass before any merge is allowed.
+
+> **If a second trusted reviewer is ever added**, re-enable "Require approvals"
+> (count 1) and "Require review from Code Owners" so that every change needs a
+> second pair of eyes.
 
 ## Merge settings
 

@@ -39,13 +39,15 @@ lerna-debug.log*
 # Archives
 *.zip
 
-# SPFx build output (packages/spfx-showcase-webpart)
-**/lib
-**/lib-commonjs
-**/temp
-**/release
-**/sharepoint/solution
-**/jest-output
+# SPFx build output (packages/spfx-showcase-*)
+# Scoped to package roots so vendored source folders such as
+# src/components/QRCode/engine/lib are not accidentally excluded.
+packages/*/lib
+packages/*/lib-commonjs
+packages/*/temp
+packages/*/release
+packages/*/sharepoint/solution
+packages/*/jest-output
 *.sppkg
 *.etag
 *.heft
