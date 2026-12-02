@@ -1,3 +1,15 @@
-# Every change to this repository needs a review from the maintainer.
-# With "Require review from Code Owners" enabled on main, only @joaojmendes can approve pull requests.
+# Default owner for every path in this repository.
+#
+# Note: "Require review from Code Owners" is intentionally NOT enabled on `main`.
+# GitHub does not allow a pull request author to approve their own pull request,
+# and @joaojmendes is the sole maintainer, so requiring code owner reviews would
+# make it impossible to merge anything.
+#
+# `main` is instead protected by:
+#   - pull request required (no direct pushes)
+#   - all four CI jobs must pass
+#   - linear history, no force pushes, no branch deletion
+#   - protection enforced for administrators
+#
+# This file still routes review requests to the maintainer and documents ownership.
 *  @joaojmendes
