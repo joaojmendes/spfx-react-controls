@@ -40,12 +40,22 @@ fixes with a linked issue — can go straight to a pull request.
 
 ## Pull request lifecycle
 
-1. A contributor opens a pull request against `main` and completes the template.
+1. A contributor opens a pull request against `dev` and completes the template.
 2. CI runs type checking, linting, tests, and builds. It must pass.
-3. The maintainer reviews. Only the maintainer can approve and merge.
+3. The maintainer reviews and approves. Only the maintainer can merge.
 4. The maintainer squashes the commits when merging.
 5. Pull requests without activity for 30 days after a change request may be
    closed. They can be reopened when work resumes.
+
+## Branch model
+
+| Branch | Purpose |
+| --- | --- |
+| `dev` | Active development. All pull requests target this branch. |
+| `main` | Released code only. Always matches the latest published version. |
+
+The maintainer promotes `dev` to `main` when cutting a release. Contributors
+never open pull requests against `main`.
 
 ## Releases
 

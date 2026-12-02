@@ -2,6 +2,8 @@
 
 Monorepo for **`@spteck/spfx-react-controls`** — React controls built exclusively for the SharePoint Framework (SPFx 1.24.2 / React 18 / Fluent UI 9) — plus its showcases.
 
+![SPFx React Controls showcase](./docs/images/showcase.png)
+
 ## Packages
 
 | Package | Path | Description |
@@ -85,7 +87,7 @@ Start with the [documentation index](./docs/README.md).
 
 ## Contributing
 
-Anyone can open issues and pull requests. The maintainer, [@joaojmendes](https://github.com/joaojmendes), reviews every pull request and is the only person who approves and merges changes. See [CONTRIBUTING.md](./CONTRIBUTING.md) and [GOVERNANCE.md](./GOVERNANCE.md). This project follows the [Contributor Covenant](./CODE_OF_CONDUCT.md).
+Anyone can open issues and pull requests. All pull requests target the `dev` branch; `main` holds released code only. The maintainer, [@joaojmendes](https://github.com/joaojmendes), reviews every pull request and is the only person who merges changes. See [CONTRIBUTING.md](./CONTRIBUTING.md) and [GOVERNANCE.md](./GOVERNANCE.md). This project follows the [Contributor Covenant](./CODE_OF_CONDUCT.md).
 
 ## Disclaimer
 

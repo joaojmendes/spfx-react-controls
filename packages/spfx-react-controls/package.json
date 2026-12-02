@@ -1,6 +1,6 @@
 {
   "name": "@spteck/spfx-react-controls",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0",
   "description": "SPFx-only React controls for SharePoint Framework 1.24.2 (React 18) - built on Fluent UI 9, consuming BaseComponentContext directly",
   "type": "commonjs",
   "license": "MIT",

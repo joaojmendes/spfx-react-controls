@@ -40,9 +40,12 @@ Documentation-only and CI-only changes do not need an entry.
 
 ## Release checklist
 
-1. **Confirm `main` is green.** CI must pass on the latest commit.
-2. **Update the changelog.** Move `## [Unreleased]` entries under a new version
-   heading with today's date:
+Releases are cut by promoting `dev` to `main`. `main` is protected: it requires
+a pull request and all four CI jobs to pass, so the promotion goes through a PR.
+
+1. **Confirm `dev` is green.** CI must pass on the latest `dev` commit.
+2. **Update the changelog** on `dev`. Move `## [Unreleased]` entries under a new
+   version heading with today's date:
 
    ```markdown
    ## [1.1.0] - 2026-12-02
@@ -51,7 +54,7 @@ Documentation-only and CI-only changes do not need an entry.
    - `OrgChart`: new control for hierarchical people views.
    ```
 
-3. **Bump the version** in `packages/spfx-react-controls/package.json`:
+3. **Bump the version** in `packages/spfx-react-controls/package.json` on `dev`:
 
    ```console
    npm version <patch|minor|major> --workspace @spteck/spfx-react-controls --no-git-tag-version
@@ -67,16 +70,39 @@ Documentation-only and CI-only changes do not need an entry.
    Confirm the tarball contains `dist/`, `README.md`, `LICENSE`, and
    `CHANGELOG.md`, and no source or test files.
 
-5. **Commit and tag.**
+5. **Commit the release prep on `dev`.**
 
    ```console
    git add packages/spfx-react-controls/package.json packages/spfx-react-controls/CHANGELOG.md
    git commit -m "release: @spteck/spfx-react-controls v1.1.0"
-   git tag @spteck/spfx-react-controls@1.1.0
-   git push origin main --tags
+   git push origin dev
    ```
 
-6. **Publish to npm.** The package runs `prepublishOnly` (`npm run build`)
+6. **Promote `dev` to `main` through a pull request.** `main` does not accept
+   direct pushes.
+
+   ```console
+   gh pr create --base main --head dev \
+     --title "release: @spteck/spfx-react-controls v1.1.0" \
+     --body "Promotes dev to main for the v1.1.0 release."
+   ```
+
+   Wait for all four CI jobs to pass, then merge with a **merge commit** (not a
+   squash) so `dev` and `main` stay in sync:
+
+   ```console
+   gh pr merge --merge
+   ```
+
+7. **Tag the release on `main`.**
+
+   ```console
+   git checkout main && git pull
+   git tag @spteck/spfx-react-controls@1.1.0
+   git push origin @spteck/spfx-react-controls@1.1.0
+   ```
+
+8. **Publish to npm.** The package runs `prepublishOnly` (`npm run build`)
    automatically.
 
    ```console

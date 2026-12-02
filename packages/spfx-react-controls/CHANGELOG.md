@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-02
+
+First stable release. The library ships 110 Fluent UI 9 controls, 46 locale
+bundles, and a culture-aware `SPFxControlsProvider` that resolves the locale
+from the SPFx web part context.
+
 ### Added
 
 - `FileTypeIcon`: new Fluent UI 9 control that shows the modern Microsoft 365 file type icon for a file name, path, URL, extension, or item such as a folder, list, or news post. Uses the complete Fluent UI file type icon set (94 icons, 531 extensions) in every Fluent size from 16 to 96 pixels, with dedicated 1.5x artwork at 150% display scaling, forwards every `img` attribute and event, supports a custom `baseUrl` for self-hosting, and exports `getFileTypeIconName`, `getFileTypeIconUrl`, and the `FILE_TYPE_ICONS` catalog. Replaces PnP's `FileTypeIcon`; see the migration table in the control README.
