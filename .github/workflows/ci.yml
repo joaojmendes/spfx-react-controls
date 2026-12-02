@@ -1,0 +1,135 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Pull requests from forks run with a read-only token and no secrets.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  library:
+    name: Library (@spteck/spfx-react-controls)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run type-check --workspace @spteck/spfx-react-controls
+
+      - name: Lint
+        run: npm run lint --workspace @spteck/spfx-react-controls
+
+      - name: Test
+        run: npm run test --workspace @spteck/spfx-react-controls -- --run
+
+      - name: Build
+        run: npm run build:lib
+
+  web:
+    name: Showcase (spfx-react-controls-web)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: library
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build library
+        run: npm run build:lib
+
+      - name: Lint
+        run: npm run lint --workspace spfx-react-controls-web
+
+      - name: Build
+        run: npm run build:web
+
+  spa:
+    name: SPFx full-page showcase (spfx-showcase-spa)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: library
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            packages/spfx-showcase-spa/package-lock.json
+
+      - name: Install monorepo dependencies
+        run: npm ci
+
+      - name: Build library
+        run: npm run build:lib
+
+      - name: Install SPFx dependencies
+        run: npm ci --prefix packages/spfx-showcase-spa
+
+      - name: Build and package
+        run: npm run build:spa
+
+  webpart:
+    name: SPFx web part (spfx-showcase-webpart)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: library
+    defaults:
+      run:
+        working-directory: packages/spfx-showcase-webpart
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            packages/spfx-showcase-webpart/package-lock.json
+
+      - name: Install monorepo dependencies
+        working-directory: .
+        run: npm ci
+
+      - name: Build library
+        working-directory: .
+        run: npm run build:lib
+
+      - name: Install web part dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run type-check
+
+      - name: Build and package
+        run: npm run build

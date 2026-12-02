@@ -1,0 +1,22 @@
+{
+  "@microsoft/generator-sharepoint": {
+    "whichFolder": "subdir",
+    "solutionName": "spfx-showcase-spa",
+    "environment": "spo",
+    "packageManager": "npm",
+    "skipFeatureDeployment": true,
+    "useGulp": false,
+    "componentType": "webpart",
+    "template": "react",
+    "componentName": "ShowcaseSpa",
+    "componentDescription": "Full-page SPFx showcase for @spteck/spfx-react-controls",
+    "plusBeta": false,
+    "isCreatingSolution": true,
+    "nodeVersion": "22.21.1",
+    "sdksVersions": {},
+    "version": "1.24.2",
+    "libraryName": "spfx-showcase-spa",
+    "libraryId": "20f97442-9570-47e1-9a35-2351db90ff99",
+    "solutionShortDescription": "Full-page SPFx showcase for @spteck/spfx-react-controls"
+  }
+}

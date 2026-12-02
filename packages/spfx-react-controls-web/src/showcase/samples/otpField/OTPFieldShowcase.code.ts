@@ -1,0 +1,1 @@
+export const otpFieldBasicCode = "import React from 'react';\nimport { OTPField } from '@spteck/spfx-react-controls';\n\nconst sampleProps = {\n  \"length\": 6,\n} satisfies React.ComponentProps<typeof OTPField>;\n\n<OTPField {...sampleProps} />;";

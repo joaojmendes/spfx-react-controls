@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title description">
+  <title id="title">People collaborating in a digital workplace</title>
+  <desc id="description">An abstract illustration of connected content cards and collaborating people.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f6cbd"/>
+      <stop offset="1" stop-color="#5b5fc7"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.98"/>
+      <stop offset="1" stop-color="#e7f3ff" stop-opacity="0.94"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="760" rx="40" fill="url(#background)"/>
+  <circle cx="1040" cy="120" r="180" fill="#ffffff" opacity="0.08"/>
+  <circle cx="110" cy="690" r="250" fill="#ffffff" opacity="0.07"/>
+  <rect x="105" y="100" width="990" height="510" rx="32" fill="url(#panel)"/>
+  <rect x="105" y="100" width="990" height="72" rx="32" fill="#f5f5f5"/>
+  <circle cx="155" cy="136" r="10" fill="#d13438"/>
+  <circle cx="188" cy="136" r="10" fill="#f7b500"/>
+  <circle cx="221" cy="136" r="10" fill="#13a10e"/>
+  <rect x="155" y="220" width="390" height="300" rx="24" fill="#d6ebff"/>
+  <path d="M155 455l112-104 83 67 82-121 113 158v65H155z" fill="#0f6cbd" opacity="0.78"/>
+  <circle cx="250" cy="304" r="42" fill="#f7d154"/>
+  <rect x="600" y="225" width="350" height="22" rx="11" fill="#242424" opacity="0.9"/>
+  <rect x="600" y="273" width="430" height="15" rx="7" fill="#616161" opacity="0.45"/>
+  <rect x="600" y="308" width="390" height="15" rx="7" fill="#616161" opacity="0.35"/>
+  <rect x="600" y="343" width="420" height="15" rx="7" fill="#616161" opacity="0.35"/>
+  <rect x="600" y="405" width="176" height="52" rx="12" fill="#0f6cbd"/>
+  <rect x="800" y="405" width="176" height="52" rx="12" fill="#e7f3ff" stroke="#0f6cbd" stroke-width="4"/>
+  <circle cx="335" cy="625" r="58" fill="#f4bfab"/>
+  <path d="M245 760v-46c0-66 40-112 90-112s90 46 90 112v46z" fill="#242424"/>
+  <circle cx="865" cy="625" r="58" fill="#a9d3f2"/>
+  <path d="M775 760v-46c0-66 40-112 90-112s90 46 90 112v46z" fill="#242424"/>
+  <path d="M425 681c122-68 228-68 350 0" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-dasharray="18 28" opacity="0.88"/>
+</svg>

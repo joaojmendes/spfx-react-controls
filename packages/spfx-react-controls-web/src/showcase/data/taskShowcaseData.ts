@@ -1,0 +1,107 @@
+import type { ITaskItem } from '@spteck/spfx-react-controls';
+import { TaskSource } from '@spteck/spfx-react-controls';
+
+// Sample tasks covering many combinations of properties
+export const taskShowcaseItems: ITaskItem[] = [
+  {
+    id: 't1',
+    title: 'Review Q3 budget proposal',
+    notes: 'Align with finance team before the board meeting on Friday.',
+    status: 'inProgress',
+    priority: 'urgent',
+    dueDateTime: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000), // yesterday → overdue
+    isMyDay: true,
+    hasReminder: true,
+    categories: ['Finance', 'Meetings'],
+    assignees: [
+      { id: 'u1', displayName: 'Alice Martin', imageUrl: 'https://randomuser.me/api/portraits/women/44.jpg' },
+      { id: 'u2', displayName: 'Bob Chen' },
+    ],
+    checklist: [
+      { id: 'c1', title: 'Read executive summary', isChecked: true },
+      { id: 'c2', title: 'Compare with last quarter', isChecked: true },
+      { id: 'c3', title: 'Prepare questions', isChecked: false },
+    ],
+    planName: 'Q3 Planning',
+    bucketName: 'Finance',
+    webUrl: 'https://example.com/tasks/t1',
+    source: TaskSource.Planner,
+  },
+  {
+    id: 't2',
+    title: 'Design new onboarding flow',
+    notes: 'Reduce friction in the first-run experience. See Figma file for reference.',
+    status: 'notStarted',
+    priority: 'important',
+    isImportant: true,
+    dueDateTime: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000), // in 3 days
+    categories: ['Design', 'UX'],
+    assignees: [
+      { id: 'u3', displayName: 'Carol Nakamura' },
+      { id: 'u4', displayName: 'Dave Osei' },
+      { id: 'u5', displayName: 'Eve Williams' },
+      { id: 'u6', displayName: 'Frank Garcia' }, // overflow
+    ],
+    hasAttachments: true,
+    hasRecurrence: false,
+    listName: 'Product Backlog',
+    webUrl: 'https://example.com/tasks/t2',
+    source: TaskSource.Todo,
+  },
+  {
+    id: 't3',
+    title: 'Send weekly status update to stakeholders',
+    status: 'completed',
+    percentComplete: 100,
+    completedDateTime: new Date(),
+    categories: ['Communications'],
+    hasRecurrence: true,
+    hasReminder: true,
+    listName: 'Weekly Routines',
+    webUrl: 'https://example.com/tasks/t3',
+    source: TaskSource.Todo,
+  },
+  {
+    id: 't4',
+    title: 'Set up CI/CD pipeline for the new micro-service',
+    notes: 'Use GitHub Actions. Needs staging and production environments.',
+    status: 'waitingOnOthers',
+    priority: 'normal',
+    dueDateTime: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    categories: ['DevOps'],
+    assignees: [{ id: 'u7', displayName: 'Grace Kim' }],
+    checklist: [
+      { id: 'c4', title: 'Create repository secrets', isChecked: true },
+      { id: 'c5', title: 'Write build workflow', isChecked: false },
+      { id: 'c6', title: 'Write deploy workflow', isChecked: false },
+      { id: 'c7', title: 'Test on PR', isChecked: false },
+    ],
+    planName: 'Platform Migrations',
+    bucketName: 'Infrastructure',
+    webUrl: 'https://example.com/tasks/t4',
+    source: TaskSource.GitHub,
+  },
+  {
+    id: 't5',
+    title: 'Write unit tests for AuthService',
+    status: 'deferred',
+    priority: 'low',
+    categories: ['Engineering'],
+    assignees: [{ id: 'u8', displayName: 'Henry Park' }],
+    planName: 'Tech Debt',
+    webUrl: 'https://example.com/tasks/t5',
+    source: TaskSource.Jira,
+  },
+  {
+    id: 't6',
+    title: 'Publish release notes for v2.4',
+    notes: 'Include all bug fixes and new features shipped in this sprint.',
+    status: 'notStarted',
+    priority: 'important',
+    dueDateTime: new Date(), // today
+    isMyDay: true,
+    categories: ['Documentation'],
+    webUrl: 'https://example.com/tasks/t6',
+    source: TaskSource.Planner,
+  },
+];

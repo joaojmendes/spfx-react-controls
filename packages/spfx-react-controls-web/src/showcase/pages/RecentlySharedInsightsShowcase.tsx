@@ -1,0 +1,1 @@
+export { RecentlySharedInsightsShowcase } from '../samples/recentlySharedInsights/RecentlySharedInsightsShowcase';

@@ -1,0 +1,72 @@
+{
+  "name": "spfx-showcase-webpart",
+  "version": "0.0.1",
+  "private": true,
+  "description": "SharePoint Framework 1.24.2 web part that showcases the @spteck/spfx-react-controls controls which consume SharePoint data",
+  "license": "MIT",
+  "author": "João Mendes",
+  "engines": {
+    "node": ">=22.14.0 <23.0.0 || >=24.0.0 <25.0.0 || >=26.0.0 <27.0.0"
+  },
+  "scripts": {
+    "build": "heft test --clean --production && heft package-solution --production",
+    "build:dev": "heft build --clean",
+    "clean": "heft clean",
+    "eject-webpack": "heft eject-webpack",
+    "lint": "heft lint",
+    "start": "heft start --clean",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@emotion/css": "^11.13.5",
+    "@emotion/react": "^11.14.0",
+    "@fluentui/react": "^8.125.7",
+    "@fluentui/react-components": "^9.74.3",
+    "@fluentui/react-icons": "^2.0.332",
+    "@fluentui/react-migration-v8-v9": "9.10.9",
+    "@fluentui/react-motion-components-preview": "^0.15.6",
+    "@fluentui/react-tabster": "^9.26.16",
+    "@iconify/react": "^5.0.2",
+    "@microsoft/sp-component-base": "1.24.2",
+    "@microsoft/sp-core-library": "1.24.2",
+    "@microsoft/sp-http": "1.24.2",
+    "@microsoft/sp-lodash-subset": "1.24.2",
+    "@microsoft/sp-office-ui-fabric-core": "1.24.2",
+    "@microsoft/sp-page-context": "1.24.2",
+    "@microsoft/sp-property-pane": "1.24.2",
+    "@microsoft/sp-webpart-base": "1.24.2",
+    "@spteck/spfx-react-controls": "file:../spfx-react-controls",
+    "jotai": "^2.10.2",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "tabster": "8.5.5",
+    "textarea-caret": "^3.1.0",
+    "tslib": "2.3.1"
+  },
+  "devDependencies": {
+    "@microsoft/eslint-config-spfx": "1.24.2",
+    "@microsoft/eslint-plugin-spfx": "1.24.2",
+    "@microsoft/sp-module-interfaces": "1.24.2",
+    "@microsoft/spfx-heft-plugins": "1.24.2",
+    "@microsoft/spfx-web-build-rig": "1.24.2",
+    "@rushstack/heft": "1.3.2",
+    "@types/jest": "30.0.0",
+    "@types/react": "18.3.31",
+    "@types/react-dom": "18.3.7",
+    "@types/textarea-caret": "^3.0.3",
+    "@types/webpack-env": "~1.15.2",
+    "css-loader": "~7.1.2",
+    "eslint": "9.37.0",
+    "eslint-plugin-react-hooks": "5.2.0",
+    "typescript": "~5.8.0"
+  },
+  "overrides": {
+    "@rushstack/heft": "1.3.2",
+    "qs": ">=6.15.2",
+    "serialize-javascript": "^7.1.3",
+    "uuid": ">=11.1.1"
+  },
+  "resolutions": {
+    "@types/react": "18.2.79"
+  }
+}

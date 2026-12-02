@@ -1,0 +1,106 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import dts from 'vite-plugin-dts';
+import { readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const configRoot = fileURLToPath(new URL('.', import.meta.url));
+const srcRoot = resolve(configRoot, 'src');
+const focusedEntries = Object.fromEntries(
+  readdirSync(srcRoot)
+    .filter((fileName) => fileName.endsWith('.ts'))
+    .map((fileName) => fileName.replace(/\.ts$/, ''))
+    .filter((entryName) => entryName !== 'index' && entryName !== 'photo-album-server')
+    .map((entryName) => [entryName, resolve(srcRoot, `${entryName}.ts`)]),
+);
+
+export default defineConfig({
+  test: {
+    environment: 'happy-dom',
+    alias: {
+      // The real @microsoft/sp-core-library imports the unpublished
+      // `@msinternal/odsp-core-bundle` — unit tests use a stub instead.
+      '@microsoft/sp-core-library': resolve(configRoot, 'src/test/mocks/sp-core-library.ts'),
+      // The real @microsoft/sp-http imports the unpublished
+      // `@msinternal/sp-secure-broker-lib` — unit tests use a stub instead.
+      '@microsoft/sp-http': resolve(configRoot, 'src/test/mocks/sp-http.ts'),
+      // The page-context package pulls diagnostic services that require a
+      // running SPFx service scope. Permission checks only need SPPermission.
+      '@microsoft/sp-page-context': resolve(
+        configRoot,
+        'src/test/mocks/sp-page-context.ts',
+      ),
+    },
+  },
+  plugins: [
+    react(),
+    dts({
+      insertTypesEntry: true,
+      include: ['src/**/*'],
+      exclude: ['**/*.test.ts', '**/*.test.tsx', '**/*.spec.ts', '**/*.spec.tsx']
+    })
+  ],
+  build: {
+    lib: {
+      entry: {
+        index: resolve(srcRoot, 'index.ts'),
+        'photo-album/server': resolve(srcRoot, 'photo-album-server.ts'),
+        'gantt/index': resolve(configRoot, 'src/gantt/index.ts'),
+        'spfx/index': resolve(srcRoot, 'spfx/index.ts'),
+        'spfx/SPFxControlsProvider': resolve(srcRoot, 'spfx/SPFxControlsProvider.tsx'),
+        'spfx/resolveSharePointTheme': resolve(srcRoot, 'spfx/resolveSharePointTheme.ts'),
+        'components/typographyControl/index': resolve(srcRoot, 'components/typographyControl/index.ts'),
+        'components/userCard/index': resolve(srcRoot, 'components/userCard/index.ts'),
+        ...focusedEntries,
+      },
+      name: 'SPFxReactControls',
+      fileName: (format, entryName) => {
+        if (format === 'es') return `${entryName}.mjs`;
+        return `${entryName}.cjs`;
+      }
+    },
+    rollupOptions: {
+      // Externalize all bare-specifier (node_modules) imports except build-time helpers.
+      // Only relative/absolute imports (our source code) get bundled.
+      external: (id) => {
+        // Always bundle OXC runtime helpers (decorator metadata from adaptivecards)
+        if (id.startsWith('@oxc-project/')) return false;
+        // Bundle component CSS so consumers such as SPFx do not need to configure
+        // a separate stylesheet import.
+        if (id.endsWith('.css')) return false;
+        // Always bundle Vite-specific query imports (?inline, ?raw, etc.)
+        if (id.includes('?')) return false;
+        return !id.startsWith('.') && !id.startsWith('/') && !id.startsWith('\0');
+      },
+      output: [
+        {
+          format: 'es',
+          preserveModules: true,
+          preserveModulesRoot: srcRoot,
+          entryFileNames: '[name].mjs',
+          chunkFileNames: '[name]-[hash].mjs',
+          globals: {
+            react: 'React',
+            'react-dom': 'ReactDOM',
+            'react/jsx-runtime': 'jsxRuntime'
+          }
+        },
+        {
+          format: 'cjs',
+          preserveModules: true,
+          preserveModulesRoot: srcRoot,
+          entryFileNames: '[name].cjs',
+          chunkFileNames: '[name]-[hash].cjs',
+          globals: {
+            react: 'React',
+            'react-dom': 'ReactDOM',
+            'react/jsx-runtime': 'jsxRuntime'
+          }
+        }
+      ]
+    },
+    sourcemap: true,
+    minify: true
+  }
+});

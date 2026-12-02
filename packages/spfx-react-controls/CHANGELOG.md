@@ -1,0 +1,67 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- `FileTypeIcon`: new Fluent UI 9 control that shows the modern Microsoft 365 file type icon for a file name, path, URL, extension, or item such as a folder, list, or news post. Uses the complete Fluent UI file type icon set (94 icons, 531 extensions) in every Fluent size from 16 to 96 pixels, with dedicated 1.5x artwork at 150% display scaling, forwards every `img` attribute and event, supports a custom `baseUrl` for self-hosting, and exports `getFileTypeIconName`, `getFileTypeIconUrl`, and the `FILE_TYPE_ICONS` catalog. Replaces PnP's `FileTypeIcon`; see the migration table in the control README.
+- `FieldCollectionData`: new Fluent UI 2 collection editor with drawer and inline modes, typed text/number/url/date/boolean/select/multi-select/custom fields, required and async validation, search, paging, add/duplicate/delete actions, drag-and-drop row reordering, controlled values, and save/cancel draft semantics.
+- `TeamChannelPicker`: new Fluent UI 9 picker for accessible Microsoft Teams channels. Requires a `teamId`, follows Graph channel paging, supports standard/private/shared channel metadata, single or multiple selection, local search/paging, archived-channel filtering, custom loaders and retry/error states.
+- `TeamPicker`: new Fluent UI 9 picker for the signed-in user's Microsoft Teams memberships. Supports lazy discovery, client-side search and paging over `/me/joinedTeams`, single or multiple selection, archived-team filtering, custom server-side loaders, error/retry states and an SPFx Graph client.
+- `SecurityTrimmedControl`: new Fluent UI 9 permission-aware wrapper for current or remote SharePoint webs, lists, list items and folders. Supports all/any permission matching, provider-context fallback, custom checks, loading/denied/error states, retry and stale-request cancellation.
+- `LocationPicker`: new map-backed location picker built on MapLibre and `react-map-gl`. The trigger shows the committed address; opening it reveals an optional search box, a map where the user can click or drag a pin, a coordinate/address readout, and explicit **OK** / **Cancel** actions. Map clicks, pin drags, and search results only update a draft, so **OK** commits and **Cancel** discards. Returns `ILocationPickerValue` with `[longitude, latitude]` coordinates plus a structured `ILocationAddress`. New props: `value`, `defaultValue`, `onChange`, `onDraftChange`, `geocoder`, `label`, `required`, `disabled`, `placeholder`, `mapStyleUrl`, `initialCenter`, `initialZoom`, `selectionZoom`, `mapHeight`, `popoverWidth`, `showCoordinates`, `showAddress`, `allowClear`, `onError`, `renderValue`.
+- `createMapTilerGeocoder`: ready made `ILocationGeocoder` backed by the MapTiler geocoding API, supporting forward search and reverse geocoding with optional `country`, `language`, and `limit` filters.
+- `locationPickerUtils`: exported helpers `clampLocationCoordinates`, `formatLocationCoordinates`, `isSameLocation`, `createLocationValue`, `normalizeLocationValue`, `getLocationDisplayText`, and `getLocationSecondaryText`.
+- `locationPicker` localization namespace with English defaults, completed for every bundled locale.
+- `ItemPicker`: tree mode. Declare `children` on any `IItemPickerOption` to render the dropdown as an N-level tree with expand/collapse chevrons and single selection. New props: `tree`, `defaultExpandedValues`, `expandedValues`, `onExpandedChange`, `treeIndentSize`, `selectBranchNodes`, `expandNodeLabel`, `collapseNodeLabel`. ArrowRight/ArrowLeft expand and collapse the focused node, and local search auto-expands matching ancestors.
+- `ItemPicker`: lazy tree loading. `IItemPickerOption.hasChildren` renders a chevron before the children are known, and the new `onLoadChildren` / `loadingChildrenValues` props let the host fetch a level on first expand and show a loading row while it runs.
+- `FolderPicker`: rebuilt as a picker-only control. The trigger shows the committed selection as tags and opening it reveals the folder tree in a popover with explicit **OK** and **Cancel** actions. Selecting inside the tree only updates a draft; **OK** commits it and **Cancel** discards it. Reopening shows the tree with the committed folders already checked. New props: `selectionMode`, `defaultExpandedValues`, `expandedValues`, `onExpandedChange`, `treeIndentSize`. Children are indented so their label aligns with the parent's label.
+- `TreeControl`: new standalone tree control with per-node lazy loading, infinite scroll, and single or multiple selection. New props: `nodes`, `loadChildren`, `pageSize`, `selectionMode`, `selectedValues`, `onSelectionChange`, `expandedValues`, `onExpandedChange`, `indentSize`, `loadMoreMessage`, and the message/label overrides.
+- `useTreeControlData`: new hook that owns the per-node paging state used by `TreeControl`.
+- `useFolderPickerTree`: new hook that owns the lazily loaded folder hierarchy used by `FolderPicker`.
+- `Breadcrumb`: renders every item when the container width is not yet measured instead of collapsing the whole trail into the overflow menu.
+- `ItemPicker`: `IItemPickerOption.tagText` renders different text on the selected tag than in the dropdown row.
+- `FolderPicker`: the selected tag now shows the full server-relative path (e.g. `/sites/intranet/Shared Documents/Budgets`).
+- `TermSetNavigation`: new Fluent UI 2 term-set hierarchy. Reuses `TaxonomyPicker`'s lazy SharePoint term loader and `TreeControl`; supports highlighted navigation rows, controlled/uncontrolled selection, expansion, per-term Fluent action menus, legacy icon-name support, loading/error states, and optional `themeVariant`.
+- `TreeControl`: new `selectionIndicator` prop removes checkboxes for navigation scenarios, and `renderNodeActions` composes accessible per-row actions without triggering row selection.
+
+### Changed
+
+- `FolderPicker`: the root level is fetched the first time the picker is opened instead of on mount, and the tree is unmounted while the popover is closed.
+- `TreeControl`: externally expanded nodes (`defaultExpandedValues` or controlled `expandedValues`) now load their children.
+- `useLogging`: the logger is memoized so the returned callbacks keep a stable identity across renders.
+- `ListItemAttachments`: split the 598-line component into focused pieces — `AttachmentsHeader`, `AttachmentsPlaceholder`, `AttachmentsDropOverlay`, `AttachmentList`, `AttachmentTiles`, `AttachmentRow`, `AttachmentTile`, `AttachmentActions`, and `DeleteAttachmentDialog`. Layout now uses `Stack` and text uses `TypographyControl`, so the style sheet only keeps what those components cannot express. Logic moved into `useFileDrop`, `useAttachmentFileActions`, and `listItemAttachmentsUtils`.
+
+### Removed
+
+- `AppDashboard` and `IAppCardContainer`: removed the redundant dashboard implementation. Use `Dashboard` with `IDashboardCard` for charts, lists, KPI cards, and other React content.
+- `FolderPicker`: `multiSelect` and `maxSelectedOptions`. The picker is single-select only.
+- `FolderPicker`: `tree`, `searchDebounceMs` and `defaultFolder`. The tree is now the only mode, the tree has no search box, and the root is always `rootFolder`.
+- `FolderPicker`: folder creation. The control only selects existing folders.
+
+### Fixed
+
+- `ItemPicker`: selected tags no longer override Fluent UI's compact token sizing with a hardcoded `30px` minimum height. All composed pickers, including `TeamPicker` and `TeamChannelPicker`, now retain the standard 32px medium control height.
+- `ListItemActivityMessage`: the control rendered nothing because it called the deprecated `getActivitiesByInterval` function endpoint, which returns `404 itemNotFound` on tenants that only expose the activity feed through the `activities` navigation property. It now calls `GET /sites/{siteId}/lists/{listId}/items/{itemId}/activities` and falls back to `getActivitiesByInterval` on `400`/`404`.
+- `ListItemActivityMessage`: the action label map was rebuilt on every render, which changed the fetch callback identity and re-issued the Graph request on each render. The map is now memoized.
+- `ListItemActivityMessage`: activities without an actor no longer throw, and the control shows a loading spinner, an empty state, or an error state instead of rendering an empty container.
+- `ListItemAttachments`: uploading a file returned `400 Bad Request` because the `/add(FileName='…')` operation was appended after the query string, so SharePoint parsed it as part of the `@itemId` value. The operation is now inserted before the `?`, and the same fix applies to `/RecycleObject`.
+- `ListItemAttachments`: drag and drop did nothing, and it never worked once the item already had attachments because the drop target only existed in the empty state. The whole body is now a drop target in every state, with a drag-over outline and overlay, and dropped files go through the same validation and upload path as the file picker.
+- `ListItemAttachments`: the icon buttons were too small to hit comfortably. They are now `medium` and `circular`.
+- `ListItemAttachments`: the tile layout rendered every card full width, stacked vertically, because the container used `Stack` (which forces `display: flex`) with a `display: grid` class that it overrode. The tiles now use the `Grid` control, so they flow into as many 148px columns as the container allows.
+- `ListItemAttachments`: image attachments showed a generic file-type glyph in an empty preview box instead of the image itself. Tiles now render the real thumbnail for `png`, `jpg`, `jpeg`, `gif`, `bmp`, `webp`, `svg` and `avif` attachments, and the fallback glyph is centred in the preview area.
+- `ListItemAttachments`: the tile hover overlay now uses the Fluent translucent background token, keeping the attachment image visible beneath the action buttons instead of covering it with an opaque surface.
+- `LocationPicker`: place/address search started only when Enter was pressed, and the MapTiler request omitted the required `.json` suffix, so normal typing returned no usable results. Search now runs after a 300ms debounce, supports full addresses, cities, regions and countries, shows result and empty states, fits search-result bounds, and persists a useful zoom level.
+- `LocationPicker`: the popover and map now match the trigger width by default instead of being constrained to 420px. `popoverWidth` remains available as an explicit override.
+- `LocationPicker`: named points of interest were absent from MapTiler searches because `poi` is disabled in the provider's default indexes. The geocoder now searches every standard place/address index plus `poi`, so queries such as `Escola Secundaria de Paredes, Paredes, Porto` return the school instead of only nearby streets and municipalities. POI address metadata is mapped into the structured address.
+- `FolderPicker`: the picker never showed any folder on the workbench's root web. The SPFx context reports the web root as `/`, but the picker trimmed that value to an empty string and skipped the REST request entirely. Root sites now call `GetFolderByServerRelativeUrl('/')/Folders`; other paths are encoded segment by segment while preserving `/` separators.
+- `FolderPicker`: folder responses now support both modern and verbose SharePoint OData envelopes, so folders are not discarded when the service returns `value`, `d.results`, `@odata.nextLink`, `odata.nextLink`, or `d.__next`. Failed requests now show the real SharePoint status instead of a generic error.
+- `FolderPicker`: `useFolderPickerTree` now resolves both the SPFx context and absolute web URL from `SPFxControlsProvider` when they are omitted, so the standalone `TreeControl` composition no longer fails with "The target web URL could not be resolved from the SPFx context."
+- `ListItemComments`: the composer now consumes the native textarea `input` event. The controlled Fluent UI field no longer drops keystrokes in the SPFx web part, and the character counter / Post button update immediately.
+
+ 

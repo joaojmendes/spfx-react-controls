@@ -1,0 +1,112 @@
+/**
+ * @module IBrandCenterFonts
+ *
+ * **Important — undocumented API surface**
+ *
+ * The SharePoint Brand Center does **not** expose a publicly documented REST API
+ * for reading fonts.  This module relies on:
+ *
+ * 1. `/_api/SP.BrandCenter/Configuration` — an **undocumented** internal
+ *    endpoint used by SharePoint's own UI.  It may change without notice.
+ * 2. Standard SP REST list-item queries (`/_api/web/GetList(…)/items`) against
+ *    the Brand Fonts library — this part **is** documented.
+ *
+ * The officially supported approaches for Brand Center fonts are:
+ * - **SPFx CSS variables**: `var(--fontFamilyCustomFont100)` … `var(--fontFamilyCustomFont1700)`
+ *   {@link https://learn.microsoft.com/sharepoint/dev/design/use-brand-center-fonts-in-spfx-components}
+ * - **PowerShell**: `Get-SPOFontPackage` / `Add-SPOFontPackage`
+ *   {@link https://learn.microsoft.com/powershell/module/microsoft.online.sharepoint.powershell/get-spofontpackage}
+ *
+ * If the undocumented endpoint breaks in a future update, the hook
+ * falls back gracefully to Fluent UI 9 default fonts (Segoe UI).
+ */
+
+/**
+ * Represents a single font face within a Brand Center font package.
+ * Each face maps to an @font-face CSS rule with a specific weight/style.
+ */
+export interface IBrandCenterFontFace {
+  /** CDN URL of the font file (woff2, woff, ttf, etc.) */
+  url: string;
+  /** Numeric font weight (100–900) */
+  fontWeight: number;
+  /** Font style — "normal" or "italic" */
+  fontStyle: "normal" | "italic";
+}
+
+/**
+ * Represents a font package from the SharePoint Brand Center.
+ * A font package groups one or more font faces under a single family name.
+ */
+export interface IBrandCenterFont {
+  /** Unique identifier of the font package */
+  id: string;
+  /** Font family name (used as the CSS font-family value) */
+  name: string;
+  /** Whether this is the organization's default font */
+  isDefault: boolean;
+  /** Individual font face definitions (weights/styles) */
+  fontFaces: IBrandCenterFontFace[];
+}
+
+// ── SP REST API types ───────────────────────────────────────────────────
+
+/** SP.ResourcePath shape from SharePoint REST */
+export interface ISPResourcePath {
+  DecodedUrl: string;
+}
+
+/**
+ * Response shape returned by `/_api/SP.BrandCenter/Configuration`.
+ * Returns the Brand Center configuration including the font library URL.
+ * NOTE: BrandFontLibraryUrl and SiteUrl may be SP.ResourcePath objects
+ * ({ DecodedUrl: string }) or plain strings depending on OData format.
+ */
+export interface IBrandCenterConfigurationResponse {
+  /** OData v3 wrapper (odata=verbose) */
+  d?: IBrandCenterConfigurationData;
+  /** Direct properties (odata=nometadata) */
+  BrandFontLibraryId?: string;
+  BrandFontLibraryUrl?: ISPResourcePath | string;
+  SiteUrl?: ISPResourcePath | string;
+  IsPublicCdnEnabled?: boolean;
+  IsBrandCenterSiteFeatureEnabled?: boolean | string;
+}
+
+/** Inner configuration data (used inside `d` wrapper or at top level) */
+export interface IBrandCenterConfigurationData {
+  BrandFontLibraryId?: string;
+  BrandFontLibraryUrl?: ISPResourcePath | string;
+  SiteUrl?: ISPResourcePath | string;
+  IsPublicCdnEnabled?: boolean;
+  IsBrandCenterSiteFeatureEnabled?: boolean | string;
+}
+
+/**
+ * A SharePoint list item from the Brand Center Fonts library.
+ * Font files are stored as list items with metadata columns:
+ *   _SPFontFamilyName  – Font family name (e.g. "Inter", "Inter Display")
+ *   _SPFontFaces        – Font face / weight+style (e.g. "Bold", "Thin Italic")
+ *   _spFontVisible      – Whether the font is visible
+ */
+export interface ISPFontLibraryItem {
+  /** File properties (from $expand=File) */
+  File?: {
+    Name: string;
+    ServerRelativeUrl: string;
+  };
+  /** File name */
+  FileLeafRef?: string;
+  /** Server-relative file URL */
+  FileRef?: string;
+  /** Item ID */
+  Id?: number;
+  /** Font family name — internal field: _SPFontFamilyName */
+  _SPFontFamilyName?: string;
+  /** Font face (weight/style label) — internal field: _SPFontFaces */
+  _SPFontFaces?: string;
+  /** Visibility flag — internal field: _spFontVisible */
+  _spFontVisible?: boolean;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [key: string]: any;
+}

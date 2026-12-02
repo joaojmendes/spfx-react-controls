@@ -1,0 +1,49 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/package-solution.schema.json",
+  "solution": {
+    "name": "spfx-showcase-spa-client-side-solution",
+    "id": "20f97442-9570-47e1-9a35-2351db90ff99",
+    "version": "1.0.0.0",
+    "includeClientSideAssets": true,
+    "skipFeatureDeployment": true,
+    "developer": {
+      "name": "SPTeck",
+      "websiteUrl": "https://github.com/joaojmendes/spfx-react-controls",
+      "privacyUrl": "https://github.com/joaojmendes/spfx-react-controls",
+      "termsOfUseUrl": "https://github.com/joaojmendes/spfx-react-controls",
+      "mpnId": "Undefined-1.24.2"
+    },
+    "metadata": {
+      "shortDescription": {
+        "default": "Full-page SPFx showcase for @spteck/spfx-react-controls."
+      },
+      "longDescription": {
+        "default": "Reuses the complete React Controls web showcase and its navigation, documentation, examples, themes, and component demonstrations inside a full-width SharePoint Framework web part."
+      },
+      "screenshotPaths": [],
+      "videoUrl": "",
+      "categories": []
+    },
+    "features": [
+      {
+        "title": "React Controls Showcase SPA",
+        "description": "Activates the full-page @spteck/spfx-react-controls showcase web part.",
+        "id": "ebdbf13e-8552-4572-b5f8-3b5217d50e09",
+        "version": "1.0.0.0"
+      }
+    ],
+    "webApiPermissionRequests": [
+      {
+        "resource": "Microsoft Graph",
+        "scope": "Team.ReadBasic.All"
+      },
+      {
+        "resource": "Microsoft Graph",
+        "scope": "Channel.ReadBasic.All"
+      }
+    ]
+  },
+  "paths": {
+    "zippedPackage": "solution/spfx-showcase-spa.sppkg"
+  }
+}

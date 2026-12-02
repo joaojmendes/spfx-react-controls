@@ -1,0 +1,63 @@
+name: New control proposal
+description: Propose a brand-new control for the library.
+title: "[New control]: "
+labels: ["new-control", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Propose a new control. Wait for maintainer approval before writing code.
+        Pull requests for unapproved controls are closed.
+  - type: input
+    id: name
+    attributes:
+      label: Proposed control name
+      description: PascalCase, for example `Timeline` or `OrgChart`.
+      placeholder: OrgChart
+    validations:
+      required: true
+  - type: textarea
+    id: purpose
+    attributes:
+      label: What does it do?
+      description: A short description of the control and the problem it solves.
+    validations:
+      required: true
+  - type: textarea
+    id: api
+    attributes:
+      label: Proposed props and types
+      description: Sketch the public props, types, and events.
+      render: typescript
+    validations:
+      required: false
+  - type: textarea
+    id: data
+    attributes:
+      label: Data source and permissions
+      description: Does it read SharePoint or Microsoft Graph data? Which delegated permissions does it need?
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: New runtime dependencies
+      description: List any new runtime dependencies and why they are needed. Prefer none.
+    validations:
+      required: false
+  - type: textarea
+    id: prior-art
+    attributes:
+      label: Prior art
+      description: Similar controls in PnP, Fluent UI, or other libraries.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Confirmations
+      options:
+        - label: I searched existing issues and the control catalog and did not find a duplicate.
+          required: true
+        - label: I understand this needs maintainer approval before implementation.
+          required: true

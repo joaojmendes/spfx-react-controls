@@ -1,0 +1,32 @@
+define([], function() {
+  return {
+    "PropertyPaneDescription": "Configure the SharePoint data showcase",
+    "BasicGroupName": "General",
+    "DescriptionFieldLabel": "Description",
+    "ActivityGroupName": "Activity feed demo",
+    "ActivitySiteIdFieldLabel": "Site id",
+    "ActivitySiteIdFieldDescription": "Microsoft Graph site id in the form {hostname},{siteCollectionId},{webId}",
+    "ActivityListIdFieldLabel": "List id",
+    "ActivityItemIdFieldLabel": "Item id",
+    "AttachmentsGroupName": "List item attachments demo",
+    "AttachmentsListIdFieldLabel": "List id",
+    "AttachmentsListIdFieldDescription": "GUID of the list that owns the item whose attachments are shown",
+    "AttachmentsItemIdFieldLabel": "Item id",
+    "CommentsGroupName": "List item comments demo",
+    "CommentsListIdFieldLabel": "List id",
+    "CommentsListIdFieldDescription": "GUID of the list that owns the item whose comments are shown",
+    "CommentsItemIdFieldLabel": "Item id",
+    "TaxonomyGroupName": "Taxonomy picker demo",
+    "TaxonomyTermSetIdFieldLabel": "Term set id",
+    "TaxonomyTermSetIdFieldDescription": "GUID of the term set whose terms are offered by the TaxonomyPicker",
+    "AppLocalEnvironmentSharePoint": "The app is running on your local environment as SharePoint web part",
+    "AppLocalEnvironmentTeams": "The app is running on your local environment as Microsoft Teams app",
+    "AppLocalEnvironmentOffice": "The app is running on your local environment in office.com",
+    "AppLocalEnvironmentOutlook": "The app is running on your local environment in Outlook",
+    "AppSharePointEnvironment": "The app is running on SharePoint page",
+    "AppTeamsTabEnvironment": "The app is running in Microsoft Teams",
+    "AppOfficeEnvironment": "The app is running in office.com",
+    "AppOutlookEnvironment": "The app is running in Outlook",
+    "UnknownEnvironment": "The app is running in an unknown environment"
+  }
+});

@@ -1,0 +1,159 @@
+import type * as React from 'react';
+import type { Editor } from '@tiptap/core';
+import type { IBaseProps } from '../baseComponentProps/IBaseProps';
+import type { IRichTextEditorImageCropOptions } from '../RichTextEditor/IRichTextEditorProps';
+import type {
+  TextControlImageUploadHandler,
+  TextControlRenderImagePicker,
+} from './TextControlImagePicker.types';
+
+export type TextControlToolbarVisibility = 'always' | 'never';
+export type TextControlBlockStyle =
+  | 'normal'
+  | 'heading1'
+  | 'heading2'
+  | 'heading3'
+  | 'heading4'
+  | 'no-spacing'
+  | 'pull-quote'
+  | 'monospaced';
+export type TextControlAlignment = 'left' | 'center' | 'right' | 'justify';
+export type TextControlBulletListStyle = 'disc' | 'circle' | 'square';
+export type TextControlNumberListStyle =
+  | 'decimal'
+  | 'upper-alpha'
+  | 'lower-alpha'
+  | 'upper-roman'
+  | 'lower-roman';
+export type TextControlListStyle = TextControlBulletListStyle | TextControlNumberListStyle;
+export type TextControlTableBorderStyle =
+  | 'bordered'
+  | 'top'
+  | 'bottom'
+  | 'left'
+  | 'right'
+  | 'outside'
+  | 'inside'
+  | 'horizontal'
+  | 'vertical'
+  | 'borderless';
+export type TextControlTableBorderWeight = 'thin' | 'medium' | 'thick';
+export type TextControlTableBorderLineStyle = 'solid' | 'dashed' | 'dotted' | 'double';
+export type TextControlTableStyle =
+  | 'plain'
+  | 'subtle-header'
+  | 'header'
+  | 'alternating-rows'
+  | 'column-header';
+export type TextControlTableAccent = 'brand' | 'neutral' | 'red' | 'green' | 'purple' | 'orange';
+export type TextControlTableBorderColor = TextControlTableAccent;
+export type TextControlTableAlignment = 'left' | 'center' | 'right';
+export type TextControlTableCellHorizontalAlignment = 'left' | 'center' | 'right';
+export type TextControlTableCellVerticalAlignment = 'top' | 'middle' | 'bottom';
+export type TextControlCssColor =
+  | `var(--${string})`
+  | `#${string}`
+  | `rgb(${string})`
+  | `rgba(${string})`
+  | `hsl(${string})`
+  | `hsla(${string})`;
+export type TextControlTableCellFill = 'none' | TextControlTableAccent | TextControlCssColor;
+
+export interface TextControlChange {
+  html: string;
+  json: Record<string, unknown>;
+  editor: Editor;
+}
+
+export interface TextControlImageOptions {
+  enabled?: boolean;
+  accept?: string;
+  crop?: IRichTextEditorImageCropOptions;
+}
+
+export interface TextControlLinkOptions {
+  allowExternalLinks?: boolean;
+  defaultTarget?: '_self' | '_blank';
+}
+
+export interface TextControlTableOptions {
+  enabled?: boolean;
+  maxRows?: number;
+  maxColumns?: number;
+  /** Border style assigned to tables inserted from the toolbar. Default: bordered. */
+  defaultBorderStyle?: TextControlTableBorderStyle;
+}
+
+export interface TextControlToolbarOptions {
+  enabled?: boolean;
+  showFormatPainter?: boolean;
+  showInsertImage?: boolean;
+  showInsertTable?: boolean;
+  showAiAction?: boolean;
+}
+
+export interface TextControlProps extends Omit<IBaseProps, 'styles'> {
+  value?: string;
+  defaultValue?: string;
+  onChange?: (change: TextControlChange) => void;
+  editable?: boolean;
+  placeholder?: string;
+  toolbarVisibility?: TextControlToolbarVisibility;
+  toolbar?: TextControlToolbarOptions;
+  image?: TextControlImageOptions;
+  link?: TextControlLinkOptions;
+  table?: TextControlTableOptions;
+  contentBackground?: string;
+  fontFamily?: string;
+  minHeight?: string | number;
+  maxHeight?: string | number;
+  toolbarContent?: React.ReactNode;
+  renderAiAction?: (editor: Editor) => React.ReactNode;
+  /**
+   * Replaces the default local file picker with a host-defined picker.
+   * The renderer receives the standard Fluent toolbar trigger and reports either
+   * a URL or File through `onPick`. File results retain crop and upload behavior.
+   */
+  renderImagePicker?: TextControlRenderImagePicker;
+  /** Uploads local/custom-picker File results and inserts the resulting URL. */
+  onImageUpload?: TextControlImageUploadHandler;
+  onFocus?: (event: FocusEvent) => void;
+  onBlur?: (event: FocusEvent) => void;
+  style?: React.CSSProperties;
+}
+
+export interface TextControlHandle {
+  focus: () => void;
+  blur: () => void;
+  undo: () => void;
+  redo: () => void;
+  getHtml: () => string;
+  getJson: () => Record<string, unknown>;
+}
+
+export interface TextControlContentProps {
+  editor: Editor | null;
+  editable: boolean;
+  placeholder?: string;
+  className?: string;
+  style?: React.CSSProperties;
+  contentBackground?: string;
+  fontFamily?: string;
+  minHeight?: string | number;
+  maxHeight?: string | number;
+}
+
+export interface TextControlToolbarProps {
+  editor: Editor;
+  editable: boolean;
+  className?: string;
+  style?: React.CSSProperties;
+  imageOptions?: TextControlImageOptions;
+  linkOptions?: TextControlLinkOptions;
+  tableOptions?: TextControlTableOptions;
+  toolbarOptions?: TextControlToolbarOptions;
+  onImageUpload?: TextControlImageUploadHandler;
+  renderImagePicker?: TextControlRenderImagePicker;
+  toolbarContent?: React.ReactNode;
+  renderAiAction?: (editor: Editor) => React.ReactNode;
+}

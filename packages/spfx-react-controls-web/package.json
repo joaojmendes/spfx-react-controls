@@ -1,0 +1,49 @@
+{
+  "name": "spfx-react-controls-web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./spa": {
+      "types": "./dist-library/types/ShowcaseApp.d.ts",
+      "import": "./dist-library/ShowcaseApp.mjs",
+      "default": "./dist-library/ShowcaseApp.mjs"
+    }
+  },
+  "files": [
+    "dist-library"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build && npm run build:library",
+    "build:library": "vite build --config vite.library.config.ts",
+    "lint": "oxlint src",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@emotion/css": "^11.13.5",
+    "@fluentui/react": "8.125.7",
+    "@fluentui/react-components": "9.74.3",
+    "@fluentui/react-icons": "^2.0.339",
+    "@fluentui/react-tabster": "9.26.16",
+    "@iconify/react": "^6.0.2",
+    "@spteck/fluentui-react-charts": "^1.1.15",
+    "@spteck/spfx-react-controls": "*",
+    "@svar-ui/react-gantt": "^2.5.2",
+    "pdfjs-dist": "5.4.296",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "^6.28.0",
+    "tabster": "8.5.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "@types/react": "18.3.31",
+    "@types/react-dom": "18.3.7",
+    "@vitejs/plugin-react": "^6.1.0",
+    "oxlint": "^1.79.0",
+    "typescript": "~5.8.3",
+    "vite": "^8.2.2",
+    "vite-plugin-dts": "^4.5.4"
+  }
+}

@@ -1,0 +1,1 @@
+export { TrendingInsightsShowcase } from "../samples/trendingInsights/TrendingInsightsShowcase";

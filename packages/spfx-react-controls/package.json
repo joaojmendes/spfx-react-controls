@@ -1,0 +1,233 @@
+{
+  "name": "@spteck/spfx-react-controls",
+  "version": "1.0.0-beta.1",
+  "description": "SPFx-only React controls for SharePoint Framework 1.24.2 (React 18) - built on Fluent UI 9, consuming BaseComponentContext directly",
+  "type": "commonjs",
+  "license": "MIT",
+  "author": "João Mendes",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joaojmendes/spfx-react-controls.git",
+    "directory": "packages/spfx-react-controls"
+  },
+  "homepage": "https://github.com/joaojmendes/spfx-react-controls#readme",
+  "bugs": {
+    "url": "https://github.com/joaojmendes/spfx-react-controls/issues"
+  },
+  "keywords": [
+    "spfx",
+    "sharepoint",
+    "sharepoint-framework",
+    "react",
+    "react-18",
+    "controls",
+    "fluent-ui",
+    "pnp"
+  ],
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "tsc && vite build",
+    "test": "vitest",
+    "lint": "eslint src --ext .ts,.tsx",
+    "type-check": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs",
+      "default": "./dist/index.mjs"
+    },
+    "./photo-album": {
+      "types": "./dist/photo-album.d.ts",
+      "import": "./dist/photo-album.mjs",
+      "require": "./dist/photo-album.cjs",
+      "default": "./dist/photo-album.mjs"
+    },
+    "./photo-album/server": {
+      "types": "./dist/photo-album/server.d.ts",
+      "node": "./dist/photo-album/server.cjs",
+      "import": "./dist/photo-album/server.mjs",
+      "require": "./dist/photo-album/server.cjs",
+      "default": "./dist/photo-album/server.mjs"
+    },
+    "./qr-code": {
+      "types": "./dist/qr-code.d.ts",
+      "import": "./dist/qr-code.mjs",
+      "require": "./dist/qr-code.cjs",
+      "default": "./dist/qr-code.mjs"
+    },
+    "./heat-map": {
+      "types": "./dist/heat-map.d.ts",
+      "import": "./dist/heat-map.mjs",
+      "require": "./dist/heat-map.cjs",
+      "default": "./dist/heat-map.mjs"
+    },
+    "./survey": {
+      "types": "./dist/survey.d.ts",
+      "import": "./dist/survey.mjs",
+      "require": "./dist/survey.cjs",
+      "default": "./dist/survey.mjs"
+    },
+    "./gantt": {
+      "types": "./dist/gantt/index.d.ts",
+      "import": "./dist/gantt/index.mjs",
+      "require": "./dist/gantt/index.cjs",
+      "default": "./dist/gantt/index.mjs"
+    },
+    "./*": {
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.mjs",
+      "require": "./dist/*.cjs",
+      "default": "./dist/*.mjs"
+    }
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "!dist/**/*.map",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "peerDependencies": {
+    "@fluentui/react": "^8.125.7",
+    "@fluentui/react-components": "^9.74.3",
+    "@fluentui/react-tabster": "^9.26.16",
+    "@microsoft/sp-component-base": "^1.24.2",
+    "@microsoft/sp-core-library": "^1.24.2",
+    "@microsoft/sp-http": "^1.24.2",
+    "@microsoft/sp-page-context": "^1.24.2",
+    "@svar-ui/react-gantt": "^2.5.2",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "tabster": "8.5.5"
+  },
+  "peerDependenciesMeta": {
+    "@svar-ui/react-gantt": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@emotion/css": "^11.13.5",
+    "@emotion/react": "^11.14.0",
+    "@fluentui-contrib/react-chat": "^0.1.10",
+    "@fluentui-contrib/react-data-grid-react-window": "^1.3.2",
+    "@fluentui/react-calendar-compat": "^0.1.26",
+    "@fluentui/react-datepicker-compat": "^0.4.61",
+    "@fluentui/react-file-type-icons": "^8.18.4",
+    "@fluentui/react-icons": "^2.0.332",
+    "@fluentui/react-migration-v8-v9": "9.10.9",
+    "@fluentui/react-motion": "9.16.3",
+    "@fluentui/react-motion-components-preview": "^0.15.6",
+    "@fluentui/react-theme": "^9.2.1",
+    "@fluentui/react-timepicker-compat": "^0.3.8",
+    "@iconify/react": "^5.0.2",
+    "@juggle/resize-observer": "^3.4.0",
+    "@microsoft/microsoft-graph-types": "^2.40.0",
+    "@spteck/fluentui-react-charts": "^1.1.13",
+    "@tiptap/core": "^3.22.3",
+    "@tiptap/extension-code-block-lowlight": "^3.22.3",
+    "@tiptap/extension-color": "^3.22.3",
+    "@tiptap/extension-drag-handle-react": "^3.22.4",
+    "@tiptap/extension-font-family": "^3.22.3",
+    "@tiptap/extension-highlight": "^3.22.3",
+    "@tiptap/extension-image": "^3.22.4",
+    "@tiptap/extension-link": "^3.22.3",
+    "@tiptap/extension-placeholder": "^3.22.3",
+    "@tiptap/extension-subscript": "^3.22.3",
+    "@tiptap/extension-superscript": "^3.22.3",
+    "@tiptap/extension-table": "^3.22.4",
+    "@tiptap/extension-task-item": "^3.22.3",
+    "@tiptap/extension-task-list": "^3.22.3",
+    "@tiptap/extension-text-align": "^3.22.3",
+    "@tiptap/extension-text-style": "^3.22.3",
+    "@tiptap/extension-underline": "^3.22.3",
+    "@tiptap/pm": "^3.22.3",
+    "@tiptap/react": "^3.22.3",
+    "@tiptap/starter-kit": "^3.22.3",
+    "adaptive-expressions": "^4.11.0",
+    "adaptivecards": "2.11.1",
+    "adaptivecards-templating": "^2.3.1",
+    "date-fns": "4.1.0",
+    "date-fns-tz": "3.2.0",
+    "dompurify": "^3.4.12",
+    "embla-carousel": "^8.6.0",
+    "embla-carousel-react": "^8.5.1",
+    "file-saver": "^2.0.5",
+    "jotai": "^2.10.2",
+    "lodash": "^4.17.21",
+    "lodash-es": "^4.17.21",
+    "maplibre-gl": "5.18.0",
+    "markdown-it": "^14.1.0",
+    "mermaid": "^11.12.3",
+    "nano-css": "^5.6.2",
+    "pdfjs-dist": "5.4.296",
+    "react-advanced-cropper": "^0.20.1",
+    "react-dropzone": "^14.4.1",
+    "react-error-boundary": "^4.1.2",
+    "react-map-gl": "8.1.0",
+    "react-overflow-list": "^0.5.0",
+    "react-pdf": "^10.4.1",
+    "react-player": "^2.16.0",
+    "react-window": "^1.8.11",
+    "survey-core": "2.5.38",
+    "textarea-caret": "^3.1.0",
+    "uuid": "^11.1.0",
+    "xlsx-js-style": "^1.2.0"
+  },
+  "devDependencies": {
+    "@fluentui/react": "8.125.7",
+    "@fluentui/react-components": "9.74.3",
+    "@fluentui/react-tabster": "9.26.16",
+    "@microsoft/sp-component-base": "1.24.2",
+    "@microsoft/sp-core-library": "1.24.2",
+    "@microsoft/sp-http": "1.24.2",
+    "@microsoft/sp-page-context": "1.24.2",
+    "@rolldown/plugin-babel": "^0.2.0",
+    "@svar-ui/react-gantt": "^2.5.2",
+    "@tiptap/extension-collaboration": "3.30.5",
+    "@tiptap/extension-drag-handle": "^3.22.4",
+    "@tiptap/extension-node-range": "3.30.5",
+    "@tiptap/y-tiptap": "^3.0.7",
+    "@types/dompurify": "^3.0.5",
+    "@types/file-saver": "^2.0.7",
+    "@types/lodash": "^4.17.13",
+    "@types/markdown-it": "^14.1.2",
+    "@types/node": "^20.19.43",
+    "@types/react": "^18.0.0",
+    "@types/react-dom": "^18.0.0",
+    "@types/react-window": "^1.8.8",
+    "@types/textarea-caret": "^3.0.3",
+    "@types/uuid": "^10.0.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "eslint": "^8.57.0",
+    "fake-indexeddb": "^6.2.5",
+    "happy-dom": "^20.11.1",
+    "highlight.js": "^11.12.0",
+    "lowlight": "^3.3.0",
+    "tabster": "8.5.5",
+    "typescript": "^5.7.2",
+    "vite": "^8.0.0",
+    "vite-plugin-dts": "^4.5.0",
+    "vitest": "^4.0.0",
+    "y-protocols": "^1.0.1",
+    "yjs": "^13.6.13"
+  }
+}

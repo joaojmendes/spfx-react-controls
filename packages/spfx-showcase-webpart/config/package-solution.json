@@ -1,0 +1,61 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/package-solution.schema.json",
+  "solution": {
+    "name": "spfx-showcase-webpart-client-side-solution",
+    "id": "a765735a-0b9f-4a90-9fec-07efcb19c2b1",
+    "version": "1.0.0.0",
+    "includeClientSideAssets": true,
+    "skipFeatureDeployment": true,
+    "developer": {
+      "name": "",
+      "websiteUrl": "",
+      "privacyUrl": "",
+      "termsOfUseUrl": "",
+      "mpnId": "Undefined-1.24.2"
+    },
+    "metadata": {
+      "shortDescription": {
+        "default": "Showcase of the @spteck/spfx-react-controls controls that consume SharePoint data"
+      },
+      "longDescription": {
+        "default": "SharePoint Framework web part that demonstrates the @spteck/spfx-react-controls controls which read data from SharePoint and Microsoft Graph: SitePicker, TeamPicker, SPFilePicker, StackedUsers, UserProfile, MyTeam, Mensions, ListItemActivityMessage and Aniversaries."
+      },
+      "screenshotPaths": [],
+      "videoUrl": "",
+      "categories": []
+    },
+    "features": [
+      {
+        "title": "spfx-showcase-webpart Feature",
+        "description": "The feature that activates elements of the spfx-showcase-webpart solution.",
+        "id": "0556f6b0-12a0-4914-91a1-fe876e4bbf5f",
+        "version": "1.0.0.0"
+      }
+    ],
+    "webApiPermissionRequests": [
+      {
+        "resource": "Microsoft Graph",
+        "scope": "Sites.Read.All"
+      },
+      {
+        "resource": "Microsoft Graph",
+        "scope": "User.ReadBasic.All"
+      },
+      {
+        "resource": "Microsoft Graph",
+        "scope": "Files.Read.All"
+      },
+      {
+        "resource": "Microsoft Graph",
+        "scope": "Team.ReadBasic.All"
+      },
+      {
+        "resource": "Microsoft Graph",
+        "scope": "Channel.ReadBasic.All"
+      }
+    ]
+  },
+  "paths": {
+    "zippedPackage": "solution/spfx-showcase-webpart.sppkg"
+  }
+}

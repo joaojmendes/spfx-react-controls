@@ -1,0 +1,36 @@
+{
+  "name": "spfx-react-controls-monorepo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Monorepo for @spteck/spfx-react-controls — the SPFx React control library and its showcases",
+  "license": "MIT",
+  "author": "João Mendes",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joaojmendes/spfx-react-controls.git"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "workspaces": [
+    "packages/spfx-react-controls",
+    "packages/spfx-react-controls-web"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace @spteck/spfx-react-controls && npm run build --workspace spfx-react-controls-web && npm run build --prefix packages/spfx-showcase-spa",
+    "build:lib": "npm run build --workspace @spteck/spfx-react-controls",
+    "build:web": "npm run build --workspace spfx-react-controls-web",
+    "build:spa": "npm run build --prefix packages/spfx-showcase-spa",
+    "dev": "npm run dev --workspace spfx-react-controls-web",
+    "dev:lib": "npm run dev --workspace @spteck/spfx-react-controls",
+    "dev:spa": "npm run start --prefix packages/spfx-showcase-spa",
+    "test": "npm run test --workspace @spteck/spfx-react-controls",
+    "test:run": "npm run test --workspace @spteck/spfx-react-controls -- --run",
+    "lint": "npm run lint --workspaces --if-present && npm run lint --prefix packages/spfx-showcase-spa",
+    "type-check": "npm run type-check --workspace @spteck/spfx-react-controls && npm run type-check --prefix packages/spfx-showcase-spa",
+    "verify": "npm run type-check --workspace @spteck/spfx-react-controls && npm run lint --workspace @spteck/spfx-react-controls && npm run test:run && npm run build:lib && npm run lint --workspace spfx-react-controls-web && npm run build:web"
+  },
+  "devDependencies": {
+    "scheduler": "0.23.2"
+  }
+}

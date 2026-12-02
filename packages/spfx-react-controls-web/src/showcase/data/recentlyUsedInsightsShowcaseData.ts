@@ -1,0 +1,78 @@
+import type { IRecentlyUsedItem } from '@spteck/spfx-react-controls';
+
+export const SAMPLE_RECENTLY_USED: IRecentlyUsedItem[] = [
+  {
+    id: '1',
+    title: 'Q2 Financial Report.xlsx',
+    subtitle: 'Finance / Reports',
+    type: 'xlsx',
+    fileName: 'Q2 Financial Report.xlsx',
+    url: 'https://example.com/files/q2-financial-report',
+    lastAccessedDateTime: new Date(Date.now() - 1000 * 60 * 15).toISOString(),
+  },
+  {
+    id: '2',
+    title: 'Product Roadmap 2026.pptx',
+    subtitle: 'Product / Strategy',
+    resourceVisualization: {
+      title: 'Product Roadmap 2026.pptx',
+      type: 'pptx',
+      containerDisplayName: 'Product / Strategy',
+      mediaType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    },
+    url: 'https://example.com/files/product-roadmap-2026',
+    lastAccessedDateTime: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
+  },
+  {
+    id: '3',
+    title: 'Team Handbook.docx',
+    subtitle: 'HR / Onboarding',
+    mediaType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    url: 'https://example.com/files/team-handbook',
+    lastAccessedDateTime: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString(),
+  },
+  {
+    id: '4',
+    title: 'Engineering Team Site',
+    subtitle: 'Engineering / Sites',
+    resourceType: 'spsite',
+    resourceReference: {
+      type: 'microsoft.graph.site',
+      webUrl: 'https://example.com/sites/engineering',
+    },
+    url: 'https://example.com/sites/engineering',
+    lastAccessedDateTime: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
+  },
+  {
+    id: '5',
+    title: 'Architecture Decision Record.pdf',
+    subtitle: 'Engineering / Docs',
+    mediaType: 'application/pdf',
+    url: 'https://example.com/files/adr',
+    lastAccessedDateTime: new Date(Date.now() - 1000 * 60 * 60 * 36).toISOString(),
+  },
+  {
+    id: '6',
+    title: 'Sprint Planning Notes.docx',
+    subtitle: 'Engineering / Agile',
+    type: 'docx',
+    url: 'https://example.com/files/sprint-notes',
+    lastAccessedDateTime: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString(),
+  },
+  {
+    id: '7',
+    title: 'Budget Tracker.xlsx',
+    subtitle: 'Finance / Planning',
+    type: 'excel',
+    url: 'https://example.com/files/budget-tracker',
+    lastAccessedDateTime: new Date(Date.now() - 1000 * 60 * 60 * 72).toISOString(),
+  },
+  {
+    id: '8',
+    title: 'Storefront Hero Banner.png',
+    subtitle: 'Product / Research',
+    mediaType: 'image/png',
+    url: 'https://example.com/files/storefront-hero-banner.png',
+    lastAccessedDateTime: new Date(Date.now() - 1000 * 60 * 60 * 96).toISOString(),
+  },
+];

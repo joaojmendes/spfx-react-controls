@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question
+    url: https://github.com/joaojmendes/spfx-react-controls/discussions
+    about: Ask usage questions and get help from the community.
+  - name: Report a security vulnerability
+    url: https://github.com/joaojmendes/spfx-react-controls/security/advisories/new
+    about: Report security issues privately. Do not open a public issue.
+  - name: Read the documentation
+    url: https://github.com/joaojmendes/spfx-react-controls/blob/main/docs/README.md
+    about: Getting started, control catalog, theming, and localization.

@@ -1,0 +1,2 @@
+const sourceCode: string = "import React from 'react';\nimport { TextControl } from '@spteck/spfx-react-controls';\n\nexport const TextControlReadOnlySample = (): React.ReactElement => (\n  <TextControl\n    editable={false}\n    toolbarVisibility=\"never\"\n    value=\"<h2>Published content</h2><p>When editable is false, the content remains selectable but cannot be changed.</p>\"\n  />\n);\n";
+export default sourceCode;

@@ -1,0 +1,21 @@
+{
+  "@microsoft/generator-sharepoint": {
+    "whichFolder": "subdir",
+    "solutionName": "spfx-showcase-webpart",
+    "environment": "spo",
+    "skipFeatureDeployment": true,
+    "useGulp": false,
+    "componentType": "webpart",
+    "template": "react",
+    "componentName": "SharePointData",
+    "plusBeta": false,
+    "isCreatingSolution": true,
+    "nodeVersion": "22.21.1",
+    "sdksVersions": {},
+    "version": "1.24.2",
+    "libraryName": "spfx-showcase-webpart",
+    "libraryId": "a765735a-0b9f-4a90-9fec-07efcb19c2b1",
+    "packageManager": "npm",
+    "solutionShortDescription": "Showcase of the @spteck/spfx-react-controls controls that consume SharePoint data"
+  }
+}
