@@ -2,6 +2,8 @@
 
 Monorepo for **`@spteck/spfx-react-controls`** — React controls built exclusively for the SharePoint Framework (SPFx 1.24.2 / React 18 / Fluent UI 9) — plus its showcases.
 
+![SPFx React Controls showcase](./docs/images/showcase.png)
+
 ## Packages
 
 | Package | Path | Description |
