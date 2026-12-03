@@ -180,6 +180,30 @@ export type {
   IUseTeamPickerDataReturn,
 } from './components/TeamPicker';
 export {
+  PeoplePicker,
+  usePeoplePickerData,
+  usePeoplePickerStyles,
+  PEOPLE_PICKER_PAGE_SIZE,
+  PEOPLE_PICKER_DISCOVERY_QUERY,
+  PEOPLE_PICKER_MAX_TOP,
+  buildPeopleSearchRequestBody,
+  buildPeopleFilter,
+  buildUserPhotoUrl,
+  parsePeopleSearchResponse,
+  mapGraphUserToPerson,
+  mergePeoplePages,
+} from './components/PeoplePicker';
+export type {
+  IPeoplePickerOption,
+  IPeoplePickerProps,
+  IPeoplePickerStyles,
+  IPeopleSearchPage,
+  IPeopleSearchPageItem,
+  IGraphPeopleSearchRequestBody,
+  IUsePeoplePickerDataOptions,
+  IUsePeoplePickerDataReturn,
+} from './components/PeoplePicker';
+export {
   TeamChannelPicker,
   useTeamChannelPickerData,
   useTeamChannelPickerStyles,

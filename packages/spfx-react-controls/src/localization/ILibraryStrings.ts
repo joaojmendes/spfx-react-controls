@@ -494,6 +494,34 @@ export interface IItemPickerStrings {
   collapseNode?: string;
 }
 
+//  People Picker Strings
+
+/**
+ * Strings used by the PeoplePicker component.
+ *
+ * People selection reuses the same labels as the generic item picker, but they
+ * are exposed under their own namespace so the people control can be localised
+ * and themed independently of `ItemPicker`.
+ */
+export interface IPeoplePickerStrings {
+  /** Search input placeholder */
+  placeholder: string;
+  /** "No results found" message */
+  noResultsFound: string;
+  /** "Searching…" loading message */
+  searching: string;
+  /** "Loading more…" infinite scroll message */
+  loadingMore: string;
+  /** aria-label for selected people group */
+  selectedItems: string;
+  /** aria-label for search input */
+  searchItems: string;
+  /** Label for the retry action shown on load errors. Optional for backward compatibility. */
+  retry?: string;
+  /** Label for the action that clears the current selection. Optional for backward compatibility. */
+  clearSelection?: string;
+}
+
 //  List Item Activity Message Strings 
 
 /**
@@ -1613,6 +1641,8 @@ export interface ILibraryStrings {
   aiSearchIconExample?: IAISearchIconExampleStrings;
   /** Item picker strings */
   itemPicker: IItemPickerStrings;
+  /** People picker strings */
+  peoplePicker?: IPeoplePickerStrings;
   /** List item activity message strings */
   listItemActivity: IListItemActivityStrings;
   /** List item attachments strings */

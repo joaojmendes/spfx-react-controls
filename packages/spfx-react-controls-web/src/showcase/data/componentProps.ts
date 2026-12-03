@@ -162,6 +162,7 @@ import type {
   ISitePickerProps,
   ITeamPickerProps,
   ITeamChannelPickerProps,
+  IPeoplePickerProps,
   IListPickerProps,
   IFieldPickerProps,
   IContentTypePickerProps,
@@ -3194,6 +3195,29 @@ export const teamChannelPickerProps = defineProps<ITeamChannelPickerProps>({
   retryMessage: { type: 'string', description: 'Retry action label.' },
   tagMaxWidth: { type: 'string | number', description: 'Maximum selected-tag label width.' },
   loadChannels: { type: '(teamId: string, searchText: string, skip: number, top: number) => Promise<ITeamChannelPickerPage>', description: 'Optional custom or server-side channel loader.' },
+});
+
+export const peoplePickerProps = defineProps<IPeoplePickerProps>({
+  context: { type: 'BaseComponentContext', description: 'SPFx context. Falls back to SPFxControlsProvider; optional when searchPeople is supplied.' },
+  selectedOptions: { type: 'IPeoplePickerOption[]', description: 'Controlled selected people.' },
+  onSelectionChange: { type: '(selectedOptions: IPeoplePickerOption[]) => void', description: 'Fired with the resolved person selection.' },
+  multiSelect: { type: 'boolean', description: 'Allows more than one person to be selected.', defaultValue: 'false' },
+  maxSelectedOptions: { type: 'number', description: 'Maximum number of people selected in multi-select mode.' },
+  width: { type: 'string | number', description: 'CSS width of the picker root.' },
+  className: { type: 'string', description: 'Additional root class.' },
+  label: { type: 'string', description: 'Visible label rendered above the picker.' },
+  placeholder: { type: 'string', description: 'Placeholder shown in the search input.' },
+  required: { type: 'boolean', description: 'Marks the label as required.', defaultValue: 'false' },
+  disabled: { type: 'boolean', description: 'Disables the picker.', defaultValue: 'false' },
+  pageSize: { type: 'number', description: 'People requested per page.', defaultValue: '25' },
+  searchDebounceMs: { type: 'number', description: 'Search debounce in milliseconds.', defaultValue: '300' },
+  noResultsMessage: { type: 'string', description: 'Message shown when no person matches.' },
+  loadingMessage: { type: 'string', description: 'Initial/search loading message.' },
+  loadingMoreMessage: { type: 'string', description: 'Infinite-scroll loading message.' },
+  errorMessage: { type: 'string', description: 'Failure message.' },
+  retryMessage: { type: 'string', description: 'Retry action label.' },
+  tagMaxWidth: { type: 'string | number', description: 'Maximum selected-tag label width.' },
+  searchPeople: { type: '(query: string, from: number, size: number) => Promise<IPeopleSearchPage>', description: 'Optional override for the Graph Search call (tests / custom routing).' },
 });
 
 export const listPickerProps = defineProps<IListPickerProps>({

@@ -626,9 +626,9 @@ export const categories = [
     path: '/pickers',
     title: 'Pickers',
     description:
-      'SharePoint site, list, field and content type pickers, plus Teams and taxonomy pickers.',
+      'SharePoint site, list, field and content type pickers, plus People, Teams and taxonomy pickers.',
     icon: <Globe24Regular />,
-    count: 10,
+    count: 11,
     color: tokens.colorPaletteBlueBorderActive,
   },
   {
