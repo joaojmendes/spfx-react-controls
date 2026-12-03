@@ -560,6 +560,11 @@ export const en: ILibraryStrings = {
     actions: 'Actions',
   },
 
+  placeholder: {
+    notConfigured: 'Not configured',
+    configure: 'Configure',
+  },
+
   colorPicker: {
     red: 'Red',
     green: 'Green',

@@ -607,5 +607,9 @@ export const completeComponentStrings = (
       ...strings.spotlight,
       actions: strings.spotlight.actions ?? common.moreActions,
     },
+    placeholder: {
+      ...en.placeholder!,
+      ...(strings.placeholder ?? {}),
+    },
   };
 };

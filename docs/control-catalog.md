@@ -193,6 +193,7 @@ Most also have a focused entry point, for example
 | [`ShareDialog`](../packages/spfx-react-controls/src/components/shareDialog/README.md) | SharePoint sharing dialog. |
 | [`ShowError`](../packages/spfx-react-controls/src/components/showError/README.md) | Centered error card. |
 | [`ShowMessage`](../packages/spfx-react-controls/src/components/showMessage/README.md) | Inline info, success, or error message. |
+| [`Placeholder`](../packages/spfx-react-controls/src/components/Placeholder/README.md) | Modern Fluent UI 9 empty state for web parts that still need configuration, with PnP-compatible props, variants, sizes, badges and footer slots. |
 | [`RenderSpinner`](../packages/spfx-react-controls/src/components/RenderSpninner/README.md) | Centered loading spinner. |
 | [`Progress`](../packages/spfx-react-controls/src/components/Progress/README.md) | Progress of multiple sequentially executed actions. |
 | [`Skeleton`](../packages/spfx-react-controls/src/components/Skeleton/README.md) | Animated placeholder blocks. |

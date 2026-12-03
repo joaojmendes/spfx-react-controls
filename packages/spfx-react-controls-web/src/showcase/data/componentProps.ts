@@ -100,6 +100,7 @@ import type {
   IStepperStepProps,
   IInlineSVGProps,
   IOTPFieldProps,
+  IPlaceholderProps,
   IRichTextEditorProps,
   TextControlProps,
   IEmojiPickerProps,
@@ -3625,5 +3626,24 @@ export const progressProps = defineProps<IProgressProps>({
   headerClassName: { type: 'string', description: 'Additional class name on the header element.' },
   actionsContainerClassName: { type: 'string', description: 'Additional class name on the actions container element.' },
   actionClassName: { type: 'string', description: 'Additional class name on every action element.' },
+  style: { type: 'React.CSSProperties', description: 'Inline styles for the root element.' },
+});
+
+export const placeholderProps = defineProps<IPlaceholderProps>({
+  icon: { type: 'React.ReactNode', description: 'Preferred icon: any React node (Fluent UI 9 icon, image, emoji…). Takes precedence over iconName.' },
+  iconName: { type: 'string', description: 'PnP-style Office UI Fabric icon name (e.g. "Edit", "Settings", "Page", "Add", "Tune", "Build"). Resolved through a curated map to Fluent UI 9 icons; unknown names fall back to Settings.' },
+  iconText: { type: 'React.ReactNode', required: true, description: 'Heading text displayed next to the icon.' },
+  description: { type: 'React.ReactNode', description: 'Text description shown under the heading.' },
+  badge: { type: 'React.ReactNode', description: 'Badge rendered in the top-right corner, e.g. "Not configured" or "Beta".' },
+  buttonLabel: { type: 'string', description: 'Label of the configure button.', defaultValue: 'localized "Configure"' },
+  onConfigure: { type: '() => void', description: 'Handler invoked on click — typically opens the web part property pane.' },
+  hideButton: { type: 'boolean', defaultValue: 'false', description: 'Hide the configure button entirely (e.g. in read mode).' },
+  contentClassName: { type: 'string', description: 'Additional class applied to the content zone.' },
+  variant: { type: '"default" | "centered" | "compact"', defaultValue: '"default"', description: 'Layout variant.' },
+  size: { type: '"small" | "medium" | "large"', defaultValue: '"medium"', description: 'Density preset (padding, icon tile, icon and gap).' },
+  animate: { type: 'boolean', defaultValue: 'true', description: 'Play the fade + slide entrance animation (prefers-reduced-motion is respected).' },
+  footer: { type: 'React.ReactNode', description: 'Extra actions or content rendered next to the configure button.' },
+  children: { type: 'React.ReactNode', description: 'Extra content inside the content zone, under the description.' },
+  className: { type: 'string', description: 'Additional class name on the root element.' },
   style: { type: 'React.CSSProperties', description: 'Inline styles for the root element.' },
 });

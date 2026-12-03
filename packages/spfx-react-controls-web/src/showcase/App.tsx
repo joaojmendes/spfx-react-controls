@@ -17,6 +17,7 @@ import { KPIShowcase } from './pages/KPIShowcase';
 import { Installation } from './pages/instalation';
 import { DropzoneShowcase } from './pages/DropzoneShowcase';
 import { SpotlightShowcase } from './pages/SpotlightShowcase';
+import { PlaceholderShowcase } from './pages/PlaceholderShowcase';
 import { ColorPickerShowcase } from './pages/ColorPickerShowcase';
 import { SkeletonShowcase } from './pages/SkeletonShowcase';
 import { BlockquoteShowcase } from './pages/BlockquoteShowcase';
@@ -130,6 +131,7 @@ export const App: React.FC<IAppProps> = ({
         <Route path="/typography" element={<TypographyShowcase />} />
         <Route path="/overlays" element={<OverlayShowcase />} />
         <Route path="/spotlight" element={<SpotlightShowcase />} />
+        <Route path="/placeholder" element={<PlaceholderShowcase />} />
         <Route path="/colorpicker" element={<ColorPickerShowcase />} />
         <Route path="/skeleton" element={<SkeletonShowcase />} />
         <Route path="/blockquote" element={<BlockquoteShowcase />} />

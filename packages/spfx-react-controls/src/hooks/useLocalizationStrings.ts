@@ -167,6 +167,9 @@ export const useContentTypePickerStrings = () => useMergedComponentStrings('cont
 /** Hook for Spotlight strings */
 export const useSpotlightStrings = () => useMergedComponentStrings('spotlight');
 
+/** Hook for Placeholder strings */
+export const usePlaceholderStrings = () => useMergedComponentStrings('placeholder');
+
 /** Hook for ColorPicker strings */
 export const useColorPickerStrings = () => useMergedComponentStrings('colorPicker');
 
