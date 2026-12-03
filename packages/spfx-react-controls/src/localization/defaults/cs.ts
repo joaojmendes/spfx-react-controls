@@ -447,6 +447,10 @@ export const cs: ILibraryStrings = {
     "searchAriaLabel": "Spotlight vyhledávání",
     "actions": "Akce"
   },
+  "placeholder": {
+    "notConfigured": "Není nakonfigurováno",
+    "configure": "Konfigurovat"
+  },
   "colorPicker": {
     "red": "Červená",
     "green": "Zelená",

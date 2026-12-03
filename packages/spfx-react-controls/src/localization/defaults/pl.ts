@@ -447,6 +447,10 @@ export const pl: ILibraryStrings = {
     "searchAriaLabel": "Wyszukiwanie w centrum uwagi",
     "actions": "Działania"
   },
+  "placeholder": {
+    "notConfigured": "Nie skonfigurowano",
+    "configure": "Skonfiguruj"
+  },
   "colorPicker": {
     "red": "Czerwony",
     "green": "Zielony",

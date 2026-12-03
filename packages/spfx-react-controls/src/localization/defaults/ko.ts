@@ -447,6 +447,10 @@ export const ko: ILibraryStrings = {
     "searchAriaLabel": "스포트라이트 검색",
     "actions": "작업"
   },
+  "placeholder": {
+    "notConfigured": "구성되지 않음",
+    "configure": "구성"
+  },
   "colorPicker": {
     "red": "빨강",
     "green": "초록",

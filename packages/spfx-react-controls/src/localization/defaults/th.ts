@@ -447,6 +447,10 @@ export const th: ILibraryStrings = {
     "searchAriaLabel": "ค้นหาสปอตไลท์",
     "actions": "การดำเนินการ"
   },
+  "placeholder": {
+    "notConfigured": "ยังไม่ได้กำหนดค่า",
+    "configure": "กำหนดค่า"
+  },
   "colorPicker": {
     "red": "แดง",
     "green": "เขียว",

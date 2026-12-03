@@ -447,6 +447,10 @@ export const ga: ILibraryStrings = {
     "searchAriaLabel": "Cuardach spotsolas",
     "actions": "Gníomhartha"
   },
+  "placeholder": {
+    "notConfigured": "Gan chumrú",
+    "configure": "Cumraigh"
+  },
   "colorPicker": {
     "red": "Dearg",
     "green": "Glas",

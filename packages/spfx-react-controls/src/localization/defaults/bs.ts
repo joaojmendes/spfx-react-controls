@@ -447,6 +447,10 @@ export const bs: ILibraryStrings = {
     "searchAriaLabel": "Spotlight search",
     "actions": "Akcije"
   },
+  "placeholder": {
+    "notConfigured": "Nije konfigurirano",
+    "configure": "Konfiguriraj"
+  },
   "colorPicker": {
     "red": "Crvena",
     "green": "Zelena",

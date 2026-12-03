@@ -447,6 +447,10 @@ export const sk: ILibraryStrings = {
     "searchAriaLabel": "Spotlight vyhľadávanie",
     "actions": "Akcie"
   },
+  "placeholder": {
+    "notConfigured": "Nie je nakonfigurované",
+    "configure": "Konfigurovať"
+  },
   "colorPicker": {
     "red": "Červená",
     "green": "Zelená",

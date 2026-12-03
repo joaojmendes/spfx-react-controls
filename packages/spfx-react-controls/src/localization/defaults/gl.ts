@@ -447,6 +447,10 @@ export const gl: ILibraryStrings = {
     "searchAriaLabel": "Busca destacada",
     "actions": "Accións"
   },
+  "placeholder": {
+    "notConfigured": "Sen configurar",
+    "configure": "Configurar"
+  },
   "colorPicker": {
     "red": "Vermello",
     "green": "Verde",

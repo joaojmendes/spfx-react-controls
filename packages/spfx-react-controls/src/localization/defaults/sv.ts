@@ -447,6 +447,10 @@ export const sv: ILibraryStrings = {
     "searchAriaLabel": "Spotlight-sökning",
     "actions": "Åtgärder"
   },
+  "placeholder": {
+    "notConfigured": "Inte konfigurerad",
+    "configure": "Konfigurera"
+  },
   "colorPicker": {
     "red": "Röd",
     "green": "Grön",

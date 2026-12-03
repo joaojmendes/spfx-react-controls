@@ -447,6 +447,10 @@ export const hi: ILibraryStrings = {
     "searchAriaLabel": "स्पॉटलाइट खोज",
     "actions": "क्रियाएँ"
   },
+  "placeholder": {
+    "notConfigured": "कॉन्फ़िगर नहीं किया गया",
+    "configure": "कॉन्फ़िगर करें"
+  },
   "colorPicker": {
     "red": "लाल",
     "green": "हरा",

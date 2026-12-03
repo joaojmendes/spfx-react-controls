@@ -1684,7 +1684,7 @@ export interface ILibraryStrings {
   /** Spotlight strings */
   spotlight: ISpotlightStrings;
   /** Placeholder strings */
-  placeholder?: IPlaceholderStrings;
+  placeholder: IPlaceholderStrings;
   /** ColorPicker strings */
   colorPicker: IColorPickerStrings;
   /** PhotoAlbum strings */

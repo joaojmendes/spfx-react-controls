@@ -447,6 +447,10 @@ export const ar: ILibraryStrings = {
     "searchAriaLabel": "بحث الأضواء",
     "actions": "الإجراءات"
   },
+  "placeholder": {
+    "notConfigured": "لم يتم التكوين",
+    "configure": "تكوين"
+  },
   "colorPicker": {
     "red": "أحمر",
     "green": "أخضر",

@@ -447,6 +447,10 @@ export const zh: ILibraryStrings = {
     "searchAriaLabel": "聚光灯搜索",
     "actions": "行动"
   },
+  "placeholder": {
+    "notConfigured": "未配置",
+    "configure": "配置"
+  },
   "colorPicker": {
     "red": "红色",
     "green": "绿色",

@@ -447,6 +447,10 @@ export const nl: ILibraryStrings = {
     "searchAriaLabel": "Spotlight-zoekopdracht",
     "actions": "Acties"
   },
+  "placeholder": {
+    "notConfigured": "Niet geconfigureerd",
+    "configure": "Configureren"
+  },
   "colorPicker": {
     "red": "Rood",
     "green": "Groen",

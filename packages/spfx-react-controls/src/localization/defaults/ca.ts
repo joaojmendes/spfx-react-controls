@@ -447,6 +447,10 @@ export const ca: ILibraryStrings = {
     "searchAriaLabel": "Cerca de focus",
     "actions": "Accions"
   },
+  "placeholder": {
+    "notConfigured": "No configurat",
+    "configure": "Configura"
+  },
   "colorPicker": {
     "red": "Vermell",
     "green": "Verd",

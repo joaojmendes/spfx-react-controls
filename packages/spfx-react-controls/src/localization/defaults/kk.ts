@@ -447,6 +447,10 @@ export const kk: ILibraryStrings = {
     "searchAriaLabel": "Жарық іздеу",
     "actions": "Әрекеттер"
   },
+  "placeholder": {
+    "notConfigured": "Конфигурацияланбаған",
+    "configure": "Конфигурациялау"
+  },
   "colorPicker": {
     "red": "Қызыл",
     "green": "Жасыл",

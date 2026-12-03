@@ -447,6 +447,10 @@ export const cy: ILibraryStrings = {
     "searchAriaLabel": "Chwiliad Sbotolau",
     "actions": "Gweithredoedd"
   },
+  "placeholder": {
+    "notConfigured": "Heb ei ffurfweddu",
+    "configure": "Ffurfweddu"
+  },
   "colorPicker": {
     "red": "Coch",
     "green": "Gwyrdd",

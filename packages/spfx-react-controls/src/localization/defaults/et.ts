@@ -447,6 +447,10 @@ export const et: ILibraryStrings = {
     "searchAriaLabel": "Otsi tähelepanu keskpunktis",
     "actions": "Tegevused"
   },
+  "placeholder": {
+    "notConfigured": "Pole konfigureeritud",
+    "configure": "Konfigureeri"
+  },
   "colorPicker": {
     "red": "Punane",
     "green": "Roheline",
