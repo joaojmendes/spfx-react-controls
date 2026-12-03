@@ -7,9 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-03
+
 ### Fixed
 
 - Localization: every bundled locale now covers the full 998-key surface of `en.ts`. Previously 44 of the 45 non-English bundles were missing 396 keys (39.4% of all key-instances), which caused controls such as `TextControl`, `ListItemAttachments`, `ListItemComments`, `ColorPicker`, `PhotoAlbum`, `PdfViewer`, `LocationPicker`, `FolderPicker`, `IconPicker`, `TaxonomyPicker`, `DetailsList`, `QRCode`, `Survey`, `ItemPicker`, `HeatMap`, `MermaidDiagram`, `Spotlight`, `RichTextEditorCrop`, and `SPFilePicker` to fall back to English strings. All 45 locales are now complete.
+- Localization: added `pt` to the `ADDITIONAL_LABELS` map in `completeComponentStrings.ts`. Portuguese was the only locale missing from the map, so the synthesized `photoAlbum`, `pdfViewer`, `qrCode`, `survey`, `dropzone`, `richTextEditorCrop`, and `spFilePicker` labels fell back to English. All 45 locales are now present.
 
 ## [1.0.0] - 2026-12-02
 
