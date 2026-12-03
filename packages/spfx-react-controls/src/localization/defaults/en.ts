@@ -322,6 +322,17 @@ export const en: ILibraryStrings = {
     collapseNode: 'Collapse',
   },
 
+  peoplePicker: {
+    placeholder: 'Search people',
+    noResultsFound: 'No people found',
+    searching: 'Searching…',
+    loadingMore: 'Loading more…',
+    selectedItems: 'Selected people',
+    searchItems: 'Search people',
+    retry: 'Retry',
+    clearSelection: 'Clear selection',
+  },
+
   listItemActivity: {
     you: 'You',
     accessed: 'accessed this',

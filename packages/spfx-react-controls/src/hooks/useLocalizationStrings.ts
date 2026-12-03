@@ -120,6 +120,9 @@ export const useAISearchIconExampleStrings = () => useMergedComponentStrings('ai
 /** Hook for Item Picker strings */
 export const useItemPickerStrings = () => useComponentStrings('itemPicker');
 
+/** Hook for People Picker strings */
+export const usePeoplePickerStrings = () => useMergedComponentStrings('peoplePicker');
+
 /** Hook for List Item Activity strings */
 export const useListItemActivityStrings = () => useComponentStrings('listItemActivity');
 

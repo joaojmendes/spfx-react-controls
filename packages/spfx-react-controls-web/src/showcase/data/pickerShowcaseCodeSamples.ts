@@ -71,6 +71,33 @@ const [channels, setChannels] = useState<ITeamChannelPickerOption[]>([]);
   onSelectionChange={setChannels}
 />`;
 
+export const peoplePickerBasicCode = `import { PeoplePicker, type IPeoplePickerOption } from '@spteck/spfx-react-controls';
+import { useState } from 'react';
+
+const [selected, setSelected] = useState<IPeoplePickerOption[]>([]);
+
+<PeoplePicker
+  label="Choose a person"
+  placeholder="Search people"
+  pageSize={25}
+  selectedOptions={selected}
+  onSelectionChange={setSelected}
+/>`;
+
+export const peoplePickerMultiCode = `import { PeoplePicker, type IPeoplePickerOption } from '@spteck/spfx-react-controls';
+import { useState } from 'react';
+
+const [selected, setSelected] = useState<IPeoplePickerOption[]>([]);
+
+<PeoplePicker
+  label="Reviewers"
+  multiSelect
+  maxSelectedOptions={3}
+  placeholder="Search and pick up to 3 people"
+  selectedOptions={selected}
+  onSelectionChange={setSelected}
+/>`;
+
 export const listPickerBasicCode = `import { ListPicker } from '@spteck/spfx-react-controls';
 import { useState } from 'react';
 
