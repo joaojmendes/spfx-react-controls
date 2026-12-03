@@ -1220,5 +1220,15 @@ export const fi: ILibraryStrings = {
     "applyCrop": "Käytä rajausta",
     "processing": "Käsitellään…",
     "error": "Kuvaa ei voitu rajata."
+  },
+  "progress": {
+    "overallProgress": "Kokonaisedistyminen",
+    "actions": "Edistymistoiminnot",
+    "percentComplete": "{0}% valmis",
+    "notStarted": "Ei aloitettu",
+    "inProgress": "Käynnissä",
+    "finished": "Valmis",
+    "errored": "Virhe",
+    "actionLabel": "Toiminto {0}/{1}: {2}"
   }
 };

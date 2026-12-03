@@ -1220,5 +1220,15 @@ export const ar: ILibraryStrings = {
     "applyCrop": "تطبيق الاقتصاص",
     "processing": "جارٍ المعالجة…",
     "error": "تعذر اقتصاص الصورة."
+  },
+  "progress": {
+    "overallProgress": "التقدم الإجمالي",
+    "actions": "إجراءات التقدم",
+    "percentComplete": "اكتمل {0}%",
+    "notStarted": "لم يبدأ",
+    "inProgress": "قيد التنفيذ",
+    "finished": "تم",
+    "errored": "خطأ",
+    "actionLabel": "الإجراء {0} من {1}: {2}"
   }
 };

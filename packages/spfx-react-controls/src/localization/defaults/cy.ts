@@ -1220,5 +1220,15 @@ export const cy: ILibraryStrings = {
     "applyCrop": "Gymhwyso'r tocio",
     "processing": "Yn prosesu…",
     "error": "Methwyd tocio'r ddelwedd."
+  },
+  "progress": {
+    "overallProgress": "Cynnydd cyffredinol",
+    "actions": "Gweithredoedd cynnydd",
+    "percentComplete": "{0}% wedi'i gwblhau",
+    "notStarted": "Heb ddechrau",
+    "inProgress": "Ar y gweill",
+    "finished": "Wedi gorffen",
+    "errored": "Gwall",
+    "actionLabel": "Gweithred {0} o {1}: {2}"
   }
 };

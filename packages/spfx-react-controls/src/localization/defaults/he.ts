@@ -1220,5 +1220,15 @@ export const he: ILibraryStrings = {
     "applyCrop": "החל חיתוך",
     "processing": "מעבד…",
     "error": "לא ניתן היה לחתוך את התמונה."
+  },
+  "progress": {
+    "overallProgress": "התקדמות כוללת",
+    "actions": "פעולות התקדמות",
+    "percentComplete": "הושלמו {0}%",
+    "notStarted": "לא התחיל",
+    "inProgress": "בתהליך",
+    "finished": "הושלם",
+    "errored": "שגיאה",
+    "actionLabel": "פעולה {0} מתוך {1}: {2}"
   }
 };

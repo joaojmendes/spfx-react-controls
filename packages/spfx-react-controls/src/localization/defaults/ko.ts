@@ -1220,5 +1220,15 @@ export const ko: ILibraryStrings = {
     "applyCrop": "자르기 적용",
     "processing": "처리 중…",
     "error": "이미지를 자를 수 없습니다."
+  },
+  "progress": {
+    "overallProgress": "전체 진행률",
+    "actions": "진행 작업",
+    "percentComplete": "{0}% 완료",
+    "notStarted": "시작되지 않음",
+    "inProgress": "진행 중",
+    "finished": "완료",
+    "errored": "오류",
+    "actionLabel": "작업 {0}/{1}: {2}"
   }
 };

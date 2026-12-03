@@ -47,6 +47,7 @@ import {
   History24Regular,
   Share24Regular,
   DataTrending24Regular,
+  DataUsage24Regular,
   TaskListAdd24Regular,
   Mail24Regular,
   People24Regular,
@@ -699,6 +700,16 @@ export const categories = [
     icon: <Steps24Regular />,
     count: 6,
     color: tokens.colorPaletteBerryBorderActive,
+  },
+  {
+    container: 'components',
+    path: '/progress',
+    title: 'Progress',
+    description:
+      'Progress of sequentially executed actions with an overall indicator, per-action states, error messages, and long running text.',
+    icon: <DataUsage24Regular />,
+    count: 5,
+    color: tokens.colorPalettePeachBorderActive,
   },
   {
     container: 'components',

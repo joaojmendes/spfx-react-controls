@@ -1220,5 +1220,15 @@ export const tr: ILibraryStrings = {
     "applyCrop": "Kırpmayı uygula",
     "processing": "İşleniyor…",
     "error": "Görüntü kırpılamadı."
+  },
+  "progress": {
+    "overallProgress": "Genel ilerleme",
+    "actions": "İlerleme eylemleri",
+    "percentComplete": "%{0} tamamlandı",
+    "notStarted": "Başlamadı",
+    "inProgress": "Devam ediyor",
+    "finished": "Tamamlandı",
+    "errored": "Hata",
+    "actionLabel": "Eylem {0}/{1}: {2}"
   }
 };

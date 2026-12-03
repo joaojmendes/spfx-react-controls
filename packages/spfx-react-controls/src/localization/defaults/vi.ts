@@ -1220,5 +1220,15 @@ export const vi: ILibraryStrings = {
     "applyCrop": "Áp dụng cắt",
     "processing": "Đang xử lý…",
     "error": "Không thể cắt ảnh."
+  },
+  "progress": {
+    "overallProgress": "Tiến độ tổng thể",
+    "actions": "Hành động tiến độ",
+    "percentComplete": "Đã hoàn thành {0}%",
+    "notStarted": "Chưa bắt đầu",
+    "inProgress": "Đang thực hiện",
+    "finished": "Hoàn tất",
+    "errored": "Lỗi",
+    "actionLabel": "Hành động {0} trên {1}: {2}"
   }
 };

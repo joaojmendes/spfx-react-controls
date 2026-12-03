@@ -176,6 +176,8 @@ import type {
   IStackedUsersProps,
   IListItemAttachmentsProps,
   IListItemCommentsProps,
+  IProgressProps,
+  IProgressAction,
 } from '@spteck/spfx-react-controls';
 import type { IGanttChartProps } from '@spteck/spfx-react-controls/gantt';
 
@@ -3559,4 +3561,45 @@ export const listItemCommentsProps = defineProps<IListItemCommentsProps>({
   strings: { type: 'Partial<IListItemCommentsStrings>', description: 'Overrides for the localized strings used by the control.' },
   className: { type: 'string', description: 'Additional CSS class applied to the root element.' },
   style: { type: 'React.CSSProperties', description: 'Inline styles applied to the root element.' },
+});
+
+export const progressActionProps = defineProps<IProgressAction>({
+  title: { type: 'string', required: true, description: 'Action title.' },
+  subActionsTitles: { type: 'string[]', description: 'Optional secondary lines rendered under the title.' },
+  hasError: { type: 'boolean', description: 'Marks the action as failed. Drives the state icon and error message.' },
+  errorMessage: { type: 'string', description: 'Error message rendered under the action when hasError is true.' },
+});
+
+export const progressProps = defineProps<IProgressProps>({
+  title: { type: 'string', description: 'Title, or header, of the progress.' },
+  showOverallProgress: { type: 'boolean', description: 'Shows the overall progress indicator.', defaultValue: 'true' },
+  showIndeterminateOverallProgress: { type: 'boolean', description: 'Renders the overall progress indicator as indeterminate.', defaultValue: 'false' },
+  hideNotStartedActions: { type: 'boolean', description: 'Hides actions that have not started yet.', defaultValue: 'false' },
+  actions: {
+    type: 'IProgressAction[]',
+    required: true,
+    description: 'Actions executed in sequence.',
+    interfaceDefinition: {
+      name: 'IProgressAction',
+      properties: [
+        { name: 'title', type: 'string', required: true, description: 'Action title.' },
+        { name: 'subActionsTitles', type: 'string[]', description: 'Optional secondary lines rendered under the title.' },
+        { name: 'hasError', type: 'boolean', description: 'Marks the action as failed.' },
+        { name: 'errorMessage', type: 'string', description: 'Error message rendered when hasError is true.' },
+      ],
+    },
+  },
+  currentActionIndex: { type: 'number', description: 'Zero-based index of the action that is currently executing. When it equals the number of actions, every action is finished.', defaultValue: '0' },
+  height: { type: 'string', description: 'Height of the control. The actions area scrolls when the content overflows.' },
+  longRunningText: { type: 'string', description: 'Text displayed while the operation takes longer than expected.' },
+  longRunningTextDisplayDelay: { type: 'number', description: 'Delay in milliseconds before longRunningText is displayed.', defaultValue: '0' },
+  successIcon: { type: 'React.ReactNode', description: 'Icon shown for finished actions.', defaultValue: 'CheckmarkCircleFilled' },
+  errorIcon: { type: 'React.ReactNode', description: 'Icon shown for errored actions.', defaultValue: 'ErrorCircleFilled' },
+  inProgressIcon: { type: 'React.ReactNode', description: 'Icon shown for the action in progress. A Fluent UI Spinner is used by default.' },
+  strings: { type: 'Partial<IProgressStrings>', description: 'Overrides for the localized strings used by the control.' },
+  className: { type: 'string', description: 'Additional class name on the root element.' },
+  headerClassName: { type: 'string', description: 'Additional class name on the header element.' },
+  actionsContainerClassName: { type: 'string', description: 'Additional class name on the actions container element.' },
+  actionClassName: { type: 'string', description: 'Additional class name on every action element.' },
+  style: { type: 'React.CSSProperties', description: 'Inline styles for the root element.' },
 });

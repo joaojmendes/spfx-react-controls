@@ -1220,5 +1220,15 @@ export const et: ILibraryStrings = {
     "applyCrop": "Rakenda kärpimine",
     "processing": "Töötlemine…",
     "error": "Pilti ei õnnestunud kärpida."
+  },
+  "progress": {
+    "overallProgress": "Üldine edenemine",
+    "actions": "Edenemistoimingud",
+    "percentComplete": "{0}% lõpetatud",
+    "notStarted": "Pole alustatud",
+    "inProgress": "Pooleli",
+    "finished": "Valmis",
+    "errored": "Viga",
+    "actionLabel": "Toiming {0}/{1}: {2}"
   }
 };

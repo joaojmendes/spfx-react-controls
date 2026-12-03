@@ -1220,5 +1220,15 @@ export const el: ILibraryStrings = {
     "applyCrop": "Εφαρμογή περικοπής",
     "processing": "Επεξεργασία…",
     "error": "Δεν ήταν δυνατή η περικοπή της εικόνας."
+  },
+  "progress": {
+    "overallProgress": "Συνολική πρόοδος",
+    "actions": "Ενέργειες προόδου",
+    "percentComplete": "Ολοκληρώθηκε κατά {0}%",
+    "notStarted": "Δεν έχει ξεκινήσει",
+    "inProgress": "Σε εξέλιξη",
+    "finished": "Τέλος",
+    "errored": "Σφάλμα",
+    "actionLabel": "Ενέργεια {0} από {1}: {2}"
   }
 };

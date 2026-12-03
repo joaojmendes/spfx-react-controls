@@ -1220,5 +1220,15 @@ export const az: ILibraryStrings = {
     "applyCrop": "Kəsməni tətbiq et",
     "processing": "Emal olunur…",
     "error": "Şəkil kəsilə bilmədi."
+  },
+  "progress": {
+    "overallProgress": "Ümumi tərəqqi",
+    "actions": "Tərəqqi əməliyyatları",
+    "percentComplete": "{0}% tamamlandı",
+    "notStarted": "Başlamayıb",
+    "inProgress": "Davam edir",
+    "finished": "Tamamlandı",
+    "errored": "Xəta",
+    "actionLabel": "{1} əməliyyatdan {0}-i: {2}"
   }
 };

@@ -1220,5 +1220,15 @@ export const fr: ILibraryStrings = {
     "applyCrop": "Appliquer le recadrage",
     "processing": "Traitement…",
     "error": "L'image n'a pas pu être recadrée."
+  },
+  "progress": {
+    "overallProgress": "Progression globale",
+    "actions": "Actions de progression",
+    "percentComplete": "{0}% terminé",
+    "notStarted": "Non commencé",
+    "inProgress": "En cours",
+    "finished": "Terminé",
+    "errored": "Erreur",
+    "actionLabel": "Action {0} sur {1} : {2}"
   }
 };

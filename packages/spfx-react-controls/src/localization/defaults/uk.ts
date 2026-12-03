@@ -1220,5 +1220,15 @@ export const uk: ILibraryStrings = {
     "applyCrop": "Застосувати обрізання",
     "processing": "Обробка…",
     "error": "Не вдалося обрізати зображення."
+  },
+  "progress": {
+    "overallProgress": "Загальний прогрес",
+    "actions": "Дії прогресу",
+    "percentComplete": "{0}% виконано",
+    "notStarted": "Не розпочато",
+    "inProgress": "Виконується",
+    "finished": "Готово",
+    "errored": "Помилка",
+    "actionLabel": "Дія {0} з {1}: {2}"
   }
 };

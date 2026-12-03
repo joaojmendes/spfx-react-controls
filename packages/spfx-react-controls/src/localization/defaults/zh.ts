@@ -1220,5 +1220,15 @@ export const zh: ILibraryStrings = {
     "applyCrop": "应用裁剪",
     "processing": "正在处理…",
     "error": "无法裁剪图像。"
+  },
+  "progress": {
+    "overallProgress": "总体进度",
+    "actions": "进度操作",
+    "percentComplete": "已完成 {0}%",
+    "notStarted": "未开始",
+    "inProgress": "进行中",
+    "finished": "已完成",
+    "errored": "错误",
+    "actionLabel": "第 {0} 个操作，共 {1} 个：{2}"
   }
 };

@@ -1220,5 +1220,15 @@ export const nb: ILibraryStrings = {
     "applyCrop": "Bruk beskjæring",
     "processing": "Behandler…",
     "error": "Bildet kunne ikke beskjæres."
+  },
+  "progress": {
+    "overallProgress": "Samlet fremdrift",
+    "actions": "Fremdriftshandlinger",
+    "percentComplete": "{0}% fullført",
+    "notStarted": "Ikke startet",
+    "inProgress": "Pågår",
+    "finished": "Fullført",
+    "errored": "Feil",
+    "actionLabel": "Handling {0} av {1}: {2}"
   }
 };

@@ -1220,5 +1220,15 @@ export const ca: ILibraryStrings = {
     "applyCrop": "Aplica el retall",
     "processing": "S'està processant…",
     "error": "No s'ha pogut retallar la imatge."
+  },
+  "progress": {
+    "overallProgress": "Progrés general",
+    "actions": "Accions de progrés",
+    "percentComplete": "{0}% completat",
+    "notStarted": "No iniciat",
+    "inProgress": "En curs",
+    "finished": "Fet",
+    "errored": "Error",
+    "actionLabel": "Acció {0} de {1}: {2}"
   }
 };

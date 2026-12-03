@@ -1220,5 +1220,15 @@ export const kk: ILibraryStrings = {
     "applyCrop": "Қиюды қолдану",
     "processing": "Өңделуде…",
     "error": "Суретті қию мүмкін болмады."
+  },
+  "progress": {
+    "overallProgress": "Жалпы прогресс",
+    "actions": "Прогресс әрекеттері",
+    "percentComplete": "{0}% орындалды",
+    "notStarted": "Басталмаған",
+    "inProgress": "Орындалуда",
+    "finished": "Дайын",
+    "errored": "Қате",
+    "actionLabel": "{1} әрекеттің {0}-і: {2}"
   }
 };

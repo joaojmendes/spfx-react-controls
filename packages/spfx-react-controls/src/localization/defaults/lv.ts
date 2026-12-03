@@ -1220,5 +1220,15 @@ export const lv: ILibraryStrings = {
     "applyCrop": "Lietot apgriešanu",
     "processing": "Apstrādā…",
     "error": "Attēlu nevarēja apgriezt."
+  },
+  "progress": {
+    "overallProgress": "Kopējais progress",
+    "actions": "Progresa darbības",
+    "percentComplete": "{0}% pabeigts",
+    "notStarted": "Nav sākts",
+    "inProgress": "Notiek",
+    "finished": "Pabeigts",
+    "errored": "Kļūda",
+    "actionLabel": "Darbība {0} no {1}: {2}"
   }
 };

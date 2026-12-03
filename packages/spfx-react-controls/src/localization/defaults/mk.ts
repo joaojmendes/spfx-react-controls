@@ -1220,5 +1220,15 @@ export const mk: ILibraryStrings = {
     "applyCrop": "Примени отсекување",
     "processing": "Обработка…",
     "error": "Сликата не може да се отсече."
+  },
+  "progress": {
+    "overallProgress": "Вкупен напредок",
+    "actions": "Дејства за напредок",
+    "percentComplete": "{0}% завршено",
+    "notStarted": "Не е започнато",
+    "inProgress": "Во тек",
+    "finished": "Готово",
+    "errored": "Грешка",
+    "actionLabel": "Дејство {0} од {1}: {2}"
   }
 };

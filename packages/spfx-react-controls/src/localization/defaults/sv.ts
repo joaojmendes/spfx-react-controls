@@ -1220,5 +1220,15 @@ export const sv: ILibraryStrings = {
     "applyCrop": "Använd beskärning",
     "processing": "Bearbetar…",
     "error": "Bilden kunde inte beskäras."
+  },
+  "progress": {
+    "overallProgress": "Övergripande framsteg",
+    "actions": "Förloppsåtgärder",
+    "percentComplete": "{0}% slutfört",
+    "notStarted": "Inte startad",
+    "inProgress": "Pågår",
+    "finished": "Klar",
+    "errored": "Fel",
+    "actionLabel": "Åtgärd {0} av {1}: {2}"
   }
 };

@@ -1220,5 +1220,15 @@ export const ms: ILibraryStrings = {
     "applyCrop": "Guna potong",
     "processing": "Memproses…",
     "error": "Imej tidak dapat dipotong."
+  },
+  "progress": {
+    "overallProgress": "Kemajuan keseluruhan",
+    "actions": "Tindakan kemajuan",
+    "percentComplete": "{0}% selesai",
+    "notStarted": "Belum bermula",
+    "inProgress": "Sedang berjalan",
+    "finished": "Selesai",
+    "errored": "Ralat",
+    "actionLabel": "Tindakan {0} daripada {1}: {2}"
   }
 };

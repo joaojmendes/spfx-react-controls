@@ -1241,4 +1241,15 @@ export const en: ILibraryStrings = {
     trendingScore: 'Trending score:',
     nameColumn: 'Name',
   },
+
+  progress: {
+    overallProgress: 'Overall progress',
+    actions: 'Progress actions',
+    percentComplete: '{0}% complete',
+    notStarted: 'Not started',
+    inProgress: 'In progress',
+    finished: 'Done',
+    errored: 'Error',
+    actionLabel: 'Action {0} of {1}: {2}',
+  },
 };

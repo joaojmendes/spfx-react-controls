@@ -1220,5 +1220,15 @@ export const hu: ILibraryStrings = {
     "applyCrop": "Kivágás alkalmazása",
     "processing": "Feldolgozás…",
     "error": "A képet nem sikerült kivágni."
+  },
+  "progress": {
+    "overallProgress": "Teljes előrehaladás",
+    "actions": "Előrehaladási műveletek",
+    "percentComplete": "{0}% kész",
+    "notStarted": "Nem indult el",
+    "inProgress": "Folyamatban",
+    "finished": "Kész",
+    "errored": "Hiba",
+    "actionLabel": "{0}/{1}. művelet: {2}"
   }
 };

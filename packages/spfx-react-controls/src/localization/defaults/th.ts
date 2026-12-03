@@ -1220,5 +1220,15 @@ export const th: ILibraryStrings = {
     "applyCrop": "ใช้การครอบตัด",
     "processing": "กำลังประมวลผล…",
     "error": "ไม่สามารถครอบตัดรูปภาพได้"
+  },
+  "progress": {
+    "overallProgress": "ความคืบหน้าโดยรวม",
+    "actions": "การดำเนินการความคืบหน้า",
+    "percentComplete": "เสร็จสิ้น {0}%",
+    "notStarted": "ยังไม่เริ่ม",
+    "inProgress": "กำลังดำเนินการ",
+    "finished": "เสร็จสิ้น",
+    "errored": "ข้อผิดพลาด",
+    "actionLabel": "การดำเนินการ {0} จาก {1}: {2}"
   }
 };

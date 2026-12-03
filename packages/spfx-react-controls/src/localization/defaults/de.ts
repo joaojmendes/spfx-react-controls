@@ -1220,5 +1220,15 @@ export const de: ILibraryStrings = {
     "applyCrop": "Zuschnitt anwenden",
     "processing": "Wird verarbeitet…",
     "error": "Das Bild konnte nicht zugeschnitten werden."
+  },
+  "progress": {
+    "overallProgress": "Gesamtfortschritt",
+    "actions": "Fortschrittsaktionen",
+    "percentComplete": "{0}% abgeschlossen",
+    "notStarted": "Nicht gestartet",
+    "inProgress": "In Bearbeitung",
+    "finished": "Fertig",
+    "errored": "Fehler",
+    "actionLabel": "Aktion {0} von {1}: {2}"
   }
 };

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `Progress`: Fluent UI 9 control that shows the progress of multiple sequentially executed actions. Renders an overall `ProgressBar` with percentage and optional indeterminate animation, per-action states (not started, in progress, finished, errored) with a spinner in the active action, optional sub-action labels and error messages, success/error/in-progress icon overrides, long running text with a configurable delay, a scrollable fixed-height actions area, and localized strings. Uses the library `Stack` and `TypographyControl` controls. Provide `actions` and advance `currentActionIndex`; the control does not execute the actions.
 - `ContentTypePicker`: Fluent UI 9 picker for site, list, and library content types. Supports single and multiple selection, debounced search, infinite scroll, OData filters, and a custom catalog loader.
 
 ## [1.0.1] - 2026-12-03

@@ -1220,5 +1220,15 @@ export const hi: ILibraryStrings = {
     "applyCrop": "क्रॉप लागू करें",
     "processing": "प्रोसेस हो रहा है…",
     "error": "छवि क्रॉप नहीं की जा सकी।"
+  },
+  "progress": {
+    "overallProgress": "कुल प्रगति",
+    "actions": "प्रगति क्रियाएँ",
+    "percentComplete": "{0}% पूर्ण",
+    "notStarted": "प्रारंभ नहीं हुआ",
+    "inProgress": "प्रगति पर",
+    "finished": "पूर्ण",
+    "errored": "त्रुटि",
+    "actionLabel": "क्रिया {0} / {1}: {2}"
   }
 };
