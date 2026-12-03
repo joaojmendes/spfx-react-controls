@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Localization: every bundled locale now covers the full 998-key surface of `en.ts`. Previously 44 of the 45 non-English bundles were missing 396 keys (39.4% of all key-instances), which caused controls such as `TextControl`, `ListItemAttachments`, `ListItemComments`, `ColorPicker`, `PhotoAlbum`, `PdfViewer`, `LocationPicker`, `FolderPicker`, `IconPicker`, `TaxonomyPicker`, `DetailsList`, `QRCode`, `Survey`, `ItemPicker`, `HeatMap`, `MermaidDiagram`, `Spotlight`, `RichTextEditorCrop`, and `SPFilePicker` to fall back to English strings. All 45 locales are now complete.
+
 ## [1.0.0] - 2026-12-02
 
 First stable release. The library ships 110 Fluent UI 9 controls, 46 locale
