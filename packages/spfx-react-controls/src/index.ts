@@ -18,6 +18,7 @@ export {
   useBrandCenterFonts,
   useFluentEmoji,
   useAppToast,
+  useProgressStrings,
   toasterId,
   useExportData,
 } from './hooks';
@@ -58,6 +59,7 @@ export * from './components/RenderSpninner';
 export * from './components/typographyControl';
 export * from './components/buttonMenu';
 export * from './components/breadcrumb';
+export * from './components/Progress';
 export * from './components/iconButton';
 
 // Form & Input Components

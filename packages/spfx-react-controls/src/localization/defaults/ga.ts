@@ -1220,5 +1220,15 @@ export const ga: ILibraryStrings = {
     "applyCrop": "Cuir an bearradh i bhfeidhm",
     "processing": "Ag próiseáil…",
     "error": "Níorbh fhéidir an íomhá a bhearradh."
+  },
+  "progress": {
+    "overallProgress": "Dul chun cinn iomlán",
+    "actions": "Gníomhartha dul chun cinn",
+    "percentComplete": "{0}% críochnaithe",
+    "notStarted": "Gan tosú",
+    "inProgress": "Ar siúl",
+    "finished": "Críochnaithe",
+    "errored": "Earráid",
+    "actionLabel": "Gníomh {0} as {1}: {2}"
   }
 };

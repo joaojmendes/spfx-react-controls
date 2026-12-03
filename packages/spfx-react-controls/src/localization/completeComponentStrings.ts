@@ -6,6 +6,7 @@ import type {
   ILocationPickerStrings,
   IPdfViewerStrings,
   IPhotoAlbumStrings,
+  IProgressStrings,
   IListItemAttachmentsStrings,
   IListItemCommentsStrings,
   IQRCodeStrings,
@@ -512,6 +513,11 @@ export const completeComponentStrings = (
     ...(explicit.heatMap ?? {}),
   };
 
+  const progress: IProgressStrings = {
+    ...en.progress!,
+    ...(explicit.progress ?? {}),
+  };
+
   const locationPicker: ILocationPickerStrings = {
     ...en.locationPicker!,
     loadingMapStyle: worldMap.loadingMapStyle,
@@ -571,6 +577,7 @@ export const completeComponentStrings = (
     detailsList,
     textControl,
     heatMap,
+    progress,
     locationPicker,
     survey,
     richTextEditorCrop,

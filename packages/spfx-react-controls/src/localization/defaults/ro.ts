@@ -1220,5 +1220,15 @@ export const ro: ILibraryStrings = {
     "applyCrop": "Aplică decuparea",
     "processing": "Se procesează…",
     "error": "Imaginea nu a putut fi decupată."
+  },
+  "progress": {
+    "overallProgress": "Progres general",
+    "actions": "Acțiuni de progres",
+    "percentComplete": "{0}% finalizat",
+    "notStarted": "Neînceput",
+    "inProgress": "În curs",
+    "finished": "Finalizat",
+    "errored": "Eroare",
+    "actionLabel": "Acțiunea {0} din {1}: {2}"
   }
 };

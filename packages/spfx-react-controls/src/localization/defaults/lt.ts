@@ -1220,5 +1220,15 @@ export const lt: ILibraryStrings = {
     "applyCrop": "Taikyti apkirpimą",
     "processing": "Apdorojama…",
     "error": "Nepavyko apkirpti vaizdo."
+  },
+  "progress": {
+    "overallProgress": "Bendra eiga",
+    "actions": "Eigos veiksmai",
+    "percentComplete": "{0}% atlikta",
+    "notStarted": "Nepradėta",
+    "inProgress": "Vykdoma",
+    "finished": "Atlikta",
+    "errored": "Klaida",
+    "actionLabel": "Veiksmas {0} iš {1}: {2}"
   }
 };

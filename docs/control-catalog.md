@@ -193,6 +193,7 @@ Most also have a focused entry point, for example
 | [`ShowError`](../packages/spfx-react-controls/src/components/showError/README.md) | Centered error card. |
 | [`ShowMessage`](../packages/spfx-react-controls/src/components/showMessage/README.md) | Inline info, success, or error message. |
 | [`RenderSpinner`](../packages/spfx-react-controls/src/components/RenderSpninner/README.md) | Centered loading spinner. |
+| [`Progress`](../packages/spfx-react-controls/src/components/Progress/README.md) | Progress of multiple sequentially executed actions. |
 | [`Skeleton`](../packages/spfx-react-controls/src/components/Skeleton/README.md) | Animated placeholder blocks. |
 | [`CustomTooltip`](../packages/spfx-react-controls/src/components/CustomTooltip/README.md) | Portal-safe Fluent UI tooltip. |
 

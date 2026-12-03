@@ -1220,5 +1220,15 @@ export const it: ILibraryStrings = {
     "applyCrop": "Applica ritaglio",
     "processing": "Elaborazione…",
     "error": "Impossibile ritagliare l'immagine."
+  },
+  "progress": {
+    "overallProgress": "Avanzamento complessivo",
+    "actions": "Azioni di avanzamento",
+    "percentComplete": "{0}% completato",
+    "notStarted": "Non avviato",
+    "inProgress": "In corso",
+    "finished": "Completato",
+    "errored": "Errore",
+    "actionLabel": "Azione {0} di {1}: {2}"
   }
 };

@@ -1220,5 +1220,15 @@ export const ja: ILibraryStrings = {
     "applyCrop": "トリミングを適用",
     "processing": "処理中…",
     "error": "画像をトリミングできませんでした。"
+  },
+  "progress": {
+    "overallProgress": "全体の進行状況",
+    "actions": "進行状況のアクション",
+    "percentComplete": "{0}% 完了",
+    "notStarted": "未開始",
+    "inProgress": "進行中",
+    "finished": "完了",
+    "errored": "エラー",
+    "actionLabel": "アクション {0}/{1}: {2}"
   }
 };

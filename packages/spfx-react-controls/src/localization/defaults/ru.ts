@@ -1220,5 +1220,15 @@ export const ru: ILibraryStrings = {
     "applyCrop": "Применить обрезку",
     "processing": "Обработка…",
     "error": "Не удалось обрезать изображение."
+  },
+  "progress": {
+    "overallProgress": "Общий прогресс",
+    "actions": "Действия прогресса",
+    "percentComplete": "{0}% выполнено",
+    "notStarted": "Не начато",
+    "inProgress": "Выполняется",
+    "finished": "Готово",
+    "errored": "Ошибка",
+    "actionLabel": "Действие {0} из {1}: {2}"
   }
 };

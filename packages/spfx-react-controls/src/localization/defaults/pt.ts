@@ -1220,5 +1220,15 @@ export const pt: ILibraryStrings = {
       "Dotted": "Pontilhado",
       "Double": "Duplo"
     }
+  },
+  "progress": {
+    "overallProgress": "Progresso geral",
+    "actions": "Ações de progresso",
+    "percentComplete": "{0}% concluído",
+    "notStarted": "Não iniciado",
+    "inProgress": "Em curso",
+    "finished": "Concluído",
+    "errored": "Erro",
+    "actionLabel": "Ação {0} de {1}: {2}"
   }
 };

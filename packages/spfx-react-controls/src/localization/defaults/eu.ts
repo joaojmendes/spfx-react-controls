@@ -1220,5 +1220,15 @@ export const eu: ILibraryStrings = {
     "applyCrop": "Aplikatu mozketa",
     "processing": "Prozesatzen…",
     "error": "Ezin izan da irudia moztu."
+  },
+  "progress": {
+    "overallProgress": "Aurrerapen orokorra",
+    "actions": "Aurrerapen ekintzak",
+    "percentComplete": "{0}% osatuta",
+    "notStarted": "Ez da hasi",
+    "inProgress": "Abian",
+    "finished": "Eginda",
+    "errored": "Errorea",
+    "actionLabel": "{1}etik {0}. ekintza: {2}"
   }
 };

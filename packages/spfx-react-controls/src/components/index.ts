@@ -15,6 +15,7 @@ export * from './MarkdownRenderer';
 export * from './MegaMenu';
 export * from './Navigation';
 export * from './Popup';
+export * from './Progress';
 export * from './RenderLabel';
 export * from './RenderSpninner';
 export * from './Space';

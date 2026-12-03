@@ -1220,5 +1220,15 @@ export const pl: ILibraryStrings = {
     "applyCrop": "Zastosuj przycinanie",
     "processing": "Przetwarzanie…",
     "error": "Nie można przyciąć obrazu."
+  },
+  "progress": {
+    "overallProgress": "Ogólny postęp",
+    "actions": "Akcje postępu",
+    "percentComplete": "{0}% ukończono",
+    "notStarted": "Nierozpoczęte",
+    "inProgress": "W toku",
+    "finished": "Gotowe",
+    "errored": "Błąd",
+    "actionLabel": "Akcja {0} z {1}: {2}"
   }
 };

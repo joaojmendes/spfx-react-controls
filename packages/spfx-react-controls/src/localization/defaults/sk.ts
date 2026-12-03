@@ -1220,5 +1220,15 @@ export const sk: ILibraryStrings = {
     "applyCrop": "Použiť orezanie",
     "processing": "Spracúva sa…",
     "error": "Obrázok sa nepodarilo orezať."
+  },
+  "progress": {
+    "overallProgress": "Celkový priebeh",
+    "actions": "Akcie priebehu",
+    "percentComplete": "{0}% dokončené",
+    "notStarted": "Nezačaté",
+    "inProgress": "Prebieha",
+    "finished": "Hotovo",
+    "errored": "Chyba",
+    "actionLabel": "Akcia {0} z {1}: {2}"
   }
 };

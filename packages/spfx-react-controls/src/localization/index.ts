@@ -55,6 +55,7 @@ export type {
   IDetailsListStrings,
   ITextControlStrings,
   IHeatMapStrings,
+  IProgressStrings,
   ISurveyStrings,
   IRichTextEditorCropStrings,
 } from './ILibraryStrings';
@@ -113,6 +114,7 @@ export {
   useDetailsListStrings,
   useTextControlStrings,
   useHeatMapStrings,
+  useProgressStrings,
   useSurveyStrings,
   useRichTextEditorCropStrings,
   useRecentlyUsedInsightsStrings,

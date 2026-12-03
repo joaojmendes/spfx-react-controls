@@ -1220,5 +1220,15 @@ export const cs: ILibraryStrings = {
     "applyCrop": "Použít oříznutí",
     "processing": "Zpracování…",
     "error": "Obrázek se nepodařilo oříznout."
+  },
+  "progress": {
+    "overallProgress": "Celkový průběh",
+    "actions": "Akce průběhu",
+    "percentComplete": "{0}% dokončeno",
+    "notStarted": "Nezahájeno",
+    "inProgress": "Probíhá",
+    "finished": "Hotovo",
+    "errored": "Chyba",
+    "actionLabel": "Akce {0} z {1}: {2}"
   }
 };

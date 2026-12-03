@@ -1526,6 +1526,26 @@ export interface IHeatMapStrings {
   ariaLabel: string;
 }
 
+/** Strings used by the Progress control. */
+export interface IProgressStrings {
+  /** Accessible label for the overall progress indicator. */
+  overallProgress: string;
+  /** Accessible label for the actions list. */
+  actions: string;
+  /** Visible and accessible percent text, with {0}=percentage (0-100). */
+  percentComplete: string;
+  /** Accessible state label for actions that have not started. */
+  notStarted: string;
+  /** Accessible state label for the action in progress. */
+  inProgress: string;
+  /** Accessible state label for finished actions. */
+  finished: string;
+  /** Accessible state label for errored actions. */
+  errored: string;
+  /** Accessible label for a single action, with {0}=position, {1}=total, and {2}=title. */
+  actionLabel: string;
+}
+
 /** Strings used by the Survey control. */
 export interface ISurveyStrings {
   ariaLabel: string;
@@ -1635,6 +1655,8 @@ export interface ILibraryStrings {
   textControl?: ITextControlStrings;
   /** HeatMap strings */
   heatMap?: IHeatMapStrings;
+  /** Progress strings */
+  progress?: IProgressStrings;
   /** Survey strings */
   survey?: ISurveyStrings;
   /** RichTextEditor image crop strings */

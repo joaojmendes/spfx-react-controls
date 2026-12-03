@@ -1220,5 +1220,15 @@ export const es: ILibraryStrings = {
     "applyCrop": "Aplicar recorte",
     "processing": "Procesando…",
     "error": "No se pudo recortar la imagen."
+  },
+  "progress": {
+    "overallProgress": "Progreso general",
+    "actions": "Acciones de progreso",
+    "percentComplete": "{0}% completado",
+    "notStarted": "No iniciado",
+    "inProgress": "En curso",
+    "finished": "Hecho",
+    "errored": "Error",
+    "actionLabel": "Acción {0} de {1}: {2}"
   }
 };

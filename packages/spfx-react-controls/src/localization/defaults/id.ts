@@ -1220,5 +1220,15 @@ export const id: ILibraryStrings = {
     "applyCrop": "Terapkan pangkas",
     "processing": "Memproses…",
     "error": "Gambar tidak dapat dipangkas."
+  },
+  "progress": {
+    "overallProgress": "Progres keseluruhan",
+    "actions": "Tindakan progres",
+    "percentComplete": "{0}% selesai",
+    "notStarted": "Belum dimulai",
+    "inProgress": "Sedang berlangsung",
+    "finished": "Selesai",
+    "errored": "Kesalahan",
+    "actionLabel": "Tindakan {0} dari {1}: {2}"
   }
 };

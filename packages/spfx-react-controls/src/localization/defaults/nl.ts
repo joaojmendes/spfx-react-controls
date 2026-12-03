@@ -1220,5 +1220,15 @@ export const nl: ILibraryStrings = {
     "applyCrop": "Bijsnijden toepassen",
     "processing": "Verwerken…",
     "error": "De afbeelding kon niet worden bijgesneden."
+  },
+  "progress": {
+    "overallProgress": "Algemene voortgang",
+    "actions": "Voortgangsacties",
+    "percentComplete": "{0}% voltooid",
+    "notStarted": "Niet gestart",
+    "inProgress": "Bezig",
+    "finished": "Gereed",
+    "errored": "Fout",
+    "actionLabel": "Actie {0} van {1}: {2}"
   }
 };

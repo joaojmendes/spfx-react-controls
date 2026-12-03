@@ -1220,5 +1220,15 @@ export const bs: ILibraryStrings = {
     "applyCrop": "Primijeni obrezivanje",
     "processing": "Obrada…",
     "error": "Sliku nije moguće obrezati."
+  },
+  "progress": {
+    "overallProgress": "Ukupni napredak",
+    "actions": "Radnje napretka",
+    "percentComplete": "{0}% završeno",
+    "notStarted": "Nije započeto",
+    "inProgress": "U toku",
+    "finished": "Završeno",
+    "errored": "Greška",
+    "actionLabel": "Radnja {0} od {1}: {2}"
   }
 };

@@ -1220,5 +1220,15 @@ export const bg: ILibraryStrings = {
     "applyCrop": "Прилагане на изрязването",
     "processing": "Обработка…",
     "error": "Изображението не можа да бъде изрязано."
+  },
+  "progress": {
+    "overallProgress": "Общ напредък",
+    "actions": "Действия за напредъка",
+    "percentComplete": "{0}% завършено",
+    "notStarted": "Не е започнато",
+    "inProgress": "В ход",
+    "finished": "Готово",
+    "errored": "Грешка",
+    "actionLabel": "Действие {0} от {1}: {2}"
   }
 };
