@@ -37,6 +37,7 @@ import {
   TextT24Regular,
   Icons24Regular,
   SlideLayout24Regular,
+  Board24Regular,
   CalendarLtr24Regular,
   News24Regular,
   Person24Regular,
@@ -690,6 +691,16 @@ export const categories = [
     icon: <Search24Regular />,
     count: 4,
     color: tokens.colorPaletteLavenderBorderActive,
+  },
+  {
+    container: 'components',
+    path: '/placeholder',
+    title: 'Placeholder',
+    description:
+      'Modern Fluent UI 9 empty state for web parts that still need configuration, with variants, sizes, badges and footer slots.',
+    icon: <Board24Regular />,
+    count: 4,
+    color: tokens.colorBrandForeground1,
   },
   {
     container: 'components',

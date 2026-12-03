@@ -21,6 +21,8 @@ describe('completeComponentStrings', () => {
     expect(strings.textControl?.bold).toBeTruthy();
     expect(strings.heatMap?.ariaLabel).toBeTruthy();
     expect(strings.progress?.overallProgress).toBeTruthy();
+    expect(strings.placeholder?.configure).toBeTruthy();
+    expect(strings.placeholder?.notConfigured).toBeTruthy();
     expect(strings.locationPicker?.placeholder).toBeTruthy();
     expect(strings.peoplePicker?.placeholder).toBeTruthy();
     expect(strings.survey?.ariaLabel).toBeTruthy();

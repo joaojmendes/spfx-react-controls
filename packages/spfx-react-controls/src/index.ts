@@ -60,6 +60,7 @@ export * from './components/typographyControl';
 export * from './components/buttonMenu';
 export * from './components/breadcrumb';
 export * from './components/Progress';
+export * from './components/Placeholder';
 export * from './components/iconButton';
 
 // Form & Input Components

@@ -935,6 +935,18 @@ export interface ISpotlightStrings {
   actions?: string;
 }
 
+//  Placeholder Strings
+
+/**
+ * Strings used by the Placeholder component
+ */
+export interface IPlaceholderStrings {
+  /** Hint shown on the icon when the section is not configured yet */
+  notConfigured: string;
+  /** Default label for the configure action */
+  configure: string;
+}
+
 //  News Feed Strings
 
 /**
@@ -1671,6 +1683,8 @@ export interface ILibraryStrings {
   contentTypePicker?: IContentTypePickerStrings;
   /** Spotlight strings */
   spotlight: ISpotlightStrings;
+  /** Placeholder strings */
+  placeholder?: IPlaceholderStrings;
   /** ColorPicker strings */
   colorPicker: IColorPickerStrings;
   /** PhotoAlbum strings */
