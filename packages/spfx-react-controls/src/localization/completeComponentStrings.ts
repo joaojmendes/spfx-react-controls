@@ -271,6 +271,13 @@ const ADDITIONAL_LABELS: Record<string, AdditionalComponentLabels> = {
     stopSlideshow: 'Zatrzymaj pokaz slajdów', fullscreen: 'Włącz pełny ekran', exitFullscreen: 'Wyjdź z pełnego ekranu',
     selectFromSharePoint: 'Wybierz z SharePoint', selectFile: 'Wybierz plik',
   },
+  pt: {
+    album: 'Álbum de fotografias', viewer: 'Visualizador de fotografias', pdfViewer: 'Visualizador de PDF', code: 'Código QR', download: 'Transferir',
+    thumbnails: 'Miniaturas de fotografias', survey: 'Inquérito', chooseFiles: 'Escolher ficheiros', dropFiles: 'Arraste ficheiros para aqui ou selecione ficheiros',
+    removeFile: 'Remover {0}', cropTitle: 'Recortar imagem', applyCrop: 'Aplicar recorte', startSlideshow: 'Iniciar apresentação',
+    stopSlideshow: 'Pausar apresentação', fullscreen: 'Entrar em ecrã inteiro', exitFullscreen: 'Sair do ecrã inteiro',
+    selectFromSharePoint: 'Selecionar do SharePoint', selectFile: 'Selecionar um ficheiro',
+  },
   ro: {
     album: 'Album foto', viewer: 'Vizualizator foto', pdfViewer: 'Vizualizator PDF', code: 'Cod QR', download: 'Descarcă',
     thumbnails: 'Miniaturi', survey: 'Sondaj', chooseFiles: 'Alege fișiere', dropFiles: 'Trage fișierele aici sau selectează-le',
