@@ -935,6 +935,15 @@ export const ar: ILibraryStrings = {
     "selectTerms": "تحديد مصطلحات",
     "termActions": "إجراءات المصطلح"
   },
+  "contentTypePicker": {
+    "placeholder": "البحث عن أنواع المحتوى…",
+    "noResultsFound": "لم يتم العثور على أنواع محتوى",
+    "searching": "جاري تحميل أنواع المحتوى…",
+    "loadingMore": "جاري تحميل المزيد من أنواع المحتوى…",
+    "retry": "إعادة المحاولة",
+    "error": "خطأ في تحميل أنواع المحتوى"
+  },
+
   "photoAlbum": {
     "album": "ألبوم الصور",
     "empty": "لا توجد صور لعرضها.",

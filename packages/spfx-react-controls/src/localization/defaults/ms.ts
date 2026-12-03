@@ -935,6 +935,15 @@ export const ms: ILibraryStrings = {
     "selectTerms": "Pilih istilah",
     "termActions": "Tindakan istilah"
   },
+  "contentTypePicker": {
+    "placeholder": "Cari jenis kandungan…",
+    "noResultsFound": "Tiada jenis kandungan dijumpai",
+    "searching": "Memuatkan jenis kandungan…",
+    "loadingMore": "Memuatkan lebih banyak jenis kandungan…",
+    "retry": "Cuba lagi",
+    "error": "Ralat memuatkan jenis kandungan"
+  },
+
   "photoAlbum": {
     "album": "Album foto",
     "empty": "Tiada foto untuk dipaparkan.",

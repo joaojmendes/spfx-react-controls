@@ -1019,6 +1019,15 @@ export const pt: ILibraryStrings = {
     "selectTerms": "Selecionar termos",
     "termActions": "Ações do termo"
   },
+  "contentTypePicker": {
+    "placeholder": "Pesquisar tipos de conteúdo…",
+    "noResultsFound": "Nenhum tipo de conteúdo encontrado",
+    "searching": "Carregando tipos de conteúdo…",
+    "loadingMore": "Carregando mais tipos de conteúdo…",
+    "retry": "Tentar novamente",
+    "error": "Erro ao carregar tipos de conteúdo"
+  },
+
   "textControl": {
     "editor": "Editor de texto",
     "toolbar": "Formatação de texto",

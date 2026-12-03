@@ -935,6 +935,15 @@ export const vi: ILibraryStrings = {
     "selectTerms": "Chọn thuật ngữ",
     "termActions": "Hành động thuật ngữ"
   },
+  "contentTypePicker": {
+    "placeholder": "Tìm kiếm loại nội dung…",
+    "noResultsFound": "Không tìm thấy loại nội dung",
+    "searching": "Đang tải loại nội dung…",
+    "loadingMore": "Đang tải thêm loại nội dung…",
+    "retry": "Thử lại",
+    "error": "Lỗi tải loại nội dung"
+  },
+
   "photoAlbum": {
     "album": "Album ảnh",
     "empty": "Không có ảnh để hiển thị.",

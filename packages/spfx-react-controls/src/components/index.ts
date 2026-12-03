@@ -50,6 +50,7 @@ export * from './iconButton';
 export * from './ContentRenderer';
 export * from './ListToolbar';
 export * from './ItemPicker';
+export * from './ContentTypePicker';
 export * from './KPIControl';
 export * from './SplitPane';
 export * from './MermaidDiagram';

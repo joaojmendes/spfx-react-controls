@@ -935,6 +935,15 @@ export const az: ILibraryStrings = {
     "selectTerms": "Terminləri seç",
     "termActions": "Termin əməliyyatları"
   },
+  "contentTypePicker": {
+    "placeholder": "Müddəa növlərini axtar…",
+    "noResultsFound": "Müddəa növləri tapılmadı",
+    "searching": "Müddəa növləri yüklənir…",
+    "loadingMore": "Daha çox müddəa növü yüklənir…",
+    "retry": "Yenidən cəhd edin",
+    "error": "Müddəa növləri yüklənərkən xəta baş verdi"
+  },
+
   "photoAlbum": {
     "album": "Foto albom",
     "empty": "Göstəriləcək foto yoxdur.",

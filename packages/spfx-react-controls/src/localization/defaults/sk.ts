@@ -935,6 +935,15 @@ export const sk: ILibraryStrings = {
     "selectTerms": "Vybrať výrazy",
     "termActions": "Akcie výrazu"
   },
+  "contentTypePicker": {
+    "placeholder": "Hľadať typy obsahu…",
+    "noResultsFound": "Typy obsahu neboli nájdené",
+    "searching": "Načítavanie typov obsahu…",
+    "loadingMore": "Načítavanie ďalších typov obsahu…",
+    "retry": "Skúsiť znova",
+    "error": "Chyba pri načítavaní typov obsahu"
+  },
+
   "photoAlbum": {
     "album": "Album fotografií",
     "empty": "Nie sú k dispozícii žiadne fotografie.",

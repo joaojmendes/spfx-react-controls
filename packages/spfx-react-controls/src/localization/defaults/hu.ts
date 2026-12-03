@@ -935,6 +935,15 @@ export const hu: ILibraryStrings = {
     "selectTerms": "Kifejezések kiválasztása",
     "termActions": "Kifejezés műveletei"
   },
+  "contentTypePicker": {
+    "placeholder": "Tartalomtípusok keresése…",
+    "noResultsFound": "Nem található tartalomtípus",
+    "searching": "Tartalomtípusok betöltése…",
+    "loadingMore": "További tartalomtípusok betöltése…",
+    "retry": "Próbálja újra",
+    "error": "Hiba a tartalomtípusok betöltésekor"
+  },
+
   "photoAlbum": {
     "album": "Fényképalbum",
     "empty": "Nincsenek megjeleníthető fényképek.",

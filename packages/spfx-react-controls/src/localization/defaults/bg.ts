@@ -935,6 +935,15 @@ export const bg: ILibraryStrings = {
     "selectTerms": "Избор на термини",
     "termActions": "Действия с термин"
   },
+  "contentTypePicker": {
+    "placeholder": "Търсене на типове съдържание…",
+    "noResultsFound": "Не са намерени типове съдържание",
+    "searching": "Зареждане на типове съдържание…",
+    "loadingMore": "Зареждане на повече типове съдържание…",
+    "retry": "Опитайте отново",
+    "error": "Грешка при зареждане на типове съдържание"
+  },
+
   "photoAlbum": {
     "album": "Фотоалбум",
     "empty": "Няма снимки за показване.",

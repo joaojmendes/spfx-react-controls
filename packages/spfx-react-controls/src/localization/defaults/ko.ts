@@ -935,6 +935,15 @@ export const ko: ILibraryStrings = {
     "selectTerms": "용어 선택",
     "termActions": "용어 작업"
   },
+  "contentTypePicker": {
+    "placeholder": "콘텐츠 유형 검색…",
+    "noResultsFound": "콘텐츠 유형을 찾을 수 없음",
+    "searching": "콘텐츠 유형 로드 중…",
+    "loadingMore": "더 많은 콘텐츠 유형 로드 중…",
+    "retry": "다시 시도",
+    "error": "콘텐츠 유형 로드 오류"
+  },
+
   "photoAlbum": {
     "album": "사진 앨범",
     "empty": "표시할 사진이 없습니다.",

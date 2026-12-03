@@ -625,7 +625,7 @@ export const categories = [
     path: '/pickers',
     title: 'Pickers',
     description:
-      'SitePicker, TeamPicker, ListPicker and FieldPicker built on ItemPicker — discovery, debounced search and infinite scrolling.',
+      'SharePoint site, list, field and content type pickers, plus Teams and taxonomy pickers.',
     icon: <Globe24Regular />,
     count: 10,
     color: tokens.colorPaletteBlueBorderActive,

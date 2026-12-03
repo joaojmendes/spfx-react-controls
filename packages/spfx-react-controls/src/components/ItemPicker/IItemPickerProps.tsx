@@ -53,6 +53,9 @@ export interface IItemPickerProps {
     /** Placeholder text for the input. */
     placeholder?: string;
 
+    /** Accessible name of the search input. Defaults to the localized search label. */
+    ariaLabel?: string;
+
     /** Disable the entire picker. */
     disabled?: boolean;
 

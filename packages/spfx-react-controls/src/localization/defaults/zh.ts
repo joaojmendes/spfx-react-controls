@@ -935,6 +935,15 @@ export const zh: ILibraryStrings = {
     "selectTerms": "选择术语",
     "termActions": "术语操作"
   },
+  "contentTypePicker": {
+    "placeholder": "搜索内容类型…",
+    "noResultsFound": "未找到内容类型",
+    "searching": "正在加载内容类型…",
+    "loadingMore": "正在加载更多内容类型…",
+    "retry": "重试",
+    "error": "加载内容类型时出错"
+  },
+
   "photoAlbum": {
     "album": "相册",
     "empty": "没有可显示的照片。",

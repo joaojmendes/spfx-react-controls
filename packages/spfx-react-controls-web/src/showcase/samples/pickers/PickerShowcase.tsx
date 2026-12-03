@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { Badge, Button, tokens } from '@fluentui/react-components';
 import { PageHeader } from '../../components/PageHeader';
 import { ShowcaseSection } from '../../components/ShowcaseSection';
+import { ContentTypePickerSamples } from './ContentTypePickerSamples';
 import {
   FieldPicker,
   FieldsOrderBy,
@@ -180,7 +181,7 @@ export const PickerShowcase: React.FC<IPickerShowcaseProps> = ({
     <Stack direction="vertical" gap="l">
       <PageHeader
         title="Pickers"
-        description="SitePicker, TeamPicker, ListPicker, FieldPicker, FolderPicker and TaxonomyPicker are the real controls. Outside SharePoint they use documented mock loaders; inside the SPFx SPA TeamPicker reads the signed-in user's joined Teams directly from Microsoft Graph."
+        description="Browse examples for SharePoint, Teams, and taxonomy pickers. The samples supply mock catalogs, and the SPFx SPA can load the signed-in user's joined Teams."
       />
 
       <Stack direction="horizontal" gap="s" wrap>
@@ -399,6 +400,8 @@ export const PickerShowcase: React.FC<IPickerShowcaseProps> = ({
           </TypographyControl>
         </Stack>
       </ShowcaseSection>
+
+      <ContentTypePickerSamples />
 
       {/* ───────────────────────── FieldPicker ───────────────────────── */}
       <ShowcaseSection

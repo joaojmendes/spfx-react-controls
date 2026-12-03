@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `ContentTypePicker`: Fluent UI 9 picker for site, list, and library content types. Supports single and multiple selection, debounced search, infinite scroll, OData filters, and a custom catalog loader.
+
 ## [1.0.1] - 2026-12-03
 
 ### Fixed

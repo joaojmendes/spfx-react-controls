@@ -935,6 +935,15 @@ export const th: ILibraryStrings = {
     "selectTerms": "เลือกคำศัพท์",
     "termActions": "การดำเนินการคำศัพท์"
   },
+  "contentTypePicker": {
+    "placeholder": "ค้นหาประเภทเนื้อหา…",
+    "noResultsFound": "ไม่พบประเภทเนื้อหา",
+    "searching": "กำลังโหลดประเภทเนื้อหา…",
+    "loadingMore": "กำลังโหลดประเภทเนื้อหาเพิ่มเติม…",
+    "retry": "ลองใหม่",
+    "error": "เกิดข้อผิดพลาดในการโหลดประเภทเนื้อหา"
+  },
+
   "photoAlbum": {
     "album": "อัลบั้มรูปภาพ",
     "empty": "ไม่มีรูปภาพที่จะแสดง",

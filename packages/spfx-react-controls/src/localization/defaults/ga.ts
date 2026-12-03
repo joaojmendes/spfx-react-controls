@@ -935,6 +935,15 @@ export const ga: ILibraryStrings = {
     "selectTerms": "Roghnaigh téarmaí",
     "termActions": "Gníomhartha téarma"
   },
+  "contentTypePicker": {
+    "placeholder": "Cuirfidh tú cainéal ábhar…",
+    "noResultsFound": "Ní aimsíodh cainéal ábhar",
+    "searching": "Ábhar a chur…",
+    "loadingMore": "Níos mó cainéal ábhar a chur…",
+    "retry": "Athriail",
+    "error": "Earráid ag luchtú cainéal ábhar"
+  },
+
   "photoAlbum": {
     "album": "Albam grianghraf",
     "empty": "Níl aon ghrianghraif le taispeáint.",

@@ -935,6 +935,15 @@ export const ru: ILibraryStrings = {
     "selectTerms": "Выбрать термины",
     "termActions": "Действия с термином"
   },
+  "contentTypePicker": {
+    "placeholder": "Поиск типов контента…",
+    "noResultsFound": "Типы контента не найдены",
+    "searching": "Загрузка типов контента…",
+    "loadingMore": "Загрузка дополнительных типов контента…",
+    "retry": "Повторить попытку",
+    "error": "Ошибка при загрузке типов контента"
+  },
+
   "photoAlbum": {
     "album": "Фотоальбом",
     "empty": "Нет фотографий для отображения.",

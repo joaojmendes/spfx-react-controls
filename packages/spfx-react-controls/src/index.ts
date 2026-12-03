@@ -111,6 +111,7 @@ export type {
   IUseFieldPickerDataOptions,
   IUseFieldPickerDataReturn,
 } from './components/FieldPicker';
+export * from './components/ContentTypePicker';
 export {
   FolderPicker,
   useFolderPickerData,

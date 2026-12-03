@@ -80,6 +80,7 @@ export const ItemPicker: React.FunctionComponent<IItemPickerProps> = ({
   onOpenChange,
   pagingInfo,
   placeholder,
+  ariaLabel,
   disabled = false,
   maxSelectedOptions,
   width,
@@ -279,6 +280,15 @@ export const ItemPicker: React.FunctionComponent<IItemPickerProps> = ({
     [onSearchChange, searchDebounceMs]
   );
 
+  const clearSearch = useCallback((): void => {
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current);
+      searchTimerRef.current = null;
+    }
+    setSearchValue("");
+    onSearchChange?.("");
+  }, [onSearchChange]);
+
   /* ---- infinite-scroll ---- */
   const handleScroll = useCallback(
     (event: React.UIEvent<HTMLDivElement>) => {
@@ -317,8 +327,7 @@ export const ItemPicker: React.FunctionComponent<IItemPickerProps> = ({
           return;
         }
 
-        setSearchValue("");
-        onSearchChange?.("");
+        clearSearch();
         onSelectionChange?.([node]);
         return;
       }
@@ -347,9 +356,7 @@ export const ItemPicker: React.FunctionComponent<IItemPickerProps> = ({
             newSelection.push(addedOption);
           }
         }
-        // Clear the search input after selection
-        setSearchValue("");
-        onSearchChange?.("");
+        clearSearch();
       }
 
       onSelectionChange?.(newSelection);
@@ -359,7 +366,7 @@ export const ItemPicker: React.FunctionComponent<IItemPickerProps> = ({
       selectedOptions,
       selectedValues,
       onSelectionChange,
-      onSearchChange,
+      clearSearch,
       effectiveMaxSelected,
       isTree,
       treeIndex,
@@ -576,7 +583,7 @@ export const ItemPicker: React.FunctionComponent<IItemPickerProps> = ({
           </TagPickerGroup>
           <TagPickerInput
             className={styles.tagPickerInput}
-            aria-label={pickerStrings.searchItems}
+            aria-label={ariaLabel || pickerStrings.searchItems}
             placeholder={resolvedPlaceholder}
             value={searchValue}
             onChange={(e) => handleInputChange(e.target.value)}

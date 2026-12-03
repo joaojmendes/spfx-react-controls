@@ -871,6 +871,26 @@ export interface ITaxonomyPickerStrings {
   termActions?: string;
 }
 
+//  Content Type Picker Strings
+
+/**
+ * Strings used by the ContentTypePicker component
+ */
+export interface IContentTypePickerStrings {
+  /** Default placeholder shown while no content type is selected */
+  placeholder: string;
+  /** Message shown when no content types match the search */
+  noResultsFound: string;
+  /** Message shown while the first page of content types is loading */
+  searching: string;
+  /** Message shown while an additional page of content types is loading */
+  loadingMore: string;
+  /** Label for the retry action shown on load errors */
+  retry: string;
+  /** Generic error message prefix */
+  error: string;
+}
+
 //  Spotlight Strings
 
 /**
@@ -1597,6 +1617,8 @@ export interface ILibraryStrings {
   folderPicker?: IFolderPickerStrings;
   /** Taxonomy picker strings */
   taxonomyPicker?: ITaxonomyPickerStrings;
+  /** Content Type picker strings */
+  contentTypePicker?: IContentTypePickerStrings;
   /** Spotlight strings */
   spotlight: ISpotlightStrings;
   /** ColorPicker strings */

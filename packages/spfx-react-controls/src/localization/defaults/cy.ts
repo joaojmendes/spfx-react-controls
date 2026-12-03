@@ -935,6 +935,15 @@ export const cy: ILibraryStrings = {
     "selectTerms": "Dewis termau",
     "termActions": "Gweithredoedd term"
   },
+  "contentTypePicker": {
+    "placeholder": "Chwilio am fathau cynnwys…",
+    "noResultsFound": "Dydd fathau cynnwys wedi'u darganfod",
+    "searching": "Llwytho mathau cynnwys…",
+    "loadingMore": "Llwytho mwy o fathau cynnwys…",
+    "retry": "Rhowch gynnig arall",
+    "error": "Gwall wrth lwytho mathau cynnwys"
+  },
+
   "photoAlbum": {
     "album": "Albwm lluniau",
     "empty": "Dim lluniau i'w dangos.",

@@ -935,6 +935,15 @@ export const da: ILibraryStrings = {
     "selectTerms": "Vælg termer",
     "termActions": "Termhandlinger"
   },
+  "contentTypePicker": {
+    "placeholder": "Søg efter indholdstyper…",
+    "noResultsFound": "Ingen indholdstyper fundet",
+    "searching": "Indlæser indholdstyper…",
+    "loadingMore": "Indlæser flere indholdstyper…",
+    "retry": "Prøv igen",
+    "error": "Fejl ved indlæsning af indholdstyper"
+  },
+
   "photoAlbum": {
     "album": "Fotoalbum",
     "empty": "Ingen billeder at vise.",

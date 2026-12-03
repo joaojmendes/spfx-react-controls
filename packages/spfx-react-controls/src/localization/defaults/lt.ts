@@ -935,6 +935,15 @@ export const lt: ILibraryStrings = {
     "selectTerms": "Pasirinkti terminus",
     "termActions": "Termino veiksmai"
   },
+  "contentTypePicker": {
+    "placeholder": "Ieškoti turinio tipų…",
+    "noResultsFound": "Turinio tipų nerasta",
+    "searching": "Turinio tipai kraunami…",
+    "loadingMore": "Kraunami daugiau turinio tipų…",
+    "retry": "Bandyti dar kartą",
+    "error": "Klaida kraunant turinio tipus"
+  },
+
   "photoAlbum": {
     "album": "Nuotraukų albumas",
     "empty": "Nėra nuotraukų, kurias būtų galima rodyti.",

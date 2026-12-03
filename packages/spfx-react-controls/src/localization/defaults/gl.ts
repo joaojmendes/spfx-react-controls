@@ -935,6 +935,15 @@ export const gl: ILibraryStrings = {
     "selectTerms": "Seleccionar termos",
     "termActions": "Accións do termo"
   },
+  "contentTypePicker": {
+    "placeholder": "Buscar tipos de contido…",
+    "noResultsFound": "Non se atoparon tipos de contido",
+    "searching": "Cargando tipos de contido…",
+    "loadingMore": "Cargando máis tipos de contido…",
+    "retry": "Volver tentar",
+    "error": "Erro ao cargar os tipos de contido"
+  },
+
   "photoAlbum": {
     "album": "Álbum de fotos",
     "empty": "Non hai fotos para mostrar.",

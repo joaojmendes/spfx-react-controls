@@ -123,6 +123,31 @@ const [selected, setSelected] = useState<string[]>([]);
   }}
 />`;
 
+export const contentTypePickerCode = `import { ContentTypePicker, ContentTypesOrderBy } from '@spteck/spfx-react-controls/content-type-picker';
+
+// Inside SPFxControlsProvider
+<ContentTypePicker
+  label="Site content type"
+  placeholder="Search content types"
+  includeHidden={false}
+  orderBy={ContentTypesOrderBy.Name}
+  showBlankOption
+  onSelectionChanged={(contentType) => console.log(contentType)}
+/>;
+`;
+
+export const libraryContentTypePickerCode = `import { ContentTypePicker } from '@spteck/spfx-react-controls/content-type-picker';
+
+<ContentTypePicker
+  listId={libraryId}
+  label="Library content types"
+  multiSelect
+  onSelectionChange={(options) =>
+    console.log(options.map(({ contentType }) => contentType.Id.StringValue))
+  }
+/>;
+`;
+
 export const fieldPickerMultiCode = `import { FieldPicker, FieldsOrderBy, type IFieldPickerField } from '@spteck/spfx-react-controls';
 import { useState } from 'react';
 

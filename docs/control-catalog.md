@@ -100,6 +100,7 @@ Most also have a focused entry point, for example
 | [`SitePicker`](../packages/spfx-react-controls/src/components/SitePicker/README.md) | Site picker backed by Graph Search. |
 | [`ListPicker`](../packages/spfx-react-controls/src/components/ListPicker/README.md) | List and document library picker. |
 | [`FieldPicker`](../packages/spfx-react-controls/src/components/FieldPicker/README.md) | Field (column) picker. |
+| [`ContentTypePicker`](../packages/spfx-react-controls/src/components/ContentTypePicker/README.md) | Site, list, and library content type picker. |
 | [`FolderPicker`](../packages/spfx-react-controls/src/components/FolderPicker/README.md) | Folder picker with lazy loading and pagination. |
 | [`TaxonomyPicker`](../packages/spfx-react-controls/src/components/TaxonomyPicker/README.md) | Managed metadata term picker. |
 | [`TermSetNavigation`](../packages/spfx-react-controls/src/components/TermSetNavigation/README.md) | Term-set navigation tree. |

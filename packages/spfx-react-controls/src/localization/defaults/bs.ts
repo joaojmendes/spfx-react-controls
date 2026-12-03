@@ -935,6 +935,15 @@ export const bs: ILibraryStrings = {
     "selectTerms": "Odaberi pojmove",
     "termActions": "Radnje pojma"
   },
+  "contentTypePicker": {
+    "placeholder": "Pretraži tipove sadržaja…",
+    "noResultsFound": "Tipovi sadržaja nisu pronađeni",
+    "searching": "Učitavanje tipova sadržaja…",
+    "loadingMore": "Učitavanje više tipova sadržaja…",
+    "retry": "Pokušajte ponovo",
+    "error": "Greška prilikom učitavanja tipova sadržaja"
+  },
+
   "photoAlbum": {
     "album": "Album fotografija",
     "empty": "Nema fotografija za prikaz.",
