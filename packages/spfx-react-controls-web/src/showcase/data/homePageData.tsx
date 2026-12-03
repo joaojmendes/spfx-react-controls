@@ -33,6 +33,7 @@ import {
   Image24Regular,
   Timeline24Regular,
   Steps24Regular,
+  ArrowSyncCircle24Regular,
   DrawImage24Regular,
   TextT24Regular,
   Icons24Regular,
@@ -689,6 +690,16 @@ export const categories = [
     icon: <Search24Regular />,
     count: 4,
     color: tokens.colorPaletteLavenderBorderActive,
+  },
+  {
+    container: 'components',
+    path: '/progress',
+    title: 'Progress',
+    description:
+      'Sequential action progress with an overall bar, per-action outcomes, and delayed notices.',
+    icon: <ArrowSyncCircle24Regular />,
+    count: 2,
+    color: tokens.colorPaletteTealBorderActive,
   },
   {
     container: 'components',

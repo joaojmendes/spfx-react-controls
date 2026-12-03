@@ -98,6 +98,8 @@ import type {
   ITimelineItemProps,
   IStepperProps,
   IStepperStepProps,
+  IProgressProps,
+  IProgressAction,
   IInlineSVGProps,
   IOTPFieldProps,
   IRichTextEditorProps,
@@ -1798,6 +1800,37 @@ export const skeletonLoaderProps = defineProps<ISkeletonLoaderProps>({
   fallback: { type: 'React.ReactNode', description: 'Shown when loading but no bones available' },
   fixture: { type: 'React.ReactNode', description: 'Mock content for build-time capture' },
   snapshotConfig: { type: 'SnapshotConfig', description: 'Controls how bones are extracted from the DOM' },
+});
+
+const progressAction: IInterfaceDefinition = {
+  name: 'IProgressAction',
+  properties: defineProps<IProgressAction>({
+    title: { type: 'string', required: true, description: 'Label displayed for the action' },
+    subActionsTitles: { type: 'readonly string[]', description: 'Additional lines describing the action' },
+    hasError: { type: 'boolean', description: 'Marks an action as failed once reached' },
+    errorMessage: { type: 'string', description: 'Details shown on a failed action' },
+  }),
+};
+
+export const progressProps = defineProps<IProgressProps>({
+  actions: { type: 'readonly IProgressAction[]', required: true, description: 'Actions in execution order', interfaceDefinition: progressAction },
+  currentActionIndex: { type: 'number', description: 'Zero-based active index. Omit before starting and use actions.length when done.' },
+  title: { type: 'string', description: 'Title above the bar and action list' },
+  showOverallProgress: { type: 'boolean', defaultValue: 'true', description: 'Show the overall progress bar' },
+  showIndeterminateOverallProgress: { type: 'boolean', defaultValue: 'false', description: 'Animate the bar during active work' },
+  hideNotStartedActions: { type: 'boolean', defaultValue: 'false', description: 'Hide actions until they start' },
+  longRunningText: { type: 'string', description: 'Advisory text shown while work is in progress' },
+  longRunningTextDisplayDelay: { type: 'number', defaultValue: '0', description: 'Milliseconds of continuous work before the advisory appears' },
+  height: { type: 'React.CSSProperties["height"]', description: 'Fixed height with a scrollable action list' },
+  className: { type: 'string', description: 'Additional class for the root' },
+  headerClassName: { type: 'string', description: 'Additional class for the header' },
+  actionsContainerClassName: { type: 'string', description: 'Additional class for the action list' },
+  actionClassName: { type: 'string', description: 'Additional class applied to every action row' },
+  style: { type: 'React.CSSProperties', description: 'Root style overrides' },
+  successIcon: { type: 'React.ReactElement', description: 'Decorative success icon override' },
+  errorIcon: { type: 'React.ReactElement', description: 'Decorative error icon override' },
+  inProgressIcon: { type: 'React.ReactElement', description: 'Decorative element used in place of the spinner' },
+  strings: { type: 'Partial<IProgressStrings>', description: 'Overrides for status and accessibility labels' },
 });
 
 export const stepperProps = defineProps<IStepperProps>({

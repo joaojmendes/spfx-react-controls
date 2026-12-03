@@ -283,6 +283,7 @@ export * from './components/Accordion';
 export * from './components/BackgroundImage';
 export * from './components/Timeline';
 export * from './components/Stepper';
+export * from './components/Progress';
 export * from './components/InlineSVG';
 export * from './components/OTPField';
 

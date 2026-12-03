@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `Progress` displays sequential workflows with a Fluent UI 9 progress bar, per-action outcomes and error details, and an optional delayed advisory.
+
 ## [1.0.0] - 2026-12-02
 
 First stable release. The library ships 110 Fluent UI 9 controls, 46 locale

@@ -44,6 +44,15 @@ export const pt: ILibraryStrings = {
     "showMoreUsers": "Mostrar mais utilizadores {0}"
   },
 
+  progress: {
+    overallProgress: 'Progresso geral',
+    actions: 'Ações',
+    pending: 'Por iniciar',
+    running: 'Em curso',
+    succeeded: 'Concluído',
+    failed: 'Falhou',
+    completedWithErrors: 'Concluído com erros',
+  },
   "ganttChart": {
     "columnTaskName": "Nome da tarefa",
     "columnStartDate": "Início",

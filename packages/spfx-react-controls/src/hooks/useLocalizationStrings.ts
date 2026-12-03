@@ -1,5 +1,5 @@
 import { useContext, createContext } from 'react';
-import { ILibraryStrings } from '../localization/ILibraryStrings';
+import type { ILibraryStrings, IProgressStrings } from '../localization/ILibraryStrings';
 import { en } from '../localization/defaults/en';
 import type { ILocalizationContext } from '../models/IUseLocalizationStrings';
 
@@ -83,6 +83,9 @@ export const useShareDialogStrings = () => useComponentStrings('shareDialog');
 
 /** Hook for Common strings */
 export const useCommonStrings = () => useMergedComponentStrings('common');
+
+/** Hook for Progress status and accessibility labels. */
+export const useProgressStrings = (): IProgressStrings => useMergedComponentStrings('progress');
 
 /** Hook for User Card / Presence strings */
 export const useUserCardStrings = () => useComponentStrings('userCard');

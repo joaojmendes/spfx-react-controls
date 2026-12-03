@@ -1537,6 +1537,8 @@ export interface IRichTextEditorCropStrings {
 export interface ILibraryStrings {
   /** Common/shared strings */
   common: ICommonStrings;
+  /** Progress control strings */
+  progress?: IProgressStrings;
   /** KPI card strings */
   kpi: IKpiStrings;
   /** No KPIs configured card strings */
@@ -1661,6 +1663,24 @@ export interface ILibraryStrings {
   recentlySharedInsights?: IRecentlySharedInsightsStrings;
   /** Trending Insights strings */
   trendingInsights?: ITrendingInsightsStrings;
+}
+
+/** Status and accessibility labels for the Progress control. */
+export interface IProgressStrings {
+  /** Accessible name of the progress bar when there is no title. */
+  overallProgress: string;
+  /** Accessible name of the action list. */
+  actions: string;
+  /** Status of an action waiting to start. */
+  pending: string;
+  /** Status of the action currently running. */
+  running: string;
+  /** Status of a successful action or workflow. */
+  succeeded: string;
+  /** Status of a failed action. */
+  failed: string;
+  /** Final announcement for a workflow that completed with failed actions. */
+  completedWithErrors: string;
 }
 
 // ─── Task Strings ─────────────────────────────────────────────────────────────
