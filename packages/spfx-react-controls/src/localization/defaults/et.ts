@@ -935,6 +935,15 @@ export const et: ILibraryStrings = {
     "selectTerms": "Vali terminid",
     "termActions": "Termini toimingud"
   },
+  "contentTypePicker": {
+    "placeholder": "Otsi sisutüüpe…",
+    "noResultsFound": "Sisutüüpe ei leitud",
+    "searching": "Sisutüüpe laetakse…",
+    "loadingMore": "Rohkem sisutüüpe laetakse…",
+    "retry": "Proovi uuesti",
+    "error": "Viga sisutüüpide laadimisel"
+  },
+
   "photoAlbum": {
     "album": "Fotoalbum",
     "empty": "Kuvatavaid fotosid pole.",

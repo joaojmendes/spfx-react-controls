@@ -935,6 +935,15 @@ export const fi: ILibraryStrings = {
     "selectTerms": "Valitse termit",
     "termActions": "Termin toiminnot"
   },
+  "contentTypePicker": {
+    "placeholder": "Hae sisällöntyyppiä…",
+    "noResultsFound": "Sisällöntyppejä ei löytynyt",
+    "searching": "Ladataan sisällöntyppejä…",
+    "loadingMore": "Ladataan lisää sisällöntyppejä…",
+    "retry": "Yritä uudelleen",
+    "error": "Virhe sisällöntyyppien latauksessa"
+  },
+
   "photoAlbum": {
     "album": "Kuva-albumi",
     "empty": "Ei näytettäviä kuvia.",

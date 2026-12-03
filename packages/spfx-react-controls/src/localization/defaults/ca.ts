@@ -935,6 +935,15 @@ export const ca: ILibraryStrings = {
     "selectTerms": "Selecciona termes",
     "termActions": "Accions del terme"
   },
+  "contentTypePicker": {
+    "placeholder": "Cerca tipus de contingut…",
+    "noResultsFound": "No s'han trobat tipus de contingut",
+    "searching": "Carregant tipus de contingut…",
+    "loadingMore": "Carregant més tipus de contingut…",
+    "retry": "Torna a intentar-ho",
+    "error": "Error en carregar els tipus de contingut"
+  },
+
   "photoAlbum": {
     "album": "Àlbum de fotos",
     "empty": "No hi ha fotos per mostrar.",

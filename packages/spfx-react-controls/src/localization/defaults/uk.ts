@@ -935,6 +935,15 @@ export const uk: ILibraryStrings = {
     "selectTerms": "Вибрати терміни",
     "termActions": "Дії з терміном"
   },
+  "contentTypePicker": {
+    "placeholder": "Пошук типів вмісту…",
+    "noResultsFound": "Типи вмісту не знайдено",
+    "searching": "Завантаження типів вмісту…",
+    "loadingMore": "Завантаження додаткових типів вмісту…",
+    "retry": "Спробуйте знову",
+    "error": "Помилка завантаження типів вмісту"
+  },
+
   "photoAlbum": {
     "album": "Фотоальбом",
     "empty": "Немає фотографій для відображення.",

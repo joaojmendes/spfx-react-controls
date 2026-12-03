@@ -19,6 +19,7 @@
  */
 
 import type {
+  IContentTypePickerProps,
   IFieldPickerPage,
   IFieldPickerPageItem,
   IFolderPickerPage,
@@ -524,6 +525,32 @@ export const mockLoadFields = async (
     total: matches.length,
   };
 };
+
+export const MOCK_CONTENT_TYPE_LIBRARY_ID = 'eeb0a4ba-c725-4a43-92a8-2fe244976a84';
+
+const libraryContentTypes = [
+  { StringId: '0x0101', Name: 'Document', Group: 'Document Content Types' },
+  { StringId: '0x0101D520', Name: 'Document Set', Group: 'Document Set Content Types' },
+  { StringId: '0x010101', Name: 'Contract', Group: 'Business Content Types', Description: 'Supplier and customer agreements' },
+  { StringId: '0x010102', Name: 'Project Plan', Group: 'Business Content Types' },
+];
+
+const siteContentTypes = [
+  ...libraryContentTypes,
+  { StringId: '0x01', Name: 'Item', Group: 'List Content Types' },
+  { StringId: '0x0102', Name: 'Event', Group: 'List Content Types' },
+  { StringId: '0x0106', Name: 'Contact', Group: 'List Content Types' },
+  { StringId: '0x0120', Name: 'Folder', Group: 'Folder Content Types' },
+];
+
+export const mockLoadContentTypes: NonNullable<IContentTypePickerProps['loadContentTypes']> =
+  async ({ listId, group, orderBy }) => {
+    await delay();
+    const catalog = listId ? libraryContentTypes : siteContentTypes;
+    const matches = group ? catalog.filter((contentType) => contentType.Group === group) : catalog;
+    const ordered = orderBy ? [...matches].sort((a, b) => a[orderBy].localeCompare(b[orderBy])) : matches;
+    return ordered.map((contentType) => ({ ...contentType, Id: { StringValue: contentType.StringId } }));
+  };
 
 /* ────────────────────────────── Folders ───────────────────────────── */
 

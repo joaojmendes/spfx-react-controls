@@ -935,6 +935,15 @@ export const ro: ILibraryStrings = {
     "selectTerms": "Selectează termeni",
     "termActions": "Acțiuni termen"
   },
+  "contentTypePicker": {
+    "placeholder": "Căutați tipuri de conținut…",
+    "noResultsFound": "Nu au fost găsite tipuri de conținut",
+    "searching": "Se încarcă tipurile de conținut…",
+    "loadingMore": "Se încarcă mai multe tipuri de conținut…",
+    "retry": "Încercați din nou",
+    "error": "Eroare la încărcarea tipurilor de conținut"
+  },
+
   "photoAlbum": {
     "album": "Album foto",
     "empty": "Nu există fotografii de afișat.",

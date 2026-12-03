@@ -935,6 +935,15 @@ export const kk: ILibraryStrings = {
     "selectTerms": "Терминдерді таңдау",
     "termActions": "Термин әрекеттері"
   },
+  "contentTypePicker": {
+    "placeholder": "Мазмұн түрлерін іздеу…",
+    "noResultsFound": "Мазмұн түрлері табылмады",
+    "searching": "Мазмұн түрлері жүктелуде…",
+    "loadingMore": "Көбірек мазмұн түрлері жүктелуде…",
+    "retry": "Qайта қорғаныңыз",
+    "error": "Мазмұн түрлерін жүктеу қатесі"
+  },
+
   "photoAlbum": {
     "album": "Фотоальбом",
     "empty": "Көрсетілетін фотосуреттер жоқ.",

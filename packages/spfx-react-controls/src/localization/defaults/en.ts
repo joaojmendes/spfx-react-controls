@@ -533,6 +533,15 @@ export const en: ILibraryStrings = {
     termActions: 'Term actions',
   },
 
+  contentTypePicker: {
+    placeholder: 'Search content types…',
+    noResultsFound: 'No content types found',
+    searching: 'Loading content types…',
+    loadingMore: 'Loading more content types…',
+    retry: 'Retry',
+    error: 'Error loading content types',
+  },
+
   spotlight: {
     searchPlaceholder: 'Search…',
     nothingFound: 'Nothing found',

@@ -935,6 +935,15 @@ export const he: ILibraryStrings = {
     "selectTerms": "בחר מונחים",
     "termActions": "פעולות מונח"
   },
+  "contentTypePicker": {
+    "placeholder": "חיפוש סוגי תוכן…",
+    "noResultsFound": "לא נמצאו סוגי תוכן",
+    "searching": "טוען סוגי תוכן…",
+    "loadingMore": "טוען עוד סוגי תוכן…",
+    "retry": "נסה שוב",
+    "error": "שגיאה בטעינת סוגי תוכן"
+  },
+
   "photoAlbum": {
     "album": "אלבום תמונות",
     "empty": "אין תמונות להצגה.",

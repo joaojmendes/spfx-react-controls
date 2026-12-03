@@ -935,6 +935,15 @@ export const nb: ILibraryStrings = {
     "selectTerms": "Velg termer",
     "termActions": "Termhandlinger"
   },
+  "contentTypePicker": {
+    "placeholder": "Søk etter innholdstyper…",
+    "noResultsFound": "Ingen innholdstyper funnet",
+    "searching": "Laster innholdstyper…",
+    "loadingMore": "Laster flere innholdstyper…",
+    "retry": "Prøv på nytt",
+    "error": "Feil ved lasting av innholdstyper"
+  },
+
   "photoAlbum": {
     "album": "Fotoalbum",
     "empty": "Ingen bilder å vise.",

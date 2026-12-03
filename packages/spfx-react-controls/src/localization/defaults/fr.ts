@@ -935,6 +935,15 @@ export const fr: ILibraryStrings = {
     "selectTerms": "Sélectionner des termes",
     "termActions": "Actions du terme"
   },
+  "contentTypePicker": {
+    "placeholder": "Rechercher des types de contenu…",
+    "noResultsFound": "Aucun type de contenu trouvé",
+    "searching": "Chargement des types de contenu…",
+    "loadingMore": "Chargement de plus de types de contenu…",
+    "retry": "Réessayer",
+    "error": "Erreur lors du chargement des types de contenu"
+  },
+
   "photoAlbum": {
     "album": "Album photo",
     "empty": "Aucune photo à afficher.",

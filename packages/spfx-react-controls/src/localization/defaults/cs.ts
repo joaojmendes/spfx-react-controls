@@ -935,6 +935,15 @@ export const cs: ILibraryStrings = {
     "selectTerms": "Vybrat termíny",
     "termActions": "Akce termínu"
   },
+  "contentTypePicker": {
+    "placeholder": "Vyhledat typy obsahu…",
+    "noResultsFound": "Typy obsahu nenalezeny",
+    "searching": "Načítání typů obsahu…",
+    "loadingMore": "Načítání dalších typů obsahu…",
+    "retry": "Zkuste to znovu",
+    "error": "Chyba při načítání typů obsahu"
+  },
+
   "photoAlbum": {
     "album": "Album fotografií",
     "empty": "Nejsou k dispozici žádné fotografie.",

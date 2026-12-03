@@ -935,6 +935,15 @@ export const tr: ILibraryStrings = {
     "selectTerms": "Terim seç",
     "termActions": "Terim eylemleri"
   },
+  "contentTypePicker": {
+    "placeholder": "İçerik türlerini ara…",
+    "noResultsFound": "İçerik türü bulunamadı",
+    "searching": "İçerik türleri yükleniyor…",
+    "loadingMore": "Daha fazla içerik türü yükleniyor…",
+    "retry": "Tekrar dene",
+    "error": "İçerik türleri yüklenirken hata oluştu"
+  },
+
   "photoAlbum": {
     "album": "Fotoğraf albümü",
     "empty": "Görüntülenecek fotoğraf yok.",

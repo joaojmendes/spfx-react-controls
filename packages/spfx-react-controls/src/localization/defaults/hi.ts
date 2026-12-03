@@ -935,6 +935,15 @@ export const hi: ILibraryStrings = {
     "selectTerms": "शब्द चुनें",
     "termActions": "शब्द क्रियाएँ"
   },
+  "contentTypePicker": {
+    "placeholder": "सामग्री प्रकार खोजें…",
+    "noResultsFound": "कोई सामग्री प्रकार नहीं मिला",
+    "searching": "सामग्री प्रकार लोड हो रहे हैं…",
+    "loadingMore": "और सामग्री प्रकार लोड हो रहे हैं…",
+    "retry": "पुनः प्रयास करें",
+    "error": "सामग्री प्रकार लोड करने में त्रुटि"
+  },
+
   "photoAlbum": {
     "album": "फ़ोटो एल्बम",
     "empty": "प्रदर्शित करने के लिए कोई फ़ोटो नहीं।",

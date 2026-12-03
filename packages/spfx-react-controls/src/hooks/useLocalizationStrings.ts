@@ -158,6 +158,9 @@ export const useFolderPickerStrings = () => useMergedComponentStrings('folderPic
 /** Hook for TaxonomyPicker strings */
 export const useTaxonomyPickerStrings = () => useMergedComponentStrings('taxonomyPicker');
 
+/** Hook for ContentTypePicker strings */
+export const useContentTypePickerStrings = () => useMergedComponentStrings('contentTypePicker');
+
 /** Hook for Spotlight strings */
 export const useSpotlightStrings = () => useMergedComponentStrings('spotlight');
 

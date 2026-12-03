@@ -935,6 +935,15 @@ export const sv: ILibraryStrings = {
     "selectTerms": "Välj termer",
     "termActions": "Termåtgärder"
   },
+  "contentTypePicker": {
+    "placeholder": "Sök innehållstyper…",
+    "noResultsFound": "Inga innehållstyper hittades",
+    "searching": "Laddar innehållstyper…",
+    "loadingMore": "Laddar fler innehållstyper…",
+    "retry": "Försök igen",
+    "error": "Fel vid laddning av innehållstyper"
+  },
+
   "photoAlbum": {
     "album": "Fotoalbum",
     "empty": "Inga foton att visa.",

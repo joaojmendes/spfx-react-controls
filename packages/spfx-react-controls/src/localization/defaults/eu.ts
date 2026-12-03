@@ -935,6 +935,15 @@ export const eu: ILibraryStrings = {
     "selectTerms": "Hautatu terminoak",
     "termActions": "Terminoaren ekintzak"
   },
+  "contentTypePicker": {
+    "placeholder": "Eduki motak bilatu…",
+    "noResultsFound": "Ez da edukirenik aurkitu",
+    "searching": "Eduki motak kargatzen…",
+    "loadingMore": "Gehiago edukirenak kargatzen…",
+    "retry": "Berriro saiatu",
+    "error": "Errorea edukia motak kargatzean"
+  },
+
   "photoAlbum": {
     "album": "Argazki-albuma",
     "empty": "Ez dago erakusteko argazkirik.",

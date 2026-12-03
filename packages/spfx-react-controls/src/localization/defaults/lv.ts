@@ -935,6 +935,15 @@ export const lv: ILibraryStrings = {
     "selectTerms": "Atlasīt terminus",
     "termActions": "Termina darbības"
   },
+  "contentTypePicker": {
+    "placeholder": "Meklēt satura veidus…",
+    "noResultsFound": "Satura veidi nav atrasti",
+    "searching": "Satura veidi tiek ielādēti…",
+    "loadingMore": "Tiek ielādēti vairāk satura veidu…",
+    "retry": "Mēģināt vēlreiz",
+    "error": "Kļūda, ielādējot satura veidus"
+  },
+
   "photoAlbum": {
     "album": "Fotogrāfiju albums",
     "empty": "Nav fotogrāfiju, ko rādīt.",

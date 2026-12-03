@@ -935,6 +935,15 @@ export const nl: ILibraryStrings = {
     "selectTerms": "Termen selecteren",
     "termActions": "Termacties"
   },
+  "contentTypePicker": {
+    "placeholder": "Zoek inhoudstypen…",
+    "noResultsFound": "Geen inhoudstypen gevonden",
+    "searching": "Inhoudstypen laden…",
+    "loadingMore": "Meer inhoudstypen laden…",
+    "retry": "Opnieuw proberen",
+    "error": "Fout bij laden van inhoudstypen"
+  },
+
   "photoAlbum": {
     "album": "Fotoalbum",
     "empty": "Geen foto's om weer te geven.",

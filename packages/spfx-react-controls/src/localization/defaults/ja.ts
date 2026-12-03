@@ -935,6 +935,15 @@ export const ja: ILibraryStrings = {
     "selectTerms": "用語を選択",
     "termActions": "用語の操作"
   },
+  "contentTypePicker": {
+    "placeholder": "コンテンツ タイプを検索…",
+    "noResultsFound": "コンテンツ タイプが見つかりません",
+    "searching": "コンテンツ タイプを読み込み中…",
+    "loadingMore": "さらにコンテンツ タイプを読み込み中…",
+    "retry": "再試行",
+    "error": "コンテンツ タイプの読み込みエラー"
+  },
+
   "photoAlbum": {
     "album": "フォト アルバム",
     "empty": "表示する写真がありません。",

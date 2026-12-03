@@ -935,6 +935,15 @@ export const sl: ILibraryStrings = {
     "selectTerms": "Izberi izraze",
     "termActions": "Dejanja izraza"
   },
+  "contentTypePicker": {
+    "placeholder": "Iskanje vrst vsebin…",
+    "noResultsFound": "Vrste vsebin niso najdene",
+    "searching": "Nalaganje vrst vsebin…",
+    "loadingMore": "Nalaganje več vrst vsebin…",
+    "retry": "Poskusite znova",
+    "error": "Napaka pri nalaganju vrst vsebin"
+  },
+
   "photoAlbum": {
     "album": "Foto album",
     "empty": "Ni fotografij za prikaz.",
