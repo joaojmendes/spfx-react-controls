@@ -47,6 +47,15 @@ export const uk: ILibraryStrings = {
     "step": "Крок {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'Загальний перебіг виконання',
+    actions: 'Дії',
+    pending: 'Не розпочато',
+    running: 'Триває',
+    succeeded: 'Завершено',
+    failed: 'Не вдалося виконати',
+    completedWithErrors: 'Завершено з помилками',
+  },
   "ganttChart": {
     "columnTaskName": "Назва завдання",
     "columnStartDate": "Початок",

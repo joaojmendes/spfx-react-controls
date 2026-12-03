@@ -47,6 +47,15 @@ export const ko: ILibraryStrings = {
     "step": "단계 {0}{1}"
   },
 
+  progress: {
+    overallProgress: '전체 진행률',
+    actions: '작업',
+    pending: '시작되지 않음',
+    running: '진행 중',
+    succeeded: '완료',
+    failed: '실패',
+    completedWithErrors: '완료(오류 있음)',
+  },
   "ganttChart": {
     "columnTaskName": "작업 이름",
     "columnStartDate": "시작",

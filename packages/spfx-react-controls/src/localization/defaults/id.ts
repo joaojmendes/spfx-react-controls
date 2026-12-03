@@ -47,6 +47,15 @@ export const id: ILibraryStrings = {
     "step": "Langkah {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'Kemajuan keseluruhan',
+    actions: 'Tindakan',
+    pending: 'Belum dimulai',
+    running: 'Sedang berlangsung',
+    succeeded: 'Selesai',
+    failed: 'Gagal',
+    completedWithErrors: 'Selesai dengan kesalahan',
+  },
   "ganttChart": {
     "columnTaskName": "Nama tugas",
     "columnStartDate": "Mulai",

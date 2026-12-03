@@ -47,6 +47,15 @@ export const lt: ILibraryStrings = {
     "step": "Veiksmas {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'Bendra eiga',
+    actions: 'Veiksmai',
+    pending: 'Nepradėta',
+    running: 'Vykdoma',
+    succeeded: 'Baigta',
+    failed: 'Nepavyko',
+    completedWithErrors: 'Baigta su klaidomis',
+  },
   "ganttChart": {
     "columnTaskName": "Užduoties pavadinimas",
     "columnStartDate": "Pradžia",

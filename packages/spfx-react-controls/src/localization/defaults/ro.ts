@@ -47,6 +47,15 @@ export const ro: ILibraryStrings = {
     "step": "Pasul {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'Progres general',
+    actions: 'Acțiuni',
+    pending: 'Neînceput',
+    running: 'În curs',
+    succeeded: 'Finalizat',
+    failed: 'A eșuat',
+    completedWithErrors: 'Finalizat cu erori',
+  },
   "ganttChart": {
     "columnTaskName": "Numele activității",
     "columnStartDate": "Început",

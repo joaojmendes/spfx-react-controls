@@ -47,6 +47,15 @@ export const nl: ILibraryStrings = {
     "step": "Stap {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'Totale voortgang',
+    actions: 'Acties',
+    pending: 'Niet gestart',
+    running: 'Bezig',
+    succeeded: 'Voltooid',
+    failed: 'Mislukt',
+    completedWithErrors: 'Voltooid met fouten',
+  },
   "ganttChart": {
     "columnTaskName": "Taaknaam",
     "columnStartDate": "Start",

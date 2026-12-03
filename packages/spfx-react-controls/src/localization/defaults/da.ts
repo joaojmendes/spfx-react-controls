@@ -47,6 +47,15 @@ export const da: ILibraryStrings = {
     "step": "Trin {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'Samlet fremdrift',
+    actions: 'Handlinger',
+    pending: 'Ikke startet',
+    running: 'I gang',
+    succeeded: 'Fuldført',
+    failed: 'Mislykkedes',
+    completedWithErrors: 'Fuldført med fejl',
+  },
   "ganttChart": {
     "columnTaskName": "Opgavenavn",
     "columnStartDate": "Start",

@@ -47,6 +47,15 @@ export const fi: ILibraryStrings = {
     "step": "Vaihe {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'Kokonaisedistyminen',
+    actions: 'Toiminnot',
+    pending: 'Ei aloitettu',
+    running: 'Käynnissä',
+    succeeded: 'Valmis',
+    failed: 'Epäonnistui',
+    completedWithErrors: 'Valmis, mutta virheitä ilmeni',
+  },
   "ganttChart": {
     "columnTaskName": "Tehtävän nimi",
     "columnStartDate": "Alku",

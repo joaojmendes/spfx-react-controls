@@ -47,6 +47,15 @@ export const eu: ILibraryStrings = {
     "step": "{0}. urratsa{1}"
   },
 
+  progress: {
+    overallProgress: 'Aurrerapen orokorra',
+    actions: 'Ekintzak',
+    pending: 'Hasi gabe',
+    running: 'Abian',
+    succeeded: 'Osatuta',
+    failed: 'Huts egin du',
+    completedWithErrors: 'Erroreekin osatuta',
+  },
   "ganttChart": {
     "columnTaskName": "Zereginaren izena",
     "columnStartDate": "Hasiera",

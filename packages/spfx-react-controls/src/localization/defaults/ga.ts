@@ -47,6 +47,15 @@ export const ga: ILibraryStrings = {
     "step": "Céim {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'Dul chun cinn foriomlán',
+    actions: 'Gníomhartha',
+    pending: 'Gan tosú',
+    running: 'Ar siúl',
+    succeeded: 'Críochnaithe',
+    failed: 'Theip air',
+    completedWithErrors: 'Críochnaithe le hearráidí',
+  },
   "ganttChart": {
     "columnTaskName": "Ainm tasc",
     "columnStartDate": "Tús",

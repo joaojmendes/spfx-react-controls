@@ -47,6 +47,15 @@ export const hu: ILibraryStrings = {
     "step": "{0}. lépés{1}"
   },
 
+  progress: {
+    overallProgress: 'Teljes előrehaladás',
+    actions: 'Műveletek',
+    pending: 'Még nem indult el',
+    running: 'Folyamatban',
+    succeeded: 'Befejezve',
+    failed: 'Sikertelen',
+    completedWithErrors: 'Hibákkal befejezve',
+  },
   "ganttChart": {
     "columnTaskName": "Feladat neve",
     "columnStartDate": "Kezdés",

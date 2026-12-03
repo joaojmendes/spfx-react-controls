@@ -47,6 +47,15 @@ export const zh: ILibraryStrings = {
     "step": "步骤 {0}{1}"
   },
 
+  progress: {
+    overallProgress: '总体进度',
+    actions: '操作',
+    pending: '未开始',
+    running: '进行中',
+    succeeded: '已完成',
+    failed: '失败',
+    completedWithErrors: '已完成，但存在错误',
+  },
   "ganttChart": {
     "columnTaskName": "任务名称",
     "columnStartDate": "开始",

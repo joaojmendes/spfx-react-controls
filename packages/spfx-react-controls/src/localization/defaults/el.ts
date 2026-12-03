@@ -47,6 +47,15 @@ export const el: ILibraryStrings = {
     "step": "Βήμα {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'Συνολική πρόοδος',
+    actions: 'Ενέργειες',
+    pending: 'Δεν έχει ξεκινήσει',
+    running: 'Σε εξέλιξη',
+    succeeded: 'Ολοκληρώθηκε',
+    failed: 'Απέτυχε',
+    completedWithErrors: 'Ολοκληρώθηκε με σφάλματα',
+  },
   "ganttChart": {
     "columnTaskName": "Όνομα εργασίας",
     "columnStartDate": "Έναρξη",

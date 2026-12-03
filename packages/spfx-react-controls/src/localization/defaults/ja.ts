@@ -47,6 +47,15 @@ export const ja: ILibraryStrings = {
     "step": "ステップ {0}{1}"
   },
 
+  progress: {
+    overallProgress: '全体の進捗状況',
+    actions: 'アクション',
+    pending: '未開始',
+    running: '進行中',
+    succeeded: '完了',
+    failed: '失敗',
+    completedWithErrors: '完了（エラーあり）',
+  },
   "ganttChart": {
     "columnTaskName": "タスク名",
     "columnStartDate": "開始",

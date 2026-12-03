@@ -47,6 +47,15 @@ export const sr: ILibraryStrings = {
     "step": "Корак {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'Укупан напредак',
+    actions: 'Акције',
+    pending: 'Није започето',
+    running: 'У току',
+    succeeded: 'Завршено',
+    failed: 'Није успело',
+    completedWithErrors: 'Завршено са грешкама',
+  },
   "ganttChart": {
     "columnTaskName": "Назив задатка",
     "columnStartDate": "Почетак",

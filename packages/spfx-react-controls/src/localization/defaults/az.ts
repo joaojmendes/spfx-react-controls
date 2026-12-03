@@ -47,6 +47,15 @@ export const az: ILibraryStrings = {
     "step": "Addım {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'Ümumi irəliləyiş',
+    actions: 'Fəaliyyətlər',
+    pending: 'Başlanmayıb',
+    running: 'İcra olunur',
+    succeeded: 'Tamamlandı',
+    failed: 'Uğursuz oldu',
+    completedWithErrors: 'Xətalarla tamamlandı',
+  },
   "ganttChart": {
     "columnTaskName": "Tapşırıq adı",
     "columnStartDate": "Başlanğıc",

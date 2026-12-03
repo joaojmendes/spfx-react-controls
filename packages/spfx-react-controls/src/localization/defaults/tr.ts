@@ -47,6 +47,15 @@ export const tr: ILibraryStrings = {
     "step": "Adım {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'Genel ilerleme',
+    actions: 'Eylemler',
+    pending: 'Başlatılmadı',
+    running: 'Devam ediyor',
+    succeeded: 'Tamamlandı',
+    failed: 'Başarısız',
+    completedWithErrors: 'Hatalarla tamamlandı',
+  },
   "ganttChart": {
     "columnTaskName": "Görev adı",
     "columnStartDate": "Başlangıç",

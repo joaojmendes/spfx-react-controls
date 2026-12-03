@@ -47,6 +47,15 @@ export const lv: ILibraryStrings = {
     "step": "Solis {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'Kopējais progress',
+    actions: 'Darbības',
+    pending: 'Nav sākts',
+    running: 'Notiek',
+    succeeded: 'Pabeigts',
+    failed: 'Neizdevās',
+    completedWithErrors: 'Pabeigts ar kļūdām',
+  },
   "ganttChart": {
     "columnTaskName": "Uzdevuma nosaukums",
     "columnStartDate": "Sākums",

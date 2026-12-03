@@ -47,6 +47,15 @@ export const ru: ILibraryStrings = {
     "step": "Шаг {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'Общий ход выполнения',
+    actions: 'Действия',
+    pending: 'Не начато',
+    running: 'Выполняется',
+    succeeded: 'Завершено',
+    failed: 'Не удалось выполнить',
+    completedWithErrors: 'Завершено с ошибками',
+  },
   "ganttChart": {
     "columnTaskName": "Название задачи",
     "columnStartDate": "Начало",

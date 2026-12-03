@@ -47,6 +47,15 @@ export const vi: ILibraryStrings = {
     "step": "Bước {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'Tiến độ tổng thể',
+    actions: 'Hành động',
+    pending: 'Chưa bắt đầu',
+    running: 'Đang thực hiện',
+    succeeded: 'Đã hoàn thành',
+    failed: 'Thất bại',
+    completedWithErrors: 'Đã hoàn thành nhưng có lỗi',
+  },
   "ganttChart": {
     "columnTaskName": "Tên tác vụ",
     "columnStartDate": "Bắt đầu",

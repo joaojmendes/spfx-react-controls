@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DefaultLocalizationProvider } from './DefaultLocalizationProvider';
+import * as bundles from './defaults';
 
 const AVAILABLE_LOCALES = [
   'ar', 'az', 'bg', 'bs', 'ca', 'cs', 'cy', 'da', 'de', 'el', 'en', 'es',
@@ -7,6 +8,26 @@ const AVAILABLE_LOCALES = [
   'ja', 'kk', 'ko', 'lt', 'lv', 'mk', 'ms', 'nb', 'nl', 'pl', 'pt', 'ro',
   'ru', 'sk', 'sl', 'sr', 'sv', 'th', 'tr', 'uk', 'vi', 'zh',
 ] as const;
+
+describe('Progress localization', () => {
+  it.each(AVAILABLE_LOCALES)('defines every Progress label in the %s bundle', async (locale) => {
+    const { progress } = bundles[locale];
+    const nonBlank = expect.stringMatching(/\S/);
+    expect(progress).toEqual({
+      overallProgress: nonBlank,
+      actions: nonBlank,
+      pending: nonBlank,
+      running: nonBlank,
+      succeeded: nonBlank,
+      failed: nonBlank,
+      completedWithErrors: nonBlank,
+    });
+
+    const provider = new DefaultLocalizationProvider(locale);
+    await provider.loadBundle(locale);
+    expect(provider.getComponentStrings('progress')).toEqual(progress);
+  });
+});
 
 describe('completeComponentStrings', () => {
   it.each(AVAILABLE_LOCALES)('provides the new control namespaces for %s', async (locale) => {

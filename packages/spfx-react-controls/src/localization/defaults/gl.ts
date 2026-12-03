@@ -47,6 +47,15 @@ export const gl: ILibraryStrings = {
     "step": "Paso {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'Progreso xeral',
+    actions: 'Accións',
+    pending: 'Sen iniciar',
+    running: 'En curso',
+    succeeded: 'Completado',
+    failed: 'Fallou',
+    completedWithErrors: 'Completado con erros',
+  },
   "ganttChart": {
     "columnTaskName": "Nome da tarefa",
     "columnStartDate": "Inicio",

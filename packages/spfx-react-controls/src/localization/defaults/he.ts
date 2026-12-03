@@ -47,6 +47,15 @@ export const he: ILibraryStrings = {
     "step": "שלב {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'התקדמות כוללת',
+    actions: 'פעולות',
+    pending: 'טרם התחיל',
+    running: 'בביצוע',
+    succeeded: 'הושלם',
+    failed: 'נכשל',
+    completedWithErrors: 'הושלם עם שגיאות',
+  },
   "ganttChart": {
     "columnTaskName": "שם משימה",
     "columnStartDate": "התחלה",

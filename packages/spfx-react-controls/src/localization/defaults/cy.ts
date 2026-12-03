@@ -47,6 +47,15 @@ export const cy: ILibraryStrings = {
     "step": "Cam {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'Cynnydd cyffredinol',
+    actions: 'Camau gweithredu',
+    pending: 'Heb ddechrau',
+    running: 'Ar waith',
+    succeeded: 'Cwblhawyd',
+    failed: 'Wedi methu',
+    completedWithErrors: 'Cwblhawyd gyda gwallau',
+  },
   "ganttChart": {
     "columnTaskName": "Enw tasg",
     "columnStartDate": "Dechrau",

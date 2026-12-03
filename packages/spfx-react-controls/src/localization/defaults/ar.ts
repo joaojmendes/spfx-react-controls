@@ -47,6 +47,15 @@ export const ar: ILibraryStrings = {
     "step": "الخطوة {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'التقدم الإجمالي',
+    actions: 'الإجراءات',
+    pending: 'لم يبدأ',
+    running: 'قيد التنفيذ',
+    succeeded: 'اكتمل',
+    failed: 'فشل',
+    completedWithErrors: 'اكتمل مع أخطاء',
+  },
   "ganttChart": {
     "columnTaskName": "اسم المهمة",
     "columnStartDate": "تاريخ البدء",

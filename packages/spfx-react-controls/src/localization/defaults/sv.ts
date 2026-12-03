@@ -47,6 +47,15 @@ export const sv: ILibraryStrings = {
     "step": "Steg {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'Övergripande förlopp',
+    actions: 'Åtgärder',
+    pending: 'Inte påbörjad',
+    running: 'Pågår',
+    succeeded: 'Slutförd',
+    failed: 'Misslyckades',
+    completedWithErrors: 'Slutförd med fel',
+  },
   "ganttChart": {
     "columnTaskName": "Uppgiftsnamn",
     "columnStartDate": "Start",

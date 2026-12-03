@@ -47,6 +47,15 @@ export const th: ILibraryStrings = {
     "step": "ขั้นตอน {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'ความคืบหน้าโดยรวม',
+    actions: 'การดำเนินการ',
+    pending: 'ยังไม่เริ่ม',
+    running: 'กำลังดำเนินการ',
+    succeeded: 'เสร็จสิ้น',
+    failed: 'ล้มเหลว',
+    completedWithErrors: 'เสร็จสิ้นโดยมีข้อผิดพลาด',
+  },
   "ganttChart": {
     "columnTaskName": "ชื่องาน",
     "columnStartDate": "เริ่มต้น",

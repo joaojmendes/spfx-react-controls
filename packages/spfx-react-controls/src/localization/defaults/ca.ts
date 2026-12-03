@@ -47,6 +47,15 @@ export const ca: ILibraryStrings = {
     "step": "Pas {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'Progrés global',
+    actions: 'Accions',
+    pending: 'Sense iniciar',
+    running: 'En curs',
+    succeeded: 'Completat',
+    failed: 'Ha fallat',
+    completedWithErrors: 'Completat amb errors',
+  },
   "ganttChart": {
     "columnTaskName": "Nom de la tasca",
     "columnStartDate": "Inici",

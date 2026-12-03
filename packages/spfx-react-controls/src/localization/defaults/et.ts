@@ -47,6 +47,15 @@ export const et: ILibraryStrings = {
     "step": "Samm {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'Üldine edenemine',
+    actions: 'Toimingud',
+    pending: 'Alustamata',
+    running: 'Pooleli',
+    succeeded: 'Lõpetatud',
+    failed: 'Ebaõnnestus',
+    completedWithErrors: 'Lõpetatud vigadega',
+  },
   "ganttChart": {
     "columnTaskName": "Ülesande nimi",
     "columnStartDate": "Algus",

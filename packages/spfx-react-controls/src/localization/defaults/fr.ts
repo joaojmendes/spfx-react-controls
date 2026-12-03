@@ -47,6 +47,15 @@ export const fr: ILibraryStrings = {
     "step": "Étape {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'Progression globale',
+    actions: 'Actions',
+    pending: 'Non démarré',
+    running: 'En cours',
+    succeeded: 'Terminé',
+    failed: 'Échec',
+    completedWithErrors: 'Terminé avec des erreurs',
+  },
   "ganttChart": {
     "columnTaskName": "Nom de la tâche",
     "columnStartDate": "Début",

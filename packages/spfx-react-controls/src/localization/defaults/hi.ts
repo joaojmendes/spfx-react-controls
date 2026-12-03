@@ -47,6 +47,15 @@ export const hi: ILibraryStrings = {
     "step": "चरण {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'कुल प्रगति',
+    actions: 'कार्रवाइयाँ',
+    pending: 'शुरू नहीं हुआ',
+    running: 'जारी है',
+    succeeded: 'पूरा हुआ',
+    failed: 'विफल',
+    completedWithErrors: 'त्रुटियों के साथ पूरा हुआ',
+  },
   "ganttChart": {
     "columnTaskName": "कार्य का नाम",
     "columnStartDate": "प्रारंभ",

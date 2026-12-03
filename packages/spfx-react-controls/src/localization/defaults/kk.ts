@@ -47,6 +47,15 @@ export const kk: ILibraryStrings = {
     "step": "Қадам {0}{1}"
   },
 
+  progress: {
+    overallProgress: 'Жалпы орындалу барысы',
+    actions: 'Әрекеттер',
+    pending: 'Басталмаған',
+    running: 'Орындалуда',
+    succeeded: 'Аяқталды',
+    failed: 'Сәтсіз аяқталды',
+    completedWithErrors: 'Қателермен аяқталды',
+  },
   "ganttChart": {
     "columnTaskName": "Тапсырма атауы",
     "columnStartDate": "Басталу",
