@@ -447,6 +447,10 @@ export const tr: ILibraryStrings = {
     "searchAriaLabel": "Spotlight araması",
     "actions": "Eylemler"
   },
+  "placeholder": {
+    "notConfigured": "Yapılandırılmadı",
+    "configure": "Yapılandır"
+  },
   "colorPicker": {
     "red": "Kırmızı",
     "green": "Yeşil",

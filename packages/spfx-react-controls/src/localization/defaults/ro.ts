@@ -447,6 +447,10 @@ export const ro: ILibraryStrings = {
     "searchAriaLabel": "Căutare în prim-plan",
     "actions": "Acțiuni"
   },
+  "placeholder": {
+    "notConfigured": "Nu este configurat",
+    "configure": "Configurare"
+  },
   "colorPicker": {
     "red": "Roșu",
     "green": "Verde",

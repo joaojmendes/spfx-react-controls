@@ -447,6 +447,10 @@ export const lt: ILibraryStrings = {
     "searchAriaLabel": "„Spotlight“ paieška",
     "actions": "Veiksmai"
   },
+  "placeholder": {
+    "notConfigured": "Nesukonfigūruota",
+    "configure": "Konfigūruoti"
+  },
   "colorPicker": {
     "red": "Raudona",
     "green": "Žalia",

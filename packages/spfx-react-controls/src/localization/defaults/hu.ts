@@ -447,6 +447,10 @@ export const hu: ILibraryStrings = {
     "searchAriaLabel": "Spotlight keresés",
     "actions": "Akciók"
   },
+  "placeholder": {
+    "notConfigured": "Nincs konfigurálva",
+    "configure": "Konfigurálás"
+  },
   "colorPicker": {
     "red": "Piros",
     "green": "Zöld",

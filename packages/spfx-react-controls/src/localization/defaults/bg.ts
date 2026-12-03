@@ -447,6 +447,10 @@ export const bg: ILibraryStrings = {
     "searchAriaLabel": "Търсене в светлината на прожекторите",
     "actions": "Действия"
   },
+  "placeholder": {
+    "notConfigured": "Не е конфигурирано",
+    "configure": "Конфигуриране"
+  },
   "colorPicker": {
     "red": "Червено",
     "green": "Зелено",

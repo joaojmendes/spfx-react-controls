@@ -447,6 +447,10 @@ export const fi: ILibraryStrings = {
     "searchAriaLabel": "Spotlight-haku",
     "actions": "Toiminnot"
   },
+  "placeholder": {
+    "notConfigured": "Ei ole määritetty",
+    "configure": "Määritä"
+  },
   "colorPicker": {
     "red": "Punainen",
     "green": "Vihreä",

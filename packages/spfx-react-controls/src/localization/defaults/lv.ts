@@ -447,6 +447,10 @@ export const lv: ILibraryStrings = {
     "searchAriaLabel": "Prožektoru meklēšana",
     "actions": "Darbības"
   },
+  "placeholder": {
+    "notConfigured": "Nav konfigurēts",
+    "configure": "Konfigurēt"
+  },
   "colorPicker": {
     "red": "Sarkana",
     "green": "Zaļa",

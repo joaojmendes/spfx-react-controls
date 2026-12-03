@@ -447,6 +447,10 @@ export const el: ILibraryStrings = {
     "searchAriaLabel": "Αναζήτηση στο επίκεντρο",
     "actions": "Δράσεις"
   },
+  "placeholder": {
+    "notConfigured": "Δεν έχει ρυθμιστεί",
+    "configure": "Ρύθμιση"
+  },
   "colorPicker": {
     "red": "Κόκκινο",
     "green": "Πράσινο",

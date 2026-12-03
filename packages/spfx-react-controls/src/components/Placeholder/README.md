@@ -123,5 +123,7 @@ import { Badge } from '@fluentui/react-components';
 ## Localization
 
 The internal strings (`notConfigured`, `configure`) live in the `placeholder`
-namespace and are exposed through `usePlaceholderStrings()` (`'en'` defaults,
-completable for all 46 locales).
+namespace and are exposed through `usePlaceholderStrings()`. The namespace is
+bundled and translated in **all 46 locales** — the same coverage as the rest of
+the library. Callers can still override any of the strings through the
+`LocalizationProvider` `localizationOverrides`.

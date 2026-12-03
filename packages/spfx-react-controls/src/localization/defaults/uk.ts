@@ -447,6 +447,10 @@ export const uk: ILibraryStrings = {
     "searchAriaLabel": "Пошук у центрі уваги",
     "actions": "Дії"
   },
+  "placeholder": {
+    "notConfigured": "Не налаштовано",
+    "configure": "Налаштувати"
+  },
   "colorPicker": {
     "red": "Червоний",
     "green": "Зелений",

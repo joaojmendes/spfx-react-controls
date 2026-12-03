@@ -447,6 +447,10 @@ export const ja: ILibraryStrings = {
     "searchAriaLabel": "スポットライト検索",
     "actions": "アクション"
   },
+  "placeholder": {
+    "notConfigured": "未設定",
+    "configure": "設定"
+  },
   "colorPicker": {
     "red": "赤",
     "green": "緑",

@@ -447,6 +447,10 @@ export const vi: ILibraryStrings = {
     "searchAriaLabel": "Tìm kiếm tiêu điểm",
     "actions": "hành động"
   },
+  "placeholder": {
+    "notConfigured": "Chưa được định cấu hình",
+    "configure": "Cấu hình"
+  },
   "colorPicker": {
     "red": "Đỏ",
     "green": "Xanh lá",

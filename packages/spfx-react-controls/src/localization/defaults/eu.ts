@@ -447,6 +447,10 @@ export const eu: ILibraryStrings = {
     "searchAriaLabel": "Spotlight bilaketa",
     "actions": "Ekintzak"
   },
+  "placeholder": {
+    "notConfigured": "Konfiguratu gabe",
+    "configure": "Konfiguratu"
+  },
   "colorPicker": {
     "red": "Gorria",
     "green": "Berdea",

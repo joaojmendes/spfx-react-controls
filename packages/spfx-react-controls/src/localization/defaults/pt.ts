@@ -451,6 +451,10 @@ export const pt: ILibraryStrings = {
     "searchAriaLabel": "Pesquisa em destaque",
     "actions": "Ações"
   },
+  "placeholder": {
+    "notConfigured": "Não configurado",
+    "configure": "Configurar"
+  },
   "colorPicker": {
     "red": "Vermelho",
     "green": "Verde",

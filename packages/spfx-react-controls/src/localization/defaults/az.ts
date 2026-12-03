@@ -447,6 +447,10 @@ export const az: ILibraryStrings = {
     "searchAriaLabel": "Diqqət axtarışı",
     "actions": "Fəaliyyətlər"
   },
+  "placeholder": {
+    "notConfigured": "Konfiqurasiya edilməyib",
+    "configure": "Konfiqurasiya et"
+  },
   "colorPicker": {
     "red": "Qırmızı",
     "green": "Yaşıl",

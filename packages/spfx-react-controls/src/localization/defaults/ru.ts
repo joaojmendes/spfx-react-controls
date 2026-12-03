@@ -447,6 +447,10 @@ export const ru: ILibraryStrings = {
     "searchAriaLabel": "Поиск в центре внимания",
     "actions": "Действия"
   },
+  "placeholder": {
+    "notConfigured": "Не настроено",
+    "configure": "Настроить"
+  },
   "colorPicker": {
     "red": "Красный",
     "green": "Зелёный",

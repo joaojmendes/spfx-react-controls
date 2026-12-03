@@ -447,6 +447,10 @@ export const he: ILibraryStrings = {
     "searchAriaLabel": "חיפוש זרקור",
     "actions": "פעולות"
   },
+  "placeholder": {
+    "notConfigured": "לא מוגדר",
+    "configure": "הגדר"
+  },
   "colorPicker": {
     "red": "אדום",
     "green": "ירוק",

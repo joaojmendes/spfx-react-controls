@@ -447,6 +447,10 @@ export const sr: ILibraryStrings = {
     "searchAriaLabel": "Спотлигхт сеарцх",
     "actions": "Акције"
   },
+  "placeholder": {
+    "notConfigured": "Није конфигурисано",
+    "configure": "Конфигуриши"
+  },
   "colorPicker": {
     "red": "Црвена",
     "green": "Зелена",

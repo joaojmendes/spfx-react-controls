@@ -447,6 +447,10 @@ export const hr: ILibraryStrings = {
     "searchAriaLabel": "Pretraga u središtu pažnje",
     "actions": "Radnje"
   },
+  "placeholder": {
+    "notConfigured": "Nije konfigurirano",
+    "configure": "Konfiguriraj"
+  },
   "colorPicker": {
     "red": "Crvena",
     "green": "Zelena",

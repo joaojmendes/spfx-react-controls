@@ -447,6 +447,10 @@ export const ms: ILibraryStrings = {
     "searchAriaLabel": "Carian sorotan",
     "actions": "Tindakan"
   },
+  "placeholder": {
+    "notConfigured": "Belum dikonfigurasikan",
+    "configure": "Konfigurasikan"
+  },
   "colorPicker": {
     "red": "Merah",
     "green": "Hijau",
