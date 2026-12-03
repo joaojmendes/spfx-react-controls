@@ -17,16 +17,26 @@ and updates the active index and any action errors.
 ## Usage
 
 ```tsx
-import type { ReactElement } from 'react';
-import { Progress, type IProgressAction } from '@spteck/spfx-react-controls/progress';
+import type { ReactElement } from "react";
+import {
+  Progress,
+  type IProgressAction,
+} from "@spteck/spfx-react-controls/progress";
 
 const actions: readonly IProgressAction[] = [
-  { title: 'Validate files', subActionsTitles: ['Check file names', 'Verify file sizes'] },
-  { title: 'Upload documents' },
-  { title: 'Publish to the document library' },
+  {
+    title: "Validate files",
+    subActionsTitles: ["Check file names", "Verify file sizes"],
+  },
+  { title: "Upload documents" },
+  { title: "Publish to the document library" },
 ];
 
-export function ImportStatus({ currentActionIndex }: { currentActionIndex?: number }): ReactElement {
+export function ImportStatus({
+  currentActionIndex,
+}: {
+  currentActionIndex?: number;
+}): ReactElement {
   return (
     <Progress
       title="Import documents"
@@ -52,21 +62,21 @@ individual outcomes. An empty action list omits the bar.
 
 ## Props
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `actions` | `readonly IProgressAction[]` | Required | Actions in execution order. Each has a `title` and optional `subActionsTitles`, `hasError`, and `errorMessage`. |
-| `currentActionIndex` | `number` | — | Zero-based current action. Negative or non-integer values leave the workflow idle. Higher indices are capped at `actions.length`. |
-| `title` | `string` | — | Header and accessible name for the overall bar. |
-| `showOverallProgress` | `boolean` | `true` | Display the overall bar and determinate percentage. |
-| `showIndeterminateOverallProgress` | `boolean` | `false` | Animate the bar while an action is active. |
-| `hideNotStartedActions` | `boolean` | `false` | Show only actions the workflow has reached. |
-| `height` | `React.CSSProperties['height']` | — | Height of the control, with a scrollable action list below the header. |
-| `longRunningText` | `string` | — | Advisory displayed while the workflow is running. |
-| `longRunningTextDisplayDelay` | `number` | `0` | Milliseconds of continuous work before the advisory appears. |
-| `className`, `headerClassName`, `actionsContainerClassName`, `actionClassName` | `string` | — | Classes for the root, header, action list, and individual rows. |
-| `style` | `React.CSSProperties` | — | Root style overrides. |
-| `successIcon`, `errorIcon`, `inProgressIcon` | `React.ReactElement` | Built-in visuals | Decorative overrides for completed, failed, and running actions. |
-| `strings` | `Partial<IProgressStrings>` | Locale defaults | Override status text and accessible labels. |
+| Prop                                                                           | Type                            | Default          | Description                                                                                                                       |
+| ------------------------------------------------------------------------------ | ------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `actions`                                                                      | `readonly IProgressAction[]`    | Required         | Actions in execution order. Each has a `title` and optional `subActionsTitles`, `hasError`, and `errorMessage`.                   |
+| `currentActionIndex`                                                           | `number`                        | —                | Zero-based current action. Negative or non-integer values leave the workflow idle. Higher indices are capped at `actions.length`. |
+| `title`                                                                        | `string`                        | —                | Header and accessible name for the overall bar.                                                                                   |
+| `showOverallProgress`                                                          | `boolean`                       | `true`           | Display the overall bar and determinate percentage.                                                                               |
+| `showIndeterminateOverallProgress`                                             | `boolean`                       | `false`          | Animate the bar while an action is active.                                                                                        |
+| `hideNotStartedActions`                                                        | `boolean`                       | `false`          | Show only actions the workflow has reached.                                                                                       |
+| `height`                                                                       | `React.CSSProperties['height']` | —                | Height of the control, with a scrollable action list below the header.                                                            |
+| `longRunningText`                                                              | `string`                        | —                | Advisory displayed while the workflow is running.                                                                                 |
+| `longRunningTextDisplayDelay`                                                  | `number`                        | `0`              | Milliseconds of continuous work before the advisory appears.                                                                      |
+| `className`, `headerClassName`, `actionsContainerClassName`, `actionClassName` | `string`                        | —                | Classes for the root, header, action list, and individual rows.                                                                   |
+| `style`                                                                        | `React.CSSProperties`           | —                | Root style overrides.                                                                                                             |
+| `successIcon`, `errorIcon`, `inProgressIcon`                                   | `React.ReactElement`            | Built-in visuals | Decorative overrides for completed, failed, and running actions.                                                                  |
+| `strings`                                                                      | `Partial<IProgressStrings>`     | Locale defaults  | Override status text and accessible labels.                                                                                       |
 
 ## Requirements
 
@@ -75,7 +85,3 @@ Render within a Fluent UI 9 `FluentProvider` or the library's
 context, or external services. Built-in labels are available in English and
 Portuguese. Other locales can supply overrides through the `progress`
 namespace of `LocalizationProvider` or the `strings` prop.
-
-When migrating from [PnP Progress](https://pnp.github.io/sp-dev-fx-controls-react/controls/Progress/),
-use Fluent icon elements with `successIcon`, `errorIcon`, and `inProgressIcon`
-for custom status visuals.
