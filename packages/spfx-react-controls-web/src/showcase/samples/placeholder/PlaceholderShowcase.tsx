@@ -43,7 +43,7 @@ const compactCode = `<Placeholder
 const modernCode = `<Placeholder
   icon={<News24Regular />}
   iconText="Connect your news source"
-  description="Pick a site to show its latest news here. The icon tile, orbs and hover elevation are all driven by Fluent UI tokens."
+  description="Pick a site to show its latest news here. The icon tile and orbs are all driven by Fluent UI tokens."
   badge={<Badge appearance="tint" color="brand">Beta</Badge>}
   buttonLabel="Choose a site"
   footer={<Button appearance="subtle">Learn more</Button>}
@@ -158,10 +158,11 @@ export const PlaceholderShowcase: React.FC = () => {
           description="Custom Fluent icon, badge, footer slot and optional actions — everything composed from the library's own controls."
           code={modernCode}
         >
+
           <Placeholder
             icon={<News24Regular />}
             iconText="Connect your news source"
-            description="Pick a site to show its latest news here. The icon tile, orbs and hover elevation are all driven by Fluent UI tokens."
+            description="Pick a site to show its latest news here. The icon tile and orbs are all driven by Fluent UI tokens."
             badge={
               <Badge appearance="tint" color="brand">
                 Beta

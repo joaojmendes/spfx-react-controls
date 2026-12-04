@@ -6,9 +6,9 @@ be configured — the Fluent 2 evolution of the classic PnP
 control. It keeps the same prop surface (`iconName`, `iconText`, `description`,
 `buttonLabel`, `hideButton`, `onConfigure`, `contentClassName`) so upgrading is
 a drop-in, and adds variants, sizes, `badge`/`footer` slots, a gradient icon
-tile with sparkle accents, decorative brand orbs, hover elevation and an
-entrance animation — all driven by Fluent UI 9 design tokens so it follows the
-active SharePoint theme.
+tile with sparkle accents, decorative brand orbs and an entrance animation —
+all driven by Fluent UI 9 design tokens so it follows the active SharePoint
+theme. The surface stays flat: no outline and no hover elevation.
 
 Composed from the library's own controls: [`Stack`](../stack/README.md),
 [`TypographyControl`](../typographyControl/README.md) and

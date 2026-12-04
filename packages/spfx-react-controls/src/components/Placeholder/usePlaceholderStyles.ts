@@ -44,7 +44,7 @@ const sizeMetrics: Record<PlaceholderSize, PlaceholderMetrics> = {
 /**
  * Fluent-2-styled Placeholder surface.
  *
- * Combines a dashed neutral outline, a subtle vertical gradient, decorative
+ * Combines a flat surface with a subtle vertical gradient, decorative
  * blurred brand orbs, a gradient icon tile with sparkle accents and a gentle
  * entrance animation — all driven by Fluent UI 9 design tokens so the control
  * follows the active SharePoint theme (light, dark, and brand colors).
@@ -63,22 +63,11 @@ export const usePlaceholderStyles = (
     width: '100%',
     padding: metrics.padding,
     borderRadius: tokens.borderRadiusXLarge,
-    border: `1.5px dashed ${tokens.colorNeutralStroke2}`,
     background: `linear-gradient(180deg, ${tokens.colorNeutralBackground2} 0%, ${tokens.colorNeutralBackground1} 100%)`,
     boxShadow: tokens.shadow2,
-    transition:
-      'border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease',
     animation: `${placeholderEntrance} 0.24s ease-out`,
-    '&:hover': {
-      borderColor: tokens.colorBrandStroke1,
-      boxShadow: tokens.shadow8,
-      transform: 'translateY(-2px)',
-    },
     '@media (prefers-reduced-motion: reduce)': {
       animation: 'none',
-      '&:hover': {
-        transform: 'none',
-      },
     },
   });
 
