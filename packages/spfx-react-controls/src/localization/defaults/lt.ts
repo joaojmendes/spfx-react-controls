@@ -447,6 +447,10 @@ export const lt: ILibraryStrings = {
     "searchAriaLabel": "„Spotlight“ paieška",
     "actions": "Veiksmai"
   },
+  "placeholder": {
+    "notConfigured": "Nesukonfigūruota",
+    "configure": "Konfigūruoti"
+  },
   "colorPicker": {
     "red": "Raudona",
     "green": "Žalia",
@@ -935,6 +939,15 @@ export const lt: ILibraryStrings = {
     "selectTerms": "Pasirinkti terminus",
     "termActions": "Termino veiksmai"
   },
+  "contentTypePicker": {
+    "placeholder": "Ieškoti turinio tipų…",
+    "noResultsFound": "Turinio tipų nerasta",
+    "searching": "Turinio tipai kraunami…",
+    "loadingMore": "Kraunami daugiau turinio tipų…",
+    "retry": "Bandyti dar kartą",
+    "error": "Klaida kraunant turinio tipus"
+  },
+
   "photoAlbum": {
     "album": "Nuotraukų albumas",
     "empty": "Nėra nuotraukų, kurias būtų galima rodyti.",
@@ -1211,5 +1224,15 @@ export const lt: ILibraryStrings = {
     "applyCrop": "Taikyti apkirpimą",
     "processing": "Apdorojama…",
     "error": "Nepavyko apkirpti vaizdo."
+  },
+  "progress": {
+    "overallProgress": "Bendra eiga",
+    "actions": "Eigos veiksmai",
+    "percentComplete": "{0}% atlikta",
+    "notStarted": "Nepradėta",
+    "inProgress": "Vykdoma",
+    "finished": "Atlikta",
+    "errored": "Klaida",
+    "actionLabel": "Veiksmas {0} iš {1}: {2}"
   }
 };

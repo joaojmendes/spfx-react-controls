@@ -120,6 +120,9 @@ export const useAISearchIconExampleStrings = () => useMergedComponentStrings('ai
 /** Hook for Item Picker strings */
 export const useItemPickerStrings = () => useComponentStrings('itemPicker');
 
+/** Hook for People Picker strings */
+export const usePeoplePickerStrings = () => useMergedComponentStrings('peoplePicker');
+
 /** Hook for List Item Activity strings */
 export const useListItemActivityStrings = () => useComponentStrings('listItemActivity');
 
@@ -158,8 +161,14 @@ export const useFolderPickerStrings = () => useMergedComponentStrings('folderPic
 /** Hook for TaxonomyPicker strings */
 export const useTaxonomyPickerStrings = () => useMergedComponentStrings('taxonomyPicker');
 
+/** Hook for ContentTypePicker strings */
+export const useContentTypePickerStrings = () => useMergedComponentStrings('contentTypePicker');
+
 /** Hook for Spotlight strings */
 export const useSpotlightStrings = () => useMergedComponentStrings('spotlight');
+
+/** Hook for Placeholder strings */
+export const usePlaceholderStrings = () => useMergedComponentStrings('placeholder');
 
 /** Hook for ColorPicker strings */
 export const useColorPickerStrings = () => useMergedComponentStrings('colorPicker');
@@ -181,6 +190,9 @@ export const useTextControlStrings = () => useMergedComponentStrings('textContro
 
 /** Hook for HeatMap strings */
 export const useHeatMapStrings = () => useMergedComponentStrings('heatMap');
+
+/** Hook for Progress strings */
+export const useProgressStrings = () => useMergedComponentStrings('progress');
 
 /** Hook for Survey strings */
 export const useSurveyStrings = () => useMergedComponentStrings('survey');

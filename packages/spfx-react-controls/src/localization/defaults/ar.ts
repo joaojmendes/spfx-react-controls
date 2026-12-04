@@ -447,6 +447,10 @@ export const ar: ILibraryStrings = {
     "searchAriaLabel": "بحث الأضواء",
     "actions": "الإجراءات"
   },
+  "placeholder": {
+    "notConfigured": "لم يتم التكوين",
+    "configure": "تكوين"
+  },
   "colorPicker": {
     "red": "أحمر",
     "green": "أخضر",
@@ -935,6 +939,15 @@ export const ar: ILibraryStrings = {
     "selectTerms": "تحديد مصطلحات",
     "termActions": "إجراءات المصطلح"
   },
+  "contentTypePicker": {
+    "placeholder": "البحث عن أنواع المحتوى…",
+    "noResultsFound": "لم يتم العثور على أنواع محتوى",
+    "searching": "جاري تحميل أنواع المحتوى…",
+    "loadingMore": "جاري تحميل المزيد من أنواع المحتوى…",
+    "retry": "إعادة المحاولة",
+    "error": "خطأ في تحميل أنواع المحتوى"
+  },
+
   "photoAlbum": {
     "album": "ألبوم الصور",
     "empty": "لا توجد صور لعرضها.",
@@ -1211,5 +1224,15 @@ export const ar: ILibraryStrings = {
     "applyCrop": "تطبيق الاقتصاص",
     "processing": "جارٍ المعالجة…",
     "error": "تعذر اقتصاص الصورة."
+  },
+  "progress": {
+    "overallProgress": "التقدم الإجمالي",
+    "actions": "إجراءات التقدم",
+    "percentComplete": "اكتمل {0}%",
+    "notStarted": "لم يبدأ",
+    "inProgress": "قيد التنفيذ",
+    "finished": "تم",
+    "errored": "خطأ",
+    "actionLabel": "الإجراء {0} من {1}: {2}"
   }
 };

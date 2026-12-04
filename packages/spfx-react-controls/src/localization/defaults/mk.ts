@@ -447,6 +447,10 @@ export const mk: ILibraryStrings = {
     "searchAriaLabel": "Пребарување во центарот на вниманието",
     "actions": "Акции"
   },
+  "placeholder": {
+    "notConfigured": "Не е конфигурирано",
+    "configure": "Конфигурирај"
+  },
   "colorPicker": {
     "red": "Црвена",
     "green": "Зелена",
@@ -935,6 +939,15 @@ export const mk: ILibraryStrings = {
     "selectTerms": "Избери поими",
     "termActions": "Дејства на поим"
   },
+  "contentTypePicker": {
+    "placeholder": "Пребарај типови на содржина…",
+    "noResultsFound": "Не се пронајдеа типови на содржина",
+    "searching": "Вчитување на типови на содржина…",
+    "loadingMore": "Вчитување на повеќе типови на содржина…",
+    "retry": "Обидете се повторно",
+    "error": "Грешка при вчитување на типови на содржина"
+  },
+
   "photoAlbum": {
     "album": "Албум со фотографии",
     "empty": "Нема фотографии за прикажување.",
@@ -1211,5 +1224,15 @@ export const mk: ILibraryStrings = {
     "applyCrop": "Примени отсекување",
     "processing": "Обработка…",
     "error": "Сликата не може да се отсече."
+  },
+  "progress": {
+    "overallProgress": "Вкупен напредок",
+    "actions": "Дејства за напредок",
+    "percentComplete": "{0}% завршено",
+    "notStarted": "Не е започнато",
+    "inProgress": "Во тек",
+    "finished": "Готово",
+    "errored": "Грешка",
+    "actionLabel": "Дејство {0} од {1}: {2}"
   }
 };

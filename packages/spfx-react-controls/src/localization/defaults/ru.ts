@@ -447,6 +447,10 @@ export const ru: ILibraryStrings = {
     "searchAriaLabel": "Поиск в центре внимания",
     "actions": "Действия"
   },
+  "placeholder": {
+    "notConfigured": "Не настроено",
+    "configure": "Настроить"
+  },
   "colorPicker": {
     "red": "Красный",
     "green": "Зелёный",
@@ -935,6 +939,15 @@ export const ru: ILibraryStrings = {
     "selectTerms": "Выбрать термины",
     "termActions": "Действия с термином"
   },
+  "contentTypePicker": {
+    "placeholder": "Поиск типов контента…",
+    "noResultsFound": "Типы контента не найдены",
+    "searching": "Загрузка типов контента…",
+    "loadingMore": "Загрузка дополнительных типов контента…",
+    "retry": "Повторить попытку",
+    "error": "Ошибка при загрузке типов контента"
+  },
+
   "photoAlbum": {
     "album": "Фотоальбом",
     "empty": "Нет фотографий для отображения.",
@@ -1211,5 +1224,15 @@ export const ru: ILibraryStrings = {
     "applyCrop": "Применить обрезку",
     "processing": "Обработка…",
     "error": "Не удалось обрезать изображение."
+  },
+  "progress": {
+    "overallProgress": "Общий прогресс",
+    "actions": "Действия прогресса",
+    "percentComplete": "{0}% выполнено",
+    "notStarted": "Не начато",
+    "inProgress": "Выполняется",
+    "finished": "Готово",
+    "errored": "Ошибка",
+    "actionLabel": "Действие {0} из {1}: {2}"
   }
 };

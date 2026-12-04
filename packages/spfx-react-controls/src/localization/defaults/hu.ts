@@ -447,6 +447,10 @@ export const hu: ILibraryStrings = {
     "searchAriaLabel": "Spotlight keresés",
     "actions": "Akciók"
   },
+  "placeholder": {
+    "notConfigured": "Nincs konfigurálva",
+    "configure": "Konfigurálás"
+  },
   "colorPicker": {
     "red": "Piros",
     "green": "Zöld",
@@ -935,6 +939,15 @@ export const hu: ILibraryStrings = {
     "selectTerms": "Kifejezések kiválasztása",
     "termActions": "Kifejezés műveletei"
   },
+  "contentTypePicker": {
+    "placeholder": "Tartalomtípusok keresése…",
+    "noResultsFound": "Nem található tartalomtípus",
+    "searching": "Tartalomtípusok betöltése…",
+    "loadingMore": "További tartalomtípusok betöltése…",
+    "retry": "Próbálja újra",
+    "error": "Hiba a tartalomtípusok betöltésekor"
+  },
+
   "photoAlbum": {
     "album": "Fényképalbum",
     "empty": "Nincsenek megjeleníthető fényképek.",
@@ -1211,5 +1224,15 @@ export const hu: ILibraryStrings = {
     "applyCrop": "Kivágás alkalmazása",
     "processing": "Feldolgozás…",
     "error": "A képet nem sikerült kivágni."
+  },
+  "progress": {
+    "overallProgress": "Teljes előrehaladás",
+    "actions": "Előrehaladási műveletek",
+    "percentComplete": "{0}% kész",
+    "notStarted": "Nem indult el",
+    "inProgress": "Folyamatban",
+    "finished": "Kész",
+    "errored": "Hiba",
+    "actionLabel": "{0}/{1}. művelet: {2}"
   }
 };

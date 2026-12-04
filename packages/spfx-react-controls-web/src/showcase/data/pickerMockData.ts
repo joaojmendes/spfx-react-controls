@@ -19,12 +19,15 @@
  */
 
 import type {
+  IContentTypePickerProps,
   IFieldPickerPage,
   IFieldPickerPageItem,
   IFolderPickerPage,
   IFolderPickerPageItem,
   IListPickerPage,
   IListPickerPageItem,
+  IPeopleSearchPage,
+  IPeopleSearchPageItem,
   ISiteSearchPage,
   ISiteSearchPageItem,
   ITeamChannelPickerPage,
@@ -241,6 +244,101 @@ export const mockLoadTeams = async (
 
   return {
     teams: page,
+    hasMore: start + page.length < matches.length,
+    consumedHits: page.length,
+    total: matches.length,
+  };
+};
+
+/* ────────────────────────────── People ───────────────────────────── */
+
+interface IPeopleSeed {
+  displayName: string;
+  mail: string;
+  jobTitle?: string;
+  department?: string;
+}
+
+/** Deterministic people catalogue used by the PeoplePicker showcase. */
+const PEOPLE_SEEDS: readonly IPeopleSeed[] = [
+  { displayName: 'Adele Vance', mail: 'adelev@contoso.com', jobTitle: 'Retail Manager', department: 'Retail' },
+  { displayName: 'Alex Wilber', mail: 'alexw@contoso.com', jobTitle: 'Marketing Assistant', department: 'Marketing' },
+  { displayName: 'Megan Bowen', mail: 'meganb@contoso.com', jobTitle: 'Marketing Manager', department: 'Marketing' },
+  { displayName: 'Pradeep Gupta', mail: 'pradeepg@contoso.com', jobTitle: 'Principal Engineer', department: 'Engineering' },
+  { displayName: 'Joni Sherman', mail: 'jonis@contoso.com', jobTitle: 'Compliance Officer', department: 'Legal' },
+  { displayName: 'Lynne Robbins', mail: 'lynner@contoso.com', jobTitle: 'Product Lead', department: 'Product' },
+  { displayName: 'Diego Siciliani', mail: 'diegos@contoso.com', jobTitle: 'Support Specialist', department: 'Support' },
+  { displayName: 'Isaiah Langer', mail: 'isaiahl@contoso.com', jobTitle: 'Account Manager', department: 'Sales' },
+  { displayName: 'Grady Archie', mail: 'gradya@contoso.com', jobTitle: 'Designer', department: 'Design' },
+  { displayName: 'Henrietta Mueller', mail: 'henriettam@contoso.com', jobTitle: 'Finance Analyst', department: 'Finance' },
+  { displayName: 'Johanna Lorenz', mail: 'johannal@contoso.com', jobTitle: 'HR Partner', department: 'Human Resources' },
+  { displayName: 'Lee Gu', mail: 'leeg@contoso.com', jobTitle: 'Cloud Architect', department: 'Engineering' },
+  { displayName: 'Lidia Holloway', mail: 'lidiah@contoso.com', jobTitle: 'Program Manager', department: 'Operations' },
+  { displayName: 'Lynne Chen', mail: 'lynnec@contoso.com', jobTitle: 'Data Analyst', department: 'Analytics' },
+  { displayName: 'Mario Rogers', mail: 'marior@contoso.com', jobTitle: 'Security Specialist', department: 'Security' },
+  { displayName: 'Miriam Graham', mail: 'miriamg@contoso.com', jobTitle: 'Communications Lead', department: 'Communications' },
+  { displayName: 'Nestor Wilke', mail: 'nestorw@contoso.com', jobTitle: 'IT Manager', department: 'Information Technology' },
+  { displayName: 'Raul Razo', mail: 'raulr@contoso.com', jobTitle: 'Facilities Coordinator', department: 'Facilities' },
+  { displayName: 'Robin Counts', mail: 'robinc@contoso.com', jobTitle: 'Research Lead', department: 'Research' },
+  { displayName: 'Sonia Carney', mail: 'soniac@contoso.com', jobTitle: 'Talent Partner', department: 'Human Resources' },
+  { displayName: 'Tomasz Winiarski', mail: 'tomaszw@contoso.com', jobTitle: 'DevOps Engineer', department: 'Engineering' },
+  { displayName: 'Vanessa Ferreira', mail: 'vanessaf@contoso.com', jobTitle: 'Brand Manager', department: 'Marketing' },
+  { displayName: 'Wendy Chen', mail: 'wendyc@contoso.com', jobTitle: 'Quality Engineer', department: 'Quality Assurance' },
+  { displayName: 'Yvonne McKinney', mail: 'yvonnem@contoso.com', jobTitle: 'Legal Counsel', department: 'Legal' },
+  { displayName: 'Zachary Foster', mail: 'zacharyf@contoso.com', jobTitle: 'Sales Engineer', department: 'Sales' },
+  { displayName: 'Allan Davis', mail: 'alland@contoso.com', jobTitle: 'Solutions Architect', department: 'Engineering' },
+  { displayName: 'Bonnie Russell', mail: 'bonnier@contoso.com', jobTitle: 'Project Coordinator', department: 'Operations' },
+  { displayName: 'Carlos Garcia', mail: 'carlosg@contoso.com', jobTitle: 'Platform Engineer', department: 'Engineering' },
+  { displayName: 'Dana Mohamed', mail: 'danam@contoso.com', jobTitle: 'Content Strategist', department: 'Marketing' },
+  { displayName: 'Elliot Reed', mail: 'elliotr@contoso.com', jobTitle: 'Business Analyst', department: 'Finance' },
+];
+
+/** Builds the full mock people catalogue with stable Graph-shaped ids. */
+const ALL_PEOPLE: readonly IPeopleSearchPageItem[] = PEOPLE_SEEDS.map(
+  (seed, index) => ({
+    id: `${(index + 1).toString(16).padStart(8, '0')}-cccc-4ccc-8ccc-${index
+      .toString(16)
+      .padStart(12, '0')}`,
+    displayName: seed.displayName,
+    mail: seed.mail,
+    userPrincipalName: seed.mail,
+    jobTitle: seed.jobTitle,
+    department: seed.department,
+    imageUrl: `https://i.pravatar.cc/64?u=${encodeURIComponent(seed.mail)}`,
+  }),
+);
+
+/**
+ * Mock implementation of the Microsoft Graph Search call used by `PeoplePicker`.
+ *
+ * An empty query returns the full catalogue, mirroring the picker's default
+ * discovery mode. A non-empty query filters on name, e-mail, job title and
+ * department.
+ */
+export const mockSearchPeople = async (
+  query: string,
+  from: number,
+  size: number,
+): Promise<IPeopleSearchPage> => {
+  await delay();
+
+  const term = query.trim().toLowerCase();
+  const matches =
+    term.length === 0
+      ? ALL_PEOPLE
+      : ALL_PEOPLE.filter(
+          (person) =>
+            person.displayName.toLowerCase().includes(term) ||
+            person.mail?.toLowerCase().includes(term) === true ||
+            person.jobTitle?.toLowerCase().includes(term) === true ||
+            person.department?.toLowerCase().includes(term) === true,
+        );
+
+  const start = Math.max(0, from);
+  const page = matches.slice(start, start + size);
+
+  return {
+    people: page,
     hasMore: start + page.length < matches.length,
     consumedHits: page.length,
     total: matches.length,
@@ -524,6 +622,32 @@ export const mockLoadFields = async (
     total: matches.length,
   };
 };
+
+export const MOCK_CONTENT_TYPE_LIBRARY_ID = 'eeb0a4ba-c725-4a43-92a8-2fe244976a84';
+
+const libraryContentTypes = [
+  { StringId: '0x0101', Name: 'Document', Group: 'Document Content Types' },
+  { StringId: '0x0101D520', Name: 'Document Set', Group: 'Document Set Content Types' },
+  { StringId: '0x010101', Name: 'Contract', Group: 'Business Content Types', Description: 'Supplier and customer agreements' },
+  { StringId: '0x010102', Name: 'Project Plan', Group: 'Business Content Types' },
+];
+
+const siteContentTypes = [
+  ...libraryContentTypes,
+  { StringId: '0x01', Name: 'Item', Group: 'List Content Types' },
+  { StringId: '0x0102', Name: 'Event', Group: 'List Content Types' },
+  { StringId: '0x0106', Name: 'Contact', Group: 'List Content Types' },
+  { StringId: '0x0120', Name: 'Folder', Group: 'Folder Content Types' },
+];
+
+export const mockLoadContentTypes: NonNullable<IContentTypePickerProps['loadContentTypes']> =
+  async ({ listId, group, orderBy }) => {
+    await delay();
+    const catalog = listId ? libraryContentTypes : siteContentTypes;
+    const matches = group ? catalog.filter((contentType) => contentType.Group === group) : catalog;
+    const ordered = orderBy ? [...matches].sort((a, b) => a[orderBy].localeCompare(b[orderBy])) : matches;
+    return ordered.map((contentType) => ({ ...contentType, Id: { StringValue: contentType.StringId } }));
+  };
 
 /* ────────────────────────────── Folders ───────────────────────────── */
 
@@ -1021,6 +1145,7 @@ export const createFlakyListLoader = (
 export const MOCK_COUNTS = {
   sites: ALL_SITES.length,
   teams: ALL_TEAMS.filter((team) => !team.isArchived).length,
+  people: ALL_PEOPLE.length,
   channels: CHANNEL_NAMES.filter((channel) => !channel.isArchived).length,
   lists: ALL_LISTS.length,
   fields: ALL_FIELDS.length,

@@ -58,12 +58,17 @@ a pull request and all four CI jobs to pass, so the promotion goes through a PR.
 
    ```console
    npm version <patch|minor|major> --workspace @spteck/spfx-react-controls --no-git-tag-version
+   npm install --package-lock-only --ignore-scripts --prefix packages/spfx-showcase-spa
+   npm install --package-lock-only --ignore-scripts --prefix packages/spfx-showcase-webpart
    ```
 
 4. **Verify the build and package contents.**
 
    ```console
    npm run verify
+   npm run build:spa
+   npm run type-check --prefix packages/spfx-showcase-webpart
+   npm run build --prefix packages/spfx-showcase-webpart
    npm pack --workspace @spteck/spfx-react-controls --dry-run
    ```
 
@@ -73,26 +78,37 @@ a pull request and all four CI jobs to pass, so the promotion goes through a PR.
 5. **Commit the release prep on `dev`.**
 
    ```console
-   git add packages/spfx-react-controls/package.json packages/spfx-react-controls/CHANGELOG.md
+   git add package-lock.json packages/spfx-react-controls/package.json packages/spfx-react-controls/CHANGELOG.md
+   git add packages/spfx-showcase-spa/package-lock.json packages/spfx-showcase-webpart/package-lock.json
    git commit -m "release: @spteck/spfx-react-controls v1.1.0"
    git push origin dev
    ```
 
-6. **Promote `dev` to `main` through a pull request.** `main` does not accept
-   direct pushes.
+6. **Promote `dev` to `main` through a pull request.** Fetch both branches and
+   check whether `main` is an ancestor of `dev`.
 
    ```console
-   gh pr create --base main --head dev \
-     --title "release: @spteck/spfx-react-controls v1.1.0" \
-     --body "Promotes dev to main for the v1.1.0 release."
+   git fetch origin main dev
+   git merge-base --is-ancestor origin/main origin/dev
    ```
 
-   Wait for all four CI jobs to pass, then merge with a **merge commit** (not a
-   squash) so `dev` and `main` stay in sync:
+   If the check succeeds, open the PR from `dev`. If an earlier promotion was
+   squashed and the histories have diverged, compare both branches and confirm
+   that `dev` includes the changes already released on `main`. With a clean
+   working tree, create a release branch from `main` using the verified `dev`
+   tree. This lets the PR promote the full release while meeting the linear
+   history requirement.
 
    ```console
-   gh pr merge --merge
+   git switch --create release/promote-1.1.0 origin/main
+   git restore --source=origin/dev --staged --worktree -- .
+   git diff --cached --exit-code origin/dev
+   git commit -m "release: @spteck/spfx-react-controls v1.1.0"
+   git push --set-upstream origin release/promote-1.1.0
    ```
+
+   Open the PR against `main` from the appropriate branch. Wait for all four
+   CI jobs to pass, then use squash merge to keep `main` linear.
 
 7. **Tag the release on `main`.**
 
@@ -115,7 +131,7 @@ a pull request and all four CI jobs to pass, so the promotion goes through a PR.
    npm publish --workspace @spteck/spfx-react-controls --tag next
    ```
 
-7. **Create a GitHub release** from the tag, using the changelog section as the
+9. **Create a GitHub release** from the tag, using the changelog section as the
    release notes.
 
 ## Prereleases

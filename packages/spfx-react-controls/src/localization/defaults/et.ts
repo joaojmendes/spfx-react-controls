@@ -447,6 +447,10 @@ export const et: ILibraryStrings = {
     "searchAriaLabel": "Otsi tähelepanu keskpunktis",
     "actions": "Tegevused"
   },
+  "placeholder": {
+    "notConfigured": "Pole konfigureeritud",
+    "configure": "Konfigureeri"
+  },
   "colorPicker": {
     "red": "Punane",
     "green": "Roheline",
@@ -935,6 +939,15 @@ export const et: ILibraryStrings = {
     "selectTerms": "Vali terminid",
     "termActions": "Termini toimingud"
   },
+  "contentTypePicker": {
+    "placeholder": "Otsi sisutüüpe…",
+    "noResultsFound": "Sisutüüpe ei leitud",
+    "searching": "Sisutüüpe laetakse…",
+    "loadingMore": "Rohkem sisutüüpe laetakse…",
+    "retry": "Proovi uuesti",
+    "error": "Viga sisutüüpide laadimisel"
+  },
+
   "photoAlbum": {
     "album": "Fotoalbum",
     "empty": "Kuvatavaid fotosid pole.",
@@ -1211,5 +1224,15 @@ export const et: ILibraryStrings = {
     "applyCrop": "Rakenda kärpimine",
     "processing": "Töötlemine…",
     "error": "Pilti ei õnnestunud kärpida."
+  },
+  "progress": {
+    "overallProgress": "Üldine edenemine",
+    "actions": "Edenemistoimingud",
+    "percentComplete": "{0}% lõpetatud",
+    "notStarted": "Pole alustatud",
+    "inProgress": "Pooleli",
+    "finished": "Valmis",
+    "errored": "Viga",
+    "actionLabel": "Toiming {0}/{1}: {2}"
   }
 };

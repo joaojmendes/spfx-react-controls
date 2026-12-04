@@ -100,6 +100,7 @@ Most also have a focused entry point, for example
 | [`SitePicker`](../packages/spfx-react-controls/src/components/SitePicker/README.md) | Site picker backed by Graph Search. |
 | [`ListPicker`](../packages/spfx-react-controls/src/components/ListPicker/README.md) | List and document library picker. |
 | [`FieldPicker`](../packages/spfx-react-controls/src/components/FieldPicker/README.md) | Field (column) picker. |
+| [`ContentTypePicker`](../packages/spfx-react-controls/src/components/ContentTypePicker/README.md) | Site, list, and library content type picker. |
 | [`FolderPicker`](../packages/spfx-react-controls/src/components/FolderPicker/README.md) | Folder picker with lazy loading and pagination. |
 | [`TaxonomyPicker`](../packages/spfx-react-controls/src/components/TaxonomyPicker/README.md) | Managed metadata term picker. |
 | [`TermSetNavigation`](../packages/spfx-react-controls/src/components/TermSetNavigation/README.md) | Term-set navigation tree. |
@@ -114,6 +115,7 @@ Most also have a focused entry point, for example
 | --- | --- |
 | [`TeamPicker`](../packages/spfx-react-controls/src/components/TeamPicker/README.md) | Picker for Teams teams the user can access. |
 | [`TeamChannelPicker`](../packages/spfx-react-controls/src/components/TeamChannelPicker/README.md) | Picker for channels in a Teams team. |
+| [`PeoplePicker`](../packages/spfx-react-controls/src/components/PeoplePicker/README.md) | People picker backed by the Microsoft Graph user directory. |
 | [`UserCard`](../packages/spfx-react-controls/src/components/userCard/README.md) | Provider-free Graph user profile card. |
 | [`UserProfile`](../packages/spfx-react-controls/src/components/UserProfile/README.md) | User profile form in collapsible sections. |
 | [`LivePersona`](../packages/spfx-react-controls/src/components/LivePersona/README.md) | Persona with live presence hover card. |
@@ -191,7 +193,9 @@ Most also have a focused entry point, for example
 | [`ShareDialog`](../packages/spfx-react-controls/src/components/shareDialog/README.md) | SharePoint sharing dialog. |
 | [`ShowError`](../packages/spfx-react-controls/src/components/showError/README.md) | Centered error card. |
 | [`ShowMessage`](../packages/spfx-react-controls/src/components/showMessage/README.md) | Inline info, success, or error message. |
+| [`Placeholder`](../packages/spfx-react-controls/src/components/Placeholder/README.md) | Modern Fluent UI 9 empty state for web parts that still need configuration, with PnP-compatible props, variants, sizes, badges and footer slots. |
 | [`RenderSpinner`](../packages/spfx-react-controls/src/components/RenderSpninner/README.md) | Centered loading spinner. |
+| [`Progress`](../packages/spfx-react-controls/src/components/Progress/README.md) | Progress of multiple sequentially executed actions. |
 | [`Skeleton`](../packages/spfx-react-controls/src/components/Skeleton/README.md) | Animated placeholder blocks. |
 | [`CustomTooltip`](../packages/spfx-react-controls/src/components/CustomTooltip/README.md) | Portal-safe Fluent UI tooltip. |
 

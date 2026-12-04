@@ -99,6 +99,10 @@ npm run lint --prefix packages/spfx-showcase-spa
 5. Add a **Full-width section** and choose **React Controls Full-page
    Showcase**.
 
+The live PeoplePicker example uses the Microsoft Graph `User.Read.All`
+permission requested in the solution package. Approve that request in
+SharePoint before using the live directory example.
+
 The web part is also declared for the `SharePointFullPage` host, so it can be
 used by SharePoint full-page application experiences where enabled.
 

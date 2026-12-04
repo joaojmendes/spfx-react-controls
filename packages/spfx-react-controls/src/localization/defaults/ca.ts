@@ -447,6 +447,10 @@ export const ca: ILibraryStrings = {
     "searchAriaLabel": "Cerca de focus",
     "actions": "Accions"
   },
+  "placeholder": {
+    "notConfigured": "No configurat",
+    "configure": "Configura"
+  },
   "colorPicker": {
     "red": "Vermell",
     "green": "Verd",
@@ -935,6 +939,15 @@ export const ca: ILibraryStrings = {
     "selectTerms": "Selecciona termes",
     "termActions": "Accions del terme"
   },
+  "contentTypePicker": {
+    "placeholder": "Cerca tipus de contingut…",
+    "noResultsFound": "No s'han trobat tipus de contingut",
+    "searching": "Carregant tipus de contingut…",
+    "loadingMore": "Carregant més tipus de contingut…",
+    "retry": "Torna a intentar-ho",
+    "error": "Error en carregar els tipus de contingut"
+  },
+
   "photoAlbum": {
     "album": "Àlbum de fotos",
     "empty": "No hi ha fotos per mostrar.",
@@ -1211,5 +1224,15 @@ export const ca: ILibraryStrings = {
     "applyCrop": "Aplica el retall",
     "processing": "S'està processant…",
     "error": "No s'ha pogut retallar la imatge."
+  },
+  "progress": {
+    "overallProgress": "Progrés general",
+    "actions": "Accions de progrés",
+    "percentComplete": "{0}% completat",
+    "notStarted": "No iniciat",
+    "inProgress": "En curs",
+    "finished": "Fet",
+    "errored": "Error",
+    "actionLabel": "Acció {0} de {1}: {2}"
   }
 };

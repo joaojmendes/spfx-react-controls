@@ -447,6 +447,10 @@ export const az: ILibraryStrings = {
     "searchAriaLabel": "Diqqət axtarışı",
     "actions": "Fəaliyyətlər"
   },
+  "placeholder": {
+    "notConfigured": "Konfiqurasiya edilməyib",
+    "configure": "Konfiqurasiya et"
+  },
   "colorPicker": {
     "red": "Qırmızı",
     "green": "Yaşıl",
@@ -935,6 +939,15 @@ export const az: ILibraryStrings = {
     "selectTerms": "Terminləri seç",
     "termActions": "Termin əməliyyatları"
   },
+  "contentTypePicker": {
+    "placeholder": "Müddəa növlərini axtar…",
+    "noResultsFound": "Müddəa növləri tapılmadı",
+    "searching": "Müddəa növləri yüklənir…",
+    "loadingMore": "Daha çox müddəa növü yüklənir…",
+    "retry": "Yenidən cəhd edin",
+    "error": "Müddəa növləri yüklənərkən xəta baş verdi"
+  },
+
   "photoAlbum": {
     "album": "Foto albom",
     "empty": "Göstəriləcək foto yoxdur.",
@@ -1211,5 +1224,15 @@ export const az: ILibraryStrings = {
     "applyCrop": "Kəsməni tətbiq et",
     "processing": "Emal olunur…",
     "error": "Şəkil kəsilə bilmədi."
+  },
+  "progress": {
+    "overallProgress": "Ümumi tərəqqi",
+    "actions": "Tərəqqi əməliyyatları",
+    "percentComplete": "{0}% tamamlandı",
+    "notStarted": "Başlamayıb",
+    "inProgress": "Davam edir",
+    "finished": "Tamamlandı",
+    "errored": "Xəta",
+    "actionLabel": "{1} əməliyyatdan {0}-i: {2}"
   }
 };

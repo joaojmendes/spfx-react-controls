@@ -17,6 +17,7 @@ import { KPIShowcase } from './pages/KPIShowcase';
 import { Installation } from './pages/instalation';
 import { DropzoneShowcase } from './pages/DropzoneShowcase';
 import { SpotlightShowcase } from './pages/SpotlightShowcase';
+import { PlaceholderShowcase } from './pages/PlaceholderShowcase';
 import { ColorPickerShowcase } from './pages/ColorPickerShowcase';
 import { SkeletonShowcase } from './pages/SkeletonShowcase';
 import { BlockquoteShowcase } from './pages/BlockquoteShowcase';
@@ -31,6 +32,7 @@ import { SPFilePickerShowcase } from './pages/SPFilePickerShowcase';
 import { BackgroundImageShowcase } from './pages/BackgroundImageShowcase';
 import { TimelineShowcase } from "./pages/TimelineShowcase";
 import { StepperShowcase } from "./pages/StepperShowcase";
+import { ProgressShowcase } from "./pages/ProgressShowcase";
 import { InlineSVGShowcase } from './pages/InlineSVGShowcase';
 import { RichTextEditorShowcase } from './pages/RichTextEditorShowcase';
 import { TextControlShowcase } from './pages/TextControlShowcase';
@@ -129,6 +131,7 @@ export const App: React.FC<IAppProps> = ({
         <Route path="/typography" element={<TypographyShowcase />} />
         <Route path="/overlays" element={<OverlayShowcase />} />
         <Route path="/spotlight" element={<SpotlightShowcase />} />
+        <Route path="/placeholder" element={<PlaceholderShowcase />} />
         <Route path="/colorpicker" element={<ColorPickerShowcase />} />
         <Route path="/skeleton" element={<SkeletonShowcase />} />
         <Route path="/blockquote" element={<BlockquoteShowcase />} />
@@ -146,6 +149,7 @@ export const App: React.FC<IAppProps> = ({
         <Route path="/backgroundimage" element={<BackgroundImageShowcase />} />
         <Route path="/timeline" element={<TimelineShowcase />} />
         <Route path="/stepper" element={<StepperShowcase />} />
+        <Route path="/progress" element={<ProgressShowcase />} />
         <Route path="/richtext" element={<RichTextEditorShowcase />} />
         <Route path="/textcontrol" element={<TextControlShowcase />} />
         <Route path="/__e2e__/textcontrol" element={<TextControlE2EPage />} />

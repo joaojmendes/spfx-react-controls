@@ -66,12 +66,10 @@ The maintainer promotes `dev` to `main` when cutting a release. See
 
 ## Merge settings
 
-Under **Settings → General → Pull requests**:
-
-- [x] Allow squash merging — **default**, and the only enabled merge method.
-- [ ] Allow merge commits — off.
-- [ ] Allow rebase merging — off.
-- [x] Automatically delete head branches.
+Use squash merging for contributions and releases. Although GitHub exposes
+other merge methods at the repository level, `dev` and `main` require linear
+history. Use the [release checklist](./releasing.md#release-checklist) when
+preparing a promotion after an earlier squash merge.
 
 ## Actions permissions
 

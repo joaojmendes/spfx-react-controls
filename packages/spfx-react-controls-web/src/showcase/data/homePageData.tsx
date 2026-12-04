@@ -37,6 +37,7 @@ import {
   TextT24Regular,
   Icons24Regular,
   SlideLayout24Regular,
+  Board24Regular,
   CalendarLtr24Regular,
   News24Regular,
   Person24Regular,
@@ -47,6 +48,7 @@ import {
   History24Regular,
   Share24Regular,
   DataTrending24Regular,
+  DataUsage24Regular,
   TaskListAdd24Regular,
   Mail24Regular,
   People24Regular,
@@ -625,9 +627,9 @@ export const categories = [
     path: '/pickers',
     title: 'Pickers',
     description:
-      'SitePicker, TeamPicker, ListPicker and FieldPicker built on ItemPicker — discovery, debounced search and infinite scrolling.',
+      'SharePoint site, list, field and content type pickers, plus People, Teams and taxonomy pickers.',
     icon: <Globe24Regular />,
-    count: 10,
+    count: 11,
     color: tokens.colorPaletteBlueBorderActive,
   },
   {
@@ -692,6 +694,16 @@ export const categories = [
   },
   {
     container: 'components',
+    path: '/placeholder',
+    title: 'Placeholder',
+    description:
+      'Modern Fluent UI 9 empty state for web parts that still need configuration, with variants, sizes, badges and footer slots.',
+    icon: <Board24Regular />,
+    count: 4,
+    color: tokens.colorBrandForeground1,
+  },
+  {
+    container: 'components',
     path: '/stepper',
     title: 'Stepper',
     description:
@@ -699,6 +711,16 @@ export const categories = [
     icon: <Steps24Regular />,
     count: 6,
     color: tokens.colorPaletteBerryBorderActive,
+  },
+  {
+    container: 'components',
+    path: '/progress',
+    title: 'Progress',
+    description:
+      'Progress of sequentially executed actions with an overall indicator, per-action states, error messages, and long running text.',
+    icon: <DataUsage24Regular />,
+    count: 5,
+    color: tokens.colorPalettePeachBorderActive,
   },
   {
     container: 'components',

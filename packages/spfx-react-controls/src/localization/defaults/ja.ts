@@ -447,6 +447,10 @@ export const ja: ILibraryStrings = {
     "searchAriaLabel": "スポットライト検索",
     "actions": "アクション"
   },
+  "placeholder": {
+    "notConfigured": "未設定",
+    "configure": "設定"
+  },
   "colorPicker": {
     "red": "赤",
     "green": "緑",
@@ -935,6 +939,15 @@ export const ja: ILibraryStrings = {
     "selectTerms": "用語を選択",
     "termActions": "用語の操作"
   },
+  "contentTypePicker": {
+    "placeholder": "コンテンツ タイプを検索…",
+    "noResultsFound": "コンテンツ タイプが見つかりません",
+    "searching": "コンテンツ タイプを読み込み中…",
+    "loadingMore": "さらにコンテンツ タイプを読み込み中…",
+    "retry": "再試行",
+    "error": "コンテンツ タイプの読み込みエラー"
+  },
+
   "photoAlbum": {
     "album": "フォト アルバム",
     "empty": "表示する写真がありません。",
@@ -1211,5 +1224,15 @@ export const ja: ILibraryStrings = {
     "applyCrop": "トリミングを適用",
     "processing": "処理中…",
     "error": "画像をトリミングできませんでした。"
+  },
+  "progress": {
+    "overallProgress": "全体の進行状況",
+    "actions": "進行状況のアクション",
+    "percentComplete": "{0}% 完了",
+    "notStarted": "未開始",
+    "inProgress": "進行中",
+    "finished": "完了",
+    "errored": "エラー",
+    "actionLabel": "アクション {0}/{1}: {2}"
   }
 };

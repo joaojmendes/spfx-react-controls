@@ -494,6 +494,34 @@ export interface IItemPickerStrings {
   collapseNode?: string;
 }
 
+//  People Picker Strings
+
+/**
+ * Strings used by the PeoplePicker component.
+ *
+ * People selection reuses the same labels as the generic item picker, but they
+ * are exposed under their own namespace so the people control can be localised
+ * and themed independently of `ItemPicker`.
+ */
+export interface IPeoplePickerStrings {
+  /** Search input placeholder */
+  placeholder: string;
+  /** "No results found" message */
+  noResultsFound: string;
+  /** "Searching…" loading message */
+  searching: string;
+  /** "Loading more…" infinite scroll message */
+  loadingMore: string;
+  /** aria-label for selected people group */
+  selectedItems: string;
+  /** aria-label for search input */
+  searchItems: string;
+  /** Label for the retry action shown on load errors. Optional for backward compatibility. */
+  retry?: string;
+  /** Label for the action that clears the current selection. Optional for backward compatibility. */
+  clearSelection?: string;
+}
+
 //  List Item Activity Message Strings 
 
 /**
@@ -871,6 +899,26 @@ export interface ITaxonomyPickerStrings {
   termActions?: string;
 }
 
+//  Content Type Picker Strings
+
+/**
+ * Strings used by the ContentTypePicker component
+ */
+export interface IContentTypePickerStrings {
+  /** Default placeholder shown while no content type is selected */
+  placeholder: string;
+  /** Message shown when no content types match the search */
+  noResultsFound: string;
+  /** Message shown while the first page of content types is loading */
+  searching: string;
+  /** Message shown while an additional page of content types is loading */
+  loadingMore: string;
+  /** Label for the retry action shown on load errors */
+  retry: string;
+  /** Generic error message prefix */
+  error: string;
+}
+
 //  Spotlight Strings
 
 /**
@@ -885,6 +933,18 @@ export interface ISpotlightStrings {
   searchAriaLabel: string;
   /** Actions list aria-label */
   actions?: string;
+}
+
+//  Placeholder Strings
+
+/**
+ * Strings used by the Placeholder component
+ */
+export interface IPlaceholderStrings {
+  /** Hint shown on the icon when the section is not configured yet */
+  notConfigured: string;
+  /** Default label for the configure action */
+  configure: string;
 }
 
 //  News Feed Strings
@@ -1506,6 +1566,26 @@ export interface IHeatMapStrings {
   ariaLabel: string;
 }
 
+/** Strings used by the Progress control. */
+export interface IProgressStrings {
+  /** Accessible label for the overall progress indicator. */
+  overallProgress: string;
+  /** Accessible label for the actions list. */
+  actions: string;
+  /** Visible and accessible percent text, with {0}=percentage (0-100). */
+  percentComplete: string;
+  /** Accessible state label for actions that have not started. */
+  notStarted: string;
+  /** Accessible state label for the action in progress. */
+  inProgress: string;
+  /** Accessible state label for finished actions. */
+  finished: string;
+  /** Accessible state label for errored actions. */
+  errored: string;
+  /** Accessible label for a single action, with {0}=position, {1}=total, and {2}=title. */
+  actionLabel: string;
+}
+
 /** Strings used by the Survey control. */
 export interface ISurveyStrings {
   ariaLabel: string;
@@ -1573,6 +1653,8 @@ export interface ILibraryStrings {
   aiSearchIconExample?: IAISearchIconExampleStrings;
   /** Item picker strings */
   itemPicker: IItemPickerStrings;
+  /** People picker strings */
+  peoplePicker?: IPeoplePickerStrings;
   /** List item activity message strings */
   listItemActivity: IListItemActivityStrings;
   /** List item attachments strings */
@@ -1597,8 +1679,12 @@ export interface ILibraryStrings {
   folderPicker?: IFolderPickerStrings;
   /** Taxonomy picker strings */
   taxonomyPicker?: ITaxonomyPickerStrings;
+  /** Content Type picker strings */
+  contentTypePicker?: IContentTypePickerStrings;
   /** Spotlight strings */
   spotlight: ISpotlightStrings;
+  /** Placeholder strings */
+  placeholder: IPlaceholderStrings;
   /** ColorPicker strings */
   colorPicker: IColorPickerStrings;
   /** PhotoAlbum strings */
@@ -1613,6 +1699,8 @@ export interface ILibraryStrings {
   textControl?: ITextControlStrings;
   /** HeatMap strings */
   heatMap?: IHeatMapStrings;
+  /** Progress strings */
+  progress?: IProgressStrings;
   /** Survey strings */
   survey?: ISurveyStrings;
   /** RichTextEditor image crop strings */

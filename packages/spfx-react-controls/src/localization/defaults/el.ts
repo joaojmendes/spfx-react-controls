@@ -447,6 +447,10 @@ export const el: ILibraryStrings = {
     "searchAriaLabel": "Αναζήτηση στο επίκεντρο",
     "actions": "Δράσεις"
   },
+  "placeholder": {
+    "notConfigured": "Δεν έχει ρυθμιστεί",
+    "configure": "Ρύθμιση"
+  },
   "colorPicker": {
     "red": "Κόκκινο",
     "green": "Πράσινο",
@@ -935,6 +939,15 @@ export const el: ILibraryStrings = {
     "selectTerms": "Επιλογή όρων",
     "termActions": "Ενέργειες όρου"
   },
+  "contentTypePicker": {
+    "placeholder": "Αναζήτηση τύπων περιεχομένου…",
+    "noResultsFound": "Δεν βρέθηκαν τύποι περιεχομένου",
+    "searching": "Φόρτωση τύπων περιεχομένου…",
+    "loadingMore": "Φόρτωση περισσότερων τύπων περιεχομένου…",
+    "retry": "Δοκιμάστε ξανά",
+    "error": "Σφάλμα φόρτωσης τύπων περιεχομένου"
+  },
+
   "photoAlbum": {
     "album": "Άλμπουμ φωτογραφιών",
     "empty": "Δεν υπάρχουν φωτογραφίες για εμφάνιση.",
@@ -1211,5 +1224,15 @@ export const el: ILibraryStrings = {
     "applyCrop": "Εφαρμογή περικοπής",
     "processing": "Επεξεργασία…",
     "error": "Δεν ήταν δυνατή η περικοπή της εικόνας."
+  },
+  "progress": {
+    "overallProgress": "Συνολική πρόοδος",
+    "actions": "Ενέργειες προόδου",
+    "percentComplete": "Ολοκληρώθηκε κατά {0}%",
+    "notStarted": "Δεν έχει ξεκινήσει",
+    "inProgress": "Σε εξέλιξη",
+    "finished": "Τέλος",
+    "errored": "Σφάλμα",
+    "actionLabel": "Ενέργεια {0} από {1}: {2}"
   }
 };

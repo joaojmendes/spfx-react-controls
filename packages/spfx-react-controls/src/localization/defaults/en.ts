@@ -322,6 +322,17 @@ export const en: ILibraryStrings = {
     collapseNode: 'Collapse',
   },
 
+  peoplePicker: {
+    placeholder: 'Search people',
+    noResultsFound: 'No people found',
+    searching: 'Searching…',
+    loadingMore: 'Loading more…',
+    selectedItems: 'Selected people',
+    searchItems: 'Search people',
+    retry: 'Retry',
+    clearSelection: 'Clear selection',
+  },
+
   listItemActivity: {
     you: 'You',
     accessed: 'accessed this',
@@ -533,11 +544,25 @@ export const en: ILibraryStrings = {
     termActions: 'Term actions',
   },
 
+  contentTypePicker: {
+    placeholder: 'Search content types…',
+    noResultsFound: 'No content types found',
+    searching: 'Loading content types…',
+    loadingMore: 'Loading more content types…',
+    retry: 'Retry',
+    error: 'Error loading content types',
+  },
+
   spotlight: {
     searchPlaceholder: 'Search…',
     nothingFound: 'Nothing found',
     searchAriaLabel: 'Spotlight search',
     actions: 'Actions',
+  },
+
+  placeholder: {
+    notConfigured: 'Not configured',
+    configure: 'Configure',
   },
 
   colorPicker: {
@@ -1231,5 +1256,16 @@ export const en: ILibraryStrings = {
     noItems: 'No trending items.',
     trendingScore: 'Trending score:',
     nameColumn: 'Name',
+  },
+
+  progress: {
+    overallProgress: 'Overall progress',
+    actions: 'Progress actions',
+    percentComplete: '{0}% complete',
+    notStarted: 'Not started',
+    inProgress: 'In progress',
+    finished: 'Done',
+    errored: 'Error',
+    actionLabel: 'Action {0} of {1}: {2}',
   },
 };

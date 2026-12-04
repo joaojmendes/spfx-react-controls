@@ -447,6 +447,10 @@ export const nb: ILibraryStrings = {
     "searchAriaLabel": "Spotlight-søk",
     "actions": "Handlinger"
   },
+  "placeholder": {
+    "notConfigured": "Ikke konfigurert",
+    "configure": "Konfigurer"
+  },
   "colorPicker": {
     "red": "Rød",
     "green": "Grønn",
@@ -935,6 +939,15 @@ export const nb: ILibraryStrings = {
     "selectTerms": "Velg termer",
     "termActions": "Termhandlinger"
   },
+  "contentTypePicker": {
+    "placeholder": "Søk etter innholdstyper…",
+    "noResultsFound": "Ingen innholdstyper funnet",
+    "searching": "Laster innholdstyper…",
+    "loadingMore": "Laster flere innholdstyper…",
+    "retry": "Prøv på nytt",
+    "error": "Feil ved lasting av innholdstyper"
+  },
+
   "photoAlbum": {
     "album": "Fotoalbum",
     "empty": "Ingen bilder å vise.",
@@ -1211,5 +1224,15 @@ export const nb: ILibraryStrings = {
     "applyCrop": "Bruk beskjæring",
     "processing": "Behandler…",
     "error": "Bildet kunne ikke beskjæres."
+  },
+  "progress": {
+    "overallProgress": "Samlet fremdrift",
+    "actions": "Fremdriftshandlinger",
+    "percentComplete": "{0}% fullført",
+    "notStarted": "Ikke startet",
+    "inProgress": "Pågår",
+    "finished": "Fullført",
+    "errored": "Feil",
+    "actionLabel": "Handling {0} av {1}: {2}"
   }
 };

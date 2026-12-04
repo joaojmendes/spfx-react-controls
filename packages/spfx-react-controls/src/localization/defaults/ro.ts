@@ -447,6 +447,10 @@ export const ro: ILibraryStrings = {
     "searchAriaLabel": "Căutare în prim-plan",
     "actions": "Acțiuni"
   },
+  "placeholder": {
+    "notConfigured": "Nu este configurat",
+    "configure": "Configurare"
+  },
   "colorPicker": {
     "red": "Roșu",
     "green": "Verde",
@@ -935,6 +939,15 @@ export const ro: ILibraryStrings = {
     "selectTerms": "Selectează termeni",
     "termActions": "Acțiuni termen"
   },
+  "contentTypePicker": {
+    "placeholder": "Căutați tipuri de conținut…",
+    "noResultsFound": "Nu au fost găsite tipuri de conținut",
+    "searching": "Se încarcă tipurile de conținut…",
+    "loadingMore": "Se încarcă mai multe tipuri de conținut…",
+    "retry": "Încercați din nou",
+    "error": "Eroare la încărcarea tipurilor de conținut"
+  },
+
   "photoAlbum": {
     "album": "Album foto",
     "empty": "Nu există fotografii de afișat.",
@@ -1211,5 +1224,15 @@ export const ro: ILibraryStrings = {
     "applyCrop": "Aplică decuparea",
     "processing": "Se procesează…",
     "error": "Imaginea nu a putut fi decupată."
+  },
+  "progress": {
+    "overallProgress": "Progres general",
+    "actions": "Acțiuni de progres",
+    "percentComplete": "{0}% finalizat",
+    "notStarted": "Neînceput",
+    "inProgress": "În curs",
+    "finished": "Finalizat",
+    "errored": "Eroare",
+    "actionLabel": "Acțiunea {0} din {1}: {2}"
   }
 };

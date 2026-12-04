@@ -447,6 +447,10 @@ export const sr: ILibraryStrings = {
     "searchAriaLabel": "Спотлигхт сеарцх",
     "actions": "Акције"
   },
+  "placeholder": {
+    "notConfigured": "Није конфигурисано",
+    "configure": "Конфигуриши"
+  },
   "colorPicker": {
     "red": "Црвена",
     "green": "Зелена",
@@ -935,6 +939,15 @@ export const sr: ILibraryStrings = {
     "selectTerms": "Изабери појмове",
     "termActions": "Радње појма"
   },
+  "contentTypePicker": {
+    "placeholder": "Претражи типове садржаја…",
+    "noResultsFound": "Типови садржаја нису пронађени",
+    "searching": "Учитавање типова садржаја…",
+    "loadingMore": "Учитавање више типова садржаја…",
+    "retry": "Покушајте поново",
+    "error": "Грешка при учитавању типова садржаја"
+  },
+
   "photoAlbum": {
     "album": "Албум фотографија",
     "empty": "Нема фотографија за приказ.",
@@ -1211,5 +1224,15 @@ export const sr: ILibraryStrings = {
     "applyCrop": "Примени обрезивање",
     "processing": "Обрада…",
     "error": "Слику није могуће обрезати."
+  },
+  "progress": {
+    "overallProgress": "Укупан напредак",
+    "actions": "Радње напретка",
+    "percentComplete": "{0}% завршено",
+    "notStarted": "Није започето",
+    "inProgress": "У току",
+    "finished": "Завршено",
+    "errored": "Грешка",
+    "actionLabel": "Радња {0} од {1}: {2}"
   }
 };

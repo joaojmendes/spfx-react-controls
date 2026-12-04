@@ -447,6 +447,10 @@ export const uk: ILibraryStrings = {
     "searchAriaLabel": "Пошук у центрі уваги",
     "actions": "Дії"
   },
+  "placeholder": {
+    "notConfigured": "Не налаштовано",
+    "configure": "Налаштувати"
+  },
   "colorPicker": {
     "red": "Червоний",
     "green": "Зелений",
@@ -935,6 +939,15 @@ export const uk: ILibraryStrings = {
     "selectTerms": "Вибрати терміни",
     "termActions": "Дії з терміном"
   },
+  "contentTypePicker": {
+    "placeholder": "Пошук типів вмісту…",
+    "noResultsFound": "Типи вмісту не знайдено",
+    "searching": "Завантаження типів вмісту…",
+    "loadingMore": "Завантаження додаткових типів вмісту…",
+    "retry": "Спробуйте знову",
+    "error": "Помилка завантаження типів вмісту"
+  },
+
   "photoAlbum": {
     "album": "Фотоальбом",
     "empty": "Немає фотографій для відображення.",
@@ -1211,5 +1224,15 @@ export const uk: ILibraryStrings = {
     "applyCrop": "Застосувати обрізання",
     "processing": "Обробка…",
     "error": "Не вдалося обрізати зображення."
+  },
+  "progress": {
+    "overallProgress": "Загальний прогрес",
+    "actions": "Дії прогресу",
+    "percentComplete": "{0}% виконано",
+    "notStarted": "Не розпочато",
+    "inProgress": "Виконується",
+    "finished": "Готово",
+    "errored": "Помилка",
+    "actionLabel": "Дія {0} з {1}: {2}"
   }
 };
