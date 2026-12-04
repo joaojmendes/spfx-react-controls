@@ -314,7 +314,7 @@ export const sv: ILibraryStrings = {
     "loadingMore": "Laddar fler…",
     "selectedItems": "Valda objekt",
     "searchItems": "Sök objekt",
-    "retry": "Retry",
+    "retry": "Försök igen",
     "clearSelection": "Rensa markering",
     "expandNode": "Expandera",
     "collapseNode": "Fäll ihop"

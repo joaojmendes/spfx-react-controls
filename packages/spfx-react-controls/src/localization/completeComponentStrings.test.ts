@@ -41,4 +41,13 @@ describe('completeComponentStrings', () => {
     expect(provider.getStrings().progress?.overallProgress).toBe('Progresso geral');
     expect(provider.getStrings().progress?.actionLabel).toBe('Ação {0} de {1}: {2}');
   });
+
+  it('uses the Swedish retry label in ItemPicker and PeoplePicker', async () => {
+    const provider = new DefaultLocalizationProvider('sv');
+    await provider.loadBundle('sv');
+
+    const strings = provider.getStrings();
+    expect(strings.itemPicker?.retry).toBe('Försök igen');
+    expect(strings.peoplePicker?.retry).toBe('Försök igen');
+  });
 });
