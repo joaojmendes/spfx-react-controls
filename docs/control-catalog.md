@@ -115,7 +115,7 @@ Most also have a focused entry point, for example
 | --- | --- |
 | [`TeamPicker`](../packages/spfx-react-controls/src/components/TeamPicker/README.md) | Picker for Teams teams the user can access. |
 | [`TeamChannelPicker`](../packages/spfx-react-controls/src/components/TeamChannelPicker/README.md) | Picker for channels in a Teams team. |
-| [`PeoplePicker`](../packages/spfx-react-controls/src/components/PeoplePicker/README.md) | People picker backed by Graph Search. |
+| [`PeoplePicker`](../packages/spfx-react-controls/src/components/PeoplePicker/README.md) | People picker backed by the Microsoft Graph user directory. |
 | [`UserCard`](../packages/spfx-react-controls/src/components/userCard/README.md) | Provider-free Graph user profile card. |
 | [`UserProfile`](../packages/spfx-react-controls/src/components/UserProfile/README.md) | User profile form in collapsible sections. |
 | [`LivePersona`](../packages/spfx-react-controls/src/components/LivePersona/README.md) | Persona with live presence hover card. |

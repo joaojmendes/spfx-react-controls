@@ -2,6 +2,8 @@ import path from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
+const spHttpPackage = '@microsoft/sp-http';
+
 const spfxCompatibilityPlugin = (): Plugin => ({
   name: 'spfx-react-controls-web-compatibility',
   enforce: 'pre',
@@ -14,7 +16,7 @@ const spfxCompatibilityPlugin = (): Plugin => ({
     }
     // `@microsoft/sp-http` statically imports the unpublished internal package
     // `@msinternal/sp-secure-broker-lib`, which Vite cannot resolve in a browser.
-    if (source === '@microsoft/sp-http' || /[/\\]sp-http[/\\].*\.mjs$/.test(source)) {
+    if (source === spHttpPackage || /[/\\]sp-http[/\\].*\.mjs$/.test(source)) {
       return path.resolve(import.meta.dirname, 'src/compat/sp-http.ts');
     }
     return undefined;
@@ -30,14 +32,14 @@ export default defineConfig({
     // Keep SPFx packages out of the pre-bundler so `spfxCompatibilityPlugin`
     // can redirect them to the browser-safe shims in `src/compat`.
     exclude: [
-      '@microsoft/sp-http',
+      spHttpPackage,
       '@microsoft/sp-http-base',
       '@microsoft/sp-core-library',
     ],
   },
   build: {
     rolldownOptions: {
-      external: /^@(microsoft|msinternal)\//,
+      external: (id) => id !== spHttpPackage && /^@(microsoft|msinternal)\//.test(id),
     },
   },
 });
