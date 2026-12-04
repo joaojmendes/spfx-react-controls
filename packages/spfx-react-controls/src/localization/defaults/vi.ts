@@ -447,6 +447,10 @@ export const vi: ILibraryStrings = {
     "searchAriaLabel": "Tìm kiếm tiêu điểm",
     "actions": "hành động"
   },
+  "placeholder": {
+    "notConfigured": "Chưa được định cấu hình",
+    "configure": "Cấu hình"
+  },
   "colorPicker": {
     "red": "Đỏ",
     "green": "Xanh lá",
@@ -935,6 +939,15 @@ export const vi: ILibraryStrings = {
     "selectTerms": "Chọn thuật ngữ",
     "termActions": "Hành động thuật ngữ"
   },
+  "contentTypePicker": {
+    "placeholder": "Tìm kiếm loại nội dung…",
+    "noResultsFound": "Không tìm thấy loại nội dung",
+    "searching": "Đang tải loại nội dung…",
+    "loadingMore": "Đang tải thêm loại nội dung…",
+    "retry": "Thử lại",
+    "error": "Lỗi tải loại nội dung"
+  },
+
   "photoAlbum": {
     "album": "Album ảnh",
     "empty": "Không có ảnh để hiển thị.",
@@ -1211,5 +1224,15 @@ export const vi: ILibraryStrings = {
     "applyCrop": "Áp dụng cắt",
     "processing": "Đang xử lý…",
     "error": "Không thể cắt ảnh."
+  },
+  "progress": {
+    "overallProgress": "Tiến độ tổng thể",
+    "actions": "Hành động tiến độ",
+    "percentComplete": "Đã hoàn thành {0}%",
+    "notStarted": "Chưa bắt đầu",
+    "inProgress": "Đang thực hiện",
+    "finished": "Hoàn tất",
+    "errored": "Lỗi",
+    "actionLabel": "Hành động {0} trên {1}: {2}"
   }
 };

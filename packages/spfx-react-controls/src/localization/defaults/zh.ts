@@ -447,6 +447,10 @@ export const zh: ILibraryStrings = {
     "searchAriaLabel": "聚光灯搜索",
     "actions": "行动"
   },
+  "placeholder": {
+    "notConfigured": "未配置",
+    "configure": "配置"
+  },
   "colorPicker": {
     "red": "红色",
     "green": "绿色",
@@ -935,6 +939,15 @@ export const zh: ILibraryStrings = {
     "selectTerms": "选择术语",
     "termActions": "术语操作"
   },
+  "contentTypePicker": {
+    "placeholder": "搜索内容类型…",
+    "noResultsFound": "未找到内容类型",
+    "searching": "正在加载内容类型…",
+    "loadingMore": "正在加载更多内容类型…",
+    "retry": "重试",
+    "error": "加载内容类型时出错"
+  },
+
   "photoAlbum": {
     "album": "相册",
     "empty": "没有可显示的照片。",
@@ -1211,5 +1224,15 @@ export const zh: ILibraryStrings = {
     "applyCrop": "应用裁剪",
     "processing": "正在处理…",
     "error": "无法裁剪图像。"
+  },
+  "progress": {
+    "overallProgress": "总体进度",
+    "actions": "进度操作",
+    "percentComplete": "已完成 {0}%",
+    "notStarted": "未开始",
+    "inProgress": "进行中",
+    "finished": "已完成",
+    "errored": "错误",
+    "actionLabel": "第 {0} 个操作，共 {1} 个：{2}"
   }
 };

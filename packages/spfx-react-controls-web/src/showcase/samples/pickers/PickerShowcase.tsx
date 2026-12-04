@@ -2,12 +2,14 @@ import React, { useCallback, useState } from 'react';
 import { Badge, Button, tokens } from '@fluentui/react-components';
 import { PageHeader } from '../../components/PageHeader';
 import { ShowcaseSection } from '../../components/ShowcaseSection';
+import { ContentTypePickerSamples } from './ContentTypePickerSamples';
 import {
   FieldPicker,
   FieldsOrderBy,
   FolderPicker,
   ListPicker,
   LibsOrderBy,
+  PeoplePicker,
   SitePicker,
   Stack,
   TeamChannelPicker,
@@ -20,6 +22,7 @@ import type {
   IFieldPickerField,
   IFolderPickerOption,
   IListPickerOption,
+  IPeoplePickerOption,
   ISitePickerOption,
   ITeamChannelPickerOption,
   ITeamPickerOption,
@@ -29,6 +32,7 @@ import {
   sitePickerProps,
   teamChannelPickerProps,
   teamPickerProps,
+  peoplePickerProps,
   listPickerProps,
   fieldPickerProps,
   folderPickerProps,
@@ -41,6 +45,8 @@ import {
   teamChannelPickerBasicCode,
   teamPickerBasicCode,
   teamPickerMultiCode,
+  peoplePickerBasicCode,
+  peoplePickerMultiCode,
   listPickerBasicCode,
   listPickerMultiCode,
   fieldPickerBasicCode,
@@ -66,6 +72,7 @@ import {
   mockLoadTeams,
   mockLoadTerms,
   mockLoadTreeChildren,
+  mockSearchPeople,
   mockSearchSites,
 } from '../../data/pickerMockData';
 
@@ -89,6 +96,12 @@ export const PickerShowcase: React.FC<IPickerShowcaseProps> = ({
 }) => {
   /* ── SitePicker ── */
   const [selectedSites, setSelectedSites] = useState<ISitePickerOption[]>([]);
+
+  /* ── PeoplePicker ── */
+  const [selectedPeople, setSelectedPeople] = useState<IPeoplePickerOption[]>([]);
+  const [selectedProjectPeople, setSelectedProjectPeople] = useState<
+    IPeoplePickerOption[]
+  >([]);
 
   /* ── TeamPicker ── */
   const [selectedTeams, setSelectedTeams] = useState<ITeamPickerOption[]>([]);
@@ -180,12 +193,15 @@ export const PickerShowcase: React.FC<IPickerShowcaseProps> = ({
     <Stack direction="vertical" gap="l">
       <PageHeader
         title="Pickers"
-        description="SitePicker, TeamPicker, ListPicker, FieldPicker, FolderPicker and TaxonomyPicker are the real controls. Outside SharePoint they use documented mock loaders; inside the SPFx SPA TeamPicker reads the signed-in user's joined Teams directly from Microsoft Graph."
+        description="Browse examples for SharePoint, Teams, and taxonomy pickers. The samples supply mock catalogs, and the SPFx SPA can load the signed-in user's joined Teams."
       />
 
       <Stack direction="horizontal" gap="s" wrap>
         <Badge appearance="tint" color="informative">
           {MOCK_COUNTS.sites} mock sites
+        </Badge>
+        <Badge appearance="tint" color={useLiveTeams ? 'success' : 'informative'}>
+          {useLiveTeams ? 'live Graph people' : `${MOCK_COUNTS.people} mock people`}
         </Badge>
         <Badge appearance="tint" color={useLiveTeams ? 'success' : 'informative'}>
           {useLiveTeams ? 'live joined Teams' : `${MOCK_COUNTS.teams} mock teams`}
@@ -250,6 +266,62 @@ export const PickerShowcase: React.FC<IPickerShowcaseProps> = ({
                   .map((site) => site.displayName)
                   .join(', ')}`
               : 'Select up to 3 sites.'}
+          </TypographyControl>
+        </Stack>
+      </ShowcaseSection>
+
+      {/* ───────────────────────── PeoplePicker ───────────────────────── */}
+      <ShowcaseSection
+        title="PeoplePicker — single selection"
+        description={
+          useLiveTeams
+            ? 'Calls the Microsoft Graph /users directory endpoint (delegated User.Read.All). Focus to load the first page without typing, then type for a debounced server-side search over name, e-mail and UPN. Results are security-trimmed by Graph.'
+            : 'Uses the same production control with a mock loader. Open it to load people, then use search and infinite scrolling.'
+        }
+        properties={peoplePickerProps}
+        code={peoplePickerBasicCode}
+      >
+        <Stack direction="vertical" gap="m">
+          <PeoplePicker
+            label="Choose a person"
+            placeholder="Search people"
+            pageSize={25}
+            searchPeople={useLiveTeams ? undefined : mockSearchPeople}
+            selectedOptions={selectedPeople}
+            onSelectionChange={setSelectedPeople}
+          />
+          <TypographyControl style={selectionStyle}>
+            {selectedPeople.length > 0
+              ? `Selected: ${selectedPeople
+                  .map((person) => person.displayName)
+                  .join(', ')}`
+              : 'No person selected yet.'}
+          </TypographyControl>
+        </Stack>
+      </ShowcaseSection>
+
+      <ShowcaseSection
+        title="PeoplePicker — multi selection"
+        description="multiSelect and maxSelectedOptions enable a bounded selection while keeping the same Graph catalogue and search behaviour."
+        code={peoplePickerMultiCode}
+      >
+        <Stack direction="vertical" gap="m">
+          <PeoplePicker
+            label="Reviewers"
+            multiSelect
+            maxSelectedOptions={3}
+            placeholder="Search and pick up to 3 people"
+            pageSize={25}
+            searchPeople={useLiveTeams ? undefined : mockSearchPeople}
+            selectedOptions={selectedProjectPeople}
+            onSelectionChange={setSelectedProjectPeople}
+          />
+          <TypographyControl style={selectionStyle}>
+            {selectedProjectPeople.length > 0
+              ? `${selectedProjectPeople.length} of 3 selected: ${selectedProjectPeople
+                  .map((person) => person.displayName)
+                  .join(', ')}`
+              : 'Select up to 3 people.'}
           </TypographyControl>
         </Stack>
       </ShowcaseSection>
@@ -399,6 +471,8 @@ export const PickerShowcase: React.FC<IPickerShowcaseProps> = ({
           </TypographyControl>
         </Stack>
       </ShowcaseSection>
+
+      <ContentTypePickerSamples />
 
       {/* ───────────────────────── FieldPicker ───────────────────────── */}
       <ShowcaseSection

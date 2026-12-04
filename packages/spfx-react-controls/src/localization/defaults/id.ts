@@ -447,6 +447,10 @@ export const id: ILibraryStrings = {
     "searchAriaLabel": "Pencarian sorotan",
     "actions": "Tindakan"
   },
+  "placeholder": {
+    "notConfigured": "Belum dikonfigurasi",
+    "configure": "Konfigurasi"
+  },
   "colorPicker": {
     "red": "Merah",
     "green": "Hijau",
@@ -935,6 +939,15 @@ export const id: ILibraryStrings = {
     "selectTerms": "Pilih istilah",
     "termActions": "Tindakan istilah"
   },
+  "contentTypePicker": {
+    "placeholder": "Cari tipe konten…",
+    "noResultsFound": "Tipe konten tidak ditemukan",
+    "searching": "Memuat tipe konten…",
+    "loadingMore": "Memuat lebih banyak tipe konten…",
+    "retry": "Coba lagi",
+    "error": "Kesalahan memuat tipe konten"
+  },
+
   "photoAlbum": {
     "album": "Album foto",
     "empty": "Tidak ada foto untuk ditampilkan.",
@@ -1211,5 +1224,15 @@ export const id: ILibraryStrings = {
     "applyCrop": "Terapkan pangkas",
     "processing": "Memproses…",
     "error": "Gambar tidak dapat dipangkas."
+  },
+  "progress": {
+    "overallProgress": "Progres keseluruhan",
+    "actions": "Tindakan progres",
+    "percentComplete": "{0}% selesai",
+    "notStarted": "Belum dimulai",
+    "inProgress": "Sedang berlangsung",
+    "finished": "Selesai",
+    "errored": "Kesalahan",
+    "actionLabel": "Tindakan {0} dari {1}: {2}"
   }
 };

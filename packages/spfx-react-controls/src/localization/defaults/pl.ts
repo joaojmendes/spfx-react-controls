@@ -447,6 +447,10 @@ export const pl: ILibraryStrings = {
     "searchAriaLabel": "Wyszukiwanie w centrum uwagi",
     "actions": "Działania"
   },
+  "placeholder": {
+    "notConfigured": "Nie skonfigurowano",
+    "configure": "Skonfiguruj"
+  },
   "colorPicker": {
     "red": "Czerwony",
     "green": "Zielony",
@@ -935,6 +939,15 @@ export const pl: ILibraryStrings = {
     "selectTerms": "Wybierz terminy",
     "termActions": "Akcje terminu"
   },
+  "contentTypePicker": {
+    "placeholder": "Szukaj typów zawartości…",
+    "noResultsFound": "Nie znaleziono typów zawartości",
+    "searching": "Ładowanie typów zawartości…",
+    "loadingMore": "Ładowanie więcej typów zawartości…",
+    "retry": "Spróbuj ponownie",
+    "error": "Błąd ładowania typów zawartości"
+  },
+
   "photoAlbum": {
     "album": "Album zdjęć",
     "empty": "Brak zdjęć do wyświetlenia.",
@@ -1211,5 +1224,15 @@ export const pl: ILibraryStrings = {
     "applyCrop": "Zastosuj przycinanie",
     "processing": "Przetwarzanie…",
     "error": "Nie można przyciąć obrazu."
+  },
+  "progress": {
+    "overallProgress": "Ogólny postęp",
+    "actions": "Akcje postępu",
+    "percentComplete": "{0}% ukończono",
+    "notStarted": "Nierozpoczęte",
+    "inProgress": "W toku",
+    "finished": "Gotowe",
+    "errored": "Błąd",
+    "actionLabel": "Akcja {0} z {1}: {2}"
   }
 };

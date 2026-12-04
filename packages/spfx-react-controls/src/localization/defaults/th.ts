@@ -447,6 +447,10 @@ export const th: ILibraryStrings = {
     "searchAriaLabel": "ค้นหาสปอตไลท์",
     "actions": "การดำเนินการ"
   },
+  "placeholder": {
+    "notConfigured": "ยังไม่ได้กำหนดค่า",
+    "configure": "กำหนดค่า"
+  },
   "colorPicker": {
     "red": "แดง",
     "green": "เขียว",
@@ -935,6 +939,15 @@ export const th: ILibraryStrings = {
     "selectTerms": "เลือกคำศัพท์",
     "termActions": "การดำเนินการคำศัพท์"
   },
+  "contentTypePicker": {
+    "placeholder": "ค้นหาประเภทเนื้อหา…",
+    "noResultsFound": "ไม่พบประเภทเนื้อหา",
+    "searching": "กำลังโหลดประเภทเนื้อหา…",
+    "loadingMore": "กำลังโหลดประเภทเนื้อหาเพิ่มเติม…",
+    "retry": "ลองใหม่",
+    "error": "เกิดข้อผิดพลาดในการโหลดประเภทเนื้อหา"
+  },
+
   "photoAlbum": {
     "album": "อัลบั้มรูปภาพ",
     "empty": "ไม่มีรูปภาพที่จะแสดง",
@@ -1211,5 +1224,15 @@ export const th: ILibraryStrings = {
     "applyCrop": "ใช้การครอบตัด",
     "processing": "กำลังประมวลผล…",
     "error": "ไม่สามารถครอบตัดรูปภาพได้"
+  },
+  "progress": {
+    "overallProgress": "ความคืบหน้าโดยรวม",
+    "actions": "การดำเนินการความคืบหน้า",
+    "percentComplete": "เสร็จสิ้น {0}%",
+    "notStarted": "ยังไม่เริ่ม",
+    "inProgress": "กำลังดำเนินการ",
+    "finished": "เสร็จสิ้น",
+    "errored": "ข้อผิดพลาด",
+    "actionLabel": "การดำเนินการ {0} จาก {1}: {2}"
   }
 };

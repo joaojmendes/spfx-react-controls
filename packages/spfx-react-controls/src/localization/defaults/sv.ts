@@ -447,6 +447,10 @@ export const sv: ILibraryStrings = {
     "searchAriaLabel": "Spotlight-sökning",
     "actions": "Åtgärder"
   },
+  "placeholder": {
+    "notConfigured": "Inte konfigurerad",
+    "configure": "Konfigurera"
+  },
   "colorPicker": {
     "red": "Röd",
     "green": "Grön",
@@ -935,6 +939,15 @@ export const sv: ILibraryStrings = {
     "selectTerms": "Välj termer",
     "termActions": "Termåtgärder"
   },
+  "contentTypePicker": {
+    "placeholder": "Sök innehållstyper…",
+    "noResultsFound": "Inga innehållstyper hittades",
+    "searching": "Laddar innehållstyper…",
+    "loadingMore": "Laddar fler innehållstyper…",
+    "retry": "Försök igen",
+    "error": "Fel vid laddning av innehållstyper"
+  },
+
   "photoAlbum": {
     "album": "Fotoalbum",
     "empty": "Inga foton att visa.",
@@ -1211,5 +1224,15 @@ export const sv: ILibraryStrings = {
     "applyCrop": "Använd beskärning",
     "processing": "Bearbetar…",
     "error": "Bilden kunde inte beskäras."
+  },
+  "progress": {
+    "overallProgress": "Övergripande framsteg",
+    "actions": "Förloppsåtgärder",
+    "percentComplete": "{0}% slutfört",
+    "notStarted": "Inte startad",
+    "inProgress": "Pågår",
+    "finished": "Klar",
+    "errored": "Fel",
+    "actionLabel": "Åtgärd {0} av {1}: {2}"
   }
 };

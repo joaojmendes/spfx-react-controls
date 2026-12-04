@@ -447,6 +447,10 @@ export const eu: ILibraryStrings = {
     "searchAriaLabel": "Spotlight bilaketa",
     "actions": "Ekintzak"
   },
+  "placeholder": {
+    "notConfigured": "Konfiguratu gabe",
+    "configure": "Konfiguratu"
+  },
   "colorPicker": {
     "red": "Gorria",
     "green": "Berdea",
@@ -935,6 +939,15 @@ export const eu: ILibraryStrings = {
     "selectTerms": "Hautatu terminoak",
     "termActions": "Terminoaren ekintzak"
   },
+  "contentTypePicker": {
+    "placeholder": "Eduki motak bilatu…",
+    "noResultsFound": "Ez da edukirenik aurkitu",
+    "searching": "Eduki motak kargatzen…",
+    "loadingMore": "Gehiago edukirenak kargatzen…",
+    "retry": "Berriro saiatu",
+    "error": "Errorea edukia motak kargatzean"
+  },
+
   "photoAlbum": {
     "album": "Argazki-albuma",
     "empty": "Ez dago erakusteko argazkirik.",
@@ -1211,5 +1224,15 @@ export const eu: ILibraryStrings = {
     "applyCrop": "Aplikatu mozketa",
     "processing": "Prozesatzen…",
     "error": "Ezin izan da irudia moztu."
+  },
+  "progress": {
+    "overallProgress": "Aurrerapen orokorra",
+    "actions": "Aurrerapen ekintzak",
+    "percentComplete": "{0}% osatuta",
+    "notStarted": "Ez da hasi",
+    "inProgress": "Abian",
+    "finished": "Eginda",
+    "errored": "Errorea",
+    "actionLabel": "{1}etik {0}. ekintza: {2}"
   }
 };

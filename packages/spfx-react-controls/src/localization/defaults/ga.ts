@@ -447,6 +447,10 @@ export const ga: ILibraryStrings = {
     "searchAriaLabel": "Cuardach spotsolas",
     "actions": "Gníomhartha"
   },
+  "placeholder": {
+    "notConfigured": "Gan chumrú",
+    "configure": "Cumraigh"
+  },
   "colorPicker": {
     "red": "Dearg",
     "green": "Glas",
@@ -935,6 +939,15 @@ export const ga: ILibraryStrings = {
     "selectTerms": "Roghnaigh téarmaí",
     "termActions": "Gníomhartha téarma"
   },
+  "contentTypePicker": {
+    "placeholder": "Cuirfidh tú cainéal ábhar…",
+    "noResultsFound": "Ní aimsíodh cainéal ábhar",
+    "searching": "Ábhar a chur…",
+    "loadingMore": "Níos mó cainéal ábhar a chur…",
+    "retry": "Athriail",
+    "error": "Earráid ag luchtú cainéal ábhar"
+  },
+
   "photoAlbum": {
     "album": "Albam grianghraf",
     "empty": "Níl aon ghrianghraif le taispeáint.",
@@ -1211,5 +1224,15 @@ export const ga: ILibraryStrings = {
     "applyCrop": "Cuir an bearradh i bhfeidhm",
     "processing": "Ag próiseáil…",
     "error": "Níorbh fhéidir an íomhá a bhearradh."
+  },
+  "progress": {
+    "overallProgress": "Dul chun cinn iomlán",
+    "actions": "Gníomhartha dul chun cinn",
+    "percentComplete": "{0}% críochnaithe",
+    "notStarted": "Gan tosú",
+    "inProgress": "Ar siúl",
+    "finished": "Críochnaithe",
+    "errored": "Earráid",
+    "actionLabel": "Gníomh {0} as {1}: {2}"
   }
 };

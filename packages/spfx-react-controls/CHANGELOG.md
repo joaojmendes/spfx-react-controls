@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-04
+
+### Added
+
+- `Placeholder`: Fluent 2 empty state for web parts that need setup. The classic layout centers the icon and heading above the description and primary action. The control supports PnP-compatible props, three layouts, three sizes, badge and footer slots, and a reduced-motion-aware entrance fade. It follows the active SharePoint theme and supports all 46 bundled locales. Also available from `@spteck/spfx-react-controls/placeholder`.
+- `PeoplePicker`: Fluent UI 9 people picker built on the generic `ItemPicker` and the Microsoft Graph `/users` directory endpoint. Supports default discovery, debounced server-side search over display name, e-mail and UPN, infinite-scroll pagination, single or multiple selection with `maxSelectedOptions`, security-trimmed results, profile photos via SharePoint `userphoto.aspx` (with initials fallback), loading/empty/error/retry states, and a custom `searchPeople` loader override. Adds a dedicated `peoplePicker` localization namespace completed for all 46 locales.
+- `Progress`: Fluent UI 9 control that shows the progress of multiple sequentially executed actions. Renders an overall `ProgressBar` with percentage and optional indeterminate animation, per-action states (not started, in progress, finished, errored) with a spinner in the active action, optional sub-action labels and error messages, success/error/in-progress icon overrides, long running text with a configurable delay, a scrollable fixed-height actions area, and localized strings. Uses the library `Stack` and `TypographyControl` controls. Provide `actions` and advance `currentActionIndex`; the control does not execute the actions.
+- `ContentTypePicker`: Fluent UI 9 picker for site, list, and library content types. Supports single and multiple selection, debounced search, infinite scroll, OData filters, a custom catalog loader, and localized labels in all 46 bundled locales.
+- `ItemPicker`: use `ariaLabel` to give the search input an accessible name specific to your picker.
+
+### Fixed
+
+- Showcase: browser builds use the browser shim for SharePoint HTTP. The web and full-page showcases use neutral scrollbars that appear when content overflows.
+
 ## [1.0.1] - 2026-12-03
 
 ### Fixed

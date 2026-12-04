@@ -447,6 +447,10 @@ export const ko: ILibraryStrings = {
     "searchAriaLabel": "스포트라이트 검색",
     "actions": "작업"
   },
+  "placeholder": {
+    "notConfigured": "구성되지 않음",
+    "configure": "구성"
+  },
   "colorPicker": {
     "red": "빨강",
     "green": "초록",
@@ -935,6 +939,15 @@ export const ko: ILibraryStrings = {
     "selectTerms": "용어 선택",
     "termActions": "용어 작업"
   },
+  "contentTypePicker": {
+    "placeholder": "콘텐츠 유형 검색…",
+    "noResultsFound": "콘텐츠 유형을 찾을 수 없음",
+    "searching": "콘텐츠 유형 로드 중…",
+    "loadingMore": "더 많은 콘텐츠 유형 로드 중…",
+    "retry": "다시 시도",
+    "error": "콘텐츠 유형 로드 오류"
+  },
+
   "photoAlbum": {
     "album": "사진 앨범",
     "empty": "표시할 사진이 없습니다.",
@@ -1211,5 +1224,15 @@ export const ko: ILibraryStrings = {
     "applyCrop": "자르기 적용",
     "processing": "처리 중…",
     "error": "이미지를 자를 수 없습니다."
+  },
+  "progress": {
+    "overallProgress": "전체 진행률",
+    "actions": "진행 작업",
+    "percentComplete": "{0}% 완료",
+    "notStarted": "시작되지 않음",
+    "inProgress": "진행 중",
+    "finished": "완료",
+    "errored": "오류",
+    "actionLabel": "작업 {0}/{1}: {2}"
   }
 };

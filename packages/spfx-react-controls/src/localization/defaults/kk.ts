@@ -447,6 +447,10 @@ export const kk: ILibraryStrings = {
     "searchAriaLabel": "Жарық іздеу",
     "actions": "Әрекеттер"
   },
+  "placeholder": {
+    "notConfigured": "Конфигурацияланбаған",
+    "configure": "Конфигурациялау"
+  },
   "colorPicker": {
     "red": "Қызыл",
     "green": "Жасыл",
@@ -935,6 +939,15 @@ export const kk: ILibraryStrings = {
     "selectTerms": "Терминдерді таңдау",
     "termActions": "Термин әрекеттері"
   },
+  "contentTypePicker": {
+    "placeholder": "Мазмұн түрлерін іздеу…",
+    "noResultsFound": "Мазмұн түрлері табылмады",
+    "searching": "Мазмұн түрлері жүктелуде…",
+    "loadingMore": "Көбірек мазмұн түрлері жүктелуде…",
+    "retry": "Qайта қорғаныңыз",
+    "error": "Мазмұн түрлерін жүктеу қатесі"
+  },
+
   "photoAlbum": {
     "album": "Фотоальбом",
     "empty": "Көрсетілетін фотосуреттер жоқ.",
@@ -1211,5 +1224,15 @@ export const kk: ILibraryStrings = {
     "applyCrop": "Қиюды қолдану",
     "processing": "Өңделуде…",
     "error": "Суретті қию мүмкін болмады."
+  },
+  "progress": {
+    "overallProgress": "Жалпы прогресс",
+    "actions": "Прогресс әрекеттері",
+    "percentComplete": "{0}% орындалды",
+    "notStarted": "Басталмаған",
+    "inProgress": "Орындалуда",
+    "finished": "Дайын",
+    "errored": "Қате",
+    "actionLabel": "{1} әрекеттің {0}-і: {2}"
   }
 };

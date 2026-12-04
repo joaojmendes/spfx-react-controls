@@ -447,6 +447,10 @@ export const fi: ILibraryStrings = {
     "searchAriaLabel": "Spotlight-haku",
     "actions": "Toiminnot"
   },
+  "placeholder": {
+    "notConfigured": "Ei ole määritetty",
+    "configure": "Määritä"
+  },
   "colorPicker": {
     "red": "Punainen",
     "green": "Vihreä",
@@ -935,6 +939,15 @@ export const fi: ILibraryStrings = {
     "selectTerms": "Valitse termit",
     "termActions": "Termin toiminnot"
   },
+  "contentTypePicker": {
+    "placeholder": "Hae sisällöntyyppiä…",
+    "noResultsFound": "Sisällöntyppejä ei löytynyt",
+    "searching": "Ladataan sisällöntyppejä…",
+    "loadingMore": "Ladataan lisää sisällöntyppejä…",
+    "retry": "Yritä uudelleen",
+    "error": "Virhe sisällöntyyppien latauksessa"
+  },
+
   "photoAlbum": {
     "album": "Kuva-albumi",
     "empty": "Ei näytettäviä kuvia.",
@@ -1211,5 +1224,15 @@ export const fi: ILibraryStrings = {
     "applyCrop": "Käytä rajausta",
     "processing": "Käsitellään…",
     "error": "Kuvaa ei voitu rajata."
+  },
+  "progress": {
+    "overallProgress": "Kokonaisedistyminen",
+    "actions": "Edistymistoiminnot",
+    "percentComplete": "{0}% valmis",
+    "notStarted": "Ei aloitettu",
+    "inProgress": "Käynnissä",
+    "finished": "Valmis",
+    "errored": "Virhe",
+    "actionLabel": "Toiminto {0}/{1}: {2}"
   }
 };

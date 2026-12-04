@@ -447,6 +447,10 @@ export const cy: ILibraryStrings = {
     "searchAriaLabel": "Chwiliad Sbotolau",
     "actions": "Gweithredoedd"
   },
+  "placeholder": {
+    "notConfigured": "Heb ei ffurfweddu",
+    "configure": "Ffurfweddu"
+  },
   "colorPicker": {
     "red": "Coch",
     "green": "Gwyrdd",
@@ -935,6 +939,15 @@ export const cy: ILibraryStrings = {
     "selectTerms": "Dewis termau",
     "termActions": "Gweithredoedd term"
   },
+  "contentTypePicker": {
+    "placeholder": "Chwilio am fathau cynnwys…",
+    "noResultsFound": "Dydd fathau cynnwys wedi'u darganfod",
+    "searching": "Llwytho mathau cynnwys…",
+    "loadingMore": "Llwytho mwy o fathau cynnwys…",
+    "retry": "Rhowch gynnig arall",
+    "error": "Gwall wrth lwytho mathau cynnwys"
+  },
+
   "photoAlbum": {
     "album": "Albwm lluniau",
     "empty": "Dim lluniau i'w dangos.",
@@ -1211,5 +1224,15 @@ export const cy: ILibraryStrings = {
     "applyCrop": "Gymhwyso'r tocio",
     "processing": "Yn prosesu…",
     "error": "Methwyd tocio'r ddelwedd."
+  },
+  "progress": {
+    "overallProgress": "Cynnydd cyffredinol",
+    "actions": "Gweithredoedd cynnydd",
+    "percentComplete": "{0}% wedi'i gwblhau",
+    "notStarted": "Heb ddechrau",
+    "inProgress": "Ar y gweill",
+    "finished": "Wedi gorffen",
+    "errored": "Gwall",
+    "actionLabel": "Gweithred {0} o {1}: {2}"
   }
 };

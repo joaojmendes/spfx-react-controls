@@ -18,6 +18,7 @@ export {
   useBrandCenterFonts,
   useFluentEmoji,
   useAppToast,
+  useProgressStrings,
   toasterId,
   useExportData,
 } from './hooks';
@@ -58,6 +59,8 @@ export * from './components/RenderSpninner';
 export * from './components/typographyControl';
 export * from './components/buttonMenu';
 export * from './components/breadcrumb';
+export * from './components/Progress';
+export * from './components/Placeholder';
 export * from './components/iconButton';
 
 // Form & Input Components
@@ -111,6 +114,7 @@ export type {
   IUseFieldPickerDataOptions,
   IUseFieldPickerDataReturn,
 } from './components/FieldPicker';
+export * from './components/ContentTypePicker';
 export {
   FolderPicker,
   useFolderPickerData,
@@ -176,6 +180,30 @@ export type {
   IUseTeamPickerDataOptions,
   IUseTeamPickerDataReturn,
 } from './components/TeamPicker';
+export {
+  PeoplePicker,
+  usePeoplePickerData,
+  usePeoplePickerStyles,
+  PEOPLE_PICKER_PAGE_SIZE,
+  PEOPLE_PICKER_DISCOVERY_QUERY,
+  PEOPLE_PICKER_MAX_TOP,
+  buildPeopleSearchRequestBody,
+  buildPeopleFilter,
+  buildUserPhotoUrl,
+  parsePeopleSearchResponse,
+  mapGraphUserToPerson,
+  mergePeoplePages,
+} from './components/PeoplePicker';
+export type {
+  IPeoplePickerOption,
+  IPeoplePickerProps,
+  IPeoplePickerStyles,
+  IPeopleSearchPage,
+  IPeopleSearchPageItem,
+  IGraphPeopleSearchRequestBody,
+  IUsePeoplePickerDataOptions,
+  IUsePeoplePickerDataReturn,
+} from './components/PeoplePicker';
 export {
   TeamChannelPicker,
   useTeamChannelPickerData,

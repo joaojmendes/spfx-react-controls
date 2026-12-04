@@ -447,6 +447,10 @@ export const bg: ILibraryStrings = {
     "searchAriaLabel": "Търсене в светлината на прожекторите",
     "actions": "Действия"
   },
+  "placeholder": {
+    "notConfigured": "Не е конфигурирано",
+    "configure": "Конфигуриране"
+  },
   "colorPicker": {
     "red": "Червено",
     "green": "Зелено",
@@ -935,6 +939,15 @@ export const bg: ILibraryStrings = {
     "selectTerms": "Избор на термини",
     "termActions": "Действия с термин"
   },
+  "contentTypePicker": {
+    "placeholder": "Търсене на типове съдържание…",
+    "noResultsFound": "Не са намерени типове съдържание",
+    "searching": "Зареждане на типове съдържание…",
+    "loadingMore": "Зареждане на повече типове съдържание…",
+    "retry": "Опитайте отново",
+    "error": "Грешка при зареждане на типове съдържание"
+  },
+
   "photoAlbum": {
     "album": "Фотоалбум",
     "empty": "Няма снимки за показване.",
@@ -1211,5 +1224,15 @@ export const bg: ILibraryStrings = {
     "applyCrop": "Прилагане на изрязването",
     "processing": "Обработка…",
     "error": "Изображението не можа да бъде изрязано."
+  },
+  "progress": {
+    "overallProgress": "Общ напредък",
+    "actions": "Действия за напредъка",
+    "percentComplete": "{0}% завършено",
+    "notStarted": "Не е започнато",
+    "inProgress": "В ход",
+    "finished": "Готово",
+    "errored": "Грешка",
+    "actionLabel": "Действие {0} от {1}: {2}"
   }
 };

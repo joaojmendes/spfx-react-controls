@@ -20,7 +20,11 @@ describe('completeComponentStrings', () => {
     expect(strings.detailsList?.list).toBeTruthy();
     expect(strings.textControl?.bold).toBeTruthy();
     expect(strings.heatMap?.ariaLabel).toBeTruthy();
+    expect(strings.progress?.overallProgress).toBeTruthy();
+    expect(strings.placeholder?.configure).toBeTruthy();
+    expect(strings.placeholder?.notConfigured).toBeTruthy();
     expect(strings.locationPicker?.placeholder).toBeTruthy();
+    expect(strings.peoplePicker?.placeholder).toBeTruthy();
     expect(strings.survey?.ariaLabel).toBeTruthy();
     expect(strings.richTextEditorCrop?.title).toBeTruthy();
     expect(strings.spFilePicker?.selectFile).toBeTruthy();
@@ -32,5 +36,9 @@ describe('completeComponentStrings', () => {
 
     expect(provider.getStrings().photoAlbum?.album).toBe('Álbum de fotografias');
     expect(provider.getStrings().spFilePicker?.selectFile).toBe('Selecionar um ficheiro');
+    expect(provider.getStrings().peoplePicker?.placeholder).toBe('Pesquisar…');
+    expect(provider.getStrings().peoplePicker?.retry).toBe('Tentar novamente');
+    expect(provider.getStrings().progress?.overallProgress).toBe('Progresso geral');
+    expect(provider.getStrings().progress?.actionLabel).toBe('Ação {0} de {1}: {2}');
   });
 });

@@ -447,6 +447,10 @@ export const hi: ILibraryStrings = {
     "searchAriaLabel": "स्पॉटलाइट खोज",
     "actions": "क्रियाएँ"
   },
+  "placeholder": {
+    "notConfigured": "कॉन्फ़िगर नहीं किया गया",
+    "configure": "कॉन्फ़िगर करें"
+  },
   "colorPicker": {
     "red": "लाल",
     "green": "हरा",
@@ -935,6 +939,15 @@ export const hi: ILibraryStrings = {
     "selectTerms": "शब्द चुनें",
     "termActions": "शब्द क्रियाएँ"
   },
+  "contentTypePicker": {
+    "placeholder": "सामग्री प्रकार खोजें…",
+    "noResultsFound": "कोई सामग्री प्रकार नहीं मिला",
+    "searching": "सामग्री प्रकार लोड हो रहे हैं…",
+    "loadingMore": "और सामग्री प्रकार लोड हो रहे हैं…",
+    "retry": "पुनः प्रयास करें",
+    "error": "सामग्री प्रकार लोड करने में त्रुटि"
+  },
+
   "photoAlbum": {
     "album": "फ़ोटो एल्बम",
     "empty": "प्रदर्शित करने के लिए कोई फ़ोटो नहीं।",
@@ -1211,5 +1224,15 @@ export const hi: ILibraryStrings = {
     "applyCrop": "क्रॉप लागू करें",
     "processing": "प्रोसेस हो रहा है…",
     "error": "छवि क्रॉप नहीं की जा सकी।"
+  },
+  "progress": {
+    "overallProgress": "कुल प्रगति",
+    "actions": "प्रगति क्रियाएँ",
+    "percentComplete": "{0}% पूर्ण",
+    "notStarted": "प्रारंभ नहीं हुआ",
+    "inProgress": "प्रगति पर",
+    "finished": "पूर्ण",
+    "errored": "त्रुटि",
+    "actionLabel": "क्रिया {0} / {1}: {2}"
   }
 };

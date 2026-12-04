@@ -447,6 +447,10 @@ export const lv: ILibraryStrings = {
     "searchAriaLabel": "Prožektoru meklēšana",
     "actions": "Darbības"
   },
+  "placeholder": {
+    "notConfigured": "Nav konfigurēts",
+    "configure": "Konfigurēt"
+  },
   "colorPicker": {
     "red": "Sarkana",
     "green": "Zaļa",
@@ -935,6 +939,15 @@ export const lv: ILibraryStrings = {
     "selectTerms": "Atlasīt terminus",
     "termActions": "Termina darbības"
   },
+  "contentTypePicker": {
+    "placeholder": "Meklēt satura veidus…",
+    "noResultsFound": "Satura veidi nav atrasti",
+    "searching": "Satura veidi tiek ielādēti…",
+    "loadingMore": "Tiek ielādēti vairāk satura veidu…",
+    "retry": "Mēģināt vēlreiz",
+    "error": "Kļūda, ielādējot satura veidus"
+  },
+
   "photoAlbum": {
     "album": "Fotogrāfiju albums",
     "empty": "Nav fotogrāfiju, ko rādīt.",
@@ -1211,5 +1224,15 @@ export const lv: ILibraryStrings = {
     "applyCrop": "Lietot apgriešanu",
     "processing": "Apstrādā…",
     "error": "Attēlu nevarēja apgriezt."
+  },
+  "progress": {
+    "overallProgress": "Kopējais progress",
+    "actions": "Progresa darbības",
+    "percentComplete": "{0}% pabeigts",
+    "notStarted": "Nav sākts",
+    "inProgress": "Notiek",
+    "finished": "Pabeigts",
+    "errored": "Kļūda",
+    "actionLabel": "Darbība {0} no {1}: {2}"
   }
 };

@@ -43,40 +43,50 @@ const installScrollbarStyles = (): void => {
     html.${ACTIVE_CLASS} body * {
       scrollbar-width: thin !important;
       scrollbar-color:
-        var(--spfx-showcase-scrollbar-thumb, ${tokens.colorBrandBackground})
-        var(--spfx-showcase-scrollbar-track, ${tokens.colorNeutralBackground3}) !important;
+        var(--spfx-showcase-scrollbar-thumb, ${tokens.colorNeutralForeground4})
+        var(--spfx-showcase-scrollbar-track, transparent) !important;
     }
 
     html.${ACTIVE_CLASS}::-webkit-scrollbar,
     html.${ACTIVE_CLASS} body::-webkit-scrollbar,
     html.${ACTIVE_CLASS} body *::-webkit-scrollbar {
-      width: ${tokens.spacingHorizontalS} !important;
-      height: ${tokens.spacingHorizontalS} !important;
+      width: 10px !important;
+      height: 10px !important;
     }
 
     html.${ACTIVE_CLASS}::-webkit-scrollbar-track,
     html.${ACTIVE_CLASS} body::-webkit-scrollbar-track,
-    html.${ACTIVE_CLASS} body *::-webkit-scrollbar-track {
-      background:
-        var(--spfx-showcase-scrollbar-track, ${tokens.colorNeutralBackground3}) !important;
+    html.${ACTIVE_CLASS} body *::-webkit-scrollbar-track,
+    html.${ACTIVE_CLASS}::-webkit-scrollbar-corner,
+    html.${ACTIVE_CLASS} body::-webkit-scrollbar-corner,
+    html.${ACTIVE_CLASS} body *::-webkit-scrollbar-corner {
+      background: transparent !important;
     }
 
     html.${ACTIVE_CLASS}::-webkit-scrollbar-thumb,
     html.${ACTIVE_CLASS} body::-webkit-scrollbar-thumb,
     html.${ACTIVE_CLASS} body *::-webkit-scrollbar-thumb {
+      background-color:
+        var(--spfx-showcase-scrollbar-thumb, ${tokens.colorNeutralForeground4}) !important;
+      background-clip: padding-box !important;
+      border: 2px solid transparent !important;
       border-radius: ${tokens.borderRadiusCircular} !important;
-      background:
-        var(--spfx-showcase-scrollbar-thumb, ${tokens.colorBrandBackground}) !important;
     }
 
     html.${ACTIVE_CLASS}::-webkit-scrollbar-thumb:hover,
     html.${ACTIVE_CLASS} body::-webkit-scrollbar-thumb:hover,
     html.${ACTIVE_CLASS} body *::-webkit-scrollbar-thumb:hover {
-      background:
+      background-color:
         var(
           --spfx-showcase-scrollbar-thumb-hover,
-          ${tokens.colorBrandBackgroundHover}
+          ${tokens.colorNeutralForeground3}
         ) !important;
+    }
+
+    html.${ACTIVE_CLASS}::-webkit-scrollbar-thumb:active,
+    html.${ACTIVE_CLASS} body::-webkit-scrollbar-thumb:active,
+    html.${ACTIVE_CLASS} body *::-webkit-scrollbar-thumb:active {
+      background-color: ${tokens.colorNeutralForeground2} !important;
     }
   `;
   document.head.append(style);

@@ -447,6 +447,10 @@ export const tr: ILibraryStrings = {
     "searchAriaLabel": "Spotlight araması",
     "actions": "Eylemler"
   },
+  "placeholder": {
+    "notConfigured": "Yapılandırılmadı",
+    "configure": "Yapılandır"
+  },
   "colorPicker": {
     "red": "Kırmızı",
     "green": "Yeşil",
@@ -935,6 +939,15 @@ export const tr: ILibraryStrings = {
     "selectTerms": "Terim seç",
     "termActions": "Terim eylemleri"
   },
+  "contentTypePicker": {
+    "placeholder": "İçerik türlerini ara…",
+    "noResultsFound": "İçerik türü bulunamadı",
+    "searching": "İçerik türleri yükleniyor…",
+    "loadingMore": "Daha fazla içerik türü yükleniyor…",
+    "retry": "Tekrar dene",
+    "error": "İçerik türleri yüklenirken hata oluştu"
+  },
+
   "photoAlbum": {
     "album": "Fotoğraf albümü",
     "empty": "Görüntülenecek fotoğraf yok.",
@@ -1211,5 +1224,15 @@ export const tr: ILibraryStrings = {
     "applyCrop": "Kırpmayı uygula",
     "processing": "İşleniyor…",
     "error": "Görüntü kırpılamadı."
+  },
+  "progress": {
+    "overallProgress": "Genel ilerleme",
+    "actions": "İlerleme eylemleri",
+    "percentComplete": "%{0} tamamlandı",
+    "notStarted": "Başlamadı",
+    "inProgress": "Devam ediyor",
+    "finished": "Tamamlandı",
+    "errored": "Hata",
+    "actionLabel": "Eylem {0}/{1}: {2}"
   }
 };

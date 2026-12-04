@@ -447,6 +447,10 @@ export const he: ILibraryStrings = {
     "searchAriaLabel": "חיפוש זרקור",
     "actions": "פעולות"
   },
+  "placeholder": {
+    "notConfigured": "לא מוגדר",
+    "configure": "הגדר"
+  },
   "colorPicker": {
     "red": "אדום",
     "green": "ירוק",
@@ -935,6 +939,15 @@ export const he: ILibraryStrings = {
     "selectTerms": "בחר מונחים",
     "termActions": "פעולות מונח"
   },
+  "contentTypePicker": {
+    "placeholder": "חיפוש סוגי תוכן…",
+    "noResultsFound": "לא נמצאו סוגי תוכן",
+    "searching": "טוען סוגי תוכן…",
+    "loadingMore": "טוען עוד סוגי תוכן…",
+    "retry": "נסה שוב",
+    "error": "שגיאה בטעינת סוגי תוכן"
+  },
+
   "photoAlbum": {
     "album": "אלבום תמונות",
     "empty": "אין תמונות להצגה.",
@@ -1211,5 +1224,15 @@ export const he: ILibraryStrings = {
     "applyCrop": "החל חיתוך",
     "processing": "מעבד…",
     "error": "לא ניתן היה לחתוך את התמונה."
+  },
+  "progress": {
+    "overallProgress": "התקדמות כוללת",
+    "actions": "פעולות התקדמות",
+    "percentComplete": "הושלמו {0}%",
+    "notStarted": "לא התחיל",
+    "inProgress": "בתהליך",
+    "finished": "הושלם",
+    "errored": "שגיאה",
+    "actionLabel": "פעולה {0} מתוך {1}: {2}"
   }
 };

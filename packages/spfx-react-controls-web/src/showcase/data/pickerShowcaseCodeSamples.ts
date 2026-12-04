@@ -71,6 +71,33 @@ const [channels, setChannels] = useState<ITeamChannelPickerOption[]>([]);
   onSelectionChange={setChannels}
 />`;
 
+export const peoplePickerBasicCode = `import { PeoplePicker, type IPeoplePickerOption } from '@spteck/spfx-react-controls';
+import { useState } from 'react';
+
+const [selected, setSelected] = useState<IPeoplePickerOption[]>([]);
+
+<PeoplePicker
+  label="Choose a person"
+  placeholder="Search people"
+  pageSize={25}
+  selectedOptions={selected}
+  onSelectionChange={setSelected}
+/>`;
+
+export const peoplePickerMultiCode = `import { PeoplePicker, type IPeoplePickerOption } from '@spteck/spfx-react-controls';
+import { useState } from 'react';
+
+const [selected, setSelected] = useState<IPeoplePickerOption[]>([]);
+
+<PeoplePicker
+  label="Reviewers"
+  multiSelect
+  maxSelectedOptions={3}
+  placeholder="Search and pick up to 3 people"
+  selectedOptions={selected}
+  onSelectionChange={setSelected}
+/>`;
+
 export const listPickerBasicCode = `import { ListPicker } from '@spteck/spfx-react-controls';
 import { useState } from 'react';
 
@@ -122,6 +149,31 @@ const [selected, setSelected] = useState<string[]>([]);
     setSelected(list.map((field: IFieldPickerField) => field.InternalName ?? ''));
   }}
 />`;
+
+export const contentTypePickerCode = `import { ContentTypePicker, ContentTypesOrderBy } from '@spteck/spfx-react-controls/content-type-picker';
+
+// Inside SPFxControlsProvider
+<ContentTypePicker
+  label="Site content type"
+  placeholder="Search content types"
+  includeHidden={false}
+  orderBy={ContentTypesOrderBy.Name}
+  showBlankOption
+  onSelectionChanged={(contentType) => console.log(contentType)}
+/>;
+`;
+
+export const libraryContentTypePickerCode = `import { ContentTypePicker } from '@spteck/spfx-react-controls/content-type-picker';
+
+<ContentTypePicker
+  listId={libraryId}
+  label="Library content types"
+  multiSelect
+  onSelectionChange={(options) =>
+    console.log(options.map(({ contentType }) => contentType.Id.StringValue))
+  }
+/>;
+`;
 
 export const fieldPickerMultiCode = `import { FieldPicker, FieldsOrderBy, type IFieldPickerField } from '@spteck/spfx-react-controls';
 import { useState } from 'react';

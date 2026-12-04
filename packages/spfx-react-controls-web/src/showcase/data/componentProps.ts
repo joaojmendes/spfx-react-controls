@@ -100,6 +100,7 @@ import type {
   IStepperStepProps,
   IInlineSVGProps,
   IOTPFieldProps,
+  IPlaceholderProps,
   IRichTextEditorProps,
   TextControlProps,
   IEmojiPickerProps,
@@ -162,8 +163,10 @@ import type {
   ISitePickerProps,
   ITeamPickerProps,
   ITeamChannelPickerProps,
+  IPeoplePickerProps,
   IListPickerProps,
   IFieldPickerProps,
+  IContentTypePickerProps,
   IFieldCollectionDataProps,
   IFileTypeIconProps,
   IFolderPickerProps,
@@ -175,6 +178,8 @@ import type {
   IStackedUsersProps,
   IListItemAttachmentsProps,
   IListItemCommentsProps,
+  IProgressProps,
+  IProgressAction,
 } from '@spteck/spfx-react-controls';
 import type { IGanttChartProps } from '@spteck/spfx-react-controls/gantt';
 
@@ -921,6 +926,7 @@ export const itemPickerProps = defineProps<IItemPickerProps>({
   onLoadMore: { type: '() => void', description: 'Load more items callback' },
   pagingInfo: { type: 'IItemPickerPagingInfo', description: 'Paging state', interfaceDefinition: ITEM_PICKER_PAGING_DEF },
   placeholder: { type: 'string', description: 'Placeholder text' },
+  ariaLabel: { type: 'string', description: 'Accessible name of the search input' },
   disabled: { type: 'boolean', description: 'Disable picker' },
   maxSelectedOptions: { type: 'number', description: 'Max selectable items' },
   width: { type: 'string | number', description: 'Picker width' },
@@ -3192,6 +3198,29 @@ export const teamChannelPickerProps = defineProps<ITeamChannelPickerProps>({
   loadChannels: { type: '(teamId: string, searchText: string, skip: number, top: number) => Promise<ITeamChannelPickerPage>', description: 'Optional custom or server-side channel loader.' },
 });
 
+export const peoplePickerProps = defineProps<IPeoplePickerProps>({
+  context: { type: 'BaseComponentContext', description: 'SPFx context. Falls back to SPFxControlsProvider; optional when searchPeople is supplied.' },
+  selectedOptions: { type: 'IPeoplePickerOption[]', description: 'Controlled selected people.' },
+  onSelectionChange: { type: '(selectedOptions: IPeoplePickerOption[]) => void', description: 'Fired with the resolved person selection.' },
+  multiSelect: { type: 'boolean', description: 'Allows more than one person to be selected.', defaultValue: 'false' },
+  maxSelectedOptions: { type: 'number', description: 'Maximum number of people selected in multi-select mode.' },
+  width: { type: 'string | number', description: 'CSS width of the picker root.' },
+  className: { type: 'string', description: 'Additional root class.' },
+  label: { type: 'string', description: 'Visible label rendered above the picker.' },
+  placeholder: { type: 'string', description: 'Placeholder shown in the search input.' },
+  required: { type: 'boolean', description: 'Marks the label as required.', defaultValue: 'false' },
+  disabled: { type: 'boolean', description: 'Disables the picker.', defaultValue: 'false' },
+  pageSize: { type: 'number', description: 'People requested per page.', defaultValue: '25' },
+  searchDebounceMs: { type: 'number', description: 'Search debounce in milliseconds.', defaultValue: '300' },
+  noResultsMessage: { type: 'string', description: 'Message shown when no person matches.' },
+  loadingMessage: { type: 'string', description: 'Initial/search loading message.' },
+  loadingMoreMessage: { type: 'string', description: 'Infinite-scroll loading message.' },
+  errorMessage: { type: 'string', description: 'Failure message.' },
+  retryMessage: { type: 'string', description: 'Retry action label.' },
+  tagMaxWidth: { type: 'string | number', description: 'Maximum selected-tag label width.' },
+  searchPeople: { type: '(query: string, from: number, size: number) => Promise<IPeopleSearchPage>', description: 'Optional override for the Graph Search call (tests / custom routing).' },
+});
+
 export const listPickerProps = defineProps<IListPickerProps>({
   context: { type: 'WebPartContext', description: 'SPFx context. Optional when loadLists is supplied.' },
   baseTemplate: { type: 'number | number[]', description: 'Restrict results to one or more list base templates (101 = document library).' },
@@ -3250,6 +3279,36 @@ export const fieldPickerProps = defineProps<IFieldPickerProps>({
   selectedOptions: { type: 'IFieldPickerOption[]', description: 'Rich selection model used by the ItemPicker layer.' },
   onSelectionChange: { type: '(selectedOptions: IFieldPickerOption[]) => void', description: 'Fired with the rich selection model.' },
   maxSelectedOptions: { type: 'number', description: 'Maximum number of fields that can be selected.' },
+});
+
+export const contentTypePickerProps = defineProps<IContentTypePickerProps>({
+  context: { type: 'BaseComponentContext', description: 'Defaults to the SPFxControlsProvider context.' },
+  webAbsoluteUrl: { type: 'string', description: 'Target web. Defaults to the current web.' },
+  listId: { type: 'string', description: 'List or library ID. Omit for site content types.' },
+  label: { type: 'string', description: 'Visible label and accessible name.' },
+  placeholder: { type: 'string', description: 'Search input placeholder.' },
+  className: { type: 'string', description: 'CSS class applied to the picker container.' },
+  width: { type: 'string | number', description: 'CSS width of the picker.' },
+  disabled: { type: 'boolean', description: 'Disable the picker.' },
+  group: { type: 'string', description: 'Only include content types in this group.' },
+  includeHidden: { type: 'boolean', description: 'Include hidden content types.', defaultValue: 'true' },
+  includeReadOnly: { type: 'boolean', description: 'Include read-only content types.', defaultValue: 'true' },
+  filter: { type: 'string', description: 'OData filter that takes precedence over group and the include flags.' },
+  orderBy: { type: 'ContentTypesOrderBy', description: 'Order by name or string ID.' },
+  filterItems: { type: '(contentTypes: IContentTypePickerContentType[]) => IContentTypePickerContentType[]', description: 'Post-filter the loaded catalog.' },
+  multiSelect: { type: 'boolean', description: 'Allow selecting multiple content types.', defaultValue: 'false' },
+  maxSelectedOptions: { type: 'number', description: 'Selection limit in multi-select mode.' },
+  showBlankOption: { type: 'boolean', description: 'Show a clear action in single-select mode.' },
+  selectedContentTypes: { type: 'string | string[]', description: 'Controlled content type IDs.' },
+  selectedOptions: { type: 'IContentTypePickerOption[]', description: 'Controlled option objects. Takes precedence over selectedContentTypes.' },
+  onSelectionChanged: { type: '(value: IContentTypePickerContentType | IContentTypePickerContentType[] | undefined) => void', description: 'Returns a content type, undefined when single selection is cleared, or an array.' },
+  onSelectionChange: { type: '(options: IContentTypePickerOption[]) => void', description: 'Returns the selection as option objects.' },
+  searchDebounceMs: { type: 'number', description: 'Delay applied to the search input in milliseconds.', defaultValue: '300' },
+  noResultsMessage: { type: 'string', description: 'Message when no results match.' },
+  loadingMessage: { type: 'string', description: 'Message while the catalog is loading.' },
+  errorMessage: { type: 'string', description: 'Message when the request fails.' },
+  retryMessage: { type: 'string', description: 'Label for the retry action.' },
+  loadContentTypes: { type: '(query: IContentTypePickerQueryOptions, signal: AbortSignal) => Promise<IContentTypePickerContentType[]>', description: 'Custom loader for hosts outside SharePoint or with their own client.' },
 });
 
 export const folderPickerProps = defineProps<IFolderPickerProps>({
@@ -3527,4 +3586,64 @@ export const listItemCommentsProps = defineProps<IListItemCommentsProps>({
   strings: { type: 'Partial<IListItemCommentsStrings>', description: 'Overrides for the localized strings used by the control.' },
   className: { type: 'string', description: 'Additional CSS class applied to the root element.' },
   style: { type: 'React.CSSProperties', description: 'Inline styles applied to the root element.' },
+});
+
+export const progressActionProps = defineProps<IProgressAction>({
+  title: { type: 'string', required: true, description: 'Action title.' },
+  subActionsTitles: { type: 'string[]', description: 'Optional secondary lines rendered under the title.' },
+  hasError: { type: 'boolean', description: 'Marks the action as failed. Drives the state icon and error message.' },
+  errorMessage: { type: 'string', description: 'Error message rendered under the action when hasError is true.' },
+});
+
+export const progressProps = defineProps<IProgressProps>({
+  title: { type: 'string', description: 'Title, or header, of the progress.' },
+  showOverallProgress: { type: 'boolean', description: 'Shows the overall progress indicator.', defaultValue: 'true' },
+  showIndeterminateOverallProgress: { type: 'boolean', description: 'Renders the overall progress indicator as indeterminate.', defaultValue: 'false' },
+  hideNotStartedActions: { type: 'boolean', description: 'Hides actions that have not started yet.', defaultValue: 'false' },
+  actions: {
+    type: 'IProgressAction[]',
+    required: true,
+    description: 'Actions executed in sequence.',
+    interfaceDefinition: {
+      name: 'IProgressAction',
+      properties: [
+        { name: 'title', type: 'string', required: true, description: 'Action title.' },
+        { name: 'subActionsTitles', type: 'string[]', description: 'Optional secondary lines rendered under the title.' },
+        { name: 'hasError', type: 'boolean', description: 'Marks the action as failed.' },
+        { name: 'errorMessage', type: 'string', description: 'Error message rendered when hasError is true.' },
+      ],
+    },
+  },
+  currentActionIndex: { type: 'number', description: 'Zero-based index of the action that is currently executing. When it equals the number of actions, every action is finished.', defaultValue: '0' },
+  height: { type: 'string', description: 'Height of the control. The actions area scrolls when the content overflows.' },
+  longRunningText: { type: 'string', description: 'Text displayed while the operation takes longer than expected.' },
+  longRunningTextDisplayDelay: { type: 'number', description: 'Delay in milliseconds before longRunningText is displayed.', defaultValue: '0' },
+  successIcon: { type: 'React.ReactNode', description: 'Icon shown for finished actions.', defaultValue: 'CheckmarkCircleFilled' },
+  errorIcon: { type: 'React.ReactNode', description: 'Icon shown for errored actions.', defaultValue: 'ErrorCircleFilled' },
+  inProgressIcon: { type: 'React.ReactNode', description: 'Icon shown for the action in progress. A Fluent UI Spinner is used by default.' },
+  strings: { type: 'Partial<IProgressStrings>', description: 'Overrides for the localized strings used by the control.' },
+  className: { type: 'string', description: 'Additional class name on the root element.' },
+  headerClassName: { type: 'string', description: 'Additional class name on the header element.' },
+  actionsContainerClassName: { type: 'string', description: 'Additional class name on the actions container element.' },
+  actionClassName: { type: 'string', description: 'Additional class name on every action element.' },
+  style: { type: 'React.CSSProperties', description: 'Inline styles for the root element.' },
+});
+
+export const placeholderProps = defineProps<IPlaceholderProps>({
+  icon: { type: 'React.ReactNode', description: 'Preferred icon: any React node (Fluent UI 9 icon, image, emoji…). Takes precedence over iconName.' },
+  iconName: { type: 'string', description: 'PnP-style Office UI Fabric icon name (e.g. "Edit", "Settings", "Page", "Add", "Tune", "Build"). Resolved through a curated map to Fluent UI 9 icons; unknown names fall back to Settings.' },
+  iconText: { type: 'React.ReactNode', required: true, description: 'Heading text displayed next to the icon.' },
+  description: { type: 'React.ReactNode', description: 'Text description shown under the heading.' },
+  badge: { type: 'React.ReactNode', description: 'Badge at the top end of the surface, such as "Not configured".' },
+  buttonLabel: { type: 'string', description: 'Label of the configure button.', defaultValue: 'localized "Configure"' },
+  onConfigure: { type: '() => void', description: 'Handler invoked on click — typically opens the web part property pane.' },
+  hideButton: { type: 'boolean', defaultValue: 'false', description: 'Hide the configure button entirely (e.g. in read mode).' },
+  contentClassName: { type: 'string', description: 'Additional class applied to the content zone.' },
+  variant: { type: '"default" | "centered" | "compact"', defaultValue: '"default"', description: 'Layout variant.' },
+  size: { type: '"small" | "medium" | "large"', defaultValue: '"medium"', description: 'Density preset for padding, icon size, and spacing.' },
+  animate: { type: 'boolean', defaultValue: 'true', description: 'Play the entrance fade. The user’s reduced motion preference takes precedence.' },
+  footer: { type: 'React.ReactNode', description: 'Extra actions or content rendered next to the configure button.' },
+  children: { type: 'React.ReactNode', description: 'Extra content inside the content zone, under the description.' },
+  className: { type: 'string', description: 'Additional class name on the root element.' },
+  style: { type: 'React.CSSProperties', description: 'Inline styles for the root element.' },
 });

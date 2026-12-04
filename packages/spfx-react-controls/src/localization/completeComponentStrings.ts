@@ -6,6 +6,8 @@ import type {
   ILocationPickerStrings,
   IPdfViewerStrings,
   IPhotoAlbumStrings,
+  IPeoplePickerStrings,
+  IProgressStrings,
   IListItemAttachmentsStrings,
   IListItemCommentsStrings,
   IQRCodeStrings,
@@ -512,6 +514,11 @@ export const completeComponentStrings = (
     ...(explicit.heatMap ?? {}),
   };
 
+  const progress: IProgressStrings = {
+    ...en.progress!,
+    ...(explicit.progress ?? {}),
+  };
+
   const locationPicker: ILocationPickerStrings = {
     ...en.locationPicker!,
     loadingMapStyle: worldMap.loadingMapStyle,
@@ -555,6 +562,24 @@ export const completeComponentStrings = (
     ...(explicit.iconPicker ?? {}),
   };
 
+  // People picker labels are semantically identical to the generic item picker
+  // ("search", "no results", "loading", ...), so reuse the already-localised
+  // item picker strings. This gives every locale native PeoplePicker labels
+  // without duplicating translations per bundle.
+  const itemPicker = strings.itemPicker;
+  const peoplePicker: IPeoplePickerStrings = {
+    ...en.peoplePicker!,
+    placeholder: itemPicker?.placeholder ?? en.peoplePicker!.placeholder,
+    noResultsFound: itemPicker?.noResultsFound ?? common.noData,
+    searching: itemPicker?.searching ?? common.loading,
+    loadingMore: itemPicker?.loadingMore ?? common.loadingMore,
+    selectedItems: itemPicker?.selectedItems ?? common.items,
+    searchItems: itemPicker?.searchItems ?? common.searchPlaceholder,
+    retry: itemPicker?.retry ?? common.retry,
+    clearSelection: itemPicker?.clearSelection ?? common.close,
+    ...(explicit.peoplePicker ?? {}),
+  };
+
   return {
     ...strings,
     common: {
@@ -571,14 +596,20 @@ export const completeComponentStrings = (
     detailsList,
     textControl,
     heatMap,
+    progress,
     locationPicker,
     survey,
     richTextEditorCrop,
     spFilePicker,
     iconPicker: resolvedIconPicker,
+    peoplePicker,
     spotlight: {
       ...strings.spotlight,
       actions: strings.spotlight.actions ?? common.moreActions,
+    },
+    placeholder: {
+      ...en.placeholder!,
+      ...(strings.placeholder ?? {}),
     },
   };
 };

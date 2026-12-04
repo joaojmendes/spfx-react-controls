@@ -447,6 +447,10 @@ export const sk: ILibraryStrings = {
     "searchAriaLabel": "Spotlight vyhľadávanie",
     "actions": "Akcie"
   },
+  "placeholder": {
+    "notConfigured": "Nie je nakonfigurované",
+    "configure": "Konfigurovať"
+  },
   "colorPicker": {
     "red": "Červená",
     "green": "Zelená",
@@ -935,6 +939,15 @@ export const sk: ILibraryStrings = {
     "selectTerms": "Vybrať výrazy",
     "termActions": "Akcie výrazu"
   },
+  "contentTypePicker": {
+    "placeholder": "Hľadať typy obsahu…",
+    "noResultsFound": "Typy obsahu neboli nájdené",
+    "searching": "Načítavanie typov obsahu…",
+    "loadingMore": "Načítavanie ďalších typov obsahu…",
+    "retry": "Skúsiť znova",
+    "error": "Chyba pri načítavaní typov obsahu"
+  },
+
   "photoAlbum": {
     "album": "Album fotografií",
     "empty": "Nie sú k dispozícii žiadne fotografie.",
@@ -1211,5 +1224,15 @@ export const sk: ILibraryStrings = {
     "applyCrop": "Použiť orezanie",
     "processing": "Spracúva sa…",
     "error": "Obrázok sa nepodarilo orezať."
+  },
+  "progress": {
+    "overallProgress": "Celkový priebeh",
+    "actions": "Akcie priebehu",
+    "percentComplete": "{0}% dokončené",
+    "notStarted": "Nezačaté",
+    "inProgress": "Prebieha",
+    "finished": "Hotovo",
+    "errored": "Chyba",
+    "actionLabel": "Akcia {0} z {1}: {2}"
   }
 };
