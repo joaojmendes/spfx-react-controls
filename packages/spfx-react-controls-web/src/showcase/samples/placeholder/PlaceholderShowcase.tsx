@@ -1,23 +1,15 @@
 import React, { useState } from "react";
-import { Badge, Button, Link, makeStyles, tokens } from "@fluentui/react-components";
-import { News24Regular, Person24Regular } from "@fluentui/react-icons";
+import { Badge, Button, Link } from "@fluentui/react-components";
+import { News24Regular } from "@fluentui/react-icons";
 import { PageHeader } from "../../components/PageHeader";
 import { ShowcaseSection } from "../../components/ShowcaseSection";
-import { Placeholder, Stack } from "@spteck/spfx-react-controls";
+import { Placeholder, StackV2 } from "@spteck/spfx-react-controls";
 import { placeholderProps } from "../../data/componentProps";
-
-const useStyles = makeStyles({
-  host: {
-    display: "flex",
-    flexDirection: "column",
-    gap: tokens.spacingVerticalXL,
-  },
-});
 
 const pnpStyleCode = `<Placeholder
   iconName="Edit"
   iconText="Configure your web part"
-  description="Please configure the web part."
+  description="Open the settings to choose what this web part displays."
   buttonLabel="Configure"
   onConfigure={openPropertyPane}
 />`;
@@ -25,10 +17,10 @@ const pnpStyleCode = `<Placeholder
 const centeredCode = `<Placeholder
   variant="centered"
   iconName="Page"
-  iconText="No documents yet"
-  description="Upload the first document to start collaborating. The placeholder adapts to the active SharePoint theme."
-  badge={<Badge appearance="tint" color="brand">Not configured</Badge>}
-  onConfigure={openUpload}
+  iconText="Connect a document library"
+  description="Choose the library you want to display on this page."
+  badge={<Badge appearance="tint" color="subtle">Not configured</Badge>}
+  onConfigure={openLibraryPicker}
 />`;
 
 const compactCode = `<Placeholder
@@ -43,8 +35,7 @@ const compactCode = `<Placeholder
 const modernCode = `<Placeholder
   icon={<News24Regular />}
   iconText="Connect your news source"
-  description="Pick a site to show its latest news here. The icon tile and orbs are all driven by Fluent UI tokens."
-  badge={<Badge appearance="tint" color="brand">Beta</Badge>}
+  description="Pick a site to show its latest news here."
   buttonLabel="Choose a site"
   footer={<Button appearance="subtle">Learn more</Button>}
   onConfigure={openSitesPicker}
@@ -69,46 +60,38 @@ const readModeCode = `// Hide the button when the page is in read mode
 />`;
 
 export const PlaceholderShowcase: React.FC = () => {
-  const styles = useStyles();
   const [configured, setConfigured] = useState(false);
 
   return (
-    <Stack direction="vertical" gap="l">
+    <StackV2 gap="l">
       <PageHeader
         title="Placeholder"
-        description="Modern Fluent UI 9 empty state for web parts and sections that still have to be configured — the evolution of the classic PnP Placeholder. Composed from the library's Stack, TypographyControl and CustomTooltip controls, it supports PnP-style props (iconName, iconText, description, buttonLabel, hideButton, onConfigure, contentClassName) plus variants, sizes, badge and footer slots."
+        description="A Fluent 2 empty state for web parts that need setup. Use the classic, centered, or compact layout with PnP-compatible props."
       />
 
-      <div className={styles.host}>
+      <StackV2 gap="xl">
         {/* ─── PnP-style ─── */}
         <ShowcaseSection
-          title="Classic — PnP-compatible"
-          description="Drop-in replacement for the PnP Placeholder: same props, Fluent 2 look. Clicking Configure resolves the configured state and flips the placeholder to a ready section."
+          title="Classic (PnP-compatible)"
+          description="Select Configure to complete setup in this demo."
           properties={placeholderProps}
           code={pnpStyleCode}
         >
           {configured ? (
-            <Stack
-              direction="vertical"
-              gap="s"
-              style={{
-                padding: 32,
-                border: `1px solid ${tokens.colorNeutralStroke2}`,
-                borderRadius: tokens.borderRadiusLarge,
-                background: tokens.colorNeutralBackground1,
-              }}
-            >
-              <Badge appearance="filled" color="subtle">Ready</Badge>
-              <strong>Everything is configured. 🎉</strong>
-              <Button appearance="outline" onClick={() => setConfigured(false)}>
-                Reset demo
-              </Button>
-            </Stack>
+            <Placeholder
+              iconName="CheckMark"
+              iconText="Web part configured"
+              footer={
+                <Button appearance="secondary" onClick={() => setConfigured(false)}>
+                  Reset demo
+                </Button>
+              }
+            />
           ) : (
             <Placeholder
               iconName="Edit"
               iconText="Configure your web part"
-              description="Please configure the web part."
+              description="Open the settings to choose what this web part displays."
               buttonLabel="Configure"
               onConfigure={() => setConfigured(true)}
             />
@@ -118,16 +101,16 @@ export const PlaceholderShowcase: React.FC = () => {
         {/* ─── Centered + badge ─── */}
         <ShowcaseSection
           title="Centered with badge"
-          description="Vertical and centered — the classic empty-state look, modernized with a badge slot, brand orbs and an entrance animation."
+          description="A centered layout with an optional status badge."
           code={centeredCode}
         >
           <Placeholder
             variant="centered"
             iconName="Page"
-            iconText="No documents yet"
-            description="Upload the first document to start collaborating. The placeholder adapts to the active SharePoint theme, light or dark."
+            iconText="Connect a document library"
+            description="Choose the library you want to display on this page."
             badge={
-              <Badge appearance="tint" color="brand">
+              <Badge appearance="tint" color="subtle">
                 Not configured
               </Badge>
             }
@@ -135,11 +118,10 @@ export const PlaceholderShowcase: React.FC = () => {
           />
         </ShowcaseSection>
 
-
         {/* ─── Compact ─── */}
         <ShowcaseSection
           title="Compact"
-          description="Single row with a truncated description — ideal for side rails, tool panes and narrow zones."
+          description="A denser layout for side rails and tool panes. The action wraps when space is limited."
           code={compactCode}
         >
           <Placeholder
@@ -154,23 +136,17 @@ export const PlaceholderShowcase: React.FC = () => {
 
         {/* ─── Modern composition ─── */}
         <ShowcaseSection
-          title="Modern composition"
-          description="Custom Fluent icon, badge, footer slot and optional actions — everything composed from the library's own controls."
+          title="Custom icon and footer"
+          description="Use the footer slot for a secondary action."
           code={modernCode}
         >
-
           <Placeholder
             icon={<News24Regular />}
             iconText="Connect your news source"
-            description="Pick a site to show its latest news here. The icon tile and orbs are all driven by Fluent UI tokens."
-            badge={
-              <Badge appearance="tint" color="brand">
-                Beta
-              </Badge>
-            }
+            description="Pick a site to show its latest news here."
             buttonLabel="Choose a site"
             footer={
-              <Button appearance="subtle" icon={<Person24Regular />}>
+              <Button appearance="subtle">
                 Learn more
               </Button>
             }
@@ -181,10 +157,10 @@ export const PlaceholderShowcase: React.FC = () => {
         {/* ─── Sizes ─── */}
         <ShowcaseSection
           title="Sizes"
-          description="Three density presets — small, medium (default) and large — that scale padding, icon tile, icon and gaps."
+          description="Small, medium, and large presets adjust the padding, icon, and spacing."
           code={sizesCode}
         >
-          <Stack direction="vertical" gap="l">
+          <StackV2 gap="l">
             <Placeholder
               size="small"
               iconName="Add"
@@ -206,7 +182,7 @@ export const PlaceholderShowcase: React.FC = () => {
               buttonLabel="Get started"
               onConfigure={() => setConfigured(true)}
             />
-          </Stack>
+          </StackV2>
         </ShowcaseSection>
 
         {/* ─── Read mode ─── */}
@@ -226,7 +202,7 @@ export const PlaceholderShowcase: React.FC = () => {
         <Link href="/" style={{ alignSelf: "flex-start" }}>
           ← Back to home
         </Link>
-      </div>
-    </Stack>
+      </StackV2>
+    </StackV2>
   );
 };

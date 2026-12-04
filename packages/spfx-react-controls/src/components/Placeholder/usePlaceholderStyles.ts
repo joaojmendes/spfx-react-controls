@@ -2,208 +2,98 @@ import { css, keyframes } from '@emotion/css';
 import { tokens } from '@fluentui/react-components';
 import type { PlaceholderSize, PlaceholderVariant } from './IPlaceholderProps';
 
-const placeholderEntrance = keyframes`
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+const fadeIn = keyframes`
+  from { opacity: 0; }
+  to { opacity: 1; }
 `;
 
 interface PlaceholderMetrics {
   padding: string;
   gap: string;
-  tile: string;
-  icon: string;
+  iconSize: string;
 }
 
 const sizeMetrics: Record<PlaceholderSize, PlaceholderMetrics> = {
   small: {
-    padding: '16px 20px',
-    gap: tokens.spacingHorizontalM,
-    tile: '36px',
-    icon: '18px',
+    padding: tokens.spacingVerticalM,
+    gap: tokens.spacingHorizontalS,
+    iconSize: tokens.fontSizeBase400,
   },
   medium: {
-    padding: '28px 32px',
-    gap: tokens.spacingHorizontalL,
-    tile: '48px',
-    icon: '24px',
+    padding: tokens.spacingVerticalXL,
+    gap: tokens.spacingHorizontalM,
+    iconSize: tokens.fontSizeBase500,
   },
   large: {
-    padding: '40px 48px',
-    gap: tokens.spacingHorizontalXL,
-    tile: '60px',
-    icon: '30px',
+    padding: tokens.spacingVerticalXXL,
+    gap: tokens.spacingHorizontalL,
+    iconSize: tokens.fontSizeBase600,
   },
 };
 
-/**
- * Fluent-2-styled Placeholder surface.
- *
- * Combines a flat surface with a subtle vertical gradient, decorative
- * blurred brand orbs, a gradient icon tile with sparkle accents and a gentle
- * entrance animation — all driven by Fluent UI 9 design tokens so the control
- * follows the active SharePoint theme (light, dark, and brand colors).
- */
+interface PlaceholderStyles {
+  root: string;
+  gap: string;
+  icon: string;
+  inlineContent: string;
+  centeredContent: string;
+  copy: string;
+  compactCopy: string;
+  centeredDescription: string;
+  actions: string;
+}
+
 export const usePlaceholderStyles = (
   variant: PlaceholderVariant,
   size: PlaceholderSize,
-) => {
-  const metrics = sizeMetrics[size];
+  animate: boolean,
+): PlaceholderStyles => {
+  const isClassic = variant === 'default';
+  const { padding, gap, iconSize } = sizeMetrics[size];
+  const glyphSize = isClassic ? `calc(${iconSize} + ${tokens.spacingHorizontalM})` : iconSize;
+  const markerSize = isClassic ? glyphSize : `calc(${iconSize} + ${tokens.spacingHorizontalL})`;
 
   const root = css({
-    position: 'relative',
-    overflow: 'hidden',
     boxSizing: 'border-box',
-    display: 'flex',
     width: '100%',
-    padding: metrics.padding,
-    borderRadius: tokens.borderRadiusXLarge,
-    background: `linear-gradient(180deg, ${tokens.colorNeutralBackground2} 0%, ${tokens.colorNeutralBackground1} 100%)`,
-    boxShadow: tokens.shadow2,
-    animation: `${placeholderEntrance} 0.24s ease-out`,
-    '@media (prefers-reduced-motion: reduce)': {
-      animation: 'none',
-    },
+    paddingInline: padding,
+    paddingBlock: isClassic ? `calc(${padding} + ${tokens.spacingVerticalXXXL})` : padding,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    borderRadius: tokens.borderRadiusLarge,
+    backgroundColor: isClassic ? tokens.colorNeutralBackground3 : tokens.colorNeutralBackground2,
+    ...(animate && {
+      '@media (prefers-reduced-motion: no-preference)': {
+        animation: `${fadeIn} ${tokens.durationFast} ${tokens.curveDecelerateMid}`,
+      },
+    }),
   });
 
-  const noAnimation = css({
-    animation: 'none',
-  });
-
-  const layout = css(
-    variant === 'compact'
-      ? {
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: metrics.gap,
-        }
-      : variant === 'centered'
-        ? {
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            textAlign: 'center',
-            gap: metrics.gap,
-          }
-        : {
-            flexDirection: 'row',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: metrics.gap,
-          },
-  );
-
-  const content = css({
-    flex: '1 1 240px',
-    minWidth: 0,
-  });
-
-  const orb1 = css({
-    position: 'absolute',
-    top: '-60px',
-    right: '-40px',
-    width: '180px',
-    height: '180px',
-    borderRadius: '50%',
-    backgroundColor: tokens.colorBrandBackground,
-    opacity: 0.14,
-    filter: 'blur(48px)',
-    pointerEvents: 'none',
-  });
-
-  const orb2 = css({
-    position: 'absolute',
-    bottom: '-80px',
-    left: '-30px',
-    width: '220px',
-    height: '220px',
-    borderRadius: '50%',
-    backgroundColor: tokens.colorBrandBackground2,
-    opacity: 0.12,
-    filter: 'blur(56px)',
-    pointerEvents: 'none',
-  });
-
-  const badge = css({
-    position: 'absolute',
-    top: '12px',
-    right: '12px',
-    zIndex: 1,
-  });
-
-  const iconTile = css({
-    position: 'relative',
+  const icon = css({
     flexShrink: 0,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: metrics.tile,
-    height: metrics.tile,
-    borderRadius: '50%',
-    color: tokens.colorNeutralForegroundOnBrand,
-    background: `linear-gradient(135deg, ${tokens.colorBrandBackground} 0%, ${tokens.colorBrandBackgroundHover} 100%)`,
-    boxShadow: `inset 0 1px 0 rgba(255, 255, 255, 0.25), ${tokens.shadow4}`,
-  });
-
-  const iconWrap = css({
-    display: 'inline-flex',
-    fontSize: metrics.icon,
-    '& svg': {
-      width: metrics.icon,
-      height: metrics.icon,
+    inlineSize: markerSize,
+    blockSize: markerSize,
+    borderRadius: tokens.borderRadiusLarge,
+    backgroundColor: isClassic ? undefined : tokens.colorBrandBackground2,
+    color: isClassic ? tokens.colorNeutralForeground2 : tokens.colorBrandForeground2,
+    fontSize: glyphSize,
+    lineHeight: 1,
+    '& > svg': {
+      inlineSize: '1em',
+      blockSize: '1em',
+    },
+    '& > img': {
+      maxInlineSize: '100%',
+      maxBlockSize: '100%',
+      objectFit: 'contain',
     },
   });
 
-  const sparkle1 = css({
-    position: 'absolute',
-    top: '-4px',
-    right: '-6px',
-    fontSize: '14px',
-    color: tokens.colorBrandForeground1,
-  });
+  const inlineContent = css({ flex: 1, minWidth: 0 });
+  const centeredContent = css({ maxWidth: '100%', textAlign: 'center' });
+  const copy = css({ maxWidth: '100%', overflowWrap: 'anywhere' });
+  const compactCopy = css(copy, { flex: '1 1 16ch', minWidth: 0 });
+  const centeredDescription = css({ maxWidth: '48ch', alignSelf: 'center' });
+  const actions = css({ maxWidth: '100%' });
 
-  const sparkle2 = css({
-    position: 'absolute',
-    bottom: '-4px',
-    left: '-6px',
-    fontSize: '10px',
-    color: tokens.colorBrandForeground2,
-    opacity: 0.7,
-  });
-
-  const title = css({
-    margin: 0,
-    color: tokens.colorNeutralForeground1,
-  });
-
-  const description = css({
-    margin: 0,
-    color: tokens.colorNeutralForeground2,
-  });
-
-  const actions = css({
-    marginTop: tokens.spacingVerticalM,
-  });
-
-  return {
-    root,
-    noAnimation,
-    layout,
-    content,
-    orb1,
-    orb2,
-    badge,
-    iconTile,
-    iconWrap,
-    sparkle1,
-    sparkle2,
-    title,
-    description,
-    actions,
-  };
+  return { root, gap, icon, inlineContent, centeredContent, copy, compactCopy, centeredDescription, actions };
 };
