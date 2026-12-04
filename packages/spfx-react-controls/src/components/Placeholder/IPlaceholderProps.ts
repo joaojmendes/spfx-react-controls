@@ -3,12 +3,11 @@ import type * as React from 'react';
 /**
  * Layout variants for the Placeholder control.
  *
- * - `default` — horizontal: gradient icon tile on the left, content and
- *   configure action on the right. Best for wide web-part canvases.
- * - `centered` — vertical and centered, matching the classic "configure me"
- *   empty-state look, modernized.
- * - `compact` — single row: icon, heading, truncated description and the
- *   configure button side by side. Best for side rails and narrow zones.
+ * - `default` — icon and heading centered together, with the description
+ *   and action below.
+ * - `centered` — icon, content, and action stacked and centered.
+ * - `compact` — icon, text, and action in a row when space allows. The
+ *   description is truncated to one line, and the action can wrap below it.
  */
 export type PlaceholderVariant = 'default' | 'centered' | 'compact';
 
@@ -48,7 +47,7 @@ export interface IPlaceholderProps extends React.HTMLAttributes<HTMLDivElement> 
   description?: React.ReactNode;
 
   /**
-   * Optional badge rendered in the top-right corner — for example
+   * Optional badge rendered at the top end of the surface — for example
    * `"Not configured"`, `"Beta"` or `"Preview"`.
    */
   badge?: React.ReactNode;
@@ -74,7 +73,7 @@ export interface IPlaceholderProps extends React.HTMLAttributes<HTMLDivElement> 
   /** Density preset. @default 'medium' */
   size?: PlaceholderSize;
 
-  /** Play the entrance (fade + slide) animation. @default true */
+  /** Play the entrance fade. @default true */
   animate?: boolean;
 
   /** Extra content rendered inside the content zone, under the description. */
