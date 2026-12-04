@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `ItemPicker` and `PeoplePicker`: display the retry action in Swedish.
 - Showcase: browser builds use the browser shim for SharePoint HTTP. The web and full-page showcases use neutral scrollbars that appear when content overflows.
 
 ## [1.0.1] - 2026-12-03
