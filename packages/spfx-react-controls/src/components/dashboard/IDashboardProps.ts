@@ -24,6 +24,12 @@ export interface IDashboardProps {
    * @default true
    */
   enableCache?: boolean;
+  /** Enable deterministic smart packing: cards receive explicit grid
+   * row/column start positions derived from user-configured spans, filling
+   * avoidable gaps. Derived positions are never persisted.
+   * @default false
+   */
+  enableSmartPacking?: boolean;
   /** Prefix for IndexedDB cache keys.
    * @default 'dashboard'
    */

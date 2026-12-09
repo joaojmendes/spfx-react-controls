@@ -23,9 +23,10 @@ import { useDashboardStyles } from "./useDashboardStyles";
 import { useDashboardLayout } from "./useDashboardLayout";
 import type { IDashboardProps } from "./IDashboardProps";
 import type { IDashboardCardSpan } from "./IDashboardCard";
+import { packDashboardLayout } from "./dashboardPacking";
 import { Theme } from "@fluentui/react-components";
  
-import { FluentUIProvider } from "../..";
+import { FluentUIProvider } from "../fluentUIProvider/FluentUIProvider";
 import type { IDashboardGridStyle } from "./useDashboardStyles";
 import { IDashboardResponsiveSizingProps } from "./IDashboardResponsiveSizingProps";
  
@@ -72,6 +73,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   maxSpanRows = DEFAULT_DASHBOARD_MAX_SPAN_ROWS,
   enableDragAndDrop = true,
   enableCache = true,
+  enableSmartPacking = false,
   cacheKeyPrefix = DEFAULT_CACHE_PREFIX,
   onCardsReorder,
   onCardResize,
@@ -98,19 +100,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
    * IndexedDB must not be allowed to restore an older competing layout.
    */
   const hasExternalPersistence = Boolean(onCardResize || onCardsReorder);
-  const useInternalCache = enableCache && !hasExternalPersistence;
+  const useInternalCache = enableCache && !hasExternalPersistence && !enableSmartPacking;
 
   /*
-   * Keep the layout hook on the original/configuration width. A responsive
-   * device resize must never make the hook save a temporary 1-column span.
-   * ResizeObserver below handles visual projection only.
+   * The layout hook derives its canonical capacity from the *actual*
+   * container width: a responsive device resize must never make the hook
+   * rewrite or persist a temporary span (no containerWidth effect inside the
+   * hook). The ResizeObserver below drives visual projection only.
    */
-  const configuredContainerWidthRef = React.useRef(containerWidth);
-
   const { cardList, setCardList, columns, showZoom, getSpan, handleResize } =
     useDashboardLayout({
       cards,
-      containerWidth: configuredContainerWidthRef.current,
+      containerWidth,
       maxSpanRows,
       enableCache: useInternalCache,
       layoutCacheKey,
@@ -196,6 +197,41 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const [responsiveColumns, setResponsiveColumns] = React.useState(() =>
     Math.max(1, configuredMaxColumns),
   );
+
+  /*
+   * Smart packing: derive explicit grid row/column start positions from the
+   * canonical spans and the *responsive* column count. The result is purely
+   * visual — it is never written back to the canonical spans or persisted.
+   */
+  const packingPlacements = React.useMemo(() => {
+    if (!enableSmartPacking || cardList.length === 0) return undefined;
+
+    const placed = packDashboardLayout(
+      cardList.map((card) => {
+        const span = getConfiguredSpan(card.id);
+        return {
+          id: card.id,
+          spanCols: span.spanCols,
+          spanRows: span.spanRows,
+        };
+      }),
+      responsiveColumns,
+    );
+
+    const map = new Map<
+      string,
+      { rowStart: number; colStart: number; spanCols: number; spanRows: number }
+    >();
+    for (const p of placed) {
+      map.set(p.id, {
+        rowStart: p.rowStart,
+        colStart: p.colStart,
+        spanCols: p.spanCols,
+        spanRows: p.spanRows,
+      });
+    }
+    return map;
+  }, [enableSmartPacking, cardList, getConfiguredSpan, responsiveColumns]);
 
   const gridStyle = React.useMemo<IDashboardGridStyle>(
     () => ({
@@ -305,9 +341,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
             ref={dashboardRef}
             className={styles.dashboardGrid(gridStyle)}
           >
-            {cardList.map((card, index) => (
+            {cardList.map((card) => (
               <SortableCard
-                key={`${card.id}-${index}`}
+                key={card.id}
                 card={card}
                 configuredSpan={getConfiguredSpan(card.id)}
                 configuredMaxCols={configuredMaxColumns}
@@ -315,6 +351,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 maxSpanRows={maxSpanRows}
                 showZoomControl={showZoom}
                 isDragEnabled={enableDragAndDrop}
+                placement={packingPlacements?.get(card.id)}
                 onResize={handleUserResize}
                 checkIfUserHasLicenseToRunActionFn={checkIfUserHasLicenseToRunActionFn}
               />
@@ -332,6 +369,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               maxSpanRows={maxSpanRows}
               showZoomControl={false}
               isDragEnabled={false}
+              placement={packingPlacements?.get(activeCard.id)}
               onResize={() => undefined}
                checkIfUserHasLicenseToRunActionFn={checkIfUserHasLicenseToRunActionFn}
             />

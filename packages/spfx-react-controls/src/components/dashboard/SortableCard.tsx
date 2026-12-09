@@ -23,6 +23,7 @@ export const SortableCard: React.FC<ISortableCardProps> = ({
   maxSpanRows,
   showZoomControl,
   isDragEnabled,
+  placement,
   onResize,
   checkIfUserHasLicenseToRunActionFn,
 }) => {
@@ -78,13 +79,16 @@ export const SortableCard: React.FC<ISortableCardProps> = ({
    * A canonical span that fills the canonical grid represents full-width
    * intent. It fills every responsive grid: 4/4 on desktop, 3/3 on tablet,
    * 1/1 on mobile. Fixed-width cards are only clamped while space is limited.
+   *
+   * When smart packing is enabled the packer already produced authoritative
+   * effective spans (canonical spans clamped to the responsive column count),
+   * so they are used verbatim instead of re-deriving full-width intent.
    */
-  const isConfiguredFullWidth =
-    configuredSpan.spanCols >= safeConfiguredMaxCols;
-
-  const renderedSpanCols = isConfiguredFullWidth
-    ? safeAvailableCols
-    : Math.max(1, Math.min(configuredSpan.spanCols, safeAvailableCols));
+  const renderedSpanCols = placement
+    ? placement.spanCols
+    : configuredSpan.spanCols >= safeConfiguredMaxCols
+      ? safeAvailableCols
+      : Math.max(1, Math.min(configuredSpan.spanCols, safeAvailableCols));
 
   /*
    * The selector describes the current device grid, while the canonical value
@@ -92,7 +96,7 @@ export const SortableCard: React.FC<ISortableCardProps> = ({
    */
   const selectorSpan: IDashboardCardSpan = {
     spanCols: renderedSpanCols,
-    spanRows: configuredSpan.spanRows,
+    spanRows: placement ? placement.spanRows : configuredSpan.spanRows,
   };
 
   const handleUserResize = React.useCallback(
@@ -110,16 +114,21 @@ export const SortableCard: React.FC<ISortableCardProps> = ({
     [onResize, safeAvailableCols, safeConfiguredMaxCols],
   );
 
+  const renderedSpanRows = placement
+    ? placement.spanRows
+    : configuredSpan.spanRows;
+
   const wrapperDynamic = React.useMemo<IDashboardCardWrapperStyle>(
     () => ({
       transform: CSS.Transform.toString(transform) ?? undefined,
       transition: transition ?? undefined,
       isDragging,
       spanCols: renderedSpanCols,
-      spanRows: configuredSpan.spanRows,
-   
+      spanRows: renderedSpanRows,
+      rowStart: placement?.rowStart,
+      colStart: placement?.colStart,
     }),
-    [transform, transition, isDragging, renderedSpanCols, configuredSpan.spanRows],
+    [transform, transition, isDragging, renderedSpanCols, renderedSpanRows, placement],
   );
 
   const headerAction =
@@ -142,6 +151,7 @@ export const SortableCard: React.FC<ISortableCardProps> = ({
   return (
     <div
       ref={setNodeRef}
+      data-automation-id={`dashboard-card-${card.id}`}
       className={styles.cardWrapperDynamic(wrapperDynamic)}
     >
       <Card
