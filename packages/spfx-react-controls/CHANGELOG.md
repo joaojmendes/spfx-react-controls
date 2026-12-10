@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-10
+
+### Added
+
+- `Dashboard` now accepts `enableSmartPacking` to fill available grid gaps at each container width. The option defaults to `false`.
+
+### Fixed
+
+- `Dashboard` preserves configured card sizes across viewport changes. Explicit resizes use the same validated size for rendering and persistence. Smart packing also supports saving and restoring configured sizes and order in IndexedDB.
+- npm package: removed the explicit `./survey` export entry, which pointed to files absent from the package.
+
 ## [1.0.2] - 2026-12-04
 
 ### Added
@@ -91,5 +102,3 @@ from the SPFx web part context.
 - `FolderPicker`: folder responses now support both modern and verbose SharePoint OData envelopes, so folders are not discarded when the service returns `value`, `d.results`, `@odata.nextLink`, `odata.nextLink`, or `d.__next`. Failed requests now show the real SharePoint status instead of a generic error.
 - `FolderPicker`: `useFolderPickerTree` now resolves both the SPFx context and absolute web URL from `SPFxControlsProvider` when they are omitted, so the standalone `TreeControl` composition no longer fails with "The target web URL could not be resolved from the SPFx context."
 - `ListItemComments`: the composer now consumes the native textarea `input` event. The controlled Fluent UI field no longer drops keystrokes in the SPFx web part, and the character counter / Post button update immediately.
-
- 
