@@ -1,6 +1,8 @@
 # Dependencies
 node_modules
-
+*.gzip
+*.zip
+*.tgz
 # Build output
 dist
 dist-ssr
