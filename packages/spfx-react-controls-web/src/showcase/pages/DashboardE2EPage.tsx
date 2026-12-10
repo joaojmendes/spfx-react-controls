@@ -22,10 +22,35 @@ const cards: IDashboardCard[] = [
   defaultSpan: { spanCols, spanRows },
 }));
 
+/** Cycled spans keep the scale fixture deterministic and mixed-span. */
+const SCALE_SPANS = [
+  { spanCols: 1, spanRows: 1 },
+  { spanCols: 2, spanRows: 1 },
+  { spanCols: 1, spanRows: 2 },
+  { spanCols: 2, spanRows: 2 },
+] as const;
+
+const buildScaleCards = (count: number): IDashboardCard[] =>
+  Array.from({ length: count }, (_, index) => {
+    const id = `w${index}`;
+    const { spanCols, spanRows } = SCALE_SPANS[index % SCALE_SPANS.length];
+    return {
+      id,
+      cardTitle: id,
+      content: <CounterWidget id={id} />,
+      defaultSpan: { spanCols, spanRows },
+    };
+  });
+
 export function DashboardE2EPage() {
   const [params] = useSearchParams();
   const smart = params.get('mode') !== 'classic';
   const nested = params.has('nested');
+  const cardCount = Number.parseInt(params.get('cards') ?? '', 10);
+  const fixtureCards =
+    Number.isFinite(cardCount) && cardCount > cards.length
+      ? buildScaleCards(cardCount)
+      : cards;
   const [width, setWidth] = useState(0);
   const gridHost = useRef<HTMLDivElement>(null);
   const { theme } = useWebTheme();
@@ -56,8 +81,8 @@ export function DashboardE2EPage() {
           <Stack ref={gridHost} width="100%">
             {width > 0 && (
               <Dashboard
-                key={smart ? 'smart' : 'classic'}
-                cards={cards}
+                key={`${smart ? 'smart' : 'classic'}-${fixtureCards.length}`}
+                cards={fixtureCards}
                 theme={theme}
                 containerWidth={width}
                 containerHeight="auto"
@@ -67,7 +92,13 @@ export function DashboardE2EPage() {
                 enableSmartPacking={smart}
                 enableDragAndDrop
                 enableCache
-                cacheKeyPrefix={smart ? 'dashboard-e2e-smart' : 'dashboard-e2e-classic'}
+                cacheKeyPrefix={
+                  cardCount > cards.length
+                    ? `dashboard-e2e-scale-${cardCount}`
+                    : smart
+                      ? 'dashboard-e2e-smart'
+                      : 'dashboard-e2e-classic'
+                }
               />
             )}
           </Stack>
