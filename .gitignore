@@ -1,6 +1,8 @@
 # Dependencies
 node_modules
-
+*.gzip
+*.zip
+*.tgz
 # Build output
 dist
 dist-ssr
@@ -8,6 +10,7 @@ dist-ssr
 
 # Test output
 coverage
+packages/spfx-react-controls-web/test-results/
 
 # Logs
 *.log

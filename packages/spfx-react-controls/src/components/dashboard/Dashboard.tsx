@@ -22,8 +22,10 @@ import { SortableCard } from "./SortableCard";
 import { useDashboardStyles } from "./useDashboardStyles";
 import { useDashboardLayout, normalizeCanonicalSpan } from "./useDashboardLayout";
 import type { IDashboardProps } from "./IDashboardProps";
-import type { IDashboardCardSpan } from "./IDashboardCard";
-import { packDashboardLayout } from "./dashboardPacking";
+import type { IDashboardCard, IDashboardCardSpan } from "./IDashboardCard";
+import { getVisualOrder, packDashboardLayout, type IPlacedCard } from "./dashboardPacking";
+import { usePackedDashboardDrag } from "./usePackedDashboardDrag";
+import { PackedDashboardSensor } from "./PackedDashboardSensor";
 import { Theme } from "@fluentui/react-components";
  
 import { FluentUIProvider } from "../fluentUIProvider/FluentUIProvider";
@@ -114,7 +116,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
    * rewrite or persist a temporary span (no containerWidth effect inside the
    * hook). The ResizeObserver below drives visual projection only.
    */
-  const { cardList, setCardList, columns, showZoom, getSpan, handleResize } =
+  const { cardList, setCardList, columns, showZoom, getSpan, handleResize, persistCardOrder } =
     useDashboardLayout({
       cards,
       containerWidth,
@@ -207,41 +209,21 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const [responsiveColumns, setResponsiveColumns] = React.useState(() =>
     Math.max(1, configuredMaxColumns),
   );
+  const measuredColumns = React.useRef(responsiveColumns);
 
-  /*
-   * Smart packing: derive explicit grid row/column start positions from the
-   * canonical spans and the *responsive* column count. The result is purely
-   * visual — it is never written back to the canonical spans or persisted.
-   */
-  const packingPlacements = React.useMemo(() => {
-    if (!enableSmartPacking || cardList.length === 0) return undefined;
-
-    const placed = packDashboardLayout(
-      cardList.map((card) => {
-        const span = getConfiguredSpan(card.id);
-        return {
-          id: card.id,
-          spanCols: span.spanCols,
-          spanRows: span.spanRows,
-        };
-      }),
+  const pack = React.useCallback((order: IDashboardCard[]): IPlacedCard[] =>
+    getVisualOrder(packDashboardLayout(
+      order.map(({ id }) => ({ id, ...getConfiguredSpan(id) })),
       responsiveColumns,
-    );
-
-    const map = new Map<
-      string,
-      { rowStart: number; colStart: number; spanCols: number; spanRows: number }
-    >();
-    for (const p of placed) {
-      map.set(p.id, {
-        rowStart: p.rowStart,
-        colStart: p.colStart,
-        spanCols: p.spanCols,
-        spanRows: p.spanRows,
-      });
-    }
-    return map;
-  }, [enableSmartPacking, cardList, getConfiguredSpan, responsiveColumns]);
+    )), [getConfiguredSpan, responsiveColumns]);
+  const packedLayout = React.useMemo(
+    () => enableSmartPacking ? pack(cardList) : undefined,
+    [enableSmartPacking, pack, cardList],
+  );
+  const cardsById = React.useMemo(
+    () => new Map(cardList.map((card) => [card.id, card])),
+    [cardList],
+  );
 
   const gridStyle = React.useMemo<IDashboardGridStyle>(
     () => ({
@@ -254,6 +236,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
     [responsiveColumns, safeRowHeight, safeGridGap, containerHeight, showBackgroundColor],
   );
 
+  const visualCards = React.useMemo(
+    () => packedLayout?.flatMap(({ id }) => cardsById.get(id) ?? []) ?? cardList,
+    [packedLayout, cardsById, cardList],
+  );
+  const packedDrag = usePackedDashboardDrag(dashboardRef, gridStyle, packedLayout, visualCards);
+  const abortPackedDrag = packedDrag.abort;
+
   React.useLayoutEffect(() => {
     const element = dashboardRef.current;
     if (!element) return;
@@ -265,9 +254,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
         safeMinColumnWidth,
         safeGridGap,
       );
-      setResponsiveColumns((current) =>
-        current === nextColumns ? current : nextColumns,
-      );
+      if (measuredColumns.current === nextColumns) return;
+      measuredColumns.current = nextColumns;
+      // Invalidate before React commits the new grid. A drop can arrive between
+      // the observer callback and the render, or between two resize callbacks.
+      abortPackedDrag();
+      setResponsiveColumns(nextColumns);
     };
 
     updateColumns(element.getBoundingClientRect().width);
@@ -286,47 +278,74 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
     observer.observe(element);
     return () => observer.disconnect();
-  }, [configuredMaxColumns, safeGridGap, safeMinColumnWidth]);
+  }, [abortPackedDrag, configuredMaxColumns, safeGridGap, safeMinColumnWidth]);
 
   const [activeId, setActiveId] = React.useState<string | null>(null);
 
-  const sensors = useSensors(
+  // Use the same input for preview and commit. Backfill can change the
+  // preview's visual order, so persisting that projection can move cards again.
+  const renderedLayout = React.useMemo(
+    () => packedDrag.previewOrder ? pack(packedDrag.previewOrder) : packedLayout,
+    [packedDrag.previewOrder, pack, packedLayout],
+  );
+  const renderedCards = renderedLayout?.flatMap((placement) => {
+    const card = cardsById.get(placement.id);
+    return card ? [{ card, placement }] : [];
+  }) ?? cardList.map((card) => ({ card, placement: undefined }));
+
+  const classicSensors = useSensors(
     useSensor(PointerSensor),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+  const packedSensors = useSensors(
+    useSensor(PackedDashboardSensor, {
+      control: packedDrag.sensorControl,
+      coordinateGetter: packedDrag.coordinateGetter,
     }),
   );
 
-  const handleDragStart = React.useCallback((event: DragStartEvent) => {
-    setActiveId(event.active.id as string);
-  }, []);
+  const handleDragStart = (event: DragStartEvent): void => {
+    if (enableSmartPacking) {
+      packedDrag.start(event);
+    } else {
+      setActiveId(String(event.active.id));
+    }
+  };
 
   /*
    * Responsive reflow is performed by CSS Grid and never reaches this handler.
    * Therefore, reorder persistence happens only after a real drag operation.
    */
-  const handleDragEnd = React.useCallback(
-    (event: DragEndEvent) => {
-      setActiveId(null);
-      const { active, over } = event;
-      if (!over || active.id === over.id) return;
-
-      setCardList((previous) => {
-        const oldIndex = previous.findIndex((card) => card.id === active.id);
-        const newIndex = previous.findIndex((card) => card.id === over.id);
-        if (oldIndex === -1 || newIndex === -1) return previous;
-
-        const reordered = arrayMove(previous, oldIndex, newIndex);
-        onCardsReorder?.(reordered);
-        return reordered;
-      });
-    },
-    [onCardsReorder, setCardList],
-  );
-
-  const handleDragCancel = React.useCallback(() => {
+  const handleDragEnd = (event: DragEndEvent): void => {
     setActiveId(null);
-  }, []);
+    if (enableSmartPacking || packedDrag.isDragging) {
+      const reordered = packedDrag.drop(event);
+      if (reordered && enableDragAndDrop &&
+          reordered.some((card, index) => card.id !== cardList[index]?.id)) {
+        setCardList(reordered);
+        persistCardOrder(reordered);
+        onCardsReorder?.(reordered);
+      }
+      return;
+    }
+
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    const oldIndex = cardList.findIndex((card) => card.id === active.id);
+    const newIndex = cardList.findIndex((card) => card.id === over.id);
+    if (oldIndex === -1 || newIndex === -1) return;
+
+    const reordered = arrayMove(cardList, oldIndex, newIndex);
+    setCardList(reordered);
+    persistCardOrder(reordered);
+    onCardsReorder?.(reordered);
+  };
+
+  const handleDragCancel = (): void => {
+    packedDrag.cancel();
+    setActiveId(null);
+  };
 
   if (!cards || cards.length === 0) {
     return <DashboardEmptyState height={containerHeight} />;
@@ -335,14 +354,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const activeCard = activeId
     ? cardList.find((card) => card.id === activeId)
     : null;
-  const sortableIds = cardList.map((card) => card.id);
+  const sortableIds = renderedCards.map(({ card }) => card.id);
 
   return (
     <FluentUIProvider theme={theme as Theme} applicationName={"Dashboard"} applyStylesToPortals={true} styles={{ backgroundColor: "transparent" }}>
       <DndContext
-        sensors={sensors}
-        collisionDetection={closestCenter}
+        sensors={enableSmartPacking ? packedSensors : classicSensors}
+        collisionDetection={enableSmartPacking ? packedDrag.collisionDetection : closestCenter}
         onDragStart={handleDragStart}
+        onDragOver={enableSmartPacking ? packedDrag.over : undefined}
         onDragEnd={handleDragEnd}
         onDragCancel={handleDragCancel}
       >
@@ -351,7 +371,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             ref={dashboardRef}
             className={styles.dashboardGrid(gridStyle)}
           >
-            {cardList.map((card) => (
+            {renderedCards.map(({ card, placement }) => (
               <SortableCard
                 key={card.id}
                 card={card}
@@ -361,7 +381,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 maxSpanRows={maxSpanRows}
                 showZoomControl={showZoom}
                 isDragEnabled={enableDragAndDrop}
-                placement={packingPlacements?.get(card.id)}
+                placement={placement}
                 onResize={handleUserResize}
                 checkIfUserHasLicenseToRunActionFn={checkIfUserHasLicenseToRunActionFn}
               />
@@ -369,7 +389,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
         </SortableContext>
 
-        <DragOverlay>
+        {!enableSmartPacking && <DragOverlay>
           {activeCard ? (
             <SortableCard
               card={activeCard}
@@ -379,12 +399,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
               maxSpanRows={maxSpanRows}
               showZoomControl={false}
               isDragEnabled={false}
-              placement={packingPlacements?.get(activeCard.id)}
               onResize={() => undefined}
                checkIfUserHasLicenseToRunActionFn={checkIfUserHasLicenseToRunActionFn}
             />
           ) : null}
-        </DragOverlay>
+        </DragOverlay>}
       </DndContext>
     </FluentUIProvider>
   );

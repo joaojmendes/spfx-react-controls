@@ -18,6 +18,7 @@
     "build": "tsc -b && vite build && npm run build:library",
     "build:library": "vite build --config vite.library.config.ts",
     "lint": "oxlint src",
+    "test:e2e:dashboard": "npm run build:lib --prefix ../.. && playwright test --config playwright.dashboard.config.ts",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -37,6 +38,7 @@
     "tabster": "8.5.5"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@types/node": "^24.13.3",
     "@types/react": "18.3.31",
     "@types/react-dom": "18.3.7",

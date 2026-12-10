@@ -82,11 +82,17 @@ const openDatabase = (): Promise<IDBDatabase> => {
   return pendingDatabase;
 };
 
-const readEntry = async <T>(key: string): Promise<ICacheEntry<T> | undefined> => {
+const readEntry = async <T>(
+  key: string,
+  deleteExpiredOnRead: boolean,
+): Promise<ICacheEntry<T> | undefined> => {
   const database = await openDatabase();
 
   return new Promise<ICacheEntry<T> | undefined>((resolve, reject) => {
-    const transaction = database.transaction(CACHE_STORE_NAME, 'readwrite');
+    const transaction = database.transaction(
+      CACHE_STORE_NAME,
+      deleteExpiredOnRead ? 'readwrite' : 'readonly',
+    );
     const objectStore = transaction.objectStore(CACHE_STORE_NAME);
     const request: IDBRequest<ICacheEntry<T> | undefined> = objectStore.get(key);
     let entry: ICacheEntry<T> | undefined;
@@ -94,7 +100,7 @@ const readEntry = async <T>(key: string): Promise<ICacheEntry<T> | undefined> =>
     request.onsuccess = () => {
       const cachedEntry = request.result;
       if (cachedEntry?.expiresAt !== undefined && Date.now() >= cachedEntry.expiresAt) {
-        objectStore.delete(key);
+        if (deleteExpiredOnRead) objectStore.delete(key);
         return;
       }
 
@@ -160,17 +166,19 @@ const clearEntries = async (): Promise<void> => {
 };
 
 /** Hook for IndexedDB-backed caching with optional expiration. */
-export const useIndexedDBCache = <T = unknown>(): IUseIndexedDBCacheReturn<T> => {
+export const useIndexedDBCache = <T = unknown>(
+  { deleteExpiredOnRead = true }: { deleteExpiredOnRead?: boolean } = {},
+): IUseIndexedDBCacheReturn<T> => {
   const { warn, error: logError } = useLogging();
 
   const getCachedData = useCallback(async (key: string): Promise<T | undefined> => {
     try {
-      return (await readEntry<T>(key))?.value;
+      return (await readEntry<T>(key, deleteExpiredOnRead))?.value;
     } catch (error) {
       logError('Error reading from IndexedDB cache:', error instanceof Error ? error : undefined);
       return undefined;
     }
-  }, [logError]);
+  }, [deleteExpiredOnRead, logError]);
 
   const setCachedData = useCallback(async (
     key: string,

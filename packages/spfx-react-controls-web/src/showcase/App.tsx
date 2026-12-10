@@ -76,6 +76,7 @@ import { GanttChartShowcase } from './pages/GanttChartShowcase';
 import { MegaMenuShowcase } from './pages/MegaMenuShowcase';
 import { PdfViewerShowcase } from './pages/PdfViewerShowcase';
 import { TextControlE2EPage } from './pages/TextControlE2EPage';
+import { DashboardE2EPage } from './pages/DashboardE2EPage';
 import { PhotoAlbumShowcase } from './pages/PhotoAlbumShowcase';
 import { QRCodeShowcase } from './pages/QRCodeShowcase';
 import { HeatMapShowcase } from './pages/HeatMapShowcase';
@@ -153,6 +154,7 @@ export const App: React.FC<IAppProps> = ({
         <Route path="/richtext" element={<RichTextEditorShowcase />} />
         <Route path="/textcontrol" element={<TextControlShowcase />} />
         <Route path="/__e2e__/textcontrol" element={<TextControlE2EPage />} />
+        <Route path="/__e2e__/dashboard" element={<DashboardE2EPage />} />
         <Route path="/emojipicker" element={<EmojiPickerShowcase />} />
         <Route path="/iconpicker" element={<IconPickerShowcase />} />
         <Route path="/inlinesvg" element={<InlineSVGShowcase />} />
