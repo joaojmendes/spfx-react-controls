@@ -27,6 +27,6 @@ With smart packing and dragging enabled, the card DOM and tab order follow the p
 
 The drop saves the reordered input used to calculate the preview. Backfill can produce a different visual sequence from that input. Saving the packed visual sequence and packing it again can change card positions at the same width. A change to the grid's column count cancels the gesture and discards the preview. A keyboard gesture returns focus to the drag handle on drop or cancellation.
 
-Smart packing saves card order in IndexedDB after an explicit reorder when `enableCache` is enabled. Supplying `onCardResize` or `onCardsReorder` delegates persistence to the host. Configured spans survive reordering and viewport changes.
+With `enableCache` enabled, Dashboard reads its IndexedDB layout on mount. An explicit resize saves card spans, and an explicit reorder saves card order. Supplying `onCardResize` or `onCardsReorder` delegates persistence to the host. Configured spans survive reordering and viewport changes.
 
 The smaller row unit changes the physical meaning of existing `spanRows`. Existing configurations may need their row spans increased to retain the same visual height.

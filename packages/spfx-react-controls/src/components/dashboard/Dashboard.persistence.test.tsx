@@ -236,6 +236,30 @@ const readCacheEntry = async <T,>(key: string): Promise<T | undefined> =>
     };
   });
 
+const seedCacheEntries = async (
+  entries: Array<{ key: string; value: unknown; expiresAt?: number }>,
+): Promise<void> => new Promise((resolve, reject) => {
+  const request = indexedDB.open(CACHE_DATABASE);
+  request.onupgradeneeded = () => {
+    request.result.createObjectStore(CACHE_STORE, { keyPath: 'key' });
+  };
+  request.onerror = () => reject(request.error);
+  request.onsuccess = () => {
+    const database = request.result;
+    const transaction = database.transaction(CACHE_STORE, 'readwrite');
+    const store = transaction.objectStore(CACHE_STORE);
+    entries.forEach((entry) => store.put(entry));
+    transaction.oncomplete = () => {
+      database.close();
+      resolve();
+    };
+    transaction.onabort = () => {
+      database.close();
+      reject(transaction.error);
+    };
+  };
+});
+
 describe('Dashboard canonical layout persistence', () => {
   beforeEach(() => {
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -264,12 +288,85 @@ describe('Dashboard canonical layout persistence', () => {
     vi.unstubAllGlobals();
   });
 
+  it.each([false, true])('mounts with read-only cache access when smart packing is %s', async (enableSmartPacking) => {
+    const cacheKeyPrefix = `read-only-mount-${enableSmartPacking}`;
+    const transactions = vi.spyOn(IDBDatabase.prototype, 'transaction');
+    const putSpy = vi.spyOn(IDBObjectStore.prototype, 'put');
+
+    await renderDashboard({ cacheKeyPrefix, enableSmartPacking });
+
+    expect(readCardIds(getGrid(4))).toHaveLength(cards.length);
+    const modes = transactions.mock.calls.map(([, mode]) => mode);
+    expect(modes).toContain('readonly');
+    expect(modes).not.toContain('readwrite');
+    expect(putSpy).not.toHaveBeenCalled();
+    expect(await readCacheEntry(`${cacheKeyPrefix}-layout-settings`)).toBeUndefined();
+    expect(await readCacheEntry(`${cacheKeyPrefix}-card-order`)).toBeUndefined();
+  });
+
+  it('ignores expired cached sizes and order without deleting either record', async () => {
+    const cacheKeyPrefix = 'read-only-expired';
+    const sizesKey = `${cacheKeyPrefix}-layout-settings`;
+    const orderKey = `${cacheKeyPrefix}-card-order`;
+    const sizes = { 'card-a': { spanCols: 3, spanRows: 2 } };
+    const order = ['card-b', 'card-a', 'card-c', 'card-d'];
+    await seedCacheEntries([
+      { key: sizesKey, value: sizes, expiresAt: 1 },
+      { key: orderKey, value: order, expiresAt: 1 },
+    ]);
+    const putSpy = vi.spyOn(IDBObjectStore.prototype, 'put');
+    const deleteSpy = vi.spyOn(IDBObjectStore.prototype, 'delete');
+
+    await renderDashboard({ cacheKeyPrefix, enableSmartPacking: false });
+
+    const grid = getGrid(4);
+    expect(readCardIds(grid)).toEqual(cards.map(({ id }) => id));
+    expect(readSpans(grid)['card-a']).toEqual({ spanCols: 2, spanRows: 1 });
+    expect(putSpy).not.toHaveBeenCalled();
+    expect(deleteSpy).not.toHaveBeenCalled();
+    expect(await readCacheEntry(sizesKey)).toEqual(sizes);
+    expect(await readCacheEntry(orderKey)).toEqual(order);
+  });
+
+  it('saves a classic resize while retaining other cached sizes and order', async () => {
+    const cacheKeyPrefix = 'classic-explicit-resize';
+    const sizesKey = `${cacheKeyPrefix}-layout-settings`;
+    const orderKey = `${cacheKeyPrefix}-card-order`;
+    const cachedSizes = {
+      'card-c': { spanCols: 2, spanRows: 3 },
+      'inactive-card': { spanCols: 3, spanRows: 2 },
+    };
+    const order = ['card-b', 'card-a', 'card-c', 'card-d'];
+    await seedCacheEntries([
+      { key: sizesKey, value: cachedSizes },
+      { key: orderKey, value: order },
+    ]);
+    const putSpy = vi.spyOn(IDBObjectStore.prototype, 'put');
+    await renderDashboard({ cacheKeyPrefix, enableSmartPacking: false });
+
+    expect(readCardIds(getGrid(4))).toEqual(order);
+    expect(readSpans(getGrid(4))['card-c']).toEqual(cachedSizes['card-c']);
+    expect(putSpy).not.toHaveBeenCalled();
+
+    await selectSpan('card-a', 2, 2, 4);
+
+    expect(putSpy).toHaveBeenCalledTimes(1);
+    expect(await readCacheEntry(sizesKey)).toMatchObject({
+      ...cachedSizes,
+      'card-a': { spanCols: 2, spanRows: 2 },
+    });
+    expect(await readCacheEntry(orderKey)).toEqual(order);
+  });
+
   it('restores dimensions and order after a standalone reload', async () => {
     const cacheKeyPrefix = 'standalone-reload';
+    const putSpy = vi.spyOn(IDBObjectStore.prototype, 'put');
 
     await renderDashboard({ cacheKeyPrefix, enableSmartPacking: true, enableDragAndDrop: true });
 
+    expect(putSpy).not.toHaveBeenCalled();
     await selectSpan('card-a', 3, 2, 4);
+    expect(putSpy).toHaveBeenCalledTimes(1);
     expect(await readCacheEntry<string[]>(`${cacheKeyPrefix}-card-order`)).toBeUndefined();
 
     const dragGrid = getGrid(4);
@@ -289,7 +386,7 @@ describe('Dashboard canonical layout persistence', () => {
       });
       await flush();
     };
-    const putSpy = vi.spyOn(IDBObjectStore.prototype, 'put');
+    putSpy.mockClear();
     handle.focus();
     await press('Space');
     expect(readCardIds(dragGrid)).toEqual(['card-a', 'card-b', 'card-c', 'card-d']);
@@ -303,6 +400,7 @@ describe('Dashboard canonical layout persistence', () => {
     ]);
 
     await unmountDashboard();
+    putSpy.mockClear();
 
     // Reload with the cards supplied in a different order: the cached order
     // must win, proving order is restored from the standalone cache.
@@ -332,6 +430,7 @@ describe('Dashboard canonical layout persistence', () => {
       'card-d',
     ]);
     expect(readSpans(grid)['card-a']).toEqual({ spanCols: 3, spanRows: 2 });
+    expect(putSpy).not.toHaveBeenCalled();
   });
 
   it('keeps canonical spans across desktop → mobile → desktop', async () => {
@@ -351,12 +450,7 @@ describe('Dashboard canonical layout persistence', () => {
     await resizeTo(1600);
     expect(readSpans(getGrid(4))).toEqual(desktopSpans);
 
-    // The persisted canonical layout is untouched by the viewport round trip.
-    const cachedSizes = await readCacheEntry<
-      Record<string, { spanCols: number; spanRows: number }>
-    >(`${cacheKeyPrefix}-layout-settings`);
-    expect(cachedSizes?.['card-c']).toEqual({ spanCols: 3, spanRows: 1 });
-    expect(cachedSizes?.['card-a']).toEqual({ spanCols: 2, spanRows: 1 });
+    expect(await readCacheEntry(`${cacheKeyPrefix}-layout-settings`)).toBeUndefined();
   });
 
   it('persists the canonical span for an explicit resize on mobile', async () => {
@@ -398,14 +492,13 @@ describe('Dashboard canonical layout persistence', () => {
 
     await renderDashboard({ cacheKeyPrefix, enableSmartPacking: true });
 
-    // The standalone cache must be active even with smart packing enabled,
-    // otherwise "no writes on resize" would pass for the wrong reason.
+    await selectSpan('card-a', 3, 2, 4);
     const cachedSizes = await readCacheEntry<
       Record<string, { spanCols: number; spanRows: number }>
     >(`${cacheKeyPrefix}-layout-settings`);
-    expect(cachedSizes?.['card-c']).toEqual({ spanCols: 3, spanRows: 1 });
+    expect(cachedSizes?.['card-a']).toEqual({ spanCols: 3, spanRows: 2 });
+    expect(putSpy).toHaveBeenCalledTimes(1);
 
-    // Let the initial canonical writes settle.
     putSpy.mockClear();
 
     await resizeTo(400);
@@ -413,5 +506,6 @@ describe('Dashboard canonical layout persistence', () => {
     await resizeTo(1600);
 
     expect(putSpy).not.toHaveBeenCalled();
+    expect(await readCacheEntry(`${cacheKeyPrefix}-layout-settings`)).toEqual(cachedSizes);
   });
 });

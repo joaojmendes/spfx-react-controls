@@ -4,6 +4,8 @@ const route = '/#/__e2e__/dashboard';
 const database = 'spfx-react-controls-cache';
 const sizesKey = 'dashboard-e2e-smart-layout-settings';
 const orderKey = 'dashboard-e2e-smart-card-order';
+const classicSizesKey = 'dashboard-e2e-classic-layout-settings';
+const classicOrderKey = 'dashboard-e2e-classic-card-order';
 const ids = ['a', 'b', 'c', 'd', 'e'];
 const desktop = { width: 1600, height: 1000 };
 const mobile = { width: 390, height: 844 };
@@ -49,7 +51,7 @@ async function columnCount(page: Page): Promise<number> {
   return grid(page).evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length);
 }
 
-async function cache(page: Page): Promise<CacheState> {
+async function cache(page: Page, mode: 'smart' | 'classic' = 'smart'): Promise<CacheState> {
   return page.evaluate(({ database, sizesKey, orderKey }) => new Promise<CacheState>((resolve, reject) => {
     const openRequest = indexedDB.open(database);
     openRequest.onerror = () => reject(openRequest.error);
@@ -65,7 +67,11 @@ async function cache(page: Page): Promise<CacheState> {
       };
       tx.onerror = () => { reject(tx.error); db.close(); };
     };
-  }), { database, sizesKey, orderKey });
+  }), {
+    database,
+    sizesKey: mode === 'smart' ? sizesKey : classicSizesKey,
+    orderKey: mode === 'smart' ? orderKey : classicOrderKey,
+  });
 }
 
 async function writes(page: Page): Promise<string[]> {
@@ -121,19 +127,19 @@ async function touchMove(client: CDPSession, from: { x: number; y: number }, to:
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(({ database, sizesKey, orderKey }) => {
+  await page.addInitScript(({ database, keys }) => {
     const committed: string[] = [];
     Reflect.set(window, 'dashboardCacheWrites', committed);
     const put = IDBObjectStore.prototype.put;
     IDBObjectStore.prototype.put = function (value, key) {
       const request = key === undefined ? put.call(this, value) : put.call(this, value, key);
       const entryKey = value?.key;
-      if (this.transaction.db.name === database && (entryKey === sizesKey || entryKey === orderKey)) {
+      if (this.transaction.db.name === database && keys.includes(entryKey)) {
         this.transaction.addEventListener('complete', () => committed.push(entryKey), { once: true });
       }
       return request;
     };
-  }, { database, sizesKey, orderKey });
+  }, { database, keys: [sizesKey, orderKey, classicSizesKey, classicOrderKey] });
 });
 
 test('packs mixed spans in browser reading order without overlap', async ({ page }, testInfo) => {
@@ -240,6 +246,7 @@ test('explicit resize and reorder restore canonical spans and order after reload
   await page.reload();
   await expect.poll(() => layout(page)).toEqual(preview);
   await expect.poll(() => cache(page)).toMatchObject({ order, sizes: { c: { spanCols: 2, spanRows: 3 } } });
+  expect(await writes(page)).toEqual([]);
 });
 
 test('scrolls both nested containers without saving', async ({ page, browserName }, testInfo) => {
@@ -317,6 +324,7 @@ test('classic layout uses auto flow and reorders by keyboard', async ({ page }, 
   const before = await layout(page);
   expect(before.map(({ id }) => id)).toEqual(ids);
   expect(before.every(({ row, column }) => row === 'auto' && column === 'auto')).toBe(true);
+  expect(await writes(page)).toEqual([]);
   await handle(page, 'b').focus();
   await page.keyboard.press('Space');
   await expect(handle(page, 'b')).toHaveAttribute('aria-pressed', 'true');
@@ -332,6 +340,8 @@ test('classic layout uses auto flow and reorders by keyboard', async ({ page }, 
   order.splice(ids.indexOf(target), 0, 'b');
   await expect.poll(async () => (await layout(page)).map(({ id }) => id)).toEqual(order);
   await expect(handle(page, 'b')).toBeFocused();
+  await expect.poll(() => cache(page, 'classic')).toEqual({ sizes: undefined, order });
+  expect(await writes(page)).toEqual([classicOrderKey]);
   await testInfo.attach('classic-order', {
     body: JSON.stringify({ target, order }),
     contentType: 'application/json',

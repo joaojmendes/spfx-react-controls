@@ -124,7 +124,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
       enableCache: useInternalCache,
       layoutCacheKey,
       orderCacheKey,
-      persistOrderOnDropOnly: enableSmartPacking,
 
       // Never let internal layout effects persist responsive calculations.
       // The parent callback is invoked explicitly in handleUserResize only.
@@ -333,15 +332,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
     const { active, over } = event;
     if (!over || active.id === over.id) return;
 
-    setCardList((previous) => {
-      const oldIndex = previous.findIndex((card) => card.id === active.id);
-      const newIndex = previous.findIndex((card) => card.id === over.id);
-      if (oldIndex === -1 || newIndex === -1) return previous;
+    const oldIndex = cardList.findIndex((card) => card.id === active.id);
+    const newIndex = cardList.findIndex((card) => card.id === over.id);
+    if (oldIndex === -1 || newIndex === -1) return;
 
-      const reordered = arrayMove(previous, oldIndex, newIndex);
-      onCardsReorder?.(reordered);
-      return reordered;
-    });
+    const reordered = arrayMove(cardList, oldIndex, newIndex);
+    setCardList(reordered);
+    persistCardOrder(reordered);
+    onCardsReorder?.(reordered);
   };
 
   const handleDragCancel = (): void => {

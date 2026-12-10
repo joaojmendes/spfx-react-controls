@@ -25,7 +25,6 @@ interface IUseDashboardLayoutOptions {
   enableCache: boolean;
   layoutCacheKey: string;
   orderCacheKey: string;
-  persistOrderOnDropOnly?: boolean;
   onCardResize?: (cardId: string, span: IDashboardCardSpan) => void;
 }
 
@@ -91,18 +90,23 @@ export const useDashboardLayout = ({
   enableCache,
   layoutCacheKey,
   orderCacheKey,
-  persistOrderOnDropOnly = false,
   onCardResize,
 }: IUseDashboardLayoutOptions): IUseDashboardLayoutResult => {
   const { warn } = useLogging();
   const { getCachedData: getSizes, setCachedData: saveSizes } =
-    useIndexedDBCache<LayoutCacheData>();
+    useIndexedDBCache<LayoutCacheData>({ deleteExpiredOnRead: false });
   const { getCachedData: getOrder, setCachedData: saveOrder } =
-    useIndexedDBCache<string[]>();
+    useIndexedDBCache<string[]>({ deleteExpiredOnRead: false });
 
   const [cardList, setCardList] = React.useState<IDashboardCard[]>([]);
   const [sizes, setSizes] = React.useState<LayoutCacheData>({});
+  const latestSizes = React.useRef(sizes);
   const initializedCardIdsRef = React.useRef('');
+
+  const replaceSizes = React.useCallback((next: LayoutCacheData): void => {
+    latestSizes.current = next;
+    setSizes(next);
+  }, []);
 
   const cardIdsKey = React.useMemo(
     () => cards.map(c => c.id).sort().join('|'),
@@ -114,6 +118,7 @@ export const useDashboardLayout = ({
       return;
     }
 
+    let active = true;
     const init = async (): Promise<void> => {
       try {
         if (enableCache) {
@@ -121,27 +126,30 @@ export const useDashboardLayout = ({
             getSizes(layoutCacheKey),
             getOrder(orderCacheKey),
           ]);
+          if (!active) return;
           const ordered =
             cachedOrder && cachedOrder.length > 0
               ? applyCardOrder(cards, cachedOrder)
               : cards;
           setCardList(ordered);
-          setSizes(buildInitialSizes(cards, cachedSizes));
+          replaceSizes({ ...cachedSizes, ...buildInitialSizes(cards, cachedSizes) });
         } else {
           setCardList(cards);
-          setSizes(buildInitialSizes(cards));
+          replaceSizes(buildInitialSizes(cards));
         }
 
         initializedCardIdsRef.current = cardIdsKey;
       } catch (err) {
+        if (!active) return;
         warn('Dashboard: failed to load cache', err);
         setCardList(cards);
-        setSizes(buildInitialSizes(cards));
+        replaceSizes(buildInitialSizes(cards));
         initializedCardIdsRef.current = cardIdsKey;
       }
     };
     void init();
-  }, [cardIdsKey, cardList.length, cards, enableCache, layoutCacheKey, orderCacheKey, warn]);
+    return () => { active = false; };
+  }, [cardIdsKey, cardList.length, cards, enableCache, getOrder, getSizes, layoutCacheKey, orderCacheKey, replaceSizes, warn]);
 
   React.useEffect(() => {
     if (cardList.length === 0) return;
@@ -157,13 +165,6 @@ export const useDashboardLayout = ({
     });
   }, [cards, cardList.length]);
 
-  React.useEffect(() => {
-    if (!enableCache || Object.keys(sizes).length === 0) return;
-    void saveSizes(layoutCacheKey, sizes, CACHE_EXPIRATION_MINUTES).catch(
-      err => warn('Dashboard: failed to save layout', err)
-    );
-  }, [sizes, enableCache, layoutCacheKey, saveSizes]);
-
   const persistCardOrder = React.useCallback((order: IDashboardCard[]): void => {
     if (!enableCache || order.length === 0) return;
     void saveOrder(
@@ -172,10 +173,6 @@ export const useDashboardLayout = ({
       CACHE_EXPIRATION_MINUTES
     ).catch(err => warn('Dashboard: failed to save order', err));
   }, [enableCache, orderCacheKey, saveOrder, warn]);
-
-  React.useEffect(() => {
-    if (!persistOrderOnDropOnly) persistCardOrder(cardList);
-  }, [cardList, persistCardOrder, persistOrderOnDropOnly]);
 
   /*
    * Responsive projection (narrow containers) must never rewrite canonical
@@ -219,10 +216,17 @@ export const useDashboardLayout = ({
   const handleResize = React.useCallback(
     (cardId: string, span: IDashboardCardSpan): void => {
       const next: ICardSize = normalizeCanonicalSpan(span, maxSpanRows);
-      setSizes(prev => ({ ...prev, [cardId]: next }));
+      // Multiple resize events before the next render must build on the last write.
+      const nextSizes = { ...latestSizes.current, [cardId]: next };
+      replaceSizes(nextSizes);
+      if (enableCache) {
+        void saveSizes(layoutCacheKey, nextSizes, CACHE_EXPIRATION_MINUTES).catch(
+          err => warn('Dashboard: failed to save layout', err),
+        );
+      }
       onCardResize?.(cardId, next);
     },
-    [maxSpanRows, onCardResize]
+    [enableCache, layoutCacheKey, maxSpanRows, onCardResize, replaceSizes, saveSizes, warn]
   );
 
   return { cardList, setCardList, columns, showZoom, getSpan, handleResize, persistCardOrder };
