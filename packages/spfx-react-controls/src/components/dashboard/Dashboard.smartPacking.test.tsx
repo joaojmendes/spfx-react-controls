@@ -2,12 +2,15 @@ import React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useDndMonitor } from '@dnd-kit/core';
 import { webLightTheme } from '@fluentui/react-components';
 
-import { Dashboard } from './Dashboard';
+import { Dashboard, DEFAULT_DASHBOARD_GRID_GAP, DEFAULT_DASHBOARD_ROW_HEIGHT } from './Dashboard';
 import type { IDashboardCard } from './IDashboardCard';
-import { packDashboardLayout } from './dashboardPacking';
+import { getVisualOrder, packDashboardLayout } from './dashboardPacking';
 import { SPFxThemeContext } from '../../spfx/SPFxThemeContext';
+
+vi.mock('@iconify/react/dist/iconify.js', () => ({ Icon: () => null }));
 
 const resizeObservers: ResizeObserverStub[] = [];
 
@@ -164,6 +167,83 @@ const readPlacements = (grid: Element) =>
     };
   });
 
+const dragHandle = (id: string): HTMLButtonElement => {
+  const handle = container.querySelector<HTMLButtonElement>(
+    `[data-automation-id="dashboard-card-${id}"] button[aria-roledescription="sortable"]`,
+  );
+  if (!handle) throw new Error(`Missing drag handle for ${id}`);
+  return handle;
+};
+
+const dispatchKey = (target: EventTarget, code: string, repeat = false): void => {
+  target.dispatchEvent(new KeyboardEvent('keydown', { code, repeat, bubbles: true, cancelable: true }));
+};
+
+const press = async (target: EventTarget, code: string, repeat = false): Promise<void> => {
+  await React.act(async () => {
+    dispatchKey(target, code, repeat);
+  });
+};
+
+const pointer = async (
+  target: EventTarget, type: string, clientX: number, clientY: number,
+): Promise<void> => {
+  await React.act(async () => {
+    target.dispatchEvent(new PointerEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      pointerId: 1,
+      isPrimary: true,
+      clientX,
+      clientY,
+    }));
+  });
+};
+
+const dragSpans = [
+  { id: 'a', spanCols: 1, spanRows: 1 },
+  { id: 'b', spanCols: 1, spanRows: 3 },
+  { id: 'c', spanCols: 2, spanRows: 2 },
+  { id: 'd', spanCols: 1, spanRows: 2 },
+  { id: 'e', spanCols: 1, spanRows: 1 },
+];
+const startVisualIds = ['a', 'b', 'd', 'e', 'c'];
+const dropOrderIds = ['a', 'd', 'e', 'c', 'b'];
+const expectedDrop = getVisualOrder(packDashboardLayout(
+  dropOrderIds.map((id) => {
+    const span = dragSpans.find((item) => item.id === id);
+    if (!span) throw new Error(`Missing span for ${id}`);
+    return span;
+  }),
+  3,
+));
+
+const makeDragCards = (): IDashboardCard[] =>
+  dragSpans.map(({ id, spanCols, spanRows }) => makeCard(id, spanCols, spanRows));
+
+const mockPackedGeometry = (): void => {
+  vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (this: HTMLElement) {
+    const declarations = readDeclarations(this);
+    const row = Number(declarations['grid-row-start']);
+    const column = Number(declarations['grid-column-start']);
+    if (!row || !column) return new DOMRect(0, 0, containerWidth, 800);
+
+    const gap = DEFAULT_DASHBOARD_GRID_GAP;
+    const rowPitch = DEFAULT_DASHBOARD_ROW_HEIGHT + gap;
+    const columnCount = Number(readDeclarations(this.parentElement ?? this)['grid-template-columns']
+      ?.match(/^repeat\((\d+)/)?.[1]);
+    const columnPitch = (containerWidth + gap) / columnCount;
+    const cols = Number(declarations['grid-column-end'].replace('span ', ''));
+    const rows = Number(declarations['grid-row-end'].replace('span ', ''));
+    return new DOMRect(
+      (column - 1) * columnPitch,
+      (row - 1) * rowPitch,
+      cols * columnPitch - gap,
+      rows * rowPitch - gap,
+    );
+  });
+};
+
 const resizeTo = async (width: number): Promise<void> => {
   containerWidth = width;
   const observer = resizeObservers[resizeObservers.length - 1];
@@ -281,6 +361,223 @@ describe('Dashboard smart packing', () => {
         }
       }
     }
+  });
+
+  it('uses the visual order for pointer sorting and commits the exact packed preview', async () => {
+    containerWidth = 1200;
+    const mounted = vi.fn();
+    const unmounted = vi.fn();
+    const Widget = ({ id }: { id: string }) => {
+      const [text, setText] = React.useState(id);
+      React.useEffect(() => {
+        mounted(id);
+        return () => { unmounted(id); };
+      }, [id]);
+      return <button data-widget={id} onClick={() => setText('customized')}>{text}</button>;
+    };
+    const dragCards = makeDragCards().map((card) => ({ ...card, content: <Widget id={card.id} /> }));
+    mockPackedGeometry();
+    const { onCardsReorder, onCardResize } = await renderDashboard({
+      cards: dragCards,
+      containerWidth,
+      enableDragAndDrop: true,
+      enableSmartPacking: true,
+    });
+    const grid = getGrid(3);
+    expect(dragCards.map(({ id }) => id)).not.toEqual(startVisualIds);
+    expect(readPlacements(grid).map(({ id }) => id)).toEqual(startVisualIds);
+
+    const widgets = getCards(grid);
+    const active = widgets[1];
+    const rect = active.getBoundingClientRect();
+    const target = widgets[4].getBoundingClientRect();
+    await React.act(async () => active.querySelector<HTMLButtonElement>('[data-widget="b"]')?.click());
+    await pointer(dragHandle('b'), 'pointerdown', rect.left + 5, rect.top + 5);
+    await pointer(document, 'pointermove', target.left + 5, target.top + 5);
+
+    const preview = readPlacements(grid);
+    expect(preview).toEqual(expectedDrop);
+    expect(onCardsReorder).not.toHaveBeenCalled();
+    expect(onCardResize).not.toHaveBeenCalled();
+    expect(mounted).toHaveBeenCalledTimes(dragCards.length);
+    expect(unmounted).not.toHaveBeenCalled();
+    expect(active.querySelector('[data-widget="b"]')?.textContent).toBe('customized');
+
+    const repackedVisualOrder = getVisualOrder(packDashboardLayout(preview, 3));
+    expect(repackedVisualOrder).not.toEqual(preview);
+
+    await pointer(document, 'pointermove', target.left + 6, target.top + 6);
+    expect(readPlacements(grid)).toEqual(preview);
+    await pointer(document, 'pointerup', target.left + 6, target.top + 6);
+
+    expect(onCardsReorder).toHaveBeenCalledExactlyOnceWith(
+      dropOrderIds.map((id) => dragCards.find((card) => card.id === id)),
+    );
+    expect(readPlacements(grid)).toEqual(preview);
+    expect(mounted).toHaveBeenCalledTimes(dragCards.length);
+    expect(unmounted).not.toHaveBeenCalled();
+    expect(getCards(grid)).toContain(active);
+    expect(active.querySelector('[data-widget="b"]')?.textContent).toBe('customized');
+    expect(onCardResize).not.toHaveBeenCalled();
+
+    await resizeTo(400);
+    expect(readPlacements(getGrid(1)).map(({ id }) => id)).toEqual(dropOrderIds);
+    await resizeTo(1200);
+    expect(readPlacements(getGrid(3))).toEqual(preview);
+    expect(onCardsReorder).toHaveBeenCalledTimes(1);
+    expect(onCardResize).not.toHaveBeenCalled();
+    expect(unmounted).not.toHaveBeenCalled();
+  });
+
+  it('emits sensor movement for batched arrows and commits the exact keyboard preview', async () => {
+    containerWidth = 1200;
+    const dragCards = makeDragCards();
+    const onDragMove = vi.fn();
+    const Monitor = () => {
+      useDndMonitor({ onDragMove });
+      return null;
+    };
+    dragCards[0] = { ...dragCards[0], content: <Monitor /> };
+    mockPackedGeometry();
+    const { onCardsReorder } = await renderDashboard({
+      cards: dragCards,
+      containerWidth,
+      enableDragAndDrop: true,
+      enableSmartPacking: true,
+    });
+    const grid = getGrid(3);
+    const initial = readPlacements(grid);
+    const handle = dragHandle('b');
+
+    handle.focus();
+    await press(handle, 'Space');
+    expect(readPlacements(grid)).toEqual(initial);
+    onDragMove.mockClear();
+    await press(handle, 'Space', true);
+    expect(handle.getAttribute('aria-pressed')).toBe('true');
+
+    await React.act(async () => {
+      dispatchKey(handle, 'ArrowRight');
+      dispatchKey(handle, 'ArrowDown');
+      dispatchKey(handle, 'ArrowUp');
+      dispatchKey(handle, 'ArrowLeft');
+    });
+    expect(readPlacements(grid)).toEqual(initial);
+    expect(handle.getAttribute('aria-pressed')).toBe('true');
+
+    await React.act(async () => {
+      dispatchKey(handle, 'ArrowRight');
+      dispatchKey(handle, 'ArrowDown');
+      dispatchKey(handle, 'ArrowRight');
+    });
+    expect(readPlacements(grid)).toEqual(expectedDrop);
+    expect(onDragMove).toHaveBeenLastCalledWith(expect.objectContaining({
+      collisions: [{ id: 'c' }],
+      delta: expect.objectContaining({ y: expect.any(Number) }),
+    }));
+    expect(onDragMove.mock.lastCall?.[0].delta.y).not.toBe(0);
+    expect(onCardsReorder).not.toHaveBeenCalled();
+
+    handle.blur();
+    await press(document, 'Enter');
+    expect(readPlacements(grid)).toEqual(expectedDrop);
+    expect(document.activeElement).toBe(handle);
+    expect(onCardsReorder).toHaveBeenCalledExactlyOnceWith(
+      dropOrderIds.map((id) => dragCards.find((card) => card.id === id)),
+    );
+  });
+
+  it.each(['Escape', 'Tab'])('cancels the keyboard preview with %s and restores the handle', async (code) => {
+    containerWidth = 1200;
+    mockPackedGeometry();
+    const { onCardsReorder } = await renderDashboard({
+      cards: makeDragCards(),
+      containerWidth,
+      enableDragAndDrop: true,
+      enableSmartPacking: true,
+    });
+    const grid = getGrid(3);
+    const initial = readPlacements(grid);
+    const handle = dragHandle('b');
+    handle.focus();
+    await press(handle, 'Enter');
+    await press(handle, 'ArrowRight');
+    expect(readPlacements(grid)).not.toEqual(initial);
+    expect(document.activeElement).toBe(handle);
+    handle.blur();
+    await press(document, code);
+
+    expect(readPlacements(grid)).toEqual(initial);
+    expect(handle.getAttribute('aria-pressed')).toBeNull();
+    expect(document.activeElement).toBe(handle);
+    await press(document, 'Enter');
+    expect(onCardsReorder).not.toHaveBeenCalled();
+  });
+
+  it('discards the preview when the grid changes column count during a drag', async () => {
+    containerWidth = 1200;
+    mockPackedGeometry();
+    const { onCardsReorder, onCardResize } = await renderDashboard({
+      cards: makeDragCards(),
+      containerWidth,
+      enableDragAndDrop: true,
+      enableSmartPacking: true,
+    });
+    const grid = getGrid(3);
+    const initial = readPlacements(grid);
+    const handle = dragHandle('b');
+    const widgets = getCards(grid);
+    const active = widgets[1].getBoundingClientRect();
+    const target = widgets[4].getBoundingClientRect();
+    await pointer(handle, 'pointerdown', active.left + 5, active.top + 5);
+    await pointer(document, 'pointermove', target.left + 5, target.top + 5);
+    expect(readPlacements(grid)).toEqual(expectedDrop);
+
+    await resizeTo(400);
+    expect(readPlacements(getGrid(1)).map(({ id }) => id)).toEqual(dragSpans.map(({ id }) => id));
+    expect(handle.getAttribute('aria-pressed')).toBeNull();
+    await pointer(document, 'pointermove', target.left + 5, target.top + 5);
+    await pointer(document, 'pointerup', target.left + 5, target.top + 5);
+    await resizeTo(1200);
+    expect(readPlacements(getGrid(3))).toEqual(initial);
+    expect(onCardsReorder).not.toHaveBeenCalled();
+    expect(onCardResize).not.toHaveBeenCalled();
+  });
+
+  it('cancels a keyboard session on a batched column round trip before a late drop', async () => {
+    containerWidth = 1200;
+    mockPackedGeometry();
+    const { onCardsReorder } = await renderDashboard({
+      cards: makeDragCards(),
+      containerWidth,
+      enableDragAndDrop: true,
+      enableSmartPacking: true,
+    });
+    const grid = getGrid(3);
+    const resizeObserver = resizeObservers[resizeObservers.length - 1];
+    const initial = readPlacements(grid);
+    const handle = dragHandle('b');
+    handle.focus();
+    await press(handle, 'Space');
+    await press(handle, 'ArrowRight');
+    expect(readPlacements(grid)).not.toEqual(initial);
+    handle.blur();
+
+    await React.act(async () => {
+      resizeObserver.trigger(400);
+      resizeObserver.trigger(1200);
+      dispatchKey(document, 'Enter');
+    });
+
+    expect(readPlacements(grid)).toEqual(initial);
+    expect(handle.getAttribute('aria-pressed')).toBeNull();
+    expect(document.activeElement).toBe(handle);
+    expect(onCardsReorder).not.toHaveBeenCalled();
+
+    await press(handle, 'Space');
+    await press(handle, 'ArrowLeft');
+    await press(handle, 'Enter');
+    expect(onCardsReorder).toHaveBeenCalledOnce();
   });
 
   it('keeps canonical spans when the dashboard first mounts on a narrow viewport', async () => {

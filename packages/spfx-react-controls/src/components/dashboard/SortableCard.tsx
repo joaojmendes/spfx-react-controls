@@ -120,9 +120,10 @@ export const SortableCard: React.FC<ISortableCardProps> = ({
 
   const wrapperDynamic = React.useMemo<IDashboardCardWrapperStyle>(
     () => ({
-      transform: CSS.Transform.toString(transform) ?? undefined,
-      transition: transition ?? undefined,
-      isDragging,
+      transform: placement ? undefined : CSS.Transform.toString(transform) ?? undefined,
+      transition: placement ? undefined : transition ?? undefined,
+      isDragging: !placement && isDragging,
+      isPackedDragging: Boolean(placement && isDragging),
       spanCols: renderedSpanCols,
       spanRows: renderedSpanRows,
       rowStart: placement?.rowStart,
