@@ -12,6 +12,8 @@ import { Dashboard } from './Dashboard';
 import type { IDashboardCard } from './IDashboardCard';
 import { SPFxThemeContext } from '../../spfx/SPFxThemeContext';
 
+vi.mock('@iconify/react/dist/iconify.js', () => ({ Icon: () => null }));
+
 const CACHE_DATABASE = 'spfx-react-controls-cache';
 const CACHE_STORE = 'cache';
 
@@ -265,13 +267,31 @@ describe('Dashboard canonical layout persistence', () => {
   it('restores dimensions and order after a standalone reload', async () => {
     const cacheKeyPrefix = 'standalone-reload';
 
-    await renderDashboard({ cacheKeyPrefix, enableSmartPacking: true });
+    await renderDashboard({ cacheKeyPrefix, enableSmartPacking: true, enableDragAndDrop: true });
 
-    // Explicit user resize: card-a becomes 3x2 (4 columns are available).
     await selectSpan('card-a', 3, 2, 4);
+    expect(await readCacheEntry<string[]>(`${cacheKeyPrefix}-card-order`)).toBeUndefined();
 
-    const beforeReload = readSpans(getGrid(4));
-    expect(beforeReload['card-a']).toEqual({ spanCols: 3, spanRows: 2 });
+    const handle = getGrid(4).querySelector<HTMLButtonElement>(
+      '[data-automation-id="dashboard-card-card-b"] button[aria-roledescription="sortable"]',
+    );
+    if (!handle) throw new Error('Missing drag handle for card-b');
+    const press = async (code: string): Promise<void> => {
+      await React.act(async () => {
+        handle.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true, cancelable: true }));
+      });
+      await flush();
+    };
+    const putSpy = vi.spyOn(IDBObjectStore.prototype, 'put');
+    handle.focus();
+    await press('Space');
+    await press('ArrowLeft');
+    expect(putSpy).not.toHaveBeenCalled();
+    await press('Enter');
+    expect(putSpy).toHaveBeenCalledTimes(1);
+    expect(await readCacheEntry<string[]>(`${cacheKeyPrefix}-card-order`)).toEqual([
+      'card-b', 'card-a', 'card-c', 'card-d',
+    ]);
 
     await unmountDashboard();
 
@@ -297,8 +317,8 @@ describe('Dashboard canonical layout persistence', () => {
 
     const grid = getGrid(4);
     expect(readCardIds(grid)).toEqual([
-      'card-a',
       'card-b',
+      'card-a',
       'card-c',
       'card-d',
     ]);

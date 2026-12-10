@@ -25,6 +25,7 @@ interface IUseDashboardLayoutOptions {
   enableCache: boolean;
   layoutCacheKey: string;
   orderCacheKey: string;
+  persistOrderOnDropOnly?: boolean;
   onCardResize?: (cardId: string, span: IDashboardCardSpan) => void;
 }
 
@@ -35,6 +36,7 @@ export interface IUseDashboardLayoutResult {
   showZoom: boolean;
   getSpan: (id: string) => IDashboardCardSpan;
   handleResize: (cardId: string, span: IDashboardCardSpan) => void;
+  persistCardOrder: (order: IDashboardCard[]) => void;
 }
 
 /**
@@ -89,6 +91,7 @@ export const useDashboardLayout = ({
   enableCache,
   layoutCacheKey,
   orderCacheKey,
+  persistOrderOnDropOnly = false,
   onCardResize,
 }: IUseDashboardLayoutOptions): IUseDashboardLayoutResult => {
   const { warn } = useLogging();
@@ -161,14 +164,18 @@ export const useDashboardLayout = ({
     );
   }, [sizes, enableCache, layoutCacheKey, saveSizes]);
 
-  React.useEffect(() => {
-    if (!enableCache || cardList.length === 0) return;
+  const persistCardOrder = React.useCallback((order: IDashboardCard[]): void => {
+    if (!enableCache || order.length === 0) return;
     void saveOrder(
       orderCacheKey,
-      cardList.map(c => c.id),
+      order.map(c => c.id),
       CACHE_EXPIRATION_MINUTES
     ).catch(err => warn('Dashboard: failed to save order', err));
-  }, [cardList, enableCache, orderCacheKey, saveOrder]);
+  }, [enableCache, orderCacheKey, saveOrder, warn]);
+
+  React.useEffect(() => {
+    if (!persistOrderOnDropOnly) persistCardOrder(cardList);
+  }, [cardList, persistCardOrder, persistOrderOnDropOnly]);
 
   /*
    * Responsive projection (narrow containers) must never rewrite canonical
@@ -204,8 +211,10 @@ export const useDashboardLayout = ({
     [cardList]
   );
 
-  const getSpan = (id: string): IDashboardCardSpan =>
-    sizes[id] ?? defaultSpans[id] ?? { spanCols: 1, spanRows: 1 };
+  const getSpan = React.useCallback(
+    (id: string): IDashboardCardSpan => sizes[id] ?? defaultSpans[id] ?? { spanCols: 1, spanRows: 1 },
+    [sizes, defaultSpans],
+  );
 
   const handleResize = React.useCallback(
     (cardId: string, span: IDashboardCardSpan): void => {
@@ -216,5 +225,5 @@ export const useDashboardLayout = ({
     [maxSpanRows, onCardResize]
   );
 
-  return { cardList, setCardList, columns, showZoom, getSpan, handleResize };
+  return { cardList, setCardList, columns, showZoom, getSpan, handleResize, persistCardOrder };
 };
