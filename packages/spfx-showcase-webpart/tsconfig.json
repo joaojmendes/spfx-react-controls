@@ -1,13 +1,13 @@
 {
   "extends": "./node_modules/@microsoft/spfx-web-build-rig/profiles/default/tsconfig-base.json",
   "compilerOptions": {
-    // The SPFx rig uses `moduleResolution: node`, which ignores the `exports`
-    // map of @spteck/spfx-react-controls. Map the subpath entries explicitly so
-    // the focused entry points resolve to their published type definitions.
-    "baseUrl": ".",
     "paths": {
-      "@spteck/spfx-react-controls": ["./node_modules/@spteck/spfx-react-controls/dist/index.d.ts"],
-      "@spteck/spfx-react-controls/*": ["./node_modules/@spteck/spfx-react-controls/dist/*.d.ts"]
+      "@spteck/spfx-react-controls": [
+        "./node_modules/@spteck/spfx-react-controls/dist/index.d.ts"
+      ],
+      "@spteck/spfx-react-controls/*": [
+        "./node_modules/@spteck/spfx-react-controls/dist/*.d.ts"
+      ]
     }
   },
   "watchOptions": {

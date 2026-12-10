@@ -136,7 +136,7 @@ export const DashboardShowcase: React.FC = () => {
       <ErrorBoundary>
         <ShowcaseSection
           title="Executive dashboard"
-          description="A real mixed layout: an area chart (2×2), KPI cards (1×1), a doughnut chart (1×2), and an opportunity table (2×2). Cards remain draggable and resizable."
+          description="A real mixed layout: an area chart (2×2), KPI cards (1×1), a doughnut chart (1×2), and an opportunity table (2×2). Cards remain draggable and resizable. Smart packing is off here: the classic span-based auto flow keeps drag-and-drop order fully deterministic."
           properties={dashboardProps}
           code={dashboardCode}
           previewStyle={{ width: '100%' }}
@@ -180,7 +180,7 @@ export const DashboardShowcase: React.FC = () => {
       <ErrorBoundary>
         <ShowcaseSection
           title="Operations dashboard"
-          description="A static operations layout with a grouped bar chart, KPI cards, a priority queue list, and team-capacity cards. Dragging is disabled for read-only monitoring surfaces."
+          description="A static operations layout with a grouped bar chart, KPI cards, a priority queue list, and team-capacity cards. Dragging is disabled for read-only monitoring surfaces, so deterministic smart packing (enableSmartPacking) fills grid gaps without gaps in the visual order."
           code={dashboardStaticCode}
           previewStyle={{ width: '100%' }}
         >
@@ -205,6 +205,7 @@ export const DashboardShowcase: React.FC = () => {
               maxSpanRows={DASHBOARD_SHOWCASE_DIMENSIONS.maxSpanRows}
               enableDragAndDrop={false}
               enableCache={false}
+              enableSmartPacking
               onCardResize={handleResize}
             />
           </Stack>

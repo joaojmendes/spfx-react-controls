@@ -17,6 +17,15 @@ export interface ISortableCardProps {
   maxSpanRows: number;
   showZoomControl: boolean;
   isDragEnabled: boolean;
+  /** Explicit grid placement derived by the smart packing engine.
+   * When provided, its spans and start positions are authoritative for
+   * rendering; the card never re-derives responsive spans itself. */
+  placement?: {
+    rowStart: number;
+    colStart: number;
+    spanCols: number;
+    spanRows: number;
+  };
   onResize: (cardId: string, span: IDashboardCardSpan) => void;
   checkIfUserHasLicenseToRunActionFn?: (actionType: string) => Promise<boolean>;
 }

@@ -15,6 +15,10 @@ export interface IDashboardCardWrapperStyle {
   isDragging: boolean;
   spanCols: number;
   spanRows: number;
+  /** 1-based explicit grid row start (smart packing). Omitted for auto flow. */
+  rowStart?: number;
+  /** 1-based explicit grid column start (smart packing). Omitted for auto flow. */
+  colStart?: number;
 }
 
 export const useDashboardStyles = (): {
@@ -34,11 +38,18 @@ export const useDashboardStyles = (): {
 } => {
   return {
     /** Dynamic card wrapper class — pass DnD transform + span values. */
-    cardWrapperDynamic: ({ transform, transition, isDragging, spanCols, spanRows }) =>
+    cardWrapperDynamic: ({ transform, transition, isDragging, spanCols, spanRows, rowStart, colStart }) =>
       css({
         transform: transform ?? undefined,
         transition: transition ?? undefined,
         opacity: isDragging ? 0 : 1,
+        ...(rowStart !== undefined && colStart !== undefined
+          ? {
+              // Smart packing: explicit start positions plus the packed spans.
+              gridRowStart: String(rowStart),
+              gridColumnStart: String(colStart),
+            }
+          : {}),
         gridColumnEnd: `span ${spanCols}`,
         gridRowEnd: `span ${spanRows}`,
         minWidth: 0,

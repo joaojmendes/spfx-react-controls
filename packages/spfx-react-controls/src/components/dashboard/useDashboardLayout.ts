@@ -13,8 +13,10 @@ type LayoutCacheData = Record<string, ICardSize>;
 const MINIMUM_DASHBOARD_WIDTH = 600;
 const CACHE_EXPIRATION_MINUTES = 30 * 24 * 60;
 export const MIN_CARD_WIDTH = 350;
-export const GRID_GAP = 13;
-export const CONTAINER_PADDING = 20;
+// Must match Dashboard's DEFAULT_DASHBOARD_GRID_GAP so both layers derive
+// identical column counts from the same measured width.
+export const GRID_GAP = 16;
+export const CONTAINER_PADDING = 0;
 
 interface IUseDashboardLayoutOptions {
   cards: IDashboardCard[];
@@ -33,6 +35,23 @@ export interface IUseDashboardLayoutResult {
   showZoom: boolean;
   getSpan: (id: string) => IDashboardCardSpan;
   handleResize: (cardId: string, span: IDashboardCardSpan) => void;
+}
+
+/**
+ * Validates a user-defined span without consulting the viewport.
+ *
+ * Canonical spans are the user's intent and must survive a narrow viewport, so
+ * `spanCols` is only floored at 1. Responsive column adaptation happens in the
+ * rendering projection (Dashboard/SortableCard/packer), never here.
+ */
+export function normalizeCanonicalSpan(
+  span: IDashboardCardSpan,
+  maxSpanRows: number
+): ICardSize {
+  return {
+    spanCols: Math.max(1, Math.floor(span.spanCols)),
+    spanRows: Math.min(Math.max(1, Math.floor(span.spanRows)), Math.max(1, maxSpanRows)),
+  };
 }
 
 function buildInitialSizes(
@@ -151,12 +170,12 @@ export const useDashboardLayout = ({
     ).catch(err => warn('Dashboard: failed to save order', err));
   }, [cardList, enableCache, orderCacheKey, saveOrder]);
 
-  React.useEffect(() => {
-    if (containerWidth > MINIMUM_DASHBOARD_WIDTH) return;
-    setSizes(() =>
-      Object.fromEntries(cardList.map(c => [c.id, { spanCols: 1, spanRows: 1 }]))
-    );
-  }, [containerWidth, cardList]);
+  /*
+   * Responsive projection (narrow containers) must never rewrite canonical
+   * sizes: viewport-induced changes are transient and must not reach
+   * persistence. Column adaptation is derived in Dashboard from the
+   * measured container width instead.
+   */
 
   const innerWidth = containerWidth - CONTAINER_PADDING * 2;
   const columns = React.useMemo(
@@ -165,18 +184,24 @@ export const useDashboardLayout = ({
   );
   const showZoom = containerWidth > MINIMUM_DASHBOARD_WIDTH;
 
+  /*
+   * Canonical spans come from the card configuration only. They are never
+   * clamped by the current column count: clamping is a rendering concern
+   * handled by the responsive projection, so a narrow viewport can never
+   * rewrite (and later persist) a user-configured span.
+   */
   const defaultSpans = React.useMemo<LayoutCacheData>(
     () =>
       Object.fromEntries(
         cardList.map(c => [
           c.id,
           {
-            spanCols: Math.min(c.defaultSpan?.spanCols ?? 1, columns),
-            spanRows: c.defaultSpan?.spanRows ?? 1,
+            spanCols: Math.max(1, c.defaultSpan?.spanCols ?? 1),
+            spanRows: Math.max(1, c.defaultSpan?.spanRows ?? 1),
           },
         ])
       ),
-    [cardList, columns]
+    [cardList]
   );
 
   const getSpan = (id: string): IDashboardCardSpan =>
@@ -184,14 +209,11 @@ export const useDashboardLayout = ({
 
   const handleResize = React.useCallback(
     (cardId: string, span: IDashboardCardSpan): void => {
-      const next: ICardSize = {
-        spanCols: Math.min(Math.max(span.spanCols, 1), columns),
-        spanRows: Math.min(Math.max(span.spanRows, 1), maxSpanRows),
-      };
+      const next: ICardSize = normalizeCanonicalSpan(span, maxSpanRows);
       setSizes(prev => ({ ...prev, [cardId]: next }));
       onCardResize?.(cardId, next);
     },
-    [columns, maxSpanRows, onCardResize]
+    [maxSpanRows, onCardResize]
   );
 
   return { cardList, setCardList, columns, showZoom, getSpan, handleResize };

@@ -213,4 +213,8 @@ export const dashboardStaticCode = `<Dashboard
   maxSpanRows={3}
   enableDragAndDrop={false}
   enableCache={false}
+  // Deterministic row-major packing: explicit grid positions, no CSS "dense" flow.
+  // Canonical spans (spanCols/spanRows) and card order stay authoritative;
+  // viewport reflows are derived and never persisted.
+  enableSmartPacking
 />`;
