@@ -2,6 +2,7 @@ import React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useDndMonitor } from '@dnd-kit/core';
 import { webLightTheme } from '@fluentui/react-components';
 
 import { Dashboard, DEFAULT_DASHBOARD_GRID_GAP, DEFAULT_DASHBOARD_ROW_HEIGHT } from './Dashboard';
@@ -174,9 +175,13 @@ const dragHandle = (id: string): HTMLButtonElement => {
   return handle;
 };
 
-const press = async (target: EventTarget, code: string): Promise<void> => {
+const dispatchKey = (target: EventTarget, code: string, repeat = false): void => {
+  target.dispatchEvent(new KeyboardEvent('keydown', { code, repeat, bubbles: true, cancelable: true }));
+};
+
+const press = async (target: EventTarget, code: string, repeat = false): Promise<void> => {
   await React.act(async () => {
-    target.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true, cancelable: true }));
+    dispatchKey(target, code, repeat);
   });
 };
 
@@ -424,9 +429,15 @@ describe('Dashboard smart packing', () => {
     expect(unmounted).not.toHaveBeenCalled();
   });
 
-  it('moves through the starting visual order by keyboard, retains focus and cancels with Escape', async () => {
+  it('emits sensor movement for batched arrows and commits the exact keyboard preview', async () => {
     containerWidth = 1200;
     const dragCards = makeDragCards();
+    const onDragMove = vi.fn();
+    const Monitor = () => {
+      useDndMonitor({ onDragMove });
+      return null;
+    };
+    dragCards[0] = { ...dragCards[0], content: <Monitor /> };
     mockPackedGeometry();
     const { onCardsReorder } = await renderDashboard({
       cards: dragCards,
@@ -438,30 +449,69 @@ describe('Dashboard smart packing', () => {
     const initial = readPlacements(grid);
     const handle = dragHandle('b');
 
-    const moveToLastTarget = async (): Promise<void> => {
-      handle.focus();
-      await press(handle, 'Space');
-      await React.act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
-      await press(handle, 'ArrowRight');
-      await press(handle, 'ArrowDown');
-      await press(handle, 'ArrowRight');
-      expect(readPlacements(grid)).toEqual(expectedDrop);
-      expect(document.activeElement).toBe(handle);
-      expect(onCardsReorder).not.toHaveBeenCalled();
-    };
-
-    await moveToLastTarget();
-    await press(handle, 'Escape');
+    handle.focus();
+    await press(handle, 'Space');
     expect(readPlacements(grid)).toEqual(initial);
+    onDragMove.mockClear();
+    await press(handle, 'Space', true);
+    expect(handle.getAttribute('aria-pressed')).toBe('true');
+
+    await React.act(async () => {
+      dispatchKey(handle, 'ArrowRight');
+      dispatchKey(handle, 'ArrowDown');
+      dispatchKey(handle, 'ArrowUp');
+      dispatchKey(handle, 'ArrowLeft');
+    });
+    expect(readPlacements(grid)).toEqual(initial);
+    expect(handle.getAttribute('aria-pressed')).toBe('true');
+
+    await React.act(async () => {
+      dispatchKey(handle, 'ArrowRight');
+      dispatchKey(handle, 'ArrowDown');
+      dispatchKey(handle, 'ArrowRight');
+    });
+    expect(readPlacements(grid)).toEqual(expectedDrop);
+    expect(onDragMove).toHaveBeenLastCalledWith(expect.objectContaining({
+      collisions: [{ id: 'c' }],
+      delta: expect.objectContaining({ y: expect.any(Number) }),
+    }));
+    expect(onDragMove.mock.lastCall?.[0].delta.y).not.toBe(0);
     expect(onCardsReorder).not.toHaveBeenCalled();
 
-    await moveToLastTarget();
-    await press(handle, 'Space');
+    handle.blur();
+    await press(document, 'Enter');
     expect(readPlacements(grid)).toEqual(expectedDrop);
     expect(document.activeElement).toBe(handle);
     expect(onCardsReorder).toHaveBeenCalledExactlyOnceWith(
       dropOrderIds.map((id) => dragCards.find((card) => card.id === id)),
     );
+  });
+
+  it.each(['Escape', 'Tab'])('cancels the keyboard preview with %s and restores the handle', async (code) => {
+    containerWidth = 1200;
+    mockPackedGeometry();
+    const { onCardsReorder } = await renderDashboard({
+      cards: makeDragCards(),
+      containerWidth,
+      enableDragAndDrop: true,
+      enableSmartPacking: true,
+    });
+    const grid = getGrid(3);
+    const initial = readPlacements(grid);
+    const handle = dragHandle('b');
+    handle.focus();
+    await press(handle, 'Enter');
+    await press(handle, 'ArrowRight');
+    expect(readPlacements(grid)).not.toEqual(initial);
+    expect(document.activeElement).toBe(handle);
+    handle.blur();
+    await press(document, code);
+
+    expect(readPlacements(grid)).toEqual(initial);
+    expect(handle.getAttribute('aria-pressed')).toBeNull();
+    expect(document.activeElement).toBe(handle);
+    await press(document, 'Enter');
+    expect(onCardsReorder).not.toHaveBeenCalled();
   });
 
   it('discards the preview when the grid changes column count during a drag', async () => {
@@ -475,20 +525,59 @@ describe('Dashboard smart packing', () => {
     });
     const grid = getGrid(3);
     const initial = readPlacements(grid);
+    const handle = dragHandle('b');
     const widgets = getCards(grid);
     const active = widgets[1].getBoundingClientRect();
     const target = widgets[4].getBoundingClientRect();
-    await pointer(dragHandle('b'), 'pointerdown', active.left + 5, active.top + 5);
+    await pointer(handle, 'pointerdown', active.left + 5, active.top + 5);
     await pointer(document, 'pointermove', target.left + 5, target.top + 5);
     expect(readPlacements(grid)).toEqual(expectedDrop);
 
     await resizeTo(400);
     expect(readPlacements(getGrid(1)).map(({ id }) => id)).toEqual(dragSpans.map(({ id }) => id));
+    expect(handle.getAttribute('aria-pressed')).toBeNull();
+    await pointer(document, 'pointermove', target.left + 5, target.top + 5);
     await pointer(document, 'pointerup', target.left + 5, target.top + 5);
     await resizeTo(1200);
     expect(readPlacements(getGrid(3))).toEqual(initial);
     expect(onCardsReorder).not.toHaveBeenCalled();
     expect(onCardResize).not.toHaveBeenCalled();
+  });
+
+  it('cancels a keyboard session on a batched column round trip before a late drop', async () => {
+    containerWidth = 1200;
+    mockPackedGeometry();
+    const { onCardsReorder } = await renderDashboard({
+      cards: makeDragCards(),
+      containerWidth,
+      enableDragAndDrop: true,
+      enableSmartPacking: true,
+    });
+    const grid = getGrid(3);
+    const resizeObserver = resizeObservers[resizeObservers.length - 1];
+    const initial = readPlacements(grid);
+    const handle = dragHandle('b');
+    handle.focus();
+    await press(handle, 'Space');
+    await press(handle, 'ArrowRight');
+    expect(readPlacements(grid)).not.toEqual(initial);
+    handle.blur();
+
+    await React.act(async () => {
+      resizeObserver.trigger(400);
+      resizeObserver.trigger(1200);
+      dispatchKey(document, 'Enter');
+    });
+
+    expect(readPlacements(grid)).toEqual(initial);
+    expect(handle.getAttribute('aria-pressed')).toBeNull();
+    expect(document.activeElement).toBe(handle);
+    expect(onCardsReorder).not.toHaveBeenCalled();
+
+    await press(handle, 'Space');
+    await press(handle, 'ArrowLeft');
+    await press(handle, 'Enter');
+    expect(onCardsReorder).toHaveBeenCalledOnce();
   });
 
   it('keeps canonical spans when the dashboard first mounts on a narrow viewport', async () => {

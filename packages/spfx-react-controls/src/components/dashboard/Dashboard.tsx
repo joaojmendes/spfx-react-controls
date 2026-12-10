@@ -4,7 +4,6 @@ import {
   DragEndEvent,
   DragOverlay,
   DragStartEvent,
-  KeyboardCode,
   KeyboardSensor,
   PointerSensor,
   closestCenter,
@@ -26,6 +25,7 @@ import type { IDashboardProps } from "./IDashboardProps";
 import type { IDashboardCard, IDashboardCardSpan } from "./IDashboardCard";
 import { getVisualOrder, packDashboardLayout, type IPlacedCard } from "./dashboardPacking";
 import { usePackedDashboardDrag } from "./usePackedDashboardDrag";
+import { PackedDashboardSensor } from "./PackedDashboardSensor";
 import { Theme } from "@fluentui/react-components";
  
 import { FluentUIProvider } from "../fluentUIProvider/FluentUIProvider";
@@ -39,11 +39,6 @@ export const DEFAULT_DASHBOARD_ROW_HEIGHT = 120;
 export const DEFAULT_DASHBOARD_GRID_GAP = 16;
 
 const DEFAULT_CACHE_PREFIX = "dashboard";
-const packedKeyboardCodes = {
-  start: [KeyboardCode.Space, KeyboardCode.Enter],
-  end: [KeyboardCode.Space, KeyboardCode.Enter],
-  cancel: [KeyboardCode.Esc, KeyboardCode.Tab],
-};
 
 type DashboardProps = IDashboardProps & IDashboardResponsiveSizingProps;
 
@@ -215,6 +210,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const [responsiveColumns, setResponsiveColumns] = React.useState(() =>
     Math.max(1, configuredMaxColumns),
   );
+  const measuredColumns = React.useRef(responsiveColumns);
 
   const pack = React.useCallback((order: IDashboardCard[]): IPlacedCard[] =>
     getVisualOrder(packDashboardLayout(
@@ -241,6 +237,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
     [responsiveColumns, safeRowHeight, safeGridGap, containerHeight, showBackgroundColor],
   );
 
+  const visualCards = React.useMemo(
+    () => packedLayout?.flatMap(({ id }) => cardsById.get(id) ?? []) ?? cardList,
+    [packedLayout, cardsById, cardList],
+  );
+  const packedDrag = usePackedDashboardDrag(dashboardRef, gridStyle, packedLayout, visualCards);
+  const abortPackedDrag = packedDrag.abort;
+
   React.useLayoutEffect(() => {
     const element = dashboardRef.current;
     if (!element) return;
@@ -252,9 +255,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
         safeMinColumnWidth,
         safeGridGap,
       );
-      setResponsiveColumns((current) =>
-        current === nextColumns ? current : nextColumns,
-      );
+      if (measuredColumns.current === nextColumns) return;
+      measuredColumns.current = nextColumns;
+      // Invalidate before React commits the new grid. A drop can arrive between
+      // the observer callback and the render, or between two resize callbacks.
+      abortPackedDrag();
+      setResponsiveColumns(nextColumns);
     };
 
     updateColumns(element.getBoundingClientRect().width);
@@ -273,15 +279,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
     observer.observe(element);
     return () => observer.disconnect();
-  }, [configuredMaxColumns, safeGridGap, safeMinColumnWidth]);
+  }, [abortPackedDrag, configuredMaxColumns, safeGridGap, safeMinColumnWidth]);
 
   const [activeId, setActiveId] = React.useState<string | null>(null);
 
-  const visualCards = React.useMemo(
-    () => packedLayout?.flatMap(({ id }) => cardsById.get(id) ?? []) ?? cardList,
-    [packedLayout, cardsById, cardList],
-  );
-  const packedDrag = usePackedDashboardDrag(dashboardRef, gridStyle, packedLayout, visualCards);
   // Use the same input for preview and commit. Backfill can change the
   // preview's visual order, so persisting that projection can move cards again.
   const renderedLayout = React.useMemo(
@@ -293,11 +294,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
     return card ? [{ card, placement }] : [];
   }) ?? cardList.map((card) => ({ card, placement: undefined }));
 
-  const sensors = useSensors(
+  const classicSensors = useSensors(
     useSensor(PointerSensor),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: enableSmartPacking ? packedDrag.coordinateGetter : sortableKeyboardCoordinates,
-      keyboardCodes: enableSmartPacking ? packedKeyboardCodes : undefined,
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+  const packedSensors = useSensors(
+    useSensor(PackedDashboardSensor, {
+      control: packedDrag.sensorControl,
+      coordinateGetter: packedDrag.coordinateGetter,
     }),
   );
 
@@ -357,7 +361,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   return (
     <FluentUIProvider theme={theme as Theme} applicationName={"Dashboard"} applyStylesToPortals={true} styles={{ backgroundColor: "transparent" }}>
       <DndContext
-        sensors={sensors}
+        sensors={enableSmartPacking ? packedSensors : classicSensors}
         collisionDetection={enableSmartPacking ? packedDrag.collisionDetection : closestCenter}
         onDragStart={handleDragStart}
         onDragOver={enableSmartPacking ? packedDrag.over : undefined}

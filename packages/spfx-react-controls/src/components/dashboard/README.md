@@ -25,7 +25,7 @@ Set `enableSmartPacking` to fill available grid gaps using the configured card s
 
 With smart packing and dragging enabled, the card DOM and tab order follow the packed placement. A drag uses the card positions at lift as the pointer targets so the preview can move cards without moving the targets. For keyboard dragging, use Space or Enter to lift and drop. Right or Down selects the next target in the starting visual order. Left or Up selects the previous target. Escape or Tab cancels and returns focus to the handle.
 
-The drop saves the reordered input used to calculate the preview. Backfill can produce a different visual sequence from that input. Saving the packed visual sequence and packing it again can change card positions at the same width. A change to the grid's column count during a drag invalidates the preview.
+The drop saves the reordered input used to calculate the preview. Backfill can produce a different visual sequence from that input. Saving the packed visual sequence and packing it again can change card positions at the same width. A change to the grid's column count cancels the gesture and discards the preview. A keyboard gesture returns focus to the drag handle on drop or cancellation.
 
 Smart packing saves card order in IndexedDB after an explicit reorder when `enableCache` is enabled. Supplying `onCardResize` or `onCardsReorder` delegates persistence to the host. Configured spans survive reordering and viewport changes.
 

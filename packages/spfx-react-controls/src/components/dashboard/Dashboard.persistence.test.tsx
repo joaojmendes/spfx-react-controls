@@ -272,7 +272,14 @@ describe('Dashboard canonical layout persistence', () => {
     await selectSpan('card-a', 3, 2, 4);
     expect(await readCacheEntry<string[]>(`${cacheKeyPrefix}-card-order`)).toBeUndefined();
 
-    const handle = getGrid(4).querySelector<HTMLButtonElement>(
+    const dragGrid = getGrid(4);
+    const dragRects = new Map(Array.from(dragGrid.children, (card, index) =>
+      [card, new DOMRect(index * 400, 0, 320, 120)] as const,
+    ));
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (this: HTMLElement) {
+      return dragRects.get(this) ?? new DOMRect(0, 0, containerWidth, 800);
+    });
+    const handle = dragGrid.querySelector<HTMLButtonElement>(
       '[data-automation-id="dashboard-card-card-b"] button[aria-roledescription="sortable"]',
     );
     if (!handle) throw new Error('Missing drag handle for card-b');
@@ -285,7 +292,9 @@ describe('Dashboard canonical layout persistence', () => {
     const putSpy = vi.spyOn(IDBObjectStore.prototype, 'put');
     handle.focus();
     await press('Space');
+    expect(readCardIds(dragGrid)).toEqual(['card-a', 'card-b', 'card-c', 'card-d']);
     await press('ArrowLeft');
+    expect(readCardIds(dragGrid)).toEqual(['card-b', 'card-a', 'card-c', 'card-d']);
     expect(putSpy).not.toHaveBeenCalled();
     await press('Enter');
     expect(putSpy).toHaveBeenCalledTimes(1);
