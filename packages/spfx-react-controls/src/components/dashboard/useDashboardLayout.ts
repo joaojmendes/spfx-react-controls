@@ -37,6 +37,23 @@ export interface IUseDashboardLayoutResult {
   handleResize: (cardId: string, span: IDashboardCardSpan) => void;
 }
 
+/**
+ * Validates a user-defined span without consulting the viewport.
+ *
+ * Canonical spans are the user's intent and must survive a narrow viewport, so
+ * `spanCols` is only floored at 1. Responsive column adaptation happens in the
+ * rendering projection (Dashboard/SortableCard/packer), never here.
+ */
+export function normalizeCanonicalSpan(
+  span: IDashboardCardSpan,
+  maxSpanRows: number
+): ICardSize {
+  return {
+    spanCols: Math.max(1, Math.floor(span.spanCols)),
+    spanRows: Math.min(Math.max(1, Math.floor(span.spanRows)), Math.max(1, maxSpanRows)),
+  };
+}
+
 function buildInitialSizes(
   cards: IDashboardCard[],
   cachedSizes?: LayoutCacheData | null
@@ -192,14 +209,11 @@ export const useDashboardLayout = ({
 
   const handleResize = React.useCallback(
     (cardId: string, span: IDashboardCardSpan): void => {
-      const next: ICardSize = {
-        spanCols: Math.min(Math.max(span.spanCols, 1), columns),
-        spanRows: Math.min(Math.max(span.spanRows, 1), maxSpanRows),
-      };
+      const next: ICardSize = normalizeCanonicalSpan(span, maxSpanRows);
       setSizes(prev => ({ ...prev, [cardId]: next }));
       onCardResize?.(cardId, next);
     },
-    [columns, maxSpanRows, onCardResize]
+    [maxSpanRows, onCardResize]
   );
 
   return { cardList, setCardList, columns, showZoom, getSpan, handleResize };

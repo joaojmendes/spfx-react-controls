@@ -20,7 +20,7 @@ import {
 import { DashboardEmptyState } from "./DashboardEmptyState";
 import { SortableCard } from "./SortableCard";
 import { useDashboardStyles } from "./useDashboardStyles";
-import { useDashboardLayout } from "./useDashboardLayout";
+import { useDashboardLayout, normalizeCanonicalSpan } from "./useDashboardLayout";
 import type { IDashboardProps } from "./IDashboardProps";
 import type { IDashboardCardSpan } from "./IDashboardCard";
 import { packDashboardLayout } from "./dashboardPacking";
@@ -100,7 +100,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
    * IndexedDB must not be allowed to restore an older competing layout.
    */
   const hasExternalPersistence = Boolean(onCardResize || onCardsReorder);
-  const useInternalCache = enableCache && !hasExternalPersistence && !enableSmartPacking;
+
+  /*
+   * Smart packing only derives rendering positions from the canonical layout;
+   * it never writes viewport-derived values. It therefore must not disable the
+   * standalone IndexedDB cache, which stores canonical sizes and order only.
+   */
+  const useInternalCache = enableCache && !hasExternalPersistence;
 
   /*
    * The layout hook derives its canonical capacity from the *actual*
@@ -166,18 +172,22 @@ export const Dashboard: React.FC<DashboardProps> = ({
    */
   const handleUserResize = React.useCallback(
     (cardId: string, nextSpan: IDashboardCardSpan) => {
+      // Validate once so local state, the layout hook and the persistence
+      // callback all observe the exact same canonical value.
+      const canonicalSpan = normalizeCanonicalSpan(nextSpan, maxSpanRows);
+
       setConfiguredSpans((current) => ({
         ...current,
-        [cardId]: nextSpan,
+        [cardId]: canonicalSpan,
       }));
 
       // Update the dashboard hook's local canonical layout.
-      handleResize(cardId, nextSpan);
+      handleResize(cardId, canonicalSpan);
 
       // Let the web part update MyWorkSpaceConfig.json in OneDrive.
-      onCardResize?.(cardId, nextSpan);
+      onCardResize?.(cardId, canonicalSpan);
     },
-    [handleResize, onCardResize],
+    [handleResize, maxSpanRows, onCardResize],
   );
 
   /*

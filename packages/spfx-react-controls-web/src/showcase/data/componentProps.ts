@@ -1465,6 +1465,7 @@ export const dashboardProps = defineProps<IDashboardProps>({
   maxSpanRows: { type: 'number', description: 'Max row span per card' },
   enableDragAndDrop: { type: 'boolean', description: 'Enable drag-and-drop reordering' },
   enableCache: { type: 'boolean', description: 'Enable layout caching via IndexedDB' },
+  enableSmartPacking: { type: 'boolean', description: 'Enable deterministic smart packing: cards receive explicit grid positions (row/column start + effective spans) from the pure packing engine. Viewport-induced reflows are derived and never persisted.', defaultValue: 'false' },
   cacheKeyPrefix: { type: 'string', description: 'Cache key prefix for order and card sizes' },
   showBackgroundColor: { type: 'boolean', description: 'Show the dashboard grid background color' },
   onCardsReorder: { type: '(cards: IDashboardCard[]) => void', description: 'Cards reorder callback' },
