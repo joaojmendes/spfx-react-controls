@@ -33,6 +33,7 @@ export { GraphPeopleProfileProvider } from './graph/GraphPeopleProfileProvider';
 export { GraphHttpRequest, resolveGraphRequest } from './graph/GraphRequest';
 export { mapGraphUserToPerson, buildSelectClause } from './graph/GraphPersonMapper';
 export { isGraphNotFound, toPeopleServiceError } from './graph/graphErrors';
+export { toTrustedGraphPath } from './graph/graphNextLink';
 export type { IGraphGetRequest, IGraphRequestOptions } from './graph/GraphRequest';
 export type { IGraphUserPayload } from './graph/GraphPersonMapper';
 

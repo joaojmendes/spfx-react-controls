@@ -278,6 +278,127 @@ describe('GraphPeopleProfileProvider', () => {
     });
   });
 
+  describe('getDirectReports', () => {
+    const pageLink = 'https://graph.microsoft.com/v1.0/users/u2/directReports?$skiptoken=xyz';
+
+    it('requests /me/directReports with collection-safe select on the first page', async () => {
+      const fake = new FakeGraphRequest(() => ({
+        value: [createUser({ id: 'r1' }), createUser({ id: 'r2' })],
+      }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      const result = await provider.getDirectReports();
+
+      expect(result.items.map((p) => p.id)).toEqual(['r1', 'r2']);
+      expect(result.hasMore).toBe(false);
+      expect(result.nextPageToken).toBeUndefined();
+      const [request] = fake.requests;
+      expect(request.path.startsWith('/me/directReports?$select=')).toBe(true);
+      expect(request.path).toContain(`$select=${PERSON_COLLECTION_FIELDS.join(',')}`);
+      expect(request.path).toContain('$count=true');
+      expect(request.path).not.toContain('aboutMe');
+      expect(request.headers?.ConsistencyLevel).toBe('eventual');
+    });
+
+    it('requests /users/{id}/directReports with clamped $top', async () => {
+      const fake = new FakeGraphRequest(() => ({ value: [] }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      await provider.getDirectReports('u1', { pageSize: 5 });
+
+      expect(fake.requests[0].path).toContain('/users/u1/directReports?');
+      expect(fake.requests[0].path).toContain('$top=5');
+    });
+
+    it('follows @odata.nextLink for subsequent pages', async () => {
+      const fake = new FakeGraphRequest((path) =>
+        path.includes('$skiptoken=xyz')
+          ? { value: [createUser({ id: 'r3' })] }
+          : {
+              value: [createUser({ id: 'r1' })],
+              '@odata.nextLink': pageLink,
+            },
+      );
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      const first = await provider.getDirectReports('u2');
+      expect(first.hasMore).toBe(true);
+      expect(first.nextPageToken).toBe(pageLink);
+
+      const second = await provider.getDirectReports('u2', { pageToken: first.nextPageToken });
+      expect(second.items.map((p) => p.id)).toEqual(['r3']);
+      expect(second.hasMore).toBe(false);
+
+      // The continuation uses the nextLink path verbatim (no re-built query).
+      expect(fake.requests[1].path).toBe('/users/u2/directReports?$skiptoken=xyz');
+    });
+
+    it('returns totalCount from $odata.count when present', async () => {
+      const fake = new FakeGraphRequest(() => ({
+        value: [createUser({ id: 'r1' })],
+        '@odata.count': 42,
+      }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      await expect(provider.getDirectReports()).resolves.toMatchObject({ totalCount: 42 });
+    });
+
+    it('resolves an empty page for users without reports', async () => {
+      const fake = new FakeGraphRequest(() => ({ value: [] }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      await expect(provider.getDirectReports('iceman')).resolves.toEqual({
+        items: [],
+        hasMore: false,
+      });
+    });
+
+    it('resolves an empty page when the user does not exist (404)', async () => {
+      const fake = new FakeGraphRequest(() => {
+        throw graphError(404, 'Request_ResourceNotFound', 'User not found');
+      });
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      await expect(provider.getDirectReports('ghost')).resolves.toEqual({
+        items: [],
+        hasMore: false,
+      });
+    });
+
+    it('propagates permission failures as PeopleServiceError', async () => {
+      const fake = new FakeGraphRequest(() => {
+        throw graphError(403, 'Forbidden');
+      });
+      await expect(
+        new GraphPeopleProfileProvider({ graphRequest: fake }).getDirectReports(),
+      ).rejects.toMatchObject({ code: PeopleServiceErrorCode.permissionDenied });
+    });
+
+    it('propagates throttling with retryable=true', async () => {
+      const fake = new FakeGraphRequest(() => {
+        throw graphError(429, 'TooManyRequests');
+      });
+      const error = await new GraphPeopleProfileProvider({ graphRequest: fake })
+        .getDirectReports()
+        .catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(PeopleServiceError);
+      expect((error as PeopleServiceError).retryable).toBe(true);
+    });
+
+    it('rejects untrusted continuation tokens before issuing a request', async () => {
+      const fake = new FakeGraphRequest(() => ({ value: [] }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      await expect(
+        provider.getDirectReports('u1', {
+          pageToken: 'https://evil.example.com/v1.0/users/u1/directReports',
+        }),
+      ).rejects.toMatchObject({ code: PeopleServiceErrorCode.badRequest });
+
+      expect(fake.requests).toHaveLength(0); // no request reached the seam
+    });
+  });
+
   describe('construction', () => {
     it('throws a typed context-unavailable error without context or override', () => {
       // Every option is optional, so a bare `{}` is a valid — and invalid —

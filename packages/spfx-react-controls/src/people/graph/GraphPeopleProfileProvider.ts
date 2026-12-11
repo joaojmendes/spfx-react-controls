@@ -4,6 +4,7 @@
 import type {
   IPeopleProfileProvider,
 } from '../IPeopleProfileProvider';
+import type { IPeoplePage, IPeoplePageRequest } from '../IPeoplePage';
 import type { IPerson } from '../IPerson';
 import { PeopleServiceError, PeopleServiceErrorCode } from '../PeopleServiceError';
 import type { IGraphGetRequest, IGraphRequestOptions } from './GraphRequest';
@@ -11,18 +12,30 @@ import { resolveGraphRequest } from './GraphRequest';
 import { isGraphNotFound, toPeopleServiceError } from './graphErrors';
 import { buildSelectClause, mapGraphUserToPerson } from './GraphPersonMapper';
 import type { IGraphUserPayload } from './GraphPersonMapper';
+import { toTrustedGraphPath } from './graphNextLink';
 
-/** Headers required by Graph `$expand` navigation on collection queries. */
+/** Headers required by Graph `$expand`/`$count` on collection queries. */
 const EVENTUAL_CONSISTENCY_HEADERS = { ConsistencyLevel: 'eventual' } as const;
+
+/** Maximum page size Graph accepts for `directReports` navigation. */
+const MAX_PAGE_SIZE = 999;
+
+/** Shape of a Graph paged collection response. */
+interface IGraphCollectionPayload {
+  value?: unknown[];
+  '@odata.nextLink'?: string;
+  '@odata.count'?: number;
+}
 
 /**
  * Microsoft Graph (v1.0) implementation of {@link IPeopleProfileProvider} —
  * the automatic-mode profile foundation shared by the future
  * OrganizationChart and CompanyDirectory controls.
  *
- * Implements only {@link IPeopleProfileProvider}: organization
- * (`getDirectReports`/`getPeers`) and directory (`getPeople`/`searchPeople`)
- * capabilities land in later phases and deliberately do not exist yet.
+ * Implements only {@link IPeopleProfileProvider} plus
+ * `getDirectReports()` (first org capability). The class deliberately does
+ * **not** declare `IOrganizationDataProvider` until its remaining
+ * (`getPeers`) and directory (`getPeople`/`searchPeople`) members exist.
  *
  * Contract compliance:
  * - Expected misses (unknown user, missing manager, top-of-house chain)
@@ -107,6 +120,71 @@ export class GraphPeopleProfileProvider implements IPeopleProfileProvider {
     return persons; // most senior first — the provider contract
   }
 
+  /**
+   * One page of a person's direct reports via
+   * `/{me|users/{id}}/directReports`, using server-side pagination.
+   *
+   * - Collection-safe field projection only (no `aboutMe`/`skills`).
+   * - `page.pageToken` is an opaque {@link IPeoplePage.nextPageToken} from
+   *   a previous call; it must have come from this provider. Continuation
+   *   URLs are validated against an allow-listed Graph hosts before use.
+   * - Expected misses resolve with an empty page (`items: []`,
+   *   `hasMore: false`); they never reject.
+   */
+  async getDirectReports(
+    userId?: string,
+    page?: IPeoplePageRequest,
+  ): Promise<IPeoplePage<IPerson>> {
+    if (page?.pageToken) {
+      // Continuation: the token is a Graph nextLink; validation lives in
+      // toTrustedGraphPath (throws badRequest for untrusted origins).
+      const path = toTrustedGraphPath(page.pageToken);
+      const payload = await this.execute<IGraphCollectionPayload>(
+        path,
+        'getDirectReports',
+        EVENTUAL_CONSISTENCY_HEADERS,
+      );
+      return this.toPeoplePage(payload);
+    }
+
+    const query = [`$select=${buildSelectClause('base', true)}`, '$count=true'];
+    if (page?.pageSize !== undefined) {
+      query.push(`$top=${clampPageSize(page.pageSize)}`);
+    }
+    const path = `/${endpoint(userId)}/directReports?${query.join('&')}`;
+    const payload = await this.execute<IGraphCollectionPayload>(
+      path,
+      'getDirectReports',
+      EVENTUAL_CONSISTENCY_HEADERS,
+    );
+    return this.toPeoplePage(payload);
+  }
+
+  private toPeoplePage(payload: IGraphCollectionPayload | undefined): IPeoplePage<IPerson> {
+    const items: IPerson[] = [];
+    for (const entry of payload?.value ?? []) {
+      const person = mapGraphUserToPerson(entry as IGraphUserPayload);
+      if (person) {
+        items.push(person);
+      }
+    }
+    const nextLink = typeof payload?.['@odata.nextLink'] === 'string'
+      ? payload['@odata.nextLink']
+      : undefined;
+    const result: IPeoplePage<IPerson> = {
+      items,
+      hasMore: Boolean(nextLink),
+    };
+    if (nextLink) {
+      result.nextPageToken = nextLink;
+    }
+    const count = payload?.['@odata.count'];
+    if (typeof count === 'number') {
+      result.totalCount = count;
+    }
+    return result;
+  }
+
   private async execute<TResponse>(
     path: string,
     operation: string,
@@ -127,6 +205,14 @@ export class GraphPeopleProfileProvider implements IPeopleProfileProvider {
 function endpoint(userId?: string): string {
   const trimmed = userId?.trim();
   return trimmed ? `users/${encodeGraphSegment(trimmed)}` : 'me';
+}
+
+/** Clamps a requested page size into Graph's accepted range. */
+function clampPageSize(pageSize: number): number {
+  if (!Number.isFinite(pageSize) || pageSize < 1) {
+    return 1;
+  }
+  return Math.min(Math.floor(pageSize), MAX_PAGE_SIZE);
 }
 
 /** URL-encodes a Graph path segment (UPNs may contain `@`, ids are guid-safe). */
