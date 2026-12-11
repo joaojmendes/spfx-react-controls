@@ -17,6 +17,17 @@ import type { GraphCloudName } from './graphNextLink';
 /** Headers required by Graph `$expand`/`$count` on collection queries. */
 const EVENTUAL_CONSISTENCY_HEADERS = { ConsistencyLevel: 'eventual' } as const;
 
+/**
+ * `$search` headers: eventual consistency plus Microsoft's documented
+ * workaround for percent-encoded ampersands (`%26`) inside search values —
+ * `Prefer: legacySearch=false` makes Graph decode the search expression
+ * after URL decoding instead of the buggy legacy path.
+ */
+const GRAPH_SEARCH_HEADERS = {
+  ConsistencyLevel: 'eventual',
+  Prefer: 'legacySearch=false',
+} as const;
+
 /** Maximum page size Graph accepts for `directReports` navigation. */
 const MAX_PAGE_SIZE = 999;
 
@@ -281,7 +292,9 @@ export class GraphPeopleProfileProvider
    * - `top` clamps to Graph's accepted range; Graph's default page size
    *   applies when omitted.
    * - Collection-safe fields; `$count=true` and `$search` both require the
-   *   `ConsistencyLevel: eventual` header.
+   *   `ConsistencyLevel: eventual` header, and `$search` additionally sends
+   *   `Prefer: legacySearch=false` so Graph handles percent-encoded `%26`
+   *   ampersands correctly.
    */
   async searchPeople(term: string, top?: number): Promise<IPerson[]> {
     if (!term || !term.trim()) {
@@ -297,7 +310,7 @@ export class GraphPeopleProfileProvider
     const payload = await this.execute<IGraphCollectionPayload>(
       `/users?${qs}`,
       'searchPeople',
-      EVENTUAL_CONSISTENCY_HEADERS,
+      GRAPH_SEARCH_HEADERS,
     );
     return this.toPeoplePage(payload).items;
   }

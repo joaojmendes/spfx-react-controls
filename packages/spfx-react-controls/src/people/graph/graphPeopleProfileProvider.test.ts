@@ -830,7 +830,10 @@ describe('GraphPeopleProfileProvider', () => {
       expect(params.get('$select')).toBe(buildSelectClause('base', true));
       expect(params.get('$top')).toBe('10');
       expect(params.get('$count')).toBe('true');
-      expect(headers).toMatchObject({ ConsistencyLevel: 'eventual' });
+      expect(headers).toMatchObject({
+        ConsistencyLevel: 'eventual',
+        Prefer: 'legacySearch=false',
+      });
       expect(result.map((p) => p.id)).toEqual(['u1']);
     });
 
@@ -904,10 +907,34 @@ describe('GraphPeopleProfileProvider', () => {
       expect(fake.requests[3].path).not.toContain('%2525');
     });
 
+    it('encodes ampersands as %26 exactly once and requests legacySearch=false', async () => {
+      // Regression for Microsoft's documented workaround: percent-encoded
+      // ampersands inside $search need `Prefer: legacySearch=false`, and
+      // the raw `&` in the term must never split the query string.
+      const fake = new FakeGraphRequest(() => ({ value: [] }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      await provider.searchPeople('a&b', 5);
+
+      const request = fake.requests[0];
+      // The raw value appears percent-encoded, never as a raw parameter
+      // separator injected from user input.
+      expect(request.path).toContain('%26');
+      expect(request.path).not.toContain('a&b');
+      expect(request.headers).toMatchObject({
+        ConsistencyLevel: 'eventual',
+        Prefer: 'legacySearch=false',
+      });
+      // Exactly the search parameters — no phantom parameter from `&`.
+      const { params } = parseRequest(request.path);
+      expect([...params.keys()].sort()).toEqual(['$count', '$search', '$select', '$top']);
+      expect(params.get('$search')).toBe('"displayName:a&b" OR "mail:a&b"');
+    });
+
     it('reaches the real transport unchanged through GraphHttpRequest', async () => {
       // Requirement 6: validate against the production adapter, not just
       // the fake seam — the SDK `api(path)` call must receive exactly the
-      // encoded path plus the eventual-consistency header.
+      // encoded path plus both search headers.
       const seen: string[] = [];
       const seenHeaders: Array<[string, string]> = [];
       const builder = {
@@ -940,6 +967,10 @@ describe('GraphPeopleProfileProvider', () => {
       );
       expect(params.get('$count')).toBe('true');
       expect(seenHeaders).toContainEqual(['ConsistencyLevel', 'eventual']);
+      expect(seenHeaders).toContainEqual(['Prefer', 'legacySearch=false']);
+      // The ampersand in the term is singly percent-encoded on the wire.
+      expect(seen[0]).toContain('%26');
+      expect(seen[0]).not.toContain('%2526');
     });
 
     it('resolves an empty array when nothing matched', async () => {
