@@ -42,6 +42,13 @@ export interface IPerson {
   photoUrl?: string;
   /** Directory user type (e.g. `Member`, `Guest`). */
   userType?: string;
+  /**
+   * Directory kind of the record. Absent or `'user'` for regular users;
+   * `'orgContact'` marks non-user directory entries (Graph `orgContact`)
+   * that can appear in hierarchies but cannot be profiled as users or
+   * navigated through user-rooted endpoints.
+   */
+  personKind?: 'user' | 'orgContact';
 }
 
 /**

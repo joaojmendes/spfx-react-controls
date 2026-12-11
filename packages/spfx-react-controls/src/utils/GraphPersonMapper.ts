@@ -64,16 +64,49 @@ export function mapGraphUserToPerson(user: IGraphUserPayload | undefined): IPers
   if (!user?.id) {
     return undefined;
   }
-  return {
+  const mapped: IPerson = {
     id: user.id,
-    displayName: user.displayName ?? '',
-    userPrincipalName: user.userPrincipalName ?? '',
+    displayName: String(user.displayName ?? '').trim(),
+    userPrincipalName: String(user.userPrincipalName ?? '').trim(),
     ...pickDefined(user, OPTIONAL_PERSON_KEYS),
   };
+  if (isGraphOrgContactPayload(user)) {
+    // OrgContact entries cannot be profiled as users: flag them so the
+    // organization-chart hooks never route a manager of this kind into a
+    // user-only endpoint (and report the distinction to the UI).
+    mapped.personKind = 'orgContact';
+    // OrgContact payloads never carry these user-addressable fields; the
+    // contract requires them, so they stay empty strings explicitly.
+    mapped.userPrincipalName = '';
+  }
+  return mapped;
 }
 
 /** Graph discriminator for user resources inside directoryObject collections. */
 export const GRAPH_USER_ODATA_TYPE = '#microsoft.graph.user';
+
+/**
+ * Graph discriminator for `orgContact` resources — an addressable,
+ * non-user directory entry that can appear as a manager or direct report
+ * (`directReports` is polymorphic) but must **never** be requested from
+ * user-rooted endpoints such as `/users/{id}/directReports`.
+ */
+export const GRAPH_ORG_CONTACT_ODATA_TYPE = '#microsoft.graph.orgContact';
+
+/**
+ * True for Graph payload objects explicitly tagged as `orgContact`.
+ * Used by the organization-chart data hook to short-circuit peer/direct-report
+ * resolution for orgContact managers instead of issuing a knowingly-wrong
+ * user request.
+ */
+export function isGraphOrgContactPayload(payload: unknown): boolean {
+  return (
+    typeof payload === 'object' &&
+    payload !== null &&
+    (payload as { '@odata.type'?: unknown })['@odata.type'] ===
+      GRAPH_ORG_CONTACT_ODATA_TYPE
+  );
+}
 
 /**
  * Maps a polymorphic directory collection entry (`directReports` items are
@@ -131,6 +164,12 @@ const OPTIONAL_PERSON_KEYS: readonly (keyof IPerson)[] = [
   'userType',
 ];
 
+/**
+ * Copies known optional keys, normalizing the values Graph actually sends:
+ * `undefined` (not projected) and `null` (Graph's placeholder for "empty"
+ * optional fields, e.g. `businessPhones: null`) both stay **absent** so
+ * consumers can distinguish "not set" from an empty value.
+ */
 function pickDefined(
   source: IGraphUserPayload,
   keys: readonly (keyof IPerson)[],
@@ -138,7 +177,7 @@ function pickDefined(
   const result: Partial<IPerson> = {};
   for (const key of keys) {
     const value = (source as Record<string, unknown>)[key];
-    if (value !== undefined) {
+    if (value !== undefined && value !== null) {
       (result as Record<string, unknown>)[key] = value;
     }
   }
