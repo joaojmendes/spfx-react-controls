@@ -402,6 +402,8 @@ export function createGraphPeopleProvider(
  * Compiles a validated Graph `$orderby` clause. The column is checked
  * against {@link GRAPH_SORTABLE_USER_PROPERTIES} — never interpolated
  * from arbitrary input — and the direction defaults to ascending.
+ * The public `ascending`/`descending` contract values are mapped to the
+ * `asc`/`desc` tokens Microsoft Graph actually requires on the wire.
  * Unsupported columns or directions throw a typed `badRequest` error.
  */
 function buildGraphOrderBy(sort: IPeopleSort): string {
@@ -423,7 +425,8 @@ function buildGraphOrderBy(sort: IPeopleSort): string {
       { retryable: false },
     );
   }
-  const direction = sort.direction ?? 'ascending';
+  // Graph wire syntax is `asc`/`desc`, not the contract's long names.
+  const direction = sort.direction === 'descending' ? 'desc' : 'asc';
   return `${sort.column} ${direction}`;
 }
 

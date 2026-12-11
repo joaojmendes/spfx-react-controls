@@ -782,7 +782,7 @@ describe('GraphPeopleProfileProvider', () => {
       expect(fake.requests).toHaveLength(0);
     });
 
-    it('sends a validated $orderby clause with ascending default', async () => {
+    it('sends a validated $orderby clause with the asc default', async () => {
       const fake = makeFakeGraphRequest(() => ({ value: [] }));
       const provider = createGraphPeopleProvider({ graphRequest: fake });
 
@@ -790,7 +790,7 @@ describe('GraphPeopleProfileProvider', () => {
 
       const { params, collection } = parseQueryParams(fake.requests[0].path);
       expect(collection).toBe('/users');
-      expect(params.get('$orderby')).toBe('displayName ascending');
+      expect(params.get('$orderby')).toBe('displayName asc');
       expect(params.get('$count')).toBe('true');
       expect(fake.requests[0].headers).toMatchObject({ ConsistencyLevel: 'eventual' });
     });
@@ -801,12 +801,12 @@ describe('GraphPeopleProfileProvider', () => {
 
       await provider.getPeople({ sort: { column: 'userPrincipalName', direction: 'descending' } });
       expect(parseQueryParams(fake.requests[0].path).params.get('$orderby')).toBe(
-        'userPrincipalName descending',
+        'userPrincipalName desc',
       );
 
       await provider.getPeople({ sort: { column: 'displayName', direction: 'ascending' } });
       expect(parseQueryParams(fake.requests[1].path).params.get('$orderby')).toBe(
-        'displayName ascending',
+        'displayName asc',
       );
     });
 
@@ -818,7 +818,7 @@ describe('GraphPeopleProfileProvider', () => {
 
       const { params } = parseQueryParams(fake.requests[0].path);
       expect(params.get('$filter')).toContain('Ana');
-      expect(params.get('$orderby')).toBe('displayName ascending');
+      expect(params.get('$orderby')).toBe('displayName asc');
       expect(params.get('$top')).toBe('5');
       expect(params.get('$count')).toBe('true');
       expect(fake.requests[0].headers).toMatchObject({ ConsistencyLevel: 'eventual' });
@@ -857,7 +857,7 @@ describe('GraphPeopleProfileProvider', () => {
       // must reuse the token without re-appending sort parameters.
       const nextPage = { value: [createUser({ id: 'u2' })], '@odata.nextLink': undefined };
       const nextLink =
-        'https://graph.microsoft.com/v1.0/users?$orderby=displayName%20ascending&$skiptoken=xyz';
+        'https://graph.microsoft.com/v1.0/users?$orderby=displayName%20asc&$skiptoken=xyz';
       let first = true;
       const fake = makeFakeGraphRequest(() => {
         if (first) {
@@ -870,7 +870,7 @@ describe('GraphPeopleProfileProvider', () => {
 
       const page = await provider.getPeople({ sort: { column: 'displayName' } });
       expect(parseQueryParams(fake.requests[0].path).params.get('$orderby')).toBe(
-        'displayName ascending',
+        'displayName asc',
       );
       expect(page.hasMore).toBe(true);
       expect(page.nextPageToken).toBe(nextLink);
@@ -880,7 +880,7 @@ describe('GraphPeopleProfileProvider', () => {
         pageToken: nextLink,
         sort: { column: 'userPrincipalName', direction: 'descending' },
       });
-      expect(fake.requests[1].path).toBe('/users?$orderby=displayName%20ascending&$skiptoken=xyz');
+      expect(fake.requests[1].path).toBe('/users?$orderby=displayName%20asc&$skiptoken=xyz');
       expect(second.items.map((p) => p.id)).toEqual(['u2']);
       expect(second.hasMore).toBe(false);
     });
