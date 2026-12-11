@@ -41,6 +41,7 @@ export { isGraphNotFound, toPeopleServiceError } from './graph/graphErrors';
 export { toTrustedGraphPath, toUserKey } from './graph/graphNextLink';
 export type {
   GraphCloudName,
+  GraphCollectionScope,
   IGraphContinuationValidation,
 } from './graph/graphNextLink';
 export type { IGraphGetRequest, IGraphRequestOptions } from './graph/GraphRequest';

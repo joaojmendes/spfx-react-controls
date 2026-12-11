@@ -2,7 +2,7 @@
 // See LICENSE in the repository root.
 
 import type { IOrganizationDataProvider } from '../IOrganizationDataProvider';
-import type { IPeoplePage, IPeoplePageRequest } from '../IPeoplePage';
+import type { IPeoplePage, IPeoplePageRequest, IPeopleQuery } from '../IPeoplePage';
 import type { IPerson } from '../IPerson';
 import { PeopleServiceError, PeopleServiceErrorCode } from '../PeopleServiceError';
 import type { IGraphGetRequest, IGraphRequestOptions } from './GraphRequest';
@@ -33,8 +33,9 @@ interface IGraphCollectionPayload {
  *
  * Implements every mandatory member of the interface
  * (`getPerson`, `getManager`, `getManagerChain`, `getDirectReports`,
- * `getPeers`). Directory search (`IPeopleDirectoryProvider`) remains
- * intentionally unimplemented.
+ * `getPeers`). `IPeopleDirectoryProvider` remains intentionally
+ * unimplemented: `getPeople()` exists as its directory-listing
+ * foundation, but `searchPeople` is still missing.
  *
  * Contract compliance:
  * - Expected misses (unknown user, missing manager, top-of-house chain,
@@ -209,6 +210,53 @@ export class GraphPeopleProfileProvider implements IOrganizationDataProvider {
       result.nextPageToken = reports.nextPageToken;
     }
     return result;
+  }
+
+  /**
+   * One page of the company directory via the paged `GET /users`
+   * collection.
+   *
+   * Partial `IPeopleDirectoryProvider` support (the class intentionally
+   * does not implement the interface until `searchPeople` lands):
+   * - Collection-safe field projection and server-side pagination; the
+   *   `pageToken` is a validated Graph `@odata.nextLink` scoped to the
+   *   `/users` collection.
+   * - `filter` and `sort` are **not supported yet** and are rejected with
+   *   a typed `badRequest` error rather than silently ignored; they are
+   *   deferred to a later phase.
+   */
+  async getPeople(query?: IPeopleQuery): Promise<IPeoplePage<IPerson>> {
+    if (query?.filter !== undefined || query?.sort !== undefined) {
+      throw new PeopleServiceError(
+        PeopleServiceErrorCode.badRequest,
+        'getPeople does not support filter/sort yet; this is deferred to a later phase.',
+        { retryable: false },
+      );
+    }
+
+    if (query?.pageToken) {
+      const path = toTrustedGraphPath(query.pageToken, {
+        collection: 'users',
+        cloud: this.cloud,
+      });
+      const payload = await this.execute<IGraphCollectionPayload>(
+        path,
+        'getPeople',
+        EVENTUAL_CONSISTENCY_HEADERS,
+      );
+      return this.toPeoplePage(payload);
+    }
+
+    const qs = [`$select=${buildSelectClause('base', true)}`, '$count=true'];
+    if (query?.pageSize !== undefined) {
+      qs.push(`$top=${clampPageSize(query.pageSize)}`);
+    }
+    const payload = await this.execute<IGraphCollectionPayload>(
+      `/users?${qs.join('&')}`,
+      'getPeople',
+      EVENTUAL_CONSISTENCY_HEADERS,
+    );
+    return this.toPeoplePage(payload);
   }
 
   private toPeoplePage(payload: IGraphCollectionPayload | undefined): IPeoplePage<IPerson> {

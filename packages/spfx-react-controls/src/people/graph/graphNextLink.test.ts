@@ -176,6 +176,52 @@ describe('toTrustedGraphPath', () => {
     expect(toUserKey('ana@contoso.com')).toBe('ana%40contoso.com');
   });
 
+  it('accepts the /users directory collection only in the users scope', () => {
+    expect(
+      toTrustedGraphPath(
+        'https://graph.microsoft.com/v1.0/users?$skiptoken=abc',
+        { collection: 'users' },
+      ),
+    ).toBe('/users?$skiptoken=abc');
+
+    // Default (directReports) scope must not accept directory tokens.
+    expect(() =>
+      toTrustedGraphPath('https://graph.microsoft.com/v1.0/users'),
+    ).toThrowError(
+      /not a v1\.0 directReports continuation path/,
+    );
+  });
+
+  it('rejects directReports tokens replayed into the users scope', () => {
+    // Cross-operation replay guard: scopes never overlap.
+    expect(() =>
+      toTrustedGraphPath(
+        'https://graph.microsoft.com/v1.0/users/u1/directReports?$skiptoken=x',
+        { collection: 'users' },
+      ),
+    ).toThrowError(
+      /not a v1\.0 users continuation path/,
+    );
+  });
+
+  it('keeps all host, port and v1.0 checks for the users scope', () => {
+    expect(() =>
+      toTrustedGraphPath('https://evil.example.com/v1.0/users', {
+        collection: 'users',
+      }),
+    ).toThrowError(/not a trusted Microsoft Graph host/);
+    expect(() =>
+      toTrustedGraphPath('https://graph.microsoft.com:8443/v1.0/users', {
+        collection: 'users',
+      }),
+    ).toThrowError(/must not contain a port or credentials/);
+    expect(() =>
+      toTrustedGraphPath('https://graph.microsoft.com/beta/users', {
+        collection: 'users',
+      }),
+    ).toThrowError(/explicit Graph v1\.0 root/);
+  });
+
   it('marks rejection errors as non-retryable', () => {
     try {
       toTrustedGraphPath('https://evil.example.com/v1.0/me');

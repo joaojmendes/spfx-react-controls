@@ -35,17 +35,41 @@ export interface IGraphContinuationValidation {
   cloud?: GraphCloudName;
   /** Extra/override trusted hosts (e.g. sovereign clouds or tests). */
   hosts?: readonly string[];
+  /**
+   * Which Graph collection the continuation may target. Defaults to
+   * `'directReports'` (the historical scope); directory listing passes
+   * `'users'`. Scoping prevents a token issued for one operation from
+   * being replayed into another.
+   */
+  collection?: GraphCollectionScope;
 }
+
+/** Continuation collections the validator accepts, per request. */
+export type GraphCollectionScope = 'directReports' | 'users';
 
 /** Subject key for the signed-in user requests (`getDirectReports()` with no id). */
 const ME = 'me';
 
 /**
  * Continuation paths this validator allows, relative to the Graph v1.0
- * root: `{me|users/{id}}/directReports`. Anything else (messages, delta,
- * unrelated collections) is rejected as an invalid continuation token.
+ * root, scoped per request via
+ * {@link IGraphContinuationValidation.collection}:
+ * - `'directReports'` (default): `{me|users/{id}}/directReports`.
+ * - `'users'`: the paged `/users` directory collection.
+ * Anything else (messages, delta, unrelated collections, or a path from
+ * the other scope) is rejected as an invalid continuation token.
  */
-const ALLOWED_CONTINUATION_PATH = /^\/(me|users\/[^/]+)\/directReports$/;
+const DIRECT_REPORTS_PATH = /^\/(me|users\/[^/]+)\/directReports$/;
+const USERS_DIRECTORY_PATH = /^\/users$/;
+
+function isAllowedContinuationPath(
+  path: string,
+  collection: GraphCollectionScope = 'directReports',
+): boolean {
+  return collection === 'users'
+    ? USERS_DIRECTORY_PATH.test(path)
+    : DIRECT_REPORTS_PATH.test(path);
+}
 
 const V10_PREFIX = /^\/v1\.0(?=\/|$)/;
 
@@ -60,8 +84,9 @@ const V10_PREFIX = /^\/v1\.0(?=\/|$)/;
  *    {@link IGraphContinuationValidation.cloud} / `.hosts`; defaults to
  *    all supported Graph clouds).
  * 3. No explicit port and no credentials.
- * 4. Path must explicitly start with `/v1.0/` and match
- *    `{me|users/{id}}/directReports` exactly.
+ * 4. Path must explicitly start with `/v1.0/` and match the collection
+ *    scope (default `directReports`): `{me|users/{id}}/directReports`, or
+ *    `/users` when `collection: 'users'`.
  * 5. When `expectedUserKey` is supplied, the token's subject must match
  *    it. A `me`-subject token is accepted only for `me` requests: Graph
  *    legitimately normalizes current-user links to `/me/...`, so it is a
@@ -101,9 +126,9 @@ export function toTrustedGraphPath(
     );
   }
   const path = parsed.pathname.replace(V10_PREFIX, '');
-  if (!ALLOWED_CONTINUATION_PATH.test(path)) {
+  if (!isAllowedContinuationPath(path, validation?.collection)) {
     throw badRequest(
-      `Next link path "${path}" is not a v1.0 directReports collection.`,
+      `Next link path "${path}" is not a v1.0 ${(validation?.collection ?? 'directReports')} continuation path.`,
     );
   }
 

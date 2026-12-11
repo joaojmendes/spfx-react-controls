@@ -653,6 +653,156 @@ describe('GraphPeopleProfileProvider', () => {
     });
   });
 
+  describe('getPeople', () => {
+    const usersPageLink =
+      'https://graph.microsoft.com/v1.0/users?$skiptoken=abc';
+
+    it('requests the first /users page with collection-safe fields, $top and $count', async () => {
+      const fake = new FakeGraphRequest(() => ({
+        value: [createUser({ id: 'u1' }), createUser({ id: 'u2' })],
+      }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      const result = await provider.getPeople({ pageSize: 25 });
+      expect(fake.requests).toHaveLength(1);
+      const { path, headers } = fake.requests[0];
+      expect(path).toMatch(/^\/users\?/);
+      expect(path).toContain('$top=25');
+      expect(path).toContain('$count=true');
+      // Collection-safe projection: no single-user detail fields.
+      expect(path).toContain(
+        `$select=${buildSelectClause('base', true)}`,
+      );
+      expect(path).not.toContain('aboutMe');
+      expect(path).not.toContain('skills');
+      expect(headers).toMatchObject({ ConsistencyLevel: 'eventual' });
+      expect(result.items.map((p) => p.id)).toEqual(['u1', 'u2']);
+      expect(result.hasMore).toBe(false);
+      expect(result.totalCount).toBeUndefined();
+    });
+
+    it('pages forward with opaque @odata.nextLink tokens', async () => {
+      const fake = new FakeGraphRequest((path) =>
+        path.includes('$skiptoken')
+          ? { value: [createUser({ id: 'u3' })] }
+          : {
+              value: [createUser({ id: 'u1' }), createUser({ id: 'u2' })],
+              '@odata.nextLink': usersPageLink,
+            },
+      );
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      const first = await provider.getPeople();
+      expect(first.hasMore).toBe(true);
+      expect(first.nextPageToken).toBe(usersPageLink);
+
+      const second = await provider.getPeople({ pageToken: usersPageLink });
+      expect(second.items.map((p) => p.id)).toEqual(['u3']);
+      expect(second.hasMore).toBe(false);
+      // The continuation is replayed verbatim from the validated path.
+      expect(fake.requests[1].path).toBe('/users?$skiptoken=abc');
+    });
+
+    it('maps @odata.count to totalCount when present', async () => {
+      const fake = new FakeGraphRequest(() => ({
+        value: [createUser({ id: 'u1' })],
+        '@odata.count': 42,
+      }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      await expect(provider.getPeople()).resolves.toMatchObject({
+        items: [expect.objectContaining({ id: 'u1' })],
+        totalCount: 42,
+      });
+    });
+
+    it('resolves an empty page when the directory has no entries', async () => {
+      const fake = new FakeGraphRequest(() => ({ value: [] }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      await expect(provider.getPeople()).resolves.toEqual({
+        items: [],
+        hasMore: false,
+      });
+    });
+
+    it('keeps partial profiles with display identity and skips identity-less entries', async () => {
+      const fake = new FakeGraphRequest(() => ({
+        value: [
+          createUser({ id: 'u1', displayName: undefined, mail: 'u1@contoso.com', userPrincipalName: undefined }),
+          { id: 'u2' }, // no display identity: skipped
+          null,
+        ],
+      }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      const result = await provider.getPeople();
+      expect(result.items.map((p) => p.id)).toEqual(['u1']);
+    });
+
+    it('rejects invalid continuation tokens without issuing requests', async () => {
+      const fake = new FakeGraphRequest(() => ({ value: [] }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      // Untrusted host.
+      await expect(
+        provider.getPeople({
+          pageToken: 'https://evil.example.com/v1.0/users',
+        }),
+      ).rejects.toMatchObject({ code: PeopleServiceErrorCode.badRequest });
+      // Relative token.
+      await expect(
+        provider.getPeople({ pageToken: '/users?$skiptoken=x' }),
+      ).rejects.toMatchObject({ code: PeopleServiceErrorCode.badRequest });
+      expect(fake.requests).toHaveLength(0);
+    });
+
+    it('rejects directReports tokens replayed into the directory listing', async () => {
+      const fake = new FakeGraphRequest(() => ({ value: [] }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      // Token issued for getDirectReports must not page the directory.
+      await expect(
+        provider.getPeople({
+          pageToken:
+            'https://graph.microsoft.com/v1.0/users/u1/directReports?$skiptoken=x',
+        }),
+      ).rejects.toMatchObject({ code: PeopleServiceErrorCode.badRequest });
+      expect(fake.requests).toHaveLength(0);
+    });
+
+    it('rejects unsupported filter/sort explicitly instead of ignoring them', async () => {
+      const fake = new FakeGraphRequest(() => ({ value: [] }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      await expect(
+        provider.getPeople({ filter: "startswith(displayName,'a')" }),
+      ).rejects.toMatchObject({ code: PeopleServiceErrorCode.badRequest });
+      await expect(
+        provider.getPeople({ sort: { column: 'displayName' } }),
+      ).rejects.toMatchObject({ code: PeopleServiceErrorCode.badRequest });
+      expect(fake.requests).toHaveLength(0);
+    });
+
+    it('maps Graph failures to typed errors (permission and throttling)', async () => {
+      const denied = new FakeGraphRequest(() => {
+        throw graphError(403, 'Authorization_RequestDenied');
+      });
+      await expect(
+        new GraphPeopleProfileProvider({ graphRequest: denied }).getPeople(),
+      ).rejects.toMatchObject({ code: PeopleServiceErrorCode.permissionDenied });
+
+      const throttled = new FakeGraphRequest(() => {
+        throw graphError(429, 'ThrottledException');
+      });
+      const provider = new GraphPeopleProfileProvider({ graphRequest: throttled });
+      await expect(provider.getPeople()).rejects.toMatchObject({
+        code: PeopleServiceErrorCode.throttled,
+      });
+      expect(throttled.requests).toHaveLength(1); // no auto-retry
+    });
+  });
+
   describe('construction', () => {
     it('throws a typed context-unavailable error without context or override', () => {
       // Every option is optional, so a bare `{}` is a valid — and invalid —
