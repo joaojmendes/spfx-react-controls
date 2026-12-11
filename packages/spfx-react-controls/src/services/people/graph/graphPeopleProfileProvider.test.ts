@@ -2,34 +2,37 @@
 // See LICENSE in the repository root.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { GraphPeopleProfileProvider } from './GraphPeopleProfileProvider';
+import { createGraphPeopleProvider } from './GraphPeopleProfileProvider';
 import type { IGraphGetRequest } from './GraphRequest';
 import { buildSelectClause, mapGraphUserToPerson } from './GraphPersonMapper';
 import type { IGraphUserPayload } from './GraphPersonMapper';
 import { isGraphNotFound, toPeopleServiceError } from './graphErrors';
+import type { PeopleServiceError } from '../../../people/PeopleServiceError';
 import {
-  PeopleServiceError,
   PeopleServiceErrorCode,
   isPeopleServiceError,
-} from '../PeopleServiceError';
-import { PERSON_COLLECTION_FIELDS } from '../IPerson';
+  createPeopleServiceError,
+} from '../../../people/PeopleServiceError';
+import { PERSON_COLLECTION_FIELDS } from '../../../people/IPerson';
 
 interface IRecordedRequest {
   path: string;
   headers?: Record<string, string>;
 }
 
-/** In-memory Graph stub recording every request and replaying fixtures. */
-class FakeGraphRequest implements IGraphGetRequest {
-  public readonly requests: IRecordedRequest[] = [];
+type IFakeGraphRequest = IGraphGetRequest & { requests: IRecordedRequest[] };
 
-  constructor(private readonly responder: (path: string) => unknown) {}
-
-  get(path: string, headers?: Record<string, string>): Promise<unknown> {
-    this.requests.push({ path, headers });
-    const response = this.responder(path);
-    return response instanceof Promise ? response : Promise.resolve(response);
-  }
+/** Factory for the in-memory Graph stub recording every request and replaying fixtures. */
+function makeFakeGraphRequest(responder: (path: string) => unknown): IFakeGraphRequest {
+  const requests: IRecordedRequest[] = [];
+  return {
+    requests,
+    get(path: string, headers?: Record<string, string>): Promise<unknown> {
+      requests.push({ path, headers });
+      const response = responder(path);
+      return response instanceof Promise ? response : Promise.resolve(response);
+    },
+  };
 }
 
 function createUser(overrides: Partial<IGraphUserPayload> & { id: string }): IGraphUserPayload {
@@ -126,9 +129,10 @@ describe('isGraphNotFound / toPeopleServiceError', () => {
     expect(toPeopleServiceError('weird', 'getPerson').code).toBe(PeopleServiceErrorCode.unknown);
   });
 
-  it('passes through existing PeopleServiceErrors and keeps instanceof', () => {
-    const original = new PeopleServiceError(PeopleServiceErrorCode.throttled, 'slow down');
+  it('passes through existing typed errors unchanged and keeps them recognizable', () => {
+    const original = createPeopleServiceError(PeopleServiceErrorCode.throttled, 'slow down');
     expect(toPeopleServiceError(original, 'getPerson')).toBe(original);
+    expect(isPeopleServiceError(original)).toBe(true);
     expect(isPeopleServiceError(toPeopleServiceError(graphError(401, 'Unauthorized'), 'x'))).toBe(true);
   });
 });
@@ -136,8 +140,8 @@ describe('isGraphNotFound / toPeopleServiceError', () => {
 describe('GraphPeopleProfileProvider', () => {
   describe('getPerson', () => {
     it('requests /me with extended single-user select when no id is given', async () => {
-      const fake = new FakeGraphRequest(() => createUser({ id: 'me-1', mail: 'me@contoso.com' }));
-      const provider = new GraphPeopleProfileProvider({
+      const fake = makeFakeGraphRequest(() => createUser({ id: 'me-1', mail: 'me@contoso.com' }));
+      const provider = createGraphPeopleProvider({
         graphRequest: fake,
       });
 
@@ -152,8 +156,8 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('requests /users/{id} and percent-encodes UPNs', async () => {
-      const fake = new FakeGraphRequest(() => createUser({ id: 'u2' }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => createUser({ id: 'u2' }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await provider.getPerson('ana.costa@contoso.com');
 
@@ -161,42 +165,41 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('resolves undefined for unknown users (404 is an expected miss)', async () => {
-      const fake = new FakeGraphRequest(() => {
+      const fake = makeFakeGraphRequest(() => {
         throw graphError(404, 'Request_ResourceNotFound', 'User not found');
       });
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await expect(provider.getPerson('ghost')).resolves.toBeUndefined();
     });
 
     it('wraps permission failures in PeopleServiceError', async () => {
-      const fake = new FakeGraphRequest(() => {
+      const fake = makeFakeGraphRequest(() => {
         throw graphError(403, 'Forbidden');
       });
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
-      await expect(provider.getPerson()).rejects.toMatchObject({
-        code: PeopleServiceErrorCode.permissionDenied,
-      });
-      await expect(provider.getPerson()).rejects.toBeInstanceOf(PeopleServiceError);
+      const error = await provider.getPerson().catch((e: unknown) => e);
+      expect(isPeopleServiceError(error)).toBe(true);
+      expect((error as PeopleServiceError).code).toBe(PeopleServiceErrorCode.permissionDenied);
     });
 
     it('wraps throttling with retryable=true', async () => {
-      const fake = new FakeGraphRequest(() => {
+      const fake = makeFakeGraphRequest(() => {
         throw graphError(429, 'TooManyRequests');
       });
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       const error = await provider.getPerson().catch((e: unknown) => e);
-      expect(error).toBeInstanceOf(PeopleServiceError);
+      expect(isPeopleServiceError(error)).toBe(true);
       expect((error as PeopleServiceError).retryable).toBe(true);
     });
   });
 
   describe('getManager', () => {
     it('requests the manager navigation on /me', async () => {
-      const fake = new FakeGraphRequest(() => createUser({ id: 'boss', displayName: 'Boss' }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => createUser({ id: 'boss', displayName: 'Boss' }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       const manager = await provider.getManager();
 
@@ -205,8 +208,8 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('uses collection-safe fields (no aboutMe/skills)', async () => {
-      const fake = new FakeGraphRequest(() => createUser({ id: 'boss' }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => createUser({ id: 'boss' }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await provider.getManager();
 
@@ -218,8 +221,8 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('requests the manager navigation on /users/{id}/manager', async () => {
-      const fake = new FakeGraphRequest(() => createUser({ id: 'boss' }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => createUser({ id: 'boss' }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await provider.getManager('u1');
 
@@ -227,10 +230,10 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('resolves undefined when the user has no manager', async () => {
-      const fake = new FakeGraphRequest(() => {
+      const fake = makeFakeGraphRequest(() => {
         throw graphError(404, 'ResourceNotFound', 'Manager not found');
       });
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await expect(provider.getManager('ceo')).resolves.toBeUndefined();
     });
@@ -239,7 +242,7 @@ describe('GraphPeopleProfileProvider', () => {
   describe('getManagerChain', () => {
     it('orders the chain top-down (most senior first)', async () => {
       // Graph expand returns the immediate manager nested with his own manager.
-      const fake = new FakeGraphRequest(() =>
+      const fake = makeFakeGraphRequest(() =>
         createUser({
           id: 'user',
           manager: createUser({
@@ -248,7 +251,7 @@ describe('GraphPeopleProfileProvider', () => {
           }),
         }),
       );
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       const chain = await provider.getManagerChain('user');
 
@@ -256,8 +259,8 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('uses $expand=manager($levels=max) with collection-safe select and eventual consistency', async () => {
-      const fake = new FakeGraphRequest(() => createUser({ id: 'user' }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => createUser({ id: 'user' }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await provider.getManagerChain('user');
 
@@ -269,8 +272,8 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('resolves an empty chain for top-of-house users', async () => {
-      const fake = new FakeGraphRequest(() => createUser({ id: 'ceo' })); // no manager
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => createUser({ id: 'ceo' })); // no manager
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await expect(provider.getManagerChain('ceo')).resolves.toEqual([]);
     });
@@ -279,8 +282,8 @@ describe('GraphPeopleProfileProvider', () => {
       const vp: IGraphUserPayload = createUser({ id: 'vp' });
       const user: IGraphUserPayload = createUser({ id: 'user', manager: vp });
       (vp as { manager?: unknown }).manager = user; // cycle
-      const fake = new FakeGraphRequest(() => user);
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => user);
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await expect(provider.getManagerChain('user')).resolves.toHaveLength(1);
     });
@@ -290,10 +293,10 @@ describe('GraphPeopleProfileProvider', () => {
     const pageLink = 'https://graph.microsoft.com/v1.0/users/u2/directReports?$skiptoken=xyz';
 
     it('requests /me/directReports with collection-safe select on the first page', async () => {
-      const fake = new FakeGraphRequest(() => ({
+      const fake = makeFakeGraphRequest(() => ({
         value: [createUser({ id: 'r1' }), createUser({ id: 'r2' })],
       }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       const result = await provider.getDirectReports();
 
@@ -309,8 +312,8 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('requests /users/{id}/directReports with clamped $top', async () => {
-      const fake = new FakeGraphRequest(() => ({ value: [] }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => ({ value: [] }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await provider.getDirectReports('u1', { pageSize: 5 });
 
@@ -319,7 +322,7 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('follows @odata.nextLink for subsequent pages', async () => {
-      const fake = new FakeGraphRequest((path) =>
+      const fake = makeFakeGraphRequest((path) =>
         path.includes('$skiptoken=xyz')
           ? { value: [createUser({ id: 'r3' })] }
           : {
@@ -327,7 +330,7 @@ describe('GraphPeopleProfileProvider', () => {
               '@odata.nextLink': pageLink,
             },
       );
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       const first = await provider.getDirectReports('u2');
       expect(first.hasMore).toBe(true);
@@ -343,18 +346,18 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('returns totalCount from $odata.count when present', async () => {
-      const fake = new FakeGraphRequest(() => ({
+      const fake = makeFakeGraphRequest(() => ({
         value: [createUser({ id: 'r1' })],
         '@odata.count': 42,
       }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await expect(provider.getDirectReports()).resolves.toMatchObject({ totalCount: 42 });
     });
 
     it('resolves an empty page for users without reports', async () => {
-      const fake = new FakeGraphRequest(() => ({ value: [] }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => ({ value: [] }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await expect(provider.getDirectReports('iceman')).resolves.toEqual({
         items: [],
@@ -363,10 +366,10 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('resolves an empty page when the user does not exist (404)', async () => {
-      const fake = new FakeGraphRequest(() => {
+      const fake = makeFakeGraphRequest(() => {
         throw graphError(404, 'Request_ResourceNotFound', 'User not found');
       });
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await expect(provider.getDirectReports('ghost')).resolves.toEqual({
         items: [],
@@ -375,27 +378,27 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('propagates permission failures as PeopleServiceError', async () => {
-      const fake = new FakeGraphRequest(() => {
+      const fake = makeFakeGraphRequest(() => {
         throw graphError(403, 'Forbidden');
       });
       await expect(
-        new GraphPeopleProfileProvider({ graphRequest: fake }).getDirectReports(),
+        createGraphPeopleProvider({ graphRequest: fake }).getDirectReports(),
       ).rejects.toMatchObject({ code: PeopleServiceErrorCode.permissionDenied });
     });
 
     it('propagates throttling with retryable=true', async () => {
-      const fake = new FakeGraphRequest(() => {
+      const fake = makeFakeGraphRequest(() => {
         throw graphError(429, 'TooManyRequests');
       });
-      const error = await new GraphPeopleProfileProvider({ graphRequest: fake })
+      const error = await createGraphPeopleProvider({ graphRequest: fake })
         .getDirectReports()
         .catch((e: unknown) => e);
-      expect(error).toBeInstanceOf(PeopleServiceError);
+      expect(isPeopleServiceError(error)).toBe(true);
       expect((error as PeopleServiceError).retryable).toBe(true);
     });
 
     it('keeps only user directoryObjects and skips groups/contacts/incomplete entries', async () => {
-      const fake = new FakeGraphRequest(() => ({
+      const fake = makeFakeGraphRequest(() => ({
         value: [
           { '@odata.type': '#microsoft.graph.user', id: 'u1', displayName: 'Ana', userPrincipalName: 'ana@contoso.com' },
           { '@odata.type': '#microsoft.graph.group', id: 'g1', displayName: 'All Staff' },
@@ -406,7 +409,7 @@ describe('GraphPeopleProfileProvider', () => {
           'garbage',
         ],
       }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       const result = await provider.getDirectReports('u1');
 
@@ -414,8 +417,8 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('rejects cross-user continuation tokens before issuing a request', async () => {
-      const fake = new FakeGraphRequest(() => ({ value: [] }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => ({ value: [] }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       // pageLink was issued for users/u2 but is replayed for u1.
       await expect(
@@ -426,8 +429,8 @@ describe('GraphPeopleProfileProvider', () => {
 
     it('rejects a /me continuation token replayed into an explicit-user request', async () => {
       const meLink = 'https://graph.microsoft.com/v1.0/me/directReports?$skiptoken=me1';
-      const fake = new FakeGraphRequest(() => ({ value: [] }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => ({ value: [] }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await expect(
         provider.getDirectReports('u1', { pageToken: meLink }),
@@ -437,12 +440,12 @@ describe('GraphPeopleProfileProvider', () => {
 
     it('accepts a /me normalization of a current-user continuation', async () => {
       const meLink = 'https://graph.microsoft.com/v1.0/me/directReports?$skiptoken=me1';
-      const fake = new FakeGraphRequest((path) =>
+      const fake = makeFakeGraphRequest((path) =>
         path.includes('$skiptoken=me1')
           ? { value: [createUser({ id: 'r2' })] }
           : { value: [createUser({ id: 'r1' })], '@odata.nextLink': meLink },
       );
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       const first = await provider.getDirectReports();
       const second = await provider.getDirectReports(undefined, {
@@ -453,35 +456,35 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('keeps partial profiles that carry a display identity, skipping id-only entries', async () => {
-      const fake = new FakeGraphRequest(() => ({
+      const fake = makeFakeGraphRequest(() => ({
         value: [
           { '@odata.type': '#microsoft.graph.user', id: 'u1', displayName: 'Ana' }, // partial but named
           { id: 'u2' }, // minimal projection: id only — not renderable
         ],
       }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       const result = await provider.getDirectReports('u1');
       expect(result.items.map((p) => p.id)).toEqual(['u1']);
     });
 
     it('skips directoryObject entries without any display identity', async () => {
-      const fake = new FakeGraphRequest(() => ({
+      const fake = makeFakeGraphRequest(() => ({
         value: [
           { '@odata.type': '#microsoft.graph.user', id: 'n1' }, // id only, typed
           { '@odata.type': '#microsoft.graph.user', id: 'n2', displayName: '   ' }, // blank
           { '@odata.type': '#microsoft.graph.user', id: 'n3', userPrincipalName: 'x@y.z' }, // UPN counts
         ],
       }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       const result = await provider.getDirectReports('u1');
       expect(result.items.map((p) => p.id)).toEqual(['n3']);
     });
 
     it('rejects untrusted continuation tokens before issuing a request', async () => {
-      const fake = new FakeGraphRequest(() => ({ value: [] }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => ({ value: [] }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await expect(
         provider.getDirectReports('u1', {
@@ -513,14 +516,14 @@ describe('GraphPeopleProfileProvider', () => {
     }
 
     it('excludes the subject from the manager direct reports', async () => {
-      const fake = new FakeGraphRequest(
+      const fake = makeFakeGraphRequest(
         peerResponder({
           '/users/m1/directReports': {
             value: [createUser({ id: 'u1' }), createUser({ id: 'u2' }), createUser({ id: 'u3' })],
           },
         }),
       );
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       const result = await provider.getPeers('u1');
       expect(result.items.map((p) => p.id)).toEqual(['u2', 'u3']);
@@ -533,7 +536,7 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('works in current-user mode (/me)', async () => {
-      const fake = new FakeGraphRequest((path) => {
+      const fake = makeFakeGraphRequest((path) => {
         if (path.startsWith('/me/manager')) {
           return createUser({ id: 'm1', displayName: 'Mgr' });
         }
@@ -542,7 +545,7 @@ describe('GraphPeopleProfileProvider', () => {
         }
         return { value: [createUser({ id: 'u2' })] };
       });
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       const result = await provider.getPeers();
       expect(result.items.map((p) => p.id)).toEqual(['u2']);
@@ -551,10 +554,10 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('resolves an empty page for top-of-house users without issuing report requests', async () => {
-      const fake = new FakeGraphRequest((path) =>
+      const fake = makeFakeGraphRequest((path) =>
         path.startsWith('/users/u1/manager') ? { value: [] } : createUser({ id: 'u1' }),
       );
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await expect(provider.getPeers('u1')).resolves.toEqual({
         items: [],
@@ -564,10 +567,10 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('resolves an empty page when the person does not exist', async () => {
-      const fake = new FakeGraphRequest(() => {
+      const fake = makeFakeGraphRequest(() => {
         throw graphError(404, 'ResourceNotFound');
       });
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await expect(provider.getPeers('ghost')).resolves.toEqual({
         items: [],
@@ -578,7 +581,7 @@ describe('GraphPeopleProfileProvider', () => {
     it('paginates over the manager reports and excludes the subject', async () => {
       // Page 1 contains only the subject (excluded client-side) plus a
       // continuation; pagination state must survive the filtering.
-      const fake = new FakeGraphRequest(
+      const fake = makeFakeGraphRequest(
         (path) => {
           if (path.startsWith('/users/u1/manager')) {
             return createUser({ id: 'm1', displayName: 'Mgr' });
@@ -596,7 +599,7 @@ describe('GraphPeopleProfileProvider', () => {
           };
         },
       );
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       const first = await provider.getPeers('u1');
       expect(first.items).toHaveLength(0); // only the subject was on page 1
@@ -613,10 +616,10 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('rejects continuation tokens issued for another manager without requesting them', async () => {
-      const fake = new FakeGraphRequest(
+      const fake = makeFakeGraphRequest(
         peerResponder({}), // manager m1 + subject u1, no report fixtures
       );
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       const foreignToken =
         'https://graph.microsoft.com/v1.0/users/u9/directReports?$skiptoken=evil';
@@ -631,10 +634,10 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('rejects untrusted continuation hosts before replaying them', async () => {
-      const fake = new FakeGraphRequest(
+      const fake = makeFakeGraphRequest(
         peerResponder({}),
       );
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await expect(
         provider.getPeers('u1', {
@@ -644,7 +647,7 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('fails with a typed error when the direct reports page fails', async () => {
-      const fake = new FakeGraphRequest((path) => {
+      const fake = makeFakeGraphRequest((path) => {
         if (path.startsWith('/users/u1/manager')) {
           return createUser({ id: 'm1' });
         }
@@ -653,7 +656,7 @@ describe('GraphPeopleProfileProvider', () => {
         }
         throw graphError(401, 'InvalidAuthenticationToken');
       });
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await expect(provider.getPeers('u1')).rejects.toMatchObject({
         code: PeopleServiceErrorCode.permissionDenied,
@@ -666,10 +669,10 @@ describe('GraphPeopleProfileProvider', () => {
       'https://graph.microsoft.com/v1.0/users?$skiptoken=abc';
 
     it('requests the first /users page with collection-safe fields, $top and $count', async () => {
-      const fake = new FakeGraphRequest(() => ({
+      const fake = makeFakeGraphRequest(() => ({
         value: [createUser({ id: 'u1' }), createUser({ id: 'u2' })],
       }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       const result = await provider.getPeople({ pageSize: 25 });
       expect(fake.requests).toHaveLength(1);
@@ -690,7 +693,7 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('pages forward with opaque @odata.nextLink tokens', async () => {
-      const fake = new FakeGraphRequest((path) =>
+      const fake = makeFakeGraphRequest((path) =>
         path.includes('$skiptoken')
           ? { value: [createUser({ id: 'u3' })] }
           : {
@@ -698,7 +701,7 @@ describe('GraphPeopleProfileProvider', () => {
               '@odata.nextLink': usersPageLink,
             },
       );
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       const first = await provider.getPeople();
       expect(first.hasMore).toBe(true);
@@ -712,11 +715,11 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('maps @odata.count to totalCount when present', async () => {
-      const fake = new FakeGraphRequest(() => ({
+      const fake = makeFakeGraphRequest(() => ({
         value: [createUser({ id: 'u1' })],
         '@odata.count': 42,
       }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await expect(provider.getPeople()).resolves.toMatchObject({
         items: [expect.objectContaining({ id: 'u1' })],
@@ -725,8 +728,8 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('resolves an empty page when the directory has no entries', async () => {
-      const fake = new FakeGraphRequest(() => ({ value: [] }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => ({ value: [] }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await expect(provider.getPeople()).resolves.toEqual({
         items: [],
@@ -735,22 +738,22 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('keeps partial profiles with display identity and skips identity-less entries', async () => {
-      const fake = new FakeGraphRequest(() => ({
+      const fake = makeFakeGraphRequest(() => ({
         value: [
           createUser({ id: 'u1', displayName: undefined, mail: 'u1@contoso.com', userPrincipalName: undefined }),
           { id: 'u2' }, // no display identity: skipped
           null,
         ],
       }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       const result = await provider.getPeople();
       expect(result.items.map((p) => p.id)).toEqual(['u1']);
     });
 
     it('rejects invalid continuation tokens without issuing requests', async () => {
-      const fake = new FakeGraphRequest(() => ({ value: [] }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => ({ value: [] }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       // Untrusted host.
       await expect(
@@ -766,8 +769,8 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('rejects directReports tokens replayed into the directory listing', async () => {
-      const fake = new FakeGraphRequest(() => ({ value: [] }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => ({ value: [] }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       // Token issued for getDirectReports must not page the directory.
       await expect(
@@ -780,8 +783,8 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('rejects unsupported sort explicitly instead of ignoring it', async () => {
-      const fake = new FakeGraphRequest(() => ({ value: [] }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => ({ value: [] }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await expect(
         provider.getPeople({ sort: { column: 'displayName' } }),
@@ -790,8 +793,8 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('compiles free-text filters into an escaped single-encoded $filter', async () => {
-      const fake = new FakeGraphRequest(() => ({ value: [] }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => ({ value: [] }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await provider.getPeople({ filter: 'Ana' });
       const { params } = parseQueryParams(fake.requests[0].path);
@@ -813,8 +816,8 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('escapes quotes in filter terms so OData can never be injected', async () => {
-      const fake = new FakeGraphRequest(() => ({ value: [] }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => ({ value: [] }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       // Even an explicit OData expression is treated as free text.
       await provider.getPeople({ filter: "department eq 'IT' or 1 eq 1" });
@@ -829,8 +832,8 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('treats empty and whitespace filters as unfiltered listing', async () => {
-      const fake = new FakeGraphRequest(() => ({ value: [] }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => ({ value: [] }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await provider.getPeople({ filter: '' });
       await provider.getPeople({ filter: '   ' });
@@ -848,11 +851,11 @@ describe('GraphPeopleProfileProvider', () => {
       // must not re-escape or re-append it on the continuation page.
       const firstPage = `$filter=${encodeURIComponent("startswith(mail,'Ana')")}`;
       const nextLink = `https://graph.microsoft.com/v1.0/users?${firstPage}&$skiptoken=abc%3D%3D`;
-      const fake = new FakeGraphRequest(() => ({
+      const fake = makeFakeGraphRequest(() => ({
         value: [createUser({ id: 'u1' })],
         '@odata.nextLink': nextLink,
       }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       const page = await provider.getPeople({ filter: 'Ana', pageSize: 10 });
       const firstParams = parseQueryParams(fake.requests[0].path).params;
@@ -868,33 +871,35 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('propagates Graph failures from filtered queries as typed errors', async () => {
-      const denied = new FakeGraphRequest(() => {
+      const denied = makeFakeGraphRequest(() => {
         throw graphError(400, 'BadRequest');
       });
-      await expect(
-        new GraphPeopleProfileProvider({ graphRequest: denied }).getPeople({ filter: 'Ana' }),
-      ).rejects.toBeInstanceOf(PeopleServiceError);
+      const deniedError = await createGraphPeopleProvider({ graphRequest: denied })
+        .getPeople({ filter: 'Ana' })
+        .catch((e: unknown) => e);
+      expect(isPeopleServiceError(deniedError)).toBe(true);
+      expect((deniedError as PeopleServiceError).code).toBe(PeopleServiceErrorCode.badRequest);
 
-      const throttled = new FakeGraphRequest(() => {
+      const throttled = makeFakeGraphRequest(() => {
         throw graphError(429, 'ThrottledException');
       });
       await expect(
-        new GraphPeopleProfileProvider({ graphRequest: throttled }).getPeople({ filter: 'Ana' }),
+        createGraphPeopleProvider({ graphRequest: throttled }).getPeople({ filter: 'Ana' }),
       ).rejects.toMatchObject({ code: PeopleServiceErrorCode.throttled });
     });
 
     it('maps Graph failures to typed errors (permission and throttling)', async () => {
-      const denied = new FakeGraphRequest(() => {
+      const denied = makeFakeGraphRequest(() => {
         throw graphError(403, 'Authorization_RequestDenied');
       });
       await expect(
-        new GraphPeopleProfileProvider({ graphRequest: denied }).getPeople(),
+        createGraphPeopleProvider({ graphRequest: denied }).getPeople(),
       ).rejects.toMatchObject({ code: PeopleServiceErrorCode.permissionDenied });
 
-      const throttled = new FakeGraphRequest(() => {
+      const throttled = makeFakeGraphRequest(() => {
         throw graphError(429, 'ThrottledException');
       });
-      const provider = new GraphPeopleProfileProvider({ graphRequest: throttled });
+      const provider = createGraphPeopleProvider({ graphRequest: throttled });
       await expect(provider.getPeople()).rejects.toMatchObject({
         code: PeopleServiceErrorCode.throttled,
       });
@@ -912,10 +917,10 @@ describe('GraphPeopleProfileProvider', () => {
     }
 
     it('builds a valid property-scoped v1.0 search with exactly four parameters', async () => {
-      const fake = new FakeGraphRequest(() => ({
+      const fake = makeFakeGraphRequest(() => ({
         value: [createUser({ id: 'u1', displayName: 'Ana' })],
       }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       const result = await provider.searchPeople('ana', 10);
       expect(fake.requests).toHaveLength(1);
@@ -937,8 +942,8 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('defaults the result limit when top is omitted', async () => {
-      const fake = new FakeGraphRequest(() => ({ value: [] }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => ({ value: [] }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await provider.searchPeople('ana');
       const { params } = parseRequest(fake.requests[0].path);
@@ -947,8 +952,8 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('clamps invalid and oversized tops into Graph acceptable range', async () => {
-      const fake = new FakeGraphRequest(() => ({ value: [] }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => ({ value: [] }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await provider.searchPeople('ana', 0);
       expect(parseRequest(fake.requests[0].path).params.get('$top')).toBe('1');
@@ -959,10 +964,10 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('treats empty and whitespace-only terms as "no search" without requests', async () => {
-      const fake = new FakeGraphRequest(() => {
+      const fake = makeFakeGraphRequest(() => {
         throw new Error('must not be called');
       });
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await expect(provider.searchPeople('')).resolves.toEqual([]);
       await expect(provider.searchPeople('   ')).resolves.toEqual([]);
@@ -971,8 +976,8 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('encodes special characters safely without double-encoding (round-trips exactly)', async () => {
-      const fake = new FakeGraphRequest(() => ({ value: [] }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => ({ value: [] }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       const terms = [
         'ana" or mail eq "x', // quote injection attempt
@@ -1010,8 +1015,8 @@ describe('GraphPeopleProfileProvider', () => {
       // Regression for Microsoft's documented workaround: percent-encoded
       // ampersands inside $search need `Prefer: legacySearch=false`, and
       // the raw `&` in the term must never split the query string.
-      const fake = new FakeGraphRequest(() => ({ value: [] }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => ({ value: [] }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await provider.searchPeople('a&b', 5);
 
@@ -1055,7 +1060,7 @@ describe('GraphPeopleProfileProvider', () => {
         },
       } as unknown as import('@microsoft/sp-component-base').BaseComponentContext;
 
-      const provider = new GraphPeopleProfileProvider({ context });
+      const provider = createGraphPeopleProvider({ context });
       await provider.searchPeople('ana "x" & b%c', 5);
 
       expect(seen).toHaveLength(1);
@@ -1073,42 +1078,42 @@ describe('GraphPeopleProfileProvider', () => {
     });
 
     it('resolves an empty array when nothing matched', async () => {
-      const fake = new FakeGraphRequest(() => ({ value: [] }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const fake = makeFakeGraphRequest(() => ({ value: [] }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       await expect(provider.searchPeople('nobody')).resolves.toEqual([]);
     });
 
     it('drops entries without a display identity from results', async () => {
-      const fake = new FakeGraphRequest(() => ({
+      const fake = makeFakeGraphRequest(() => ({
         value: [createUser({ id: 'u1' }), { id: 'u2' }, null],
       }));
-      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
 
       const result = await provider.searchPeople('test');
       expect(result.map((p) => p.id)).toEqual(['u1']);
     });
 
     it('maps Graph failures to typed errors (permission and throttling)', async () => {
-      const denied = new FakeGraphRequest(() => {
+      const denied = makeFakeGraphRequest(() => {
         throw graphError(403, 'Authorization_RequestDenied');
       });
       await expect(
-        new GraphPeopleProfileProvider({ graphRequest: denied }).searchPeople('ana'),
+        createGraphPeopleProvider({ graphRequest: denied }).searchPeople('ana'),
       ).rejects.toMatchObject({ code: PeopleServiceErrorCode.permissionDenied });
 
-      const throttled = new FakeGraphRequest(() => {
+      const throttled = makeFakeGraphRequest(() => {
         throw graphError(429, 'ThrottledException');
       });
       await expect(
-        new GraphPeopleProfileProvider({ graphRequest: throttled }).searchPeople('ana'),
+        createGraphPeopleProvider({ graphRequest: throttled }).searchPeople('ana'),
       ).rejects.toMatchObject({ code: PeopleServiceErrorCode.throttled });
     });
 
     it('is assignable to the directory control provider contract', async () => {
       // Compile-time: the provider now declares IPeopleDirectoryProvider.
       const dirCheck: import('../IPeopleDirectoryProvider').IPeopleDirectoryProvider =
-        new GraphPeopleProfileProvider({ graphRequest: new FakeGraphRequest(() => ({ value: [] })) });
+        createGraphPeopleProvider({ graphRequest: makeFakeGraphRequest(() => ({ value: [] })) });
       expect(typeof dirCheck.searchPeople).toBe('function');
       expect(typeof dirCheck.getPeople).toBe('function');
       expect(typeof dirCheck.getPeers).toBe('function');
@@ -1119,7 +1124,7 @@ describe('GraphPeopleProfileProvider', () => {
     it('throws a typed context-unavailable error without context or override', () => {
       // Every option is optional, so a bare `{}` is a valid — and invalid —
       // configuration: no graphRequest means the real adapter is required.
-      expect(() => new GraphPeopleProfileProvider({})).toThrowError(
+      expect(() => createGraphPeopleProvider({})).toThrowError(
         expect.objectContaining({
           code: PeopleServiceErrorCode.contextUnavailable,
         }),

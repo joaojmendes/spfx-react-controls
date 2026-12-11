@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { toTrustedGraphPath, toUserKey } from './graphNextLink';
-import { PeopleServiceErrorCode } from '../PeopleServiceError';
+import { PeopleServiceErrorCode } from '../../../people/PeopleServiceError';
 
 describe('toTrustedGraphPath', () => {
   it('strips the v1.0 root and preserves the query', () => {

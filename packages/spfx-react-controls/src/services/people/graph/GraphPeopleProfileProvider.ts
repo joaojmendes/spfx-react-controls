@@ -1,19 +1,21 @@
 // Copyright (c) 2026 João Mendes. Licensed under the MIT License.
 // See LICENSE in the repository root.
 
-import type { IOrganizationDataProvider } from '../IOrganizationDataProvider';
-import type { IPeopleDirectoryProvider } from '../IPeopleDirectoryProvider';
-import type { IPeoplePage, IPeoplePageRequest, IPeopleQuery } from '../IPeoplePage';
-import type { IPerson } from '../IPerson';
-import { PeopleServiceError, PeopleServiceErrorCode } from '../PeopleServiceError';
+import type { IOrganizationDataProvider } from '../../../people/IOrganizationDataProvider';
+import type { IPeopleDirectoryProvider } from '../../../people/IPeopleDirectoryProvider';
+import type { IPeoplePage, IPeoplePageRequest, IPeopleQuery } from '../../../people/IPeoplePage';
+import type { IPerson } from '../../../people/IPerson';
+import {
+  PeopleServiceErrorCode,
+  createPeopleServiceError,
+} from '../../../people/PeopleServiceError';
 import type { IGraphGetRequest, IGraphRequestOptions } from './GraphRequest';
 import { resolveGraphRequest } from './GraphRequest';
-import { resolveSearchRequest } from '../personSearchFilter';
+import { resolveSearchRequest } from '../../../people/personSearchFilter';
 import { isGraphNotFound, toPeopleServiceError } from './graphErrors';
 import { buildSelectClause, mapGraphDirectoryObjectToPerson, mapGraphUserToPerson } from './GraphPersonMapper';
 import type { IGraphUserPayload } from './GraphPersonMapper';
 import { toTrustedGraphPath, toUserKey } from './graphNextLink';
-import type { GraphCloudName } from './graphNextLink';
 
 /** Headers required by Graph `$expand`/`$count` on collection queries. */
 const EVENTUAL_CONSISTENCY_HEADERS = { ConsistencyLevel: 'eventual' } as const;
@@ -43,43 +45,92 @@ interface IGraphCollectionPayload {
 }
 
 /**
- * Microsoft Graph (v1.0) implementation of
- * {@link IOrganizationDataProvider} — the automatic-mode organization
- * foundation shared by the future OrganizationChart control.
+ * The typed object returned by {@link createGraphPeopleProvider}: every
+ * mandatory member of both provider contracts. (Kept structurally
+ * equivalent to `IOrganizationDataProvider & IPeopleDirectoryProvider`
+ * for precise inference; optional members are intentionally absent.)
+ */
+export type IGraphPeopleProvider = IOrganizationDataProvider &
+  IPeopleDirectoryProvider;
+
+/**
+ * Microsoft Graph (v1.0) people data service — the automatic-mode
+ * foundation shared by the future OrganizationChart and CompanyDirectory
+ * controls (functional factory; no custom classes).
  *
- * Implements every mandatory member of both provider contracts
- * (`getPerson`, `getManager`, `getManagerChain`, `getDirectReports`,
- * `getPeers`; `getPeople`, `searchPeople`). Optional `searchByPhone`
- * remains unimplemented — the directory control hides the phone-search
- * affordance when it is absent. `getPeople` still defers `filter`/`sort`.
+ * The returned object implements every mandatory member of both provider
+ * contracts (`getPerson`, `getManager`, `getManagerChain`,
+ * `getDirectReports`, `getPeers`; `getPeople`, `searchPeople`). Optional
+ * `searchByPhone` remains unimplemented — the directory control hides the
+ * phone-search affordance when it is absent. `getPeople` defers `sort`.
  *
  * Contract compliance:
  * - Expected misses (unknown user, missing manager, top-of-house chain,
  *   personless manager page) resolve with `undefined`/`[]`/empty pages;
  *   they never reject.
- * - Unexpected failures reject with {@link PeopleServiceError}.
+ * - Unexpected failures reject with a typed `PeopleServiceError`.
+ *
+ * Framework-independent: plain closures over the Graph request seam — no
+ * SPFx runtime usage beyond what `resolveGraphRequest` needs, no React.
  */
-export class GraphPeopleProfileProvider
-  implements IOrganizationDataProvider, IPeopleDirectoryProvider
-{
-  private readonly graphRequest: IGraphGetRequest;
-  private readonly cloud?: GraphCloudName;
+export function createGraphPeopleProvider(
+  options: IGraphRequestOptions,
+): IGraphPeopleProvider {
+  if (!options?.context && !options?.graphRequest) {
+    throw createPeopleServiceError(
+      PeopleServiceErrorCode.contextUnavailable,
+      'createGraphPeopleProvider requires an SPFx context or a custom graphRequest.',
+    );
+  }
+  const graphRequest: IGraphGetRequest = resolveGraphRequest(options);
+  const cloud = options.graphCloud;
 
-  constructor(options: IGraphRequestOptions) {
-    if (!options?.context && !options?.graphRequest) {
-      throw new PeopleServiceError(
-        PeopleServiceErrorCode.contextUnavailable,
-        'GraphPeopleProfileProvider requires an SPFx context or a custom graphRequest.',
-      );
+  async function execute<TResponse>(
+    path: string,
+    operation: string,
+    headers?: Record<string, string>,
+  ): Promise<TResponse | undefined> {
+    try {
+      return (await graphRequest.get(path, headers)) as TResponse;
+    } catch (error) {
+      if (isGraphNotFound(error)) {
+        return undefined; // expected miss per provider contract
+      }
+      throw toPeopleServiceError(error, operation);
     }
-    this.graphRequest = resolveGraphRequest(options);
-    this.cloud = options.graphCloud;
+  }
+
+  function toPeoplePage(payload: IGraphCollectionPayload | undefined): IPeoplePage<IPerson> {
+    const items: IPerson[] = [];
+    for (const entry of payload?.value ?? []) {
+      // directReports items are polymorphic directoryObjects: keep users
+      // (and untyped legacy fixtures), skip groups/contacts/etc. safely.
+      const person = mapGraphDirectoryObjectToPerson(entry);
+      if (person) {
+        items.push(person);
+      }
+    }
+    const nextLink = typeof payload?.['@odata.nextLink'] === 'string'
+      ? payload['@odata.nextLink']
+      : undefined;
+    const result: IPeoplePage<IPerson> = {
+      items,
+      hasMore: Boolean(nextLink),
+    };
+    if (nextLink) {
+      result.nextPageToken = nextLink;
+    }
+    const count = payload?.['@odata.count'];
+    if (typeof count === 'number') {
+      result.totalCount = count;
+    }
+    return result;
   }
 
   /** Resolves one person's full profile; `undefined` when the user does not exist. */
-  async getPerson(userId?: string): Promise<IPerson | undefined> {
+  async function getPerson(userId?: string): Promise<IPerson | undefined> {
     const path = `/${endpoint(userId)}?$select=${buildSelectClause('extended', false)}`;
-    const user = await this.execute<IGraphUserPayload>(path, 'getPerson');
+    const user = await execute<IGraphUserPayload>(path, 'getPerson');
     return mapGraphUserToPerson(user);
   }
 
@@ -89,12 +140,12 @@ export class GraphPeopleProfileProvider
    *
    * Uses collection-safe fields — the manager is consumed as an org-chart
    * node, so single-user detail fields (`aboutMe`/`skills`) are reserved
-   * for {@link getPerson}.
+   * for `getPerson`.
    */
-  async getManager(userId?: string): Promise<IPerson | undefined> {
+  async function getManager(userId?: string): Promise<IPerson | undefined> {
     const path =
       `/${endpoint(userId)}/manager?$select=${buildSelectClause('extended', true)}`;
-    const manager = await this.execute<IGraphUserPayload>(path, 'getManager');
+    const manager = await execute<IGraphUserPayload>(path, 'getManager');
     return mapGraphUserToPerson(manager);
   }
 
@@ -104,12 +155,12 @@ export class GraphPeopleProfileProvider
    * `expand=manager($levels=max)` behavior. Returns `[]` for
    * top-of-house users.
    */
-  async getManagerChain(userId?: string): Promise<IPerson[]> {
+  async function getManagerChain(userId?: string): Promise<IPerson[]> {
     const select = buildSelectClause('base', true);
     const path =
       `/${endpoint(userId)}?$select=id&$expand=` +
       `manager($levels=max;$select=${select})`;
-    const user = await this.execute<IGraphUserPayload>(
+    const user = await execute<IGraphUserPayload>(
       path,
       'getManagerChain',
       EVENTUAL_CONSISTENCY_HEADERS,
@@ -152,7 +203,7 @@ export class GraphPeopleProfileProvider
    * - Expected misses resolve with an empty page (`items: []`,
    *   `hasMore: false`); they never reject.
    */
-  async getDirectReports(
+  async function getDirectReports(
     userId?: string,
     page?: IPeoplePageRequest,
   ): Promise<IPeoplePage<IPerson>> {
@@ -162,14 +213,14 @@ export class GraphPeopleProfileProvider
       // tokens issued for a different person).
       const path = toTrustedGraphPath(page.pageToken, {
         expectedUserKey: toUserKey(userId),
-        cloud: this.cloud,
+        cloud,
       });
-      const payload = await this.execute<IGraphCollectionPayload>(
+      const payload = await execute<IGraphCollectionPayload>(
         path,
         'getDirectReports',
         EVENTUAL_CONSISTENCY_HEADERS,
       );
-      return this.toPeoplePage(payload);
+      return toPeoplePage(payload);
     }
 
     const query = [`$select=${buildSelectClause('base', true)}`, '$count=true'];
@@ -177,12 +228,12 @@ export class GraphPeopleProfileProvider
       query.push(`$top=${clampPageSize(page.pageSize)}`);
     }
     const path = `/${endpoint(userId)}/directReports?${query.join('&')}`;
-    const payload = await this.execute<IGraphCollectionPayload>(
+    const payload = await execute<IGraphCollectionPayload>(
       path,
       'getDirectReports',
       EVENTUAL_CONSISTENCY_HEADERS,
     );
-    return this.toPeoplePage(payload);
+    return toPeoplePage(payload);
   }
 
   /**
@@ -194,23 +245,23 @@ export class GraphPeopleProfileProvider
    *    top-of-house users resolve with an empty page.
    * 2. Resolve the subject's id (lightweight `$select=id` read) so the
    *    exclusion filter works for both guid and UPN input identities.
-   * 3. Page the manager's direct reports through
-   *    {@link getDirectReports}. Re-resolving the manager on every call
-   *    keeps continuation safety: token subjects are validated against
-   *    the *current* manager, so a token issued for a different manager
-   *    is rejected instead of leaking another branch's reports.
+   * 3. Page the manager's direct reports through `getDirectReports`.
+   *    Re-resolving the manager on every call keeps continuation safety:
+   *    token subjects are validated against the *current* manager, so a
+   *    token issued for a different manager is rejected instead of
+   *    leaking another branch's reports.
    *
    * Pages whose only entry is the subject keep `hasMore`/`nextPageToken`
    * so server-side pagination stays correct after client-side filtering;
    * `totalCount` is omitted because the exclusion count is unknown when
    * `@odata.count` includes the subject.
    */
-  async getPeers(userId?: string, page?: IPeoplePageRequest): Promise<IPeoplePage<IPerson>> {
-    const manager = await this.getManager(userId);
+  async function getPeers(userId?: string, page?: IPeoplePageRequest): Promise<IPeoplePage<IPerson>> {
+    const manager = await getManager(userId);
     if (!manager?.id) {
       return { items: [], hasMore: false };
     }
-    const subject = await this.execute<IGraphUserPayload>(
+    const subject = await execute<IGraphUserPayload>(
       `/${endpoint(userId)}?$select=id`,
       'getPeers',
     );
@@ -218,7 +269,7 @@ export class GraphPeopleProfileProvider
       return { items: [], hasMore: false };
     }
 
-    const reports = await this.getDirectReports(manager.id, page);
+    const reports = await getDirectReports(manager.id, page);
     const items = reports.items.filter((person) => person.id !== subject.id);
     const result: IPeoplePage<IPerson> = {
       items,
@@ -240,15 +291,15 @@ export class GraphPeopleProfileProvider
    *   token, so continuations never re-escape).
    * - `filter` is **always** treated as untrusted free text: it is compiled
    *   into the escaped multi-property `$filter` by the shared
-   *   {@link resolveSearchRequest} helper (`allowODataFilter` is never
-   *   enabled here). Host-supplied OData expressions are escaped, never
-   *   executed. Empty / whitespace-only filters are unfiltered listing.
+   *   `resolveSearchRequest` helper (`allowODataFilter` is never enabled
+   *   here). Host-supplied OData expressions are escaped, never executed.
+   *   Empty / whitespace-only filters are unfiltered listing.
    * - `sort` remains **unsupported** and is rejected with a typed
    *   `badRequest` error rather than silently ignored.
    */
-  async getPeople(query?: IPeopleQuery): Promise<IPeoplePage<IPerson>> {
+  async function getPeople(query?: IPeopleQuery): Promise<IPeoplePage<IPerson>> {
     if (query?.sort !== undefined) {
-      throw new PeopleServiceError(
+      throw createPeopleServiceError(
         PeopleServiceErrorCode.badRequest,
         'getPeople does not support sort yet; this is deferred to a later phase.',
         { retryable: false },
@@ -258,14 +309,14 @@ export class GraphPeopleProfileProvider
     if (query?.pageToken) {
       const path = toTrustedGraphPath(query.pageToken, {
         collection: 'users',
-        cloud: this.cloud,
+        cloud,
       });
-      const payload = await this.execute<IGraphCollectionPayload>(
+      const payload = await execute<IGraphCollectionPayload>(
         path,
         'getPeople',
         EVENTUAL_CONSISTENCY_HEADERS,
       );
-      return this.toPeoplePage(payload);
+      return toPeoplePage(payload);
     }
 
     const qs = [`$select=${buildSelectClause('base', true)}`, '$count=true'];
@@ -277,12 +328,12 @@ export class GraphPeopleProfileProvider
     if (query?.pageSize !== undefined) {
       qs.push(`$top=${clampPageSize(query.pageSize)}`);
     }
-    const payload = await this.execute<IGraphCollectionPayload>(
+    const payload = await execute<IGraphCollectionPayload>(
       `/users?${qs.join('&')}`,
       'getPeople',
       EVENTUAL_CONSISTENCY_HEADERS,
     );
-    return this.toPeoplePage(payload);
+    return toPeoplePage(payload);
   }
 
   /**
@@ -291,9 +342,9 @@ export class GraphPeopleProfileProvider
    * `searchByPhone` remains unimplemented.
    *
    * - The term is **always** treated as untrusted free text: it is
-   *   expanded into an explicit `displayName:<term> OR mail:<term>`
-   *   property expression, escaped for a Graph search string literal by
-   *   {@link escapeGraphSearchLiteral} (no OData filter quoting), then
+   *   expanded into an explicit `"displayName:<term>" OR "mail:<term>"`
+   *   property expression, escaped for the Graph search string literal by
+   *   `escapeGraphSearchLiteral` (no OData filter quoting), then
    *   percent-encoded as a query parameter value. Host-supplied OData
    *   passthrough (`allowODataFilter`) is deliberately not offered here.
    * - Empty / whitespace-only terms resolve to `[]` without any request —
@@ -305,7 +356,7 @@ export class GraphPeopleProfileProvider
    *   `Prefer: legacySearch=false` so Graph handles percent-encoded `%26`
    *   ampersands correctly.
    */
-  async searchPeople(term: string, top?: number): Promise<IPerson[]> {
+  async function searchPeople(term: string, top?: number): Promise<IPerson[]> {
     if (!term || !term.trim()) {
       return [];
     }
@@ -316,55 +367,23 @@ export class GraphPeopleProfileProvider
       `$top=${clampSearchTop(top)}`,
       '$count=true',
     ].join('&');
-    const payload = await this.execute<IGraphCollectionPayload>(
+    const payload = await execute<IGraphCollectionPayload>(
       `/users?${qs}`,
       'searchPeople',
       GRAPH_SEARCH_HEADERS,
     );
-    return this.toPeoplePage(payload).items;
+    return toPeoplePage(payload).items;
   }
 
-  private toPeoplePage(payload: IGraphCollectionPayload | undefined): IPeoplePage<IPerson> {
-    const items: IPerson[] = [];
-    for (const entry of payload?.value ?? []) {
-      // directReports items are polymorphic directoryObjects: keep users
-      // (and untyped legacy fixtures), skip groups/contacts/etc. safely.
-      const person = mapGraphDirectoryObjectToPerson(entry);
-      if (person) {
-        items.push(person);
-      }
-    }
-    const nextLink = typeof payload?.['@odata.nextLink'] === 'string'
-      ? payload['@odata.nextLink']
-      : undefined;
-    const result: IPeoplePage<IPerson> = {
-      items,
-      hasMore: Boolean(nextLink),
-    };
-    if (nextLink) {
-      result.nextPageToken = nextLink;
-    }
-    const count = payload?.['@odata.count'];
-    if (typeof count === 'number') {
-      result.totalCount = count;
-    }
-    return result;
-  }
-
-  private async execute<TResponse>(
-    path: string,
-    operation: string,
-    headers?: Record<string, string>,
-  ): Promise<TResponse | undefined> {
-    try {
-      return (await this.graphRequest.get(path, headers)) as TResponse;
-    } catch (error) {
-      if (isGraphNotFound(error)) {
-        return undefined; // expected miss per provider contract
-      }
-      throw toPeopleServiceError(error, operation);
-    }
-  }
+  return {
+    getPerson,
+    getManager,
+    getManagerChain,
+    getDirectReports,
+    getPeers,
+    getPeople,
+    searchPeople,
+  };
 }
 
 /** `me` for the current user, otherwise `users/{id}` (id/UPN both valid). */

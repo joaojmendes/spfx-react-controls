@@ -18,48 +18,65 @@ export enum PeopleServiceErrorCode {
 }
 
 /**
- * Typed error thrown by people data providers.
+ * Typed error thrown by people data providers (functional replacement for
+ * the former `PeopleServiceError` class — structural, no custom classes).
  *
  * Providers translate transport-specific failures (Graph client errors,
- * fetch rejections, provider-specific exceptions) into this error so that
- * controls can react uniformly.
+ * fetch rejections, provider-specific exceptions) into this shape via
+ * {@link createPeopleServiceError} so controls can react uniformly, and
+ * recognize it across bundle realms with {@link isPeopleServiceError}.
  *
  * Expected misses — no photo, no manager, no direct reports — are **not**
  * errors: providers resolve those with `undefined`/empty pages.
  */
-export class PeopleServiceError extends Error {
+export interface PeopleServiceError extends Error {
   /** Machine-readable classification. */
   readonly code: PeopleServiceErrorCode;
   /** Underlying error, when one was available. */
   readonly cause?: unknown;
   /** Whether retrying the same operation may succeed. */
   readonly retryable: boolean;
-
-  constructor(
-    code: PeopleServiceErrorCode,
-    message: string,
-    options?: { cause?: unknown; retryable?: boolean },
-  ) {
-    super(message);
-    this.name = 'PeopleServiceError';
-    this.code = code;
-    this.cause = options?.cause;
-    this.retryable = options?.retryable ?? code === PeopleServiceErrorCode.throttled;
-    // Keeps `instanceof` working when the class is down-level compiled.
-    Object.setPrototypeOf(this, PeopleServiceError.prototype);
-    if (options?.cause instanceof Error && options.cause.stack) {
-      this.stack = options.cause.stack;
-    }
-  }
 }
 
-/** True when `error` is a `PeopleServiceError` (even across bundle realms). */
+/** Options accepted by {@link createPeopleServiceError}. */
+export interface IPeopleServiceErrorOptions {
+  cause?: unknown;
+  retryable?: boolean;
+}
+
+/**
+ * Builds a typed people-service error: a real `Error` (so `instanceof
+ * Error`, stack traces and `throw` semantics keep working everywhere,
+ * including down-level targets) enriched with the structural
+ * {@link PeopleServiceError} fields.
+ */
+export function createPeopleServiceError(
+  code: PeopleServiceErrorCode,
+  message: string,
+  options?: IPeopleServiceErrorOptions,
+): PeopleServiceError {
+  const error = new Error(message) as PeopleServiceError;
+  // name is the cross-realm identity marker for isPeopleServiceError.
+  error.name = 'PeopleServiceError';
+  Object.defineProperties(error, {
+    code: { value: code, enumerable: true },
+    cause: { value: options?.cause, enumerable: true, writable: true, configurable: true },
+    retryable: {
+      value: options?.retryable ?? code === PeopleServiceErrorCode.throttled,
+      enumerable: true,
+    },
+  });
+  if (options?.cause instanceof Error && options.cause.stack) {
+    error.stack = options.cause.stack;
+  }
+  return error;
+}
+
+/** True when `error` structurally qualifies as a `PeopleServiceError` (even across bundle realms). */
 export function isPeopleServiceError(error: unknown): error is PeopleServiceError {
   return (
-    error instanceof PeopleServiceError ||
-    (typeof error === 'object' &&
-      error !== null &&
-      (error as { name?: unknown }).name === 'PeopleServiceError' &&
-      (error as { code?: unknown }).code !== undefined)
+    error instanceof Error &&
+    (error as { name?: unknown }).name === 'PeopleServiceError' &&
+    (error as { code?: unknown }).code !== undefined
   );
 }

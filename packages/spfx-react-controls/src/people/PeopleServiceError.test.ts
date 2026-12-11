@@ -1,19 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
-  PeopleServiceError,
   PeopleServiceErrorCode,
+  createPeopleServiceError,
   isPeopleServiceError,
 } from './PeopleServiceError';
 
-describe('PeopleServiceError', () => {
-  it('is an Error subclass with stable identity', () => {
-    const error = new PeopleServiceError(
+describe('createPeopleServiceError', () => {
+  it('builds a real Error with stable structural identity', () => {
+    const error = createPeopleServiceError(
       PeopleServiceErrorCode.permissionDenied,
       'User.Read.All is required',
     );
 
     expect(error).toBeInstanceOf(Error);
-    expect(error).toBeInstanceOf(PeopleServiceError);
     expect(error.name).toBe('PeopleServiceError');
     expect(error.code).toBe(PeopleServiceErrorCode.permissionDenied);
     expect(error.message).toBe('User.Read.All is required');
@@ -21,16 +20,16 @@ describe('PeopleServiceError', () => {
 
   it('defaults retryable to false except for throttling', () => {
     expect(
-      new PeopleServiceError(PeopleServiceErrorCode.network, 'offline').retryable,
+      createPeopleServiceError(PeopleServiceErrorCode.network, 'offline').retryable,
     ).toBe(false);
     expect(
-      new PeopleServiceError(PeopleServiceErrorCode.throttled, 'slow down').retryable,
+      createPeopleServiceError(PeopleServiceErrorCode.throttled, 'slow down').retryable,
     ).toBe(true);
   });
 
   it('honours an explicit retryable flag and preserves the cause', () => {
     const cause = new Error('ETIMEDOUT');
-    const error = new PeopleServiceError(PeopleServiceErrorCode.network, 'failed', {
+    const error = createPeopleServiceError(PeopleServiceErrorCode.network, 'failed', {
       cause,
       retryable: true,
     });
@@ -41,12 +40,14 @@ describe('PeopleServiceError', () => {
 });
 
 describe('isPeopleServiceError', () => {
-  it('recognizes instances', () => {
-    expect(isPeopleServiceError(new PeopleServiceError('unknown', 'x'))).toBe(true);
+  it('recognizes errors created by the factory', () => {
+    expect(isPeopleServiceError(createPeopleServiceError('unknown', 'x'))).toBe(true);
   });
 
   it('recognizes cross-realm duck-typed errors', () => {
-    const fromAnotherBundle = { name: 'PeopleServiceError', code: 'network' };
+    const fromAnotherBundle = new Error('network') as Error & { name: string; code: string };
+    fromAnotherBundle.name = 'PeopleServiceError';
+    fromAnotherBundle.code = 'network';
     expect(isPeopleServiceError(fromAnotherBundle)).toBe(true);
   });
 

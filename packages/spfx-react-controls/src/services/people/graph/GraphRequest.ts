@@ -2,7 +2,10 @@
 // See LICENSE in the repository root.
 
 import type { BaseComponentContext } from '@microsoft/sp-component-base';
-import { PeopleServiceError, PeopleServiceErrorCode } from '../PeopleServiceError';
+import {
+  PeopleServiceErrorCode,
+  createPeopleServiceError,
+} from '../../../people/PeopleServiceError';
 import type { GraphCloudName } from './graphNextLink';
 
 /**
@@ -43,45 +46,45 @@ export interface IGraphRequestOptions {
 }
 
 /**
- * Production {@link IGraphGetRequest}: resolves a Graph client from the
- * SPFx context once and forwards path/header options.
+ * Builds the production {@link IGraphGetRequest}: resolves a Graph client
+ * from the SPFx context once (promise cached in the closure, cleared on
+ * acquisition failure so a later call can retry) and forwards path/header
+ * options.
+ *
+ * The real adapter always requires an SPFx context.
  */
-export class GraphHttpRequest implements IGraphGetRequest {
-  private readonly context: BaseComponentContext;
-  private clientPromise?: Promise<GraphClientLike>;
+export function createGraphHttpRequest(context: BaseComponentContext): IGraphGetRequest {
+  let clientPromise: Promise<GraphClientLike> | undefined;
 
-  /** The real adapter always requires an SPFx context. */
-  constructor(context: BaseComponentContext) {
-    this.context = context;
-  }
-
-  get(path: string, headers?: Record<string, string>): Promise<unknown> {
-    return this.getClient().then((client) => {
-      let request = client.api(path);
-      if (headers) {
-        for (const [name, value] of Object.entries(headers)) {
-          request = request.header(name, value);
-        }
-      }
-      return request.get();
-    });
-  }
-
-  private getClient(): Promise<GraphClientLike> {
-    if (!this.context?.msGraphClientFactory) {
+  const getClient = (): Promise<GraphClientLike> => {
+    if (!context?.msGraphClientFactory) {
       return Promise.reject(new Error('SPFx context without msGraphClientFactory is required.'));
     }
-    if (!this.clientPromise) {
-      this.clientPromise = this.context.msGraphClientFactory
+    if (!clientPromise) {
+      clientPromise = context.msGraphClientFactory
         .getClient('3')
         .then((client) => client as unknown as GraphClientLike)
         .catch((cause: unknown) => {
-          this.clientPromise = undefined; // allow a later retry after transient failures
+          clientPromise = undefined; // allow a later retry after transient failures
           throw cause;
         });
     }
-    return this.clientPromise;
-  }
+    return clientPromise;
+  };
+
+  return {
+    get(path: string, headers?: Record<string, string>): Promise<unknown> {
+      return getClient().then((client) => {
+        let request = client.api(path);
+        if (headers) {
+          for (const [name, value] of Object.entries(headers)) {
+            request = request.header(name, value);
+          }
+        }
+        return request.get();
+      });
+    },
+  };
 }
 
 /** Structural subset of the Graph JS SDK client used by this layer. */
@@ -106,10 +109,10 @@ export function resolveGraphRequest(options: IGraphRequestOptions): IGraphGetReq
     return options.graphRequest;
   }
   if (!options?.context) {
-    throw new PeopleServiceError(
+    throw createPeopleServiceError(
       PeopleServiceErrorCode.contextUnavailable,
       'resolveGraphRequest requires an SPFx context or a custom graphRequest.',
     );
   }
-  return new GraphHttpRequest(options.context);
+  return createGraphHttpRequest(options.context);
 }

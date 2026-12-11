@@ -149,31 +149,35 @@ const node: IOrganizationNode = { ...samplePerson, managers: [], level: 0 };
 // Every page is generic over any item type.
 const page: IPeoplePage<IPerson> = { items: [samplePerson], hasMore: false };
 
-/** A minimal Graph-style provider satisfies both derived interfaces. */
-class StubProvider implements IPeopleProfileProvider, IOrganizationDataProvider {
-  getPerson = () => Promise.resolve(samplePerson);
-  getManager = () => Promise.resolve(undefined);
-  getManagerChain = () => Promise.resolve([samplePerson]);
-  getDirectReports = () => Promise.resolve({ items: [], hasMore: false });
-  getPeers = () => Promise.resolve({ items: [], hasMore: false });
+/** Factory for a minimal Graph-style provider satisfying both derived interfaces. */
+function makeStubProvider(): IPeopleProfileProvider & IOrganizationDataProvider {
+  return {
+    getPerson: () => Promise.resolve(samplePerson),
+    getManager: () => Promise.resolve(undefined),
+    getManagerChain: () => Promise.resolve([samplePerson]),
+    getDirectReports: () => Promise.resolve({ items: [], hasMore: false }),
+    getPeers: () => Promise.resolve({ items: [], hasMore: false }),
+  };
 }
 
-/** A minimal directory provider satisfies the directory interface. */
-class StubDirectory implements IPeopleDirectoryProvider {
-  getPerson = () => Promise.resolve(samplePerson);
-  getManager = () => Promise.resolve(undefined);
-  getManagerChain = () => Promise.resolve([samplePerson]);
-  getPeople = () => Promise.resolve(page);
-  searchPeople = () => Promise.resolve([samplePerson]);
+/** Factory for a minimal directory provider satisfying the directory interface. */
+function makeStubDirectory(): IPeopleDirectoryProvider {
+  return {
+    getPerson: () => Promise.resolve(samplePerson),
+    getManager: () => Promise.resolve(undefined),
+    getManagerChain: () => Promise.resolve([samplePerson]),
+    getPeople: () => Promise.resolve(page),
+    searchPeople: () => Promise.resolve([samplePerson]),
+  };
 }
 
 // Structural capability checking: each stub satisfies its control source
 // without any branding.
 const orgSource: IOrganizationControlSource = {
-  dataProvider: new StubProvider(),
+  dataProvider: makeStubProvider(),
 };
 const dirSource: ICompanyDirectoryControlSource = {
-  dataProvider: new StubDirectory(),
+  dataProvider: makeStubDirectory(),
 };
 
 /**

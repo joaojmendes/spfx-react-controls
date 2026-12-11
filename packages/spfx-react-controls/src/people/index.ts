@@ -24,28 +24,34 @@ export type {
   IPeopleSort,
 } from './IPeoplePage';
 export type { IOrganizationNode, IOrgChainMember } from './IOrganizationNode';
-export { PeopleServiceError, PeopleServiceErrorCode, isPeopleServiceError } from './PeopleServiceError';
+export type { PeopleServiceError } from './PeopleServiceError';
+export {
+  PeopleServiceErrorCode,
+  isPeopleServiceError,
+  createPeopleServiceError,
+} from './PeopleServiceError';
 export type { IPeopleProfileProvider } from './IPeopleProfileProvider';
 export type { IOrganizationDataProvider } from './IOrganizationDataProvider';
 export type { IPeopleDirectoryProvider } from './IPeopleDirectoryProvider';
-// Graph (automatic mode) — A.3.1 profile foundation
-export { GraphPeopleProfileProvider } from './graph/GraphPeopleProfileProvider';
-export { GraphHttpRequest, resolveGraphRequest } from './graph/GraphRequest';
+// Graph (automatic mode) services — implemented in `src/services/people/graph`
+export { createGraphPeopleProvider } from '../services/people/graph/GraphPeopleProfileProvider';
+export type { IGraphPeopleProvider } from '../services/people/graph/GraphPeopleProfileProvider';
+export { createGraphHttpRequest, resolveGraphRequest } from '../services/people/graph/GraphRequest';
 export {
   mapGraphUserToPerson,
   mapGraphDirectoryObjectToPerson,
   buildSelectClause,
   GRAPH_USER_ODATA_TYPE,
-} from './graph/GraphPersonMapper';
-export { isGraphNotFound, toPeopleServiceError } from './graph/graphErrors';
-export { toTrustedGraphPath, toUserKey } from './graph/graphNextLink';
+} from '../services/people/graph/GraphPersonMapper';
+export { isGraphNotFound, toPeopleServiceError } from '../services/people/graph/graphErrors';
+export { toTrustedGraphPath, toUserKey } from '../services/people/graph/graphNextLink';
 export type {
   GraphCloudName,
   GraphCollectionScope,
   IGraphContinuationValidation,
-} from './graph/graphNextLink';
-export type { IGraphGetRequest, IGraphRequestOptions } from './graph/GraphRequest';
-export type { IGraphUserPayload } from './graph/GraphPersonMapper';
+} from '../services/people/graph/graphNextLink';
+export type { IGraphGetRequest, IGraphRequestOptions } from '../services/people/graph/GraphRequest';
+export type { IGraphUserPayload } from '../services/people/graph/GraphPersonMapper';
 
 export type {
   IOptionalSPFxContext,

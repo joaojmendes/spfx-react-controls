@@ -3,42 +3,27 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import type { BaseComponentContext } from '@microsoft/sp-component-base';
-import { GraphHttpRequest, resolveGraphRequest } from './GraphRequest';
+import { createGraphHttpRequest, resolveGraphRequest } from './GraphRequest';
 import type { IGraphGetRequest } from './GraphRequest';
-import { PeopleServiceErrorCode, isPeopleServiceError } from '../PeopleServiceError';
+import { PeopleServiceErrorCode, isPeopleServiceError } from '../../../people/PeopleServiceError';
 
 interface IRecordedCall {
   path: string;
   headers: Array<[string, string]>;
 }
 
-/** Recording stub for the structural Graph request builder. */
-class FakeBuilder {
-  constructor(
-    public readonly calls: IRecordedCall[],
-    private readonly result: unknown,
-  ) {}
-
-  private clone(): FakeBuilder {
-    return new FakeBuilder(this.calls, this.result);
-  }
-
-  select(): FakeBuilder {
-    return this.clone();
-  }
-
-  expand(): FakeBuilder {
-    return this.clone();
-  }
-
-  header(name: string, value: string): FakeBuilder {
-    this.calls[this.calls.length - 1].headers.push([name, value]);
-    return this.clone();
-  }
-
-  get(): Promise<unknown> {
-    return Promise.resolve(this.result);
-  }
+/** Factory for the recording stub of the structural Graph request builder. */
+function makeFakeBuilder(calls: IRecordedCall[], result: unknown) {
+  const clone = () => makeFakeBuilder(calls, result);
+  return {
+    select: () => clone(),
+    expand: () => clone(),
+    header(name: string, value: string) {
+      calls[calls.length - 1].headers.push([name, value]);
+      return clone();
+    },
+    get: () => Promise.resolve(result),
+  };
 }
 
 /** Builds a fake SPFx context whose Graph client factory is fully observable. */
@@ -57,12 +42,12 @@ describe('GraphHttpRequest', () => {
     const calls: IRecordedCall[] = [];
     const api = vi.fn((path: string) => {
       calls.push({ path, headers: [] });
-      return new FakeBuilder(calls, { ok: true });
+      return makeFakeBuilder(calls, { ok: true });
     });
     const getClient = vi.fn(() => Promise.resolve({ api }));
     const { context } = makeFakeContext(getClient);
 
-    const result = await new GraphHttpRequest(context).get('/me');
+    const result = await createGraphHttpRequest(context).get('/me');
 
     expect(getClient).toHaveBeenCalledTimes(1);
     expect(getClient).toHaveBeenCalledWith('3');
@@ -74,11 +59,11 @@ describe('GraphHttpRequest', () => {
     const calls: IRecordedCall[] = [];
     const api = vi.fn((path: string) => {
       calls.push({ path, headers: [] });
-      return new FakeBuilder(calls, null);
+      return makeFakeBuilder(calls, null);
     });
     const getClient = vi.fn(() => Promise.resolve({ api }));
     const { context } = makeFakeContext(getClient);
-    const request = new GraphHttpRequest(context);
+    const request = createGraphHttpRequest(context);
 
     await request.get('/me');
     await request.get('/users/u1');
@@ -92,11 +77,11 @@ describe('GraphHttpRequest', () => {
     const calls: IRecordedCall[] = [];
     const api = vi.fn((path: string) => {
       calls.push({ path, headers: [] });
-      return new FakeBuilder(calls, null);
+      return makeFakeBuilder(calls, null);
     });
     const { context } = makeFakeContext(() => Promise.resolve({ api }));
 
-    await new GraphHttpRequest(context).get('/me', {
+    await createGraphHttpRequest(context).get('/me', {
       ConsistencyLevel: 'eventual',
       'X-Trace': 'abc',
     });
@@ -111,14 +96,14 @@ describe('GraphHttpRequest', () => {
     const calls: IRecordedCall[] = [];
     const api = vi.fn((path: string) => {
       calls.push({ path, headers: [] });
-      return new FakeBuilder(calls, 'payload');
+      return makeFakeBuilder(calls, 'payload');
     });
     const getClient = vi
       .fn<Promise<unknown>, [string]>()
       .mockRejectedValueOnce(new Error('client factory down'))
       .mockResolvedValue({ api });
     const { context } = makeFakeContext(getClient);
-    const request = new GraphHttpRequest(context);
+    const request = createGraphHttpRequest(context);
 
     await expect(request.get('/me')).rejects.toThrow('client factory down');
     await expect(request.get('/me')).resolves.toBe('payload');
@@ -127,7 +112,7 @@ describe('GraphHttpRequest', () => {
   });
 
   it('rejects when the context has no msGraphClientFactory', async () => {
-    const request = new GraphHttpRequest({} as BaseComponentContext);
+    const request = createGraphHttpRequest({} as BaseComponentContext);
     await expect(request.get('/me')).rejects.toThrow(/msGraphClientFactory/);
   });
 });
@@ -144,9 +129,17 @@ describe('resolveGraphRequest', () => {
     expect(resolveGraphRequest({ context, graphRequest: fake })).toBe(fake);
   });
 
-  it('builds the real adapter from the context when no override exists', () => {
-    const { context } = makeFakeContext(() => Promise.resolve({ api: vi.fn() }));
-    expect(resolveGraphRequest({ context })).toBeInstanceOf(GraphHttpRequest);
+  it('builds a working context-backed adapter when no override exists', async () => {
+    const calls: IRecordedCall[] = [];
+    const api = vi.fn((path: string) => {
+      calls.push({ path, headers: [] });
+      return makeFakeBuilder(calls, 'ok');
+    });
+    const { context } = makeFakeContext(() => Promise.resolve({ api }));
+
+    const request = resolveGraphRequest({ context });
+    await expect(request.get('/me')).resolves.toBe('ok');
+    expect(calls.map((c) => c.path)).toEqual(['/me']);
   });
 
   it('throws a typed contextUnavailable PeopleServiceError when neither is supplied', () => {

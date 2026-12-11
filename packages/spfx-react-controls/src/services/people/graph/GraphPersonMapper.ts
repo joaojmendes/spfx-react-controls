@@ -1,8 +1,8 @@
 // Copyright (c) 2026 João Mendes. Licensed under the MIT License.
 // See LICENSE in the repository root.
 
-import type { IPerson, PersonProjection } from '../IPerson';
-import { PERSON_EXTENDED_FIELDS, toCollectionSafeFields } from '../IPerson';
+import type { IPerson, PersonProjection } from '../../../people/IPerson';
+import { PERSON_EXTENDED_FIELDS, toCollectionSafeFields } from '../../../people/IPerson';
 
 /**
  * Structural subset of the Graph `user` resource (all fields optional —

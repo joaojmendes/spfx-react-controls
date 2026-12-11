@@ -1,7 +1,11 @@
 // Copyright (c) 2026 João Mendes. Licensed under the MIT License.
 // See LICENSE in the repository root.
 
-import { PeopleServiceError, PeopleServiceErrorCode } from '../PeopleServiceError';
+import {
+  PeopleServiceErrorCode,
+  createPeopleServiceError,
+} from '../../../people/PeopleServiceError';
+import type { PeopleServiceError } from '../../../people/PeopleServiceError';
 
 /** Deployed Microsoft Graph cloud endpoints. */
 export type GraphCloudName =
@@ -201,7 +205,7 @@ function isTrustedHost(parsed: URL, validation?: IGraphContinuationValidation): 
 }
 
 function badRequest(message: string): PeopleServiceError {
-  return new PeopleServiceError(PeopleServiceErrorCode.badRequest, message, {
+  return createPeopleServiceError(PeopleServiceErrorCode.badRequest, message, {
     retryable: false,
   });
 }

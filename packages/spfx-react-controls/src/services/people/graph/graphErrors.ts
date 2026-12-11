@@ -1,7 +1,12 @@
 // Copyright (c) 2026 João Mendes. Licensed under the MIT License.
 // See LICENSE in the repository root.
 
-import { PeopleServiceError, PeopleServiceErrorCode } from '../PeopleServiceError';
+import {
+  PeopleServiceErrorCode,
+  createPeopleServiceError,
+  isPeopleServiceError,
+} from '../../../people/PeopleServiceError';
+import type { PeopleServiceError } from '../../../people/PeopleServiceError';
 
 /**
  * Structural subset of the Graph JS SDK error payload — parsed defensively
@@ -54,7 +59,7 @@ export function isGraphNotFound(error: unknown): boolean {
  * - everything else → `unknown`
  */
 export function toPeopleServiceError(error: unknown, operation: string): PeopleServiceError {
-  if (error instanceof PeopleServiceError) {
+  if (isPeopleServiceError(error)) {
     return error; // already classified
   }
   const status = extractStatus(error);
@@ -62,34 +67,34 @@ export function toPeopleServiceError(error: unknown, operation: string): PeopleS
   const detail = describeError(error);
 
   if (status === 401 || status === 403) {
-    return new PeopleServiceError(
+    return createPeopleServiceError(
       PeopleServiceErrorCode.permissionDenied,
       `Permission denied for Graph operation "${operation}" (${status}). ${detail}`.trim(),
       { cause: error, retryable: true },
     );
   }
   if (status === 429) {
-    return new PeopleServiceError(
+    return createPeopleServiceError(
       PeopleServiceErrorCode.throttled,
       `Microsoft Graph throttled the "${operation}" request. ${detail}`.trim(),
       { cause: error, retryable: true },
     );
   }
   if (status === 400 || (code === 'BadRequest' && status === undefined)) {
-    return new PeopleServiceError(
+    return createPeopleServiceError(
       PeopleServiceErrorCode.badRequest,
       `Microsoft Graph rejected the "${operation}" request as invalid. ${detail}`.trim(),
       { cause: error, retryable: false },
     );
   }
   if (typeof status !== 'number' && (error instanceof TypeError || isNetworkError(error))) {
-    return new PeopleServiceError(
+    return createPeopleServiceError(
       PeopleServiceErrorCode.network,
       `Network failure while calling Microsoft Graph for "${operation}". ${detail}`.trim(),
       { cause: error, retryable: true },
     );
   }
-  return new PeopleServiceError(
+  return createPeopleServiceError(
     PeopleServiceErrorCode.unknown,
     `Unexpected failure during the Graph operation "${operation}". ${detail}`.trim(),
     { cause: error },
