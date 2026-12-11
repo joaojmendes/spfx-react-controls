@@ -9,6 +9,8 @@
 export type { IPerson, PersonProjection } from './IPerson';
 export {
   PERSON_BASE_FIELDS,
+  PERSON_COLLECTION_FIELDS,
+  PERSON_DETAIL_FIELDS,
   PERSON_EXTENDED_FIELDS,
   PERSON_PROJECTION_EXTENDED,
   SORTABLE_PERSON_PROPERTIES,
@@ -26,14 +28,21 @@ export type { IPeopleProfileProvider } from './IPeopleProfileProvider';
 export type { IOrganizationDataProvider } from './IOrganizationDataProvider';
 export type { IPeopleDirectoryProvider } from './IPeopleDirectoryProvider';
 export type {
+  IOptionalSPFxContext,
   IPeopleSource,
+  TPeopleSource,
   IAutomaticPeopleSource,
   ICustomPeopleDataProviderSource,
   IStaticPeopleDataSource,
+  IOrganizationControlSource,
+  ICompanyDirectoryControlSource,
+  IOrganizationalPeopleProvider,
+  IDirectoryPeopleProvider,
 } from './IPeopleSource';
 export { hasCustomProvider, hasStaticPeople } from './IPeopleSource';
 export type {
   IPeopleControlSourceProps,
+  IPeopleControlCommonProps,
   IPeopleControlHandle,
   PersonCardActionName,
   IPersonCardActions,
@@ -52,13 +61,14 @@ export {
   SEARCH_VALUE_VARIANT_PROPERTIES,
   SEARCH_EXACT_PROPERTIES,
   SEARCH_VALUE_VARIANT_LIMIT,
-  ODATA_FILTER_MARKERS,
+  ODATA_FILTER_PATTERNS,
   escapeODataStringLiteral,
   toSearchTitleCase,
   getPortugueseDiacriticHints,
   getSearchValueVariants,
   isODataFilterExpression,
   getExactSearchProperties,
+  resolveSearchRequest,
   buildPersonSearchFilter,
 } from './personSearchFilter';
 export {

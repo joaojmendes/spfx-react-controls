@@ -9,6 +9,7 @@ import {
   getPortugueseDiacriticHints,
   getSearchValueVariants,
   isODataFilterExpression,
+  resolveSearchRequest,
   toSearchTitleCase,
 } from './personSearchFilter';
 
@@ -47,11 +48,78 @@ describe('isODataFilterExpression', () => {
   it('detects operator markers', () => {
     expect(isODataFilterExpression("department eq 'IT'")).toBe(true);
     expect(isODataFilterExpression("startswith(displayName,'A')")).toBe(true);
+    expect(isODataFilterExpression("jobTitle ne 'Intern'")).toBe(true);
+    expect(isODataFilterExpression("mail endswith '.com' or department eq 'IT'")).toBe(true);
   });
 
-  it('returns false for plain search terms', () => {
+  it('returns false for plain search terms that merely contain operator-like words', () => {
     expect(isODataFilterExpression('adele vance')).toBe(false);
     expect(isODataFilterExpression('equalize')).toBe(false);
+    expect(isODataFilterExpression('Ortega')).toBe(false);
+    expect(isODataFilterExpression('andres')).toBe(false);
+    expect(isODataFilterExpression('orleans')).toBe(false);
+    expect(isODataFilterExpression('nottingham')).toBe(false);
+    // Note: "gt <term>" *is* a valid OData comparison form (greater-than),
+    // so operator-prefixed free text requires allowODataFilter to round-trip.
+  });
+});
+
+describe('buildPersonSearchFilter empty terms', () => {
+  it('returns an empty filter for empty or whitespace-only terms', () => {
+    expect(buildPersonSearchFilter('')).toBe('');
+    expect(buildPersonSearchFilter('   ')).toBe('');
+    expect(buildPersonSearchFilter('\t\n ')).toBe('');
+  });
+});
+
+describe('resolveSearchRequest', () => {
+  it('resolves empty or whitespace-only terms to no request', () => {
+    expect(resolveSearchRequest('')).toEqual({ kind: 'none' });
+    expect(resolveSearchRequest('   ')).toEqual({ kind: 'none' });
+    expect(resolveSearchRequest('', { allowODataFilter: true })).toEqual({ kind: 'none' });
+  });
+
+  it('compiles free-text terms into an escaped filter', () => {
+    const request = resolveSearchRequest("a' OR '1'='1");
+    expect(request.kind).toBe('filter');
+    if (request.kind !== 'filter') {
+      throw new Error('unreachable');
+    }
+    expect(request.odataPassthrough).toBe(false);
+    expect(request.filter).toContain("'a'' OR ''1''=''1'");
+  });
+
+  it('passes OData through only when explicitly allowed', () => {
+    const passthrough = resolveSearchRequest("department eq 'IT'", {
+      allowODataFilter: true,
+    });
+    expect(passthrough).toEqual({
+      kind: 'filter',
+      filter: "department eq 'IT'",
+      odataPassthrough: true,
+    });
+  });
+
+  it('escapes operator-like terms when passthrough is disabled', () => {
+    const escaped = resolveSearchRequest("department eq 'IT'", {
+      allowODataFilter: false,
+    });
+    expect(escaped.kind).toBe('filter');
+    if (escaped.kind !== 'filter') {
+      throw new Error('unreachable');
+    }
+    expect(escaped.odataPassthrough).toBe(false);
+    expect(escaped.filter).toContain("'department eq ''IT'''");
+  });
+
+  it('treats free-text terms as free text even with allowODataFilter', () => {
+    const request = resolveSearchRequest('adele vance', { allowODataFilter: true });
+    expect(request.kind).toBe('filter');
+    if (request.kind !== 'filter') {
+      throw new Error('unreachable');
+    }
+    expect(request.odataPassthrough).toBe(false);
+    expect(request.filter).toContain("startswith(displayName,'adele vance')");
   });
 });
 

@@ -58,22 +58,29 @@ export const SEARCH_EXACT_PROPERTIES: readonly string[] = ['department'] as cons
 /** Maximum number of case/diacritic variants expanded per search term. */
 export const SEARCH_VALUE_VARIANT_LIMIT = 8;
 
-/** OData operators that mark a term as already being a filter expression. */
-export const ODATA_FILTER_MARKERS: readonly string[] = [
-  ' eq ',
-  ' ne ',
-  ' ge ',
-  ' le ',
-  ' in ',
-  ' and ',
-  ' or ',
-  'not(',
-  'startswith(',
-  'endswith(',
-  '/any(',
-] as const;
-
 import { buildPhoneSearchFilter } from './phoneSearch';
+
+/**
+ * OData operators (with any allowed whitespace) that mark a term as already
+ * being a filter expression rather than free text.
+ *
+ * Detection is anchored to expression structure — operators followed by a
+ * comparison target, or function-call syntax — so plain names such as
+ * "Equalize", "Ortega" or "Vance jr and Co" are **not** mistaken for
+ * filters and are always escaped.
+ */
+export const ODATA_FILTER_PATTERNS: readonly RegExp[] = [
+  // Binary comparison operators followed by a value or property.
+  /\b(eq|ne|gt|ge|lt|le)\s+(?=\S)/i,
+  // Logical operators joining two operands ("not " requires a space so
+  // words like "Nottingham" are never matched).
+  /\b(and|or)\s+(?=\S)/i,
+  /\bnot\s+(?=\S)/,
+  // Grouping / function / collection syntax.
+  /^[!(]/,
+  /[a-z]\s*\(/i, // anyName( — function or navigation call.
+  /\//, // contains any path navigation.
+] as const;
 
 /** Escapes a string literal for safe embedding in an OData filter. */
 export function escapeODataStringLiteral(value: string): string {
@@ -135,10 +142,51 @@ export function getSearchValueVariants(searchTerm: string): string[] {
     .map(escapeODataStringLiteral);
 }
 
-/** True when the value already looks like an OData filter expression. */
+/**
+ * True when the value already looks like an OData filter expression.
+ *
+ * Detection requires structural operator syntax (see
+ * {@link ODATA_FILTER_PATTERNS}) — free-text terms that merely *contain*
+ * operator-like words stay free text and are safely escaped downstream.
+ */
 export function isODataFilterExpression(value: string): boolean {
-  const normalizedValue = value.toLowerCase();
-  return ODATA_FILTER_MARKERS.some((marker) => normalizedValue.includes(marker));
+  const trimmedValue = value.trim();
+  return ODATA_FILTER_PATTERNS.some((pattern) => pattern.test(trimmedValue));
+}
+
+/**
+ * Resolves a search term into an explicit people-search request.
+ *
+ * Rules:
+ * - Empty / whitespace-only terms resolve to `undefined`: callers must
+ *   treat "no term" as "don't search" rather than building a filter that
+ *   matches everything (or nothing).
+ * - When `allowODataFilter` is `true`, an explicit host-supplied OData
+ *   expression (as detected by {@link isODataFilterExpression}) is passed
+ *   through **verbatim** — the host owns its trustworthiness.
+ * - Otherwise the term is always treated as free text and compiled into the
+ *   escaped multi-property filter by {@link buildPersonSearchFilter};
+ *   even a "trusted" user typing `department eq 'IT'` in a search box is
+ *   escaped, never injected.
+ */
+export function resolveSearchRequest(
+  searchTerm: string,
+  options?: { allowODataFilter?: boolean },
+): { kind: 'none' } | { kind: 'filter'; filter: string; odataPassthrough: boolean } {
+  const trimmedValue = searchTerm.trim();
+  if (!trimmedValue) {
+    return { kind: 'none' };
+  }
+
+  if (options?.allowODataFilter && isODataFilterExpression(trimmedValue)) {
+    return { kind: 'filter', filter: trimmedValue, odataPassthrough: true };
+  }
+
+  return {
+    kind: 'filter',
+    filter: buildPersonSearchFilter(trimmedValue),
+    odataPassthrough: false,
+  };
 }
 
 function buildPropertyFilter(
@@ -180,7 +228,12 @@ export function getExactSearchProperties(searchTerm: string): string[] {
  * name-like properties.
  */
 export function buildPersonSearchFilter(searchTerm: string): string {
-  const [searchValue, ...alternateSearchValues] = getSearchValueVariants(searchTerm);
+  const trimmedValue = searchTerm.trim();
+  if (!trimmedValue) {
+    return '';
+  }
+
+  const [searchValue, ...alternateSearchValues] = getSearchValueVariants(trimmedValue);
   const filters = new Set<string>();
 
   SEARCH_STARTSWITH_PROPERTIES.forEach((property) =>

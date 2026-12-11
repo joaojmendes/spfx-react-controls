@@ -7,9 +7,17 @@ import {
   hasCustomProvider,
   hasStaticPeople,
 } from './IPeopleSource';
-import type { IAutomaticPeopleSource, ICustomPeopleDataProviderSource, IStaticPeopleDataSource } from './IPeopleSource';
+import type {
+  IAutomaticPeopleSource,
+  ICustomPeopleDataProviderSource,
+  IStaticPeopleDataSource,
+  IOrganizationalPeopleProvider,
+  IDirectoryPeopleProvider,
+} from './IPeopleSource';
 import {
   PERSON_BASE_FIELDS,
+  PERSON_COLLECTION_FIELDS,
+  PERSON_DETAIL_FIELDS,
   PERSON_EXTENDED_FIELDS,
   SORTABLE_PERSON_PROPERTIES,
   getPersonFields,
@@ -23,11 +31,20 @@ import type { IPeopleDirectoryProvider } from './IPeopleDirectoryProvider';
 import type { IMyTeamPropsWithChain } from './IMyTeamExtension';
 
 /**
- * Type-level regression tests: this file exists so that breaking changes to
- * the shared contracts fail `tsc` (and therefore CI) rather than slipping
- * through silently. The runtime assertions double-check the few pure
- * helpers that live alongside the contracts.
+ * Runtime regression tests for the shared contracts plus the pure helpers
+ * that live alongside them. Compile-time provider strictness is covered by
+ * `providerContracts.typecheck.test-d.ts` (run via `npm run type-check`).
  */
+
+/** Runtime stand-in for a control-branded organization provider. */
+function asOrgProvider(provider: IOrganizationDataProvider): IOrganizationalPeopleProvider {
+  return provider as unknown as IOrganizationalPeopleProvider;
+}
+
+/** Runtime stand-in for a control-branded directory provider. */
+function asDirProvider(provider: IPeopleDirectoryProvider): IDirectoryPeopleProvider {
+  return provider as unknown as IDirectoryPeopleProvider;
+}
 
 describe('source mode resolution', () => {
   const person: IPerson = {
@@ -38,7 +55,8 @@ describe('source mode resolution', () => {
 
   it('resolves custom-provider mode with highest precedence', () => {
     const provider = { getPerson: () => Promise.resolve(person) };
-    const source: ICustomPeopleDataProviderSource & IStaticPeopleDataSource = {
+    const source: ICustomPeopleDataProviderSource<{ getPerson: unknown }> &
+      IStaticPeopleDataSource = {
       dataProvider: provider,
       people: [person],
     };
@@ -48,7 +66,9 @@ describe('source mode resolution', () => {
 
   it('resolves static-data mode when only people are supplied', () => {
     const source: IStaticPeopleDataSource = { people: [person] };
-    expect(hasCustomProvider(source as ICustomPeopleDataProviderSource)).toBe(false);
+    expect(
+      hasCustomProvider(source as ICustomPeopleDataProviderSource<{ getPerson: unknown }>),
+    ).toBe(false);
     expect(hasStaticPeople(source)).toBe(true);
   });
 
@@ -57,22 +77,53 @@ describe('source mode resolution', () => {
     expect(hasCustomProvider(source)).toBe(false);
     expect(hasStaticPeople(source)).toBe(false);
   });
+
+  it('accepts an explicit SPFx context alongside any mode', () => {
+    const source: IAutomaticPeopleSource = {
+      context: {} as IAutomaticPeopleSource['context'],
+      startUserId: 'u1',
+    };
+    expect(hasCustomProvider(source)).toBe(false);
+    expect(source.context).toBeDefined();
+  });
 });
 
 describe('person field constants', () => {
-  it('extended fields are a superset of base fields', () => {
-    for (const field of PERSON_BASE_FIELDS) {
+  it('keeps Graph collection-unsafe fields out of the collection list', () => {
+    expect(PERSON_DETAIL_FIELDS).toEqual(['aboutMe', 'skills']);
+    for (const unsafeField of PERSON_DETAIL_FIELDS) {
+      expect(PERSON_COLLECTION_FIELDS).not.toContain(unsafeField);
+    }
+    expect(PERSON_COLLECTION_FIELDS).toContain('displayName');
+    expect(PERSON_COLLECTION_FIELDS).toContain('businessPhones');
+  });
+
+  it('extended fields are a superset of collection fields', () => {
+    for (const field of PERSON_COLLECTION_FIELDS) {
+      expect(PERSON_EXTENDED_FIELDS).toContain(field);
+    }
+    for (const field of PERSON_DETAIL_FIELDS) {
       expect(PERSON_EXTENDED_FIELDS).toContain(field);
     }
   });
 
-  it('getPersonFields maps projections to their field lists', () => {
-    expect(getPersonFields('base')).toBe(PERSON_BASE_FIELDS);
-    expect(getPersonFields('extended')).toBe(PERSON_EXTENDED_FIELDS);
+  it('getPersonFields never leaks detail fields into the base projection', () => {
+    const baseFields = getPersonFields('base');
+    expect(baseFields).toBe(PERSON_COLLECTION_FIELDS);
+    for (const unsafeField of PERSON_DETAIL_FIELDS) {
+      expect(baseFields).not.toContain(unsafeField);
+    }
   });
 
-  it('every sortable property is a plausible Graph user property', () => {
+  it('keeps the deprecated base alias identical to collection fields', () => {
+    expect(PERSON_BASE_FIELDS).toBe(PERSON_COLLECTION_FIELDS);
+  });
+
+  it('every sortable property is a collection-safe Graph user property', () => {
     expect(SORTABLE_PERSON_PROPERTIES).toContain('displayName');
+    for (const unsafeField of PERSON_DETAIL_FIELDS) {
+      expect(SORTABLE_PERSON_PROPERTIES).not.toContain(unsafeField);
+    }
   });
 });
 
@@ -110,9 +161,13 @@ class StubDirectory implements IPeopleDirectoryProvider {
   searchPeople = () => Promise.resolve([samplePerson]);
 }
 
-// Both stubs are accepted wherever a source expects a data provider.
-const orgSource: ICustomPeopleDataProviderSource = { dataProvider: new StubProvider() };
-const dirSource: ICustomPeopleDataProviderSource = { dataProvider: new StubDirectory() };
+// Branded providers are accepted wherever their control source expects one.
+const orgSource: ICustomPeopleDataProviderSource<IOrganizationalPeopleProvider> = {
+  dataProvider: asOrgProvider(new StubProvider()),
+};
+const dirSource: ICustomPeopleDataProviderSource<IDirectoryPeopleProvider> = {
+  dataProvider: asDirProvider(new StubDirectory()),
+};
 
 /**
  * MyTeam extension: props with `manager` only must still satisfy the
@@ -127,7 +182,7 @@ const extendedMyTeam: IMyTeamPropsWithChain = {
 };
 
 describe('contracts (type-level)', () => {
-  it('compiles: nodes, pages, stub providers and MyTeam extension', () => {
+  it('compiles: nodes, pages, branded providers and MyTeam extension', () => {
     expect(node.level).toBe(0);
     expect(page.items).toHaveLength(1);
     expect(hasCustomProvider(orgSource)).toBe(true);

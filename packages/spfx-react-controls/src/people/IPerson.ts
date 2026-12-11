@@ -52,8 +52,15 @@ export interface IPerson {
  */
 export type PersonProjection = 'base' | 'extended';
 
-/** Fields requested for base projections; keeps per-page payloads small. */
-export const PERSON_BASE_FIELDS: readonly string[] = [
+/**
+ * Fields safe for **collection** endpoints (`$filter`: people listings,
+ * manager chains, direct reports, search).
+ *
+ * Microsoft Graph rejects `aboutMe` and `skills` in `$select` on collection
+ * queries (HTTP 400) — they are only valid on single-user resource reads —
+ * so they live exclusively in `PERSON_DETAIL_FIELDS`.
+ */
+export const PERSON_COLLECTION_FIELDS: readonly string[] = [
   'id',
   'displayName',
   'userPrincipalName',
@@ -61,26 +68,41 @@ export const PERSON_BASE_FIELDS: readonly string[] = [
   'department',
   'mail',
   'officeLocation',
-] as const;
-
-/** Fields added on top of the base projection for full person cards. */
-export const PERSON_EXTENDED_FIELDS: readonly string[] = [
-  ...PERSON_BASE_FIELDS,
   'businessPhones',
   'mobilePhone',
   'companyName',
   'employeeId',
-  'aboutMe',
-  'skills',
   'userType',
 ] as const;
+
+/**
+ * Single-user detail fields, only valid on individual user reads
+ * (`GET /users/{id}`). Never send these in `$select` on collections.
+ */
+export const PERSON_DETAIL_FIELDS: readonly string[] = ['aboutMe', 'skills'] as const;
+
+/** Collection-safe fields plus single-user detail fields. */
+export const PERSON_EXTENDED_FIELDS: readonly string[] = [
+  ...PERSON_COLLECTION_FIELDS,
+  ...PERSON_DETAIL_FIELDS,
+] as const;
+
+/** @deprecated Renamed to {@link PERSON_COLLECTION_FIELDS}; kept for continuity. */
+export const PERSON_BASE_FIELDS: readonly string[] = PERSON_COLLECTION_FIELDS;
 
 /** The single projection used across all people operations. */
 export const PERSON_PROJECTION_EXTENDED: PersonProjection = 'extended';
 
-/** Resolves a projection to its requested Graph field list. */
+/**
+ * Resolves a projection to the fields to request.
+ *
+ * - `'base'` — collection-safe listing fields.
+ * - `'extended'` — collection-safe fields; note that a Graph-backed
+ *   provider must still omit {@link PERSON_DETAIL_FIELDS} from `$select`
+ *   on collection endpoints and fetch them per user when needed.
+ */
 export function getPersonFields(projection: PersonProjection): readonly string[] {
-  return projection === 'extended' ? PERSON_EXTENDED_FIELDS : PERSON_BASE_FIELDS;
+  return projection === 'extended' ? PERSON_EXTENDED_FIELDS : PERSON_COLLECTION_FIELDS;
 }
 
 /** User properties that support server-side `orderby` in Microsoft Graph. */

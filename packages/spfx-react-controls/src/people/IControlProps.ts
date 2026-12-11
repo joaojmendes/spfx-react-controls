@@ -4,7 +4,10 @@
 import type * as React from 'react';
 import type { PeopleServiceError } from './PeopleServiceError';
 import type { IPerson } from './IPerson';
-import type { IPeopleSource } from './IPeopleSource';
+import type {
+  ICompanyDirectoryControlSource,
+  IOrganizationControlSource,
+} from './IPeopleSource';
 
 /** Contact deep-link actions available on person cards. */
 export type PersonCardActionName = 'chat' | 'mail' | 'call' | 'video' | 'linkedin';
@@ -23,20 +26,32 @@ export interface IPeopleControlHandle {
 }
 
 /**
- * Shared data-source surface embedded in both controls' props.
- * Intersection-composed (rather than `interface extends`) because
- * `IPeopleSource` is a union.
+ * Common error surface shared by both controls' props. The data-source
+ * part of the props is control-specific (organization vs. directory
+ * providers); see {@link IOrganizationChartProps} and
+ * {@link ICompanyDirectoryProps}.
  */
-export type IPeopleControlSourceProps = IPeopleSource & {
+export interface IPeopleControlCommonProps {
   /** Called whenever a provider surfaces a failure the control cannot recover from. */
   onError?: (error: PeopleServiceError) => void;
-};
+}
+
+/**
+ * @deprecated Kept for Phase-A.2 compatibility; was provider-agnostic and
+ * accepted any provider. Use {@link IOrganizationControlSource} /
+ * {@link ICompanyDirectoryControlSource} for per-control data sources.
+ */
+export type IPeopleControlSourceProps = import('./IPeopleSource').IPeopleSource &
+  IPeopleControlCommonProps;
 
 /**
  * PROPOSED public props — `OrganizationChart` control (no UI implementation
  * in this phase).
  */
-export type IOrganizationChartProps = IPeopleControlSourceProps & {
+export type IOrganizationChartProps = IOrganizationControlSource & {
+  /** Called whenever a provider surfaces a failure the control cannot recover from. */
+  onError?: (error: PeopleServiceError) => void;
+} & {
   /** Default focus person beyond `startUserId`; uncontrolled once the user picks. */
   initialUserId?: string;
   /** Direct reports / peers page size. Defaults to 20. */
@@ -65,11 +80,12 @@ export type IOrganizationChartProps = IPeopleControlSourceProps & {
  * PROPOSED public props — `CompanyDirectory` control (no UI implementation
  * in this phase).
  */
-export type ICompanyDirectoryProps = IPeopleControlSourceProps & {
-  /** Initial layout. Defaults to `'grid'`. */
-  defaultLayout?: 'grid' | 'list';
-  /** Page size for infinite/detailed paging. Defaults to 20. */
-  pageSize?: number;
+export type ICompanyDirectoryProps = ICompanyDirectoryControlSource &
+  IPeopleControlCommonProps & {
+    /** Initial layout. Defaults to `'grid'`. */
+    defaultLayout?: 'grid' | 'list';
+    /** Page size for infinite/detailed paging. Defaults to 20. */
+    pageSize?: number;
   /** Enable infinite scroll paging in grid/list. Defaults to `true`. */
   enableInfiniteScroll?: boolean;
   /** Pre-search filter/OData expression applied before the user types. */
