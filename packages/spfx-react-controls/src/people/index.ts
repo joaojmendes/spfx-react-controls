@@ -28,6 +28,14 @@ export { PeopleServiceError, PeopleServiceErrorCode, isPeopleServiceError } from
 export type { IPeopleProfileProvider } from './IPeopleProfileProvider';
 export type { IOrganizationDataProvider } from './IOrganizationDataProvider';
 export type { IPeopleDirectoryProvider } from './IPeopleDirectoryProvider';
+// Graph (automatic mode) — A.3.1 profile foundation
+export { GraphPeopleProfileProvider } from './graph/GraphPeopleProfileProvider';
+export { GraphHttpRequest, resolveGraphRequest } from './graph/GraphRequest';
+export { mapGraphUserToPerson, buildSelectClause } from './graph/GraphPersonMapper';
+export { isGraphNotFound, toPeopleServiceError } from './graph/graphErrors';
+export type { IGraphGetRequest, IGraphRequestOptions } from './graph/GraphRequest';
+export type { IGraphUserPayload } from './graph/GraphPersonMapper';
+
 export type {
   IOptionalSPFxContext,
   IPeopleSource,
