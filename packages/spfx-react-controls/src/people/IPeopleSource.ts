@@ -20,6 +20,12 @@ import type { IPerson } from './IPerson';
  * 3. **automatic** — neither of the above: the control loads Microsoft
  *    Graph data from `BaseComponentContext`, resolved in this order: the
  *    `context` prop, then the `SPFxControlsProvider` (`SPFxContext`).
+ *
+ * The three modes are **mutually exclusive at compile time**: each source
+ * shape declares `never` on the properties belonging to the other modes,
+ * so a configuration mixing `dataProvider` and `people` (or an automatic
+ * source carrying either) is rejected — even through predeclared variables,
+ * which bypass excess-property checks on object literals.
  */
 
 /**
@@ -37,11 +43,17 @@ export interface IOptionalSPFxContext {
 export interface IAutomaticPeopleSource extends IOptionalSPFxContext {
   /** Default focus person (Graph object ID or UPN); defaults to the signed-in user. */
   startUserId?: string;
+  /** @internal Mode exclusivity — never set a provider in automatic mode. */
+  dataProvider?: never;
+  /** @internal Mode exclusivity — never pass static data in automatic mode. */
+  people?: never;
 }
 
 export interface ICustomPeopleDataProviderSource<TProvider> extends IOptionalSPFxContext {
   dataProvider: TProvider;
   startUserId?: string;
+  /** @internal Mode exclusivity — provider and static data are mutually exclusive. */
+  people?: never;
 }
 
 export interface IStaticPeopleDataSource extends IOptionalSPFxContext {
@@ -54,6 +66,8 @@ export interface IStaticPeopleDataSource extends IOptionalSPFxContext {
    */
   queryPeople?: (query?: IPeopleQuery) => Promise<IPeoplePage<IPerson>>;
   startUserId?: string;
+  /** @internal Mode exclusivity — provider and static data are mutually exclusive. */
+  dataProvider?: never;
 }
 
 /**

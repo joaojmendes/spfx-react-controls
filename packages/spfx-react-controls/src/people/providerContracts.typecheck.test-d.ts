@@ -83,6 +83,42 @@ const invalidOrgLiteral: IOrganizationChartProps = { dataProvider: { getPerson: 
 // @ts-expect-error `showPeers` is not a directory control prop
 const invalidExtraProp: ICompanyDirectoryProps = { showPeers: true };
 
+// ── Negative: predeclared variables (bypass excess-property checks) ───────
+//
+// Object-literal-only tests can be weakened by excess-property checking;
+// these combinations are assigned through variables so the union members
+// themselves must match — the mutual-exclusivity `never` properties and
+// structural capability checks are what reject them.
+
+// Mixed source: provider AND static data at the same time.
+declare const mixedOrgSource: { dataProvider: IOrganizationDataProvider; people: never[] };
+// @ts-expect-error provider and static data are mutually exclusive
+const invalidMixedOrg: IOrganizationChartProps = mixedOrgSource;
+// @ts-expect-error provider and static data are mutually exclusive (even widened to IPerson[])
+const invalidMixedOrg2: IOrganizationChartProps = {
+  ...mixedOrgSource,
+  people: [] as import('./IPerson').IPerson[],
+};
+// @ts-expect-error provider and static data are mutually exclusive in directory mode
+const invalidMixedDir: ICompanyDirectoryProps = {
+  dataProvider: dirProvider,
+  people: [] as import('./IPerson').IPerson[],
+};
+
+// Automatic mode must not carry provider or static data.
+declare const autoWithProvider: { context?: never; dataProvider: IPeopleDirectoryProvider };
+// @ts-expect-error automatic mode cannot supply a dataProvider
+const invalidAutoWithProvider: IOrganizationChartProps = autoWithProvider;
+
+// Incompatible capability, predeclared variable: a directory-only provider
+// variable (never an inline literal) is still rejected by the org control.
+declare const orgSourceConfig: { dataProvider: IOrganizationDataProvider };
+declare const dirSourceConfig: { dataProvider: IPeopleDirectoryProvider };
+// @ts-expect-error directory provider lacks organization capabilities
+const invalidOrgFromVar: IOrganizationChartProps = dirSourceConfig;
+// @ts-expect-error organization provider lacks directory capabilities
+const invalidDirFromVar: ICompanyDirectoryProps = orgSourceConfig;
+
 // ── Compile-time assertions ───────────────────────────────────────────────
 
 /** `expectAssignable`-style assertion without extra dependencies. */
@@ -115,4 +151,10 @@ export {
   invalidDirProps2,
   invalidOrgLiteral,
   invalidExtraProp,
+  invalidMixedOrg,
+  invalidMixedOrg2,
+  invalidMixedDir,
+  invalidAutoWithProvider,
+  invalidOrgFromVar,
+  invalidDirFromVar,
 };

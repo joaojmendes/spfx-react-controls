@@ -108,11 +108,16 @@ export function getPersonFields(projection: PersonProjection): readonly string[]
 const DETAIL_FIELD_SET: ReadonlySet<string> = new Set(PERSON_DETAIL_FIELDS);
 
 /**
- * Strips single-user-only detail fields from a field list, guaranteeing the
- * result is safe for `$select` on Graph **collection** queries (people
- * listings, manager chains, direct reports, search). Passing this around
- * instead of raw projection results makes accidental detail-field requests
- * structurally impossible.
+ * Strips single-user-only detail fields ({@link PERSON_DETAIL_FIELDS}) from a
+ * field list so the result can be used in `$select` for Graph **collection**
+ * queries (people listings, manager chains, direct reports, search).
+ *
+ * Scope note: this only protects against **known internal Graph field
+ * projections** defined in this module — i.e. the constants and
+ * `getPersonFields()` results it knows about. It is a blocklist, not a
+ * validator: arbitrary field names supplied by a custom provider (or a typo
+ * matching no detail field) pass through unchanged. Custom providers issuing
+ * their own `$select` remain responsible for collection-safe field lists.
  */
 export function toCollectionSafeFields(fields: readonly string[]): string[] {
   return fields.filter((field) => !DETAIL_FIELD_SET.has(field));
