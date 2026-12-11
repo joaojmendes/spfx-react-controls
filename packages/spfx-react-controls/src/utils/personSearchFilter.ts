@@ -4,8 +4,8 @@
 /**
  * Pure OData filter builders for people searches.
  *
- * These helpers are transport-agnostic: any Graph-backed provider (and unit
- * tests) can reuse them without pulling in SPFx or widget infrastructure.
+ * These helpers are transport-agnostic: the Graph-backed data hooks (and
+ * unit tests) can reuse them without pulling in SPFx or widget infrastructure.
  * The behaviour mirrors the battle-tested builders from the source
  * `m365-widgets` CompanyDirectory, minus the Graph client coupling.
  */

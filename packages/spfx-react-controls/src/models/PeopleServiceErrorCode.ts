@@ -3,7 +3,7 @@
 
 /** Stability codes for typed people-service errors. */
 export enum PeopleServiceErrorCode {
-  /** No SPFx context was available to resolve an automatic provider. */
+  /** No SPFx context was available for the automatic Graph data mode. */
   contextUnavailable = 'context-unavailable',
   /** Calling user lacks permissions for the requested Graph operation. */
   permissionDenied = 'permission-denied',

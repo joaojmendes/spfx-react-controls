@@ -1,7 +1,7 @@
 // Copyright (c) 2026 João Mendes. Licensed under the MIT License.
 // See LICENSE in the repository root.
 
-import type { IPeopleDataMode } from '../models/IPeopleDataMode';
+import type { TPeopleDataMode } from '../models/TPeopleDataMode';
 import type { IPeopleDataModeProps } from '../models/IPeopleDataModeProps';
 
 /**
@@ -11,7 +11,7 @@ import type { IPeopleDataModeProps } from '../models/IPeopleDataModeProps';
  */
 export function resolvePeopleDataMode(
   props: IPeopleDataModeProps<unknown>,
-): IPeopleDataMode {
+): TPeopleDataMode {
   if (props.loadData) {
     return 'custom';
   }

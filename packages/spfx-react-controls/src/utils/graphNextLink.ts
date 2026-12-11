@@ -3,13 +3,13 @@
 
 import { PeopleServiceErrorCode } from '../models/PeopleServiceErrorCode';
 import type { IPeopleServiceError } from '../models/IPeopleServiceError';
-import type { IGraphCloudName } from '../models/IGraphCloudName';
-import type { IGraphCollectionScope } from '../models/IGraphCollectionScope';
+import type { TGraphCloudName } from '../models/TGraphCloudName';
+import type { TGraphCollectionScope } from '../models/TGraphCollectionScope';
 import type { IGraphContinuationValidation } from '../models/IGraphContinuationValidation';
 import { createPeopleServiceError } from './peopleErrors';
 
 /** Default Graph host per supported cloud. */
-const GRAPH_CLOUD_HOSTS: Record<IGraphCloudName, string> = {
+const GRAPH_CLOUD_HOSTS: Record<TGraphCloudName, string> = {
   public: 'graph.microsoft.com',
   usGovernment: 'graph.microsoft.us',
   german: 'graph.microsoft.de',
@@ -40,7 +40,7 @@ const USERS_DIRECTORY_PATH = /^\/users$/;
 
 function isAllowedContinuationPath(
   path: string,
-  collection: IGraphCollectionScope = 'directReports',
+  collection: TGraphCollectionScope = 'directReports',
 ): boolean {
   return collection === 'users'
     ? USERS_DIRECTORY_PATH.test(path)
@@ -51,7 +51,7 @@ const V10_PREFIX = /^\/v1\.0(?=\/|$)/;
 
 /**
  * Converts a Graph `@odata.nextLink` continuation URL into a path the
- * {@link IGraphGetRequest} seam can consume (relative to the v1.0 root).
+ * the Graph request seam (built by the data hooks) can consume (relative to the v1.0 root).
  *
  * Validation pipeline (each rejection raises a non-retryable
  * {@link PeopleServiceErrorCode.badRequest} error):

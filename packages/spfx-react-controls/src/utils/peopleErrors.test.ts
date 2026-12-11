@@ -16,7 +16,7 @@ describe('createPeopleServiceError', () => {
     );
 
     expect(error).toBeInstanceOf(Error);
-    expect(error.name).toBe('IPeopleServiceError');
+    expect(error.name).toBe('PeopleServiceError');
     expect(error.code).toBe(PeopleServiceErrorCode.permissionDenied);
     expect(error.message).toBe('User.Read.All is required');
   });
@@ -47,11 +47,13 @@ describe('isPeopleServiceError', () => {
     expect(isPeopleServiceError(createPeopleServiceError('unknown', 'x'))).toBe(true);
   });
 
-  it('recognizes cross-realm duck-typed errors', () => {
-    const fromAnotherBundle = new Error('network') as Error & { name: string; code: string };
-    fromAnotherBundle.name = 'IPeopleServiceError';
-    fromAnotherBundle.code = 'network';
-    expect(isPeopleServiceError(fromAnotherBundle)).toBe(true);
+  it('recognizes duck-typed identity markers on plain Error instances', () => {
+    // Same-realm stand-in for an error built elsewhere (e.g. a duplicated
+    // module copy). True cross-realm errors fail `instanceof Error` by design.
+    const elsewhere = new Error('network') as Error & { name: string; code: string };
+    elsewhere.name = 'PeopleServiceError';
+    elsewhere.code = 'network';
+    expect(isPeopleServiceError(elsewhere)).toBe(true);
   });
 
   it('rejects unrelated errors and values', () => {

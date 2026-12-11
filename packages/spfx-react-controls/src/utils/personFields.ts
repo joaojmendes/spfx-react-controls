@@ -1,7 +1,7 @@
 // Copyright (c) 2026 João Mendes. Licensed under the MIT License.
 // See LICENSE in the repository root.
 
-import type { IPersonProjection } from '../models/IPersonProjection';
+import type { TPersonProjection } from '../models/TPersonProjection';
 
 /**
  * Fields safe for **collection** endpoints (`$filter`: people listings,
@@ -42,7 +42,7 @@ export const PERSON_EXTENDED_FIELDS: readonly string[] = [
 export const PERSON_BASE_FIELDS: readonly string[] = PERSON_COLLECTION_FIELDS;
 
 /** The single projection used across all people operations. */
-export const PERSON_PROJECTION_EXTENDED: IPersonProjection = 'extended';
+export const PERSON_PROJECTION_EXTENDED: TPersonProjection = 'extended';
 
 /**
  * Resolves a projection to the fields to request.
@@ -52,7 +52,7 @@ export const PERSON_PROJECTION_EXTENDED: IPersonProjection = 'extended';
  *   only valid for individual user reads. Collection queries must pass the
  *   result through {@link toCollectionSafeFields} before `$select`.
  */
-export function getPersonFields(projection: IPersonProjection): readonly string[] {
+export function getPersonFields(projection: TPersonProjection): readonly string[] {
   return projection === 'extended' ? PERSON_EXTENDED_FIELDS : PERSON_COLLECTION_FIELDS;
 }
 
@@ -66,8 +66,8 @@ const DETAIL_FIELD_SET: ReadonlySet<string> = new Set(PERSON_DETAIL_FIELDS);
  * Scope note: this only protects against **known internal Graph field
  * projections** defined in this module — i.e. the constants and
  * `getPersonFields()` results it knows about. It is a blocklist, not a
- * validator: arbitrary field names supplied by a custom data provider (or a
- * typo matching no detail field) pass through unchanged.
+ * validator: arbitrary field names supplied by callers (or a typo matching
+ * no detail field) pass through unchanged.
  */
 export function toCollectionSafeFields(fields: readonly string[]): string[] {
   return fields.filter((field) => !DETAIL_FIELD_SET.has(field));

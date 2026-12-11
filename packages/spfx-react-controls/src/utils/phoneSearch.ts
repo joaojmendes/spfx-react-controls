@@ -4,7 +4,7 @@
 import { escapeODataStringLiteral } from './personSearchFilter';
 
 /**
- * Phone-number search helpers, shared by Graph-backed providers.
+ * Phone-number search helpers, shared by the Graph-backed data hooks.
  * Ported from the source `m365-widgets` directory without widget coupling.
  */
 

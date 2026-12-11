@@ -7,7 +7,7 @@ import type { IPeopleQuery } from '../models/IPeopleQuery';
 import type { IPerson } from '../models/IPerson';
 import type { IPeopleSort } from '../models/IPeopleSort';
 import type { IPeopleServiceError } from '../models/IPeopleServiceError';
-import type { IGraphCloudName } from '../models/IGraphCloudName';
+import type { TGraphCloudName } from '../models/TGraphCloudName';
 import type { IGraphCollectionPayload } from '../models/IGraphCollectionPayload';
 import { PeopleServiceErrorCode } from '../models/PeopleServiceErrorCode';
 import { createPeopleServiceError } from './peopleErrors';
@@ -134,7 +134,7 @@ export function buildGraphManagerChainPath(userId?: string): string {
 export function buildGraphDirectReportsPath(
   userId: string | undefined,
   page?: IPeoplePageRequest,
-  cloud?: IGraphCloudName,
+  cloud?: TGraphCloudName,
 ): string {
   if (page?.pageToken) {
     return toTrustedGraphPath(page.pageToken, {
@@ -161,7 +161,7 @@ export function buildGraphDirectReportsPath(
  */
 export function buildGraphDirectoryPeoplePath(
   query?: IPeopleQuery,
-  cloud?: IGraphCloudName,
+  cloud?: TGraphCloudName,
 ): string {
   if (query?.pageToken) {
     return toTrustedGraphPath(query.pageToken, { collection: 'users', cloud });

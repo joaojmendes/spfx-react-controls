@@ -7,6 +7,20 @@ import { isGraphNotFound, toPeopleServiceError } from './graphErrors';
 import { PeopleServiceErrorCode } from '../models/PeopleServiceErrorCode';
 import { createPeopleServiceError, isPeopleServiceError } from './peopleErrors';
 import { PERSON_COLLECTION_FIELDS } from './personFields';
+import type { IPeopleServiceError } from '../models/IPeopleServiceError';
+import {
+  buildGraphDirectReportsPath,
+  buildGraphDirectoryPeoplePath,
+  buildGraphSearchExpression,
+  clampGraphPageSize,
+  clampGraphSearchTop,
+  DEFAULT_GRAPH_SEARCH_TOP,
+  escapeGraphSearchLiteral,
+  extractTopDownManagerChain,
+  mapGraphCollectionToPeoplePage,
+  MAX_GRAPH_PAGE_SIZE,
+  toGraphUserEndpoint,
+} from './graphPeople';
 
 function graphError(status: number, code: string, message = 'graph failure'): Error & { status: number; body?: unknown } {
   const error = new Error(message) as Error & { status: number; body?: unknown };
@@ -91,5 +105,167 @@ describe('isGraphNotFound / toPeopleServiceError', () => {
     expect(toPeopleServiceError(original, 'getPerson')).toBe(original);
     expect(isPeopleServiceError(original)).toBe(true);
     expect(isPeopleServiceError(toPeopleServiceError(graphError(401, 'Unauthorized'), 'x'))).toBe(true);
+  });
+});
+
+describe('Graph path builders', () => {
+  it('encodes user ids and defaults to me', () => {
+    expect(toGraphUserEndpoint()).toBe('me');
+    expect(toGraphUserEndpoint('  ')).toBe('me');
+    expect(toGraphUserEndpoint('ana@contoso.com')).toBe('users/ana%40contoso.com');
+  });
+
+  it('builds a directReports first page with collection-safe select and count', () => {
+    const path = buildGraphDirectReportsPath('u1', { pageSize: 50 });
+    expect(path).toMatch(/^\/users\/u1\/directReports\?/);
+    expect(path).toContain('$count=true');
+    expect(path).toContain('$top=50');
+    expect(path).not.toContain('aboutMe');
+    expect(path).not.toContain('skills');
+  });
+
+  it('reuses continuation tokens only after trust validation', () => {
+    // Trusted token: returned as a trusted path instead of a fresh URL.
+    const trusted =
+      'https://graph.microsoft.com/v1.0/users/u1/directReports?$skiptoken=abc';
+    expect(buildGraphDirectReportsPath('u1', { pageToken: trusted })).toBe(
+      '/users/u1/directReports?$skiptoken=abc',
+    );
+    // Untrusted token never reaches the network.
+    expect(() =>
+      buildGraphDirectReportsPath('u1', {
+        pageToken: 'https://evil.example.com/v1.0/users/u1/directReports',
+      }),
+    ).toThrowError();
+  });
+
+  it('compiles free-text directory filters and sorts without OData passthrough', () => {
+    const path = buildGraphDirectoryPeoplePath({
+      filter: "o'brien",
+      sort: { column: 'displayName', direction: 'descending' },
+      pageSize: 10,
+    });
+    const decoded = decodeURIComponent(path);
+    // Free text compiles into allow-listed startswith clauses with the
+    // apostrophe escaped by OData literal doubling — never verbatim.
+    expect(decoded).toContain(`startswith(mail,'o''brien')`);
+    expect(decoded).toContain('$orderby=displayName desc');
+    expect(decoded).toContain('$top=10');
+    expect(path).not.toContain(`'o'brien')`);
+  });
+
+  it('rejects unsupported sort columns with a typed bad-request error', () => {
+    expect(() =>
+      buildGraphDirectoryPeoplePath({ sort: { column: 'aboutMe' } }),
+    ).toThrowError(/Unsupported sort column/);
+  });
+
+  it('escapes $search literals (backslash and quote only; apostrophes preserved)', () => {
+    expect(escapeGraphSearchLiteral(`o'brien`)).toBe(`o'brien`);
+    expect(escapeGraphSearchLiteral('a"b')).toBe('a\\"b');
+    expect(escapeGraphSearchLiteral('a\\b')).toBe('a\\\\b');
+    expect(buildGraphSearchExpression('ana')).toBe('"displayName:ana" OR "mail:ana"');
+  });
+
+  it('clamps page sizes and search tops into Graph-accepted ranges', () => {
+    expect(clampGraphSearchTop()).toBe(DEFAULT_GRAPH_SEARCH_TOP);
+    expect(clampGraphPageSize(0)).toBe(1);
+    expect(clampGraphPageSize(-5)).toBe(1);
+    expect(clampGraphPageSize(5000)).toBe(MAX_GRAPH_PAGE_SIZE);
+    expect(clampGraphPageSize(10.9)).toBe(10);
+  });
+});
+
+describe('mapGraphCollectionToPeoplePage', () => {
+  it('throws a typed bad-request error for payloads without a value array', () => {
+    for (const payload of [undefined, null, {}, { value: 'nope' }, []]) {
+      const error = (() => {
+        try {
+          mapGraphCollectionToPeoplePage(payload, 'op');
+          return undefined;
+        } catch (thrown) {
+          return thrown;
+        }
+      })();
+      expect(error).toBeDefined();
+      expect(isPeopleServiceError(error)).toBe(true);
+      const typed = error as IPeopleServiceError;
+      expect(typed.code).toBe(PeopleServiceErrorCode.badRequest);
+      expect(typed.name).toBe('PeopleServiceError');
+    }
+  });
+
+  it('extracts nextLink, count and maps only people entries', () => {
+    const page = mapGraphCollectionToPeoplePage(
+      {
+        value: [
+          { id: 'u1', displayName: 'Ana', userPrincipalName: 'ana@contoso.com' },
+          {
+            '@odata.type': '#microsoft.graph.group',
+            id: 'g1',
+            displayName: 'Team',
+          },
+        ],
+        '@odata.nextLink': 'https://graph.microsoft.com/v1.0/users?$skiptoken=x',
+        '@odata.count': 42,
+      },
+      'op',
+    );
+    expect(page.items.map((p) => p.id)).toEqual(['u1']);
+    expect(page.hasMore).toBe(true);
+    expect(page.nextPageToken).toContain('$skiptoken=x');
+    expect(page.totalCount).toBe(42);
+  });
+
+  it('maps orgContact entries as people flagged personKind=orgContact (regression: A.4.0)', () => {
+    const page = mapGraphCollectionToPeoplePage(
+      {
+        value: [
+          {
+            '@odata.type': '#microsoft.graph.orgContact',
+            id: 'oc1',
+            displayName: 'Remote Lead',
+            mail: 'lead@contoso.com',
+          },
+        ],
+      },
+      'op',
+    );
+    expect(page.items).toHaveLength(1);
+    expect(page.items[0].personKind).toBe('orgContact');
+    // OrgContact cannot be profiled as a user: UPN stays explicitly blank.
+    expect(page.items[0].userPrincipalName).toBe('');
+    expect(mapGraphUserToPerson({ id: 'oc1', '@odata.type': '#microsoft.graph.orgContact', displayName: 'X' })
+      ?.personKind).toBe('orgContact');
+  });
+
+  it('rejects non-string or blank @odata.nextLink as an invalid response', () => {
+    for (const nextLink of [123, '', '   ']) {
+      expect(() =>
+        mapGraphCollectionToPeoplePage(
+          { value: [], '@odata.nextLink': nextLink },
+          'op',
+        ),
+      ).toThrowError(/invalid response/);
+    }
+  });
+});
+
+describe('extractTopDownManagerChain', () => {
+  it('orders the chain most senior first and stops at cycle', () => {
+    const me = { id: 'me', displayName: 'Me', userPrincipalName: 'me@contoso.com' };
+    const manager = {
+      id: 'm1',
+      displayName: 'Boss',
+      userPrincipalName: 'boss@contoso.com',
+      manager: {
+        id: 'ceo',
+        displayName: 'CEO',
+        userPrincipalName: 'ceo@contoso.com',
+        manager: { id: 'me', displayName: 'Me loop' },
+      },
+    };
+    const chain = extractTopDownManagerChain(Object.assign(me, { manager }));
+    expect(chain.map((p) => p.id)).toEqual(['ceo', 'm1']);
   });
 });

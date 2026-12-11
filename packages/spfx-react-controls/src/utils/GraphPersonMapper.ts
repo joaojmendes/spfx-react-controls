@@ -2,7 +2,7 @@
 // See LICENSE in the repository root.
 
 import type { IPerson } from '../models/IPerson';
-import type { IPersonProjection } from '../models/IPersonProjection';
+import type { TPersonProjection } from '../models/TPersonProjection';
 import type { IGraphUserPayload } from '../models/IGraphUserPayload';
 import {
   PERSON_EXTENDED_FIELDS,
@@ -23,7 +23,7 @@ import {
  *   directReports, manager chain `$expand`); false only for single-user
  *   resource reads (`GET /users/{id}`, `/me`).
  */
-export function buildSelectClause(projection: IPersonProjection, isCollection: boolean): string {
+export function buildSelectClause(projection: TPersonProjection, isCollection: boolean): string {
   if (projection === 'extended' && !isCollection) {
     return [...PERSON_EXTENDED_FIELDS].join(',');
   }
@@ -31,7 +31,7 @@ export function buildSelectClause(projection: IPersonProjection, isCollection: b
 }
 
 /**
- * Maps a Graph `user` payload onto the provider-agnostic {@link IPerson}.
+ * Maps a Graph `user` payload onto the shared {@link IPerson} contract.
  *
  * Rules:
  * - `id` is required by the contract; payloads without one resolve to
@@ -94,8 +94,14 @@ export function isGraphOrgContactPayload(payload: unknown): boolean {
  * `directoryObject` and may be users, groups, contacts, service principals…)
  * into a person.
  *
- * - Entries tagged with an `@odata.type` other than
- *   {@link GRAPH_USER_ODATA_TYPE} (groups, contacts, SPNs) are skipped.
+ * - Entries tagged {@link GRAPH_USER_ODATA_TYPE} **and** entries tagged
+ *   {@link GRAPH_ORG_CONTACT_ODATA_TYPE} are accepted: orgContacts are
+ *   valid people in the reporting hierarchy and are mapped with
+ *   `personKind: 'orgContact'` (blank `userPrincipalName`) so the
+ *   organization-chart hooks can render them without ever routing them
+ *   into a user-only endpoint.
+ * - Entries tagged with any other `@odata.type` (groups, mail contacts,
+ *   SPNs, applications) are skipped — they are not reportable people.
  * - Entries missing `id` (or otherwise incomplete) are skipped.
  * - Entries **without** an `@odata.type` (typed Graph user payloads and
  *   pre-existing test fixtures) are accepted, preserving backwards
@@ -107,8 +113,12 @@ export function mapGraphDirectoryObjectToPerson(entry: unknown): IPerson | undef
   }
   const candidate = entry as IGraphUserPayload & { '@odata.type'?: unknown };
   const odataType = candidate['@odata.type'];
-  if (odataType !== undefined && odataType !== GRAPH_USER_ODATA_TYPE) {
-    return undefined; // group/contact/servicePrincipal — not a person
+  if (
+    odataType !== undefined &&
+    odataType !== GRAPH_USER_ODATA_TYPE &&
+    odataType !== GRAPH_ORG_CONTACT_ODATA_TYPE
+  ) {
+    return undefined; // group/contact/servicePrincipal/application — not a person
   }
   if (!hasDisplayIdentity(candidate)) {
     // Directory entries with neither a name nor an addressable UPN/mail

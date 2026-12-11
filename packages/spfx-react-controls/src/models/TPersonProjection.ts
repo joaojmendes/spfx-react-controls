@@ -7,4 +7,4 @@
  * `base` keeps per-page payloads small; `extended` adds the fields required
  * to render a full person card.
  */
-export type IPersonProjection = 'base' | 'extended';
+export type TPersonProjection = 'base' | 'extended';

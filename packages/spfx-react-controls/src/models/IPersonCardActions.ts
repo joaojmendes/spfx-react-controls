@@ -2,9 +2,9 @@
 // See LICENSE in the repository root.
 
 import type { IPerson } from './IPerson';
-import type { IPersonCardActionName } from './IPersonCardActionName';
+import type { TPersonCardActionName } from './TPersonCardActionName';
 
 /** Per-action override; `false` hides the action, a function replaces it. */
 export type IPersonCardActions = Partial<
-  Record<IPersonCardActionName, boolean | ((person: IPerson) => void)>
+  Record<TPersonCardActionName, boolean | ((person: IPerson) => void)>
 >;

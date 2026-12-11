@@ -2,4 +2,4 @@
 // See LICENSE in the repository root.
 
 /** Continuation collections the pagination validator accepts, per request. */
-export type IGraphCollectionScope = 'directReports' | 'users';
+export type TGraphCollectionScope = 'directReports' | 'users';

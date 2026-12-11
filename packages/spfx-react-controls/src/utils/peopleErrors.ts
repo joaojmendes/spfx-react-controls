@@ -17,8 +17,10 @@ export function createPeopleServiceError(
   options?: IPeopleServiceErrorOptions,
 ): IPeopleServiceError {
   const error = new Error(message) as IPeopleServiceError;
-  // name is the cross-realm identity marker for isPeopleServiceError.
-  error.name = 'IPeopleServiceError';
+  // `name` is the runtime identity marker checked by isPeopleServiceError.
+  // It deliberately stays 'PeopleServiceError' (no `I` prefix): it is an
+  // observable runtime value, not a TypeScript type name.
+  error.name = 'PeopleServiceError';
   Object.defineProperties(error, {
     code: { value: code, enumerable: true },
     cause: { value: options?.cause, enumerable: true, writable: true, configurable: true },
@@ -33,11 +35,20 @@ export function createPeopleServiceError(
   return error;
 }
 
-/** True when `error` structurally qualifies as a `IPeopleServiceError` (even across bundle realms). */
+/**
+ * True when `error` carries the `PeopleServiceError` identity marker
+ * (`name` + `code`) on an `Error` instance — including plain `Error`
+ * re-created via duck typing within the same JavaScript realm, which lets
+ * duplicated copies of this module recognize each other's errors.
+ *
+ * Note: it uses `instanceof Error`, so it returns `false` for errors
+ * originating in a *different* JS realm (separate iframe/vm contexts);
+ * those fall through to the `unknown` classification instead.
+ */
 export function isPeopleServiceError(error: unknown): error is IPeopleServiceError {
   return (
     error instanceof Error &&
-    (error as { name?: unknown }).name === 'IPeopleServiceError' &&
+    (error as { name?: unknown }).name === 'PeopleServiceError' &&
     (error as { code?: unknown }).code !== undefined
   );
 }

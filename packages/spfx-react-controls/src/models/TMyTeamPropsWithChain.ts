@@ -8,4 +8,4 @@ import type { IProposedMyTeamChainProps } from './IProposedMyTeamChainProps';
  * Shape of `IMyTeamProps` after the proposed extension — used in type tests
  * to verify composition without touching the shipped component.
  */
-export type IMyTeamPropsWithChain = IMyTeamProps & IProposedMyTeamChainProps;
+export type TMyTeamPropsWithChain = IMyTeamProps & IProposedMyTeamChainProps;

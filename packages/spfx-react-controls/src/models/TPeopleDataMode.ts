@@ -2,4 +2,4 @@
 // See LICENSE in the repository root.
 
 /** Which data mode a props object resolves to (see precedence in IPeopleData.ts). */
-export type IPeopleDataMode = 'custom' | 'static' | 'automatic';
+export type TPeopleDataMode = 'custom' | 'static' | 'automatic';

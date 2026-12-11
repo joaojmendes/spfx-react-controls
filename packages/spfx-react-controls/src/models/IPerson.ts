@@ -5,9 +5,9 @@
  * Normalized person record shared by the `OrganizationChart` and
  * `CompanyDirectory` controls.
  *
- * The shape is intentionally data-provider agnostic: a Microsoft Graph
- * backed provider, an externally supplied array, or any custom source all
- * map their results onto this contract before handing them to the controls.
+ * The shape is intentionally source-agnostic: the Graph-backed hooks,
+ * statically supplied arrays and custom loading callbacks all map their
+ * results onto this contract before handing them to the controls.
  */
 export interface IPerson {
   /** Stable unique identifier (e.g. Graph user object ID). */

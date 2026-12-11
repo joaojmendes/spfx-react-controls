@@ -7,10 +7,12 @@ import type { PeopleServiceErrorCode } from './PeopleServiceErrorCode';
  * Typed error thrown by people data operations (functional replacement for
  * the former `PeopleServiceError` class — structural, no custom classes).
  *
- * Hooks translate transport-specific failures (Graph client errors,
- * fetch rejections, transport-specific exceptions) into this shape via
- * `createPeopleServiceError` (utils/peopleErrors) so controls can react uniformly, and
- * recognize it across bundle realms with `isPeopleServiceError` (utils/peopleErrors).
+ * Hooks translate transport-specific failures (Graph client errors, fetch
+ * rejections, transport-specific exceptions) into this shape via
+ * `createPeopleServiceError` (utils/peopleErrors) so controls can react
+ * uniformly, and recognize it with `isPeopleServiceError` (same module),
+ * which matches the `PeopleServiceError` identity marker on `Error`
+ * instances within the same realm.
  *
  * Expected misses — no photo, no manager, no direct reports — are **not**
  * errors: operations resolve those with `undefined`/empty pages.

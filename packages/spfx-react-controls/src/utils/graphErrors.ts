@@ -3,19 +3,8 @@
 
 import { PeopleServiceErrorCode } from '../models/PeopleServiceErrorCode';
 import type { IPeopleServiceError } from '../models/IPeopleServiceError';
+import type { IGraphErrorPayload } from '../models/IGraphErrorPayload';
 import { createPeopleServiceError, isPeopleServiceError } from './peopleErrors';
-
-/**
- * Structural subset of the Graph JS SDK error payload — parsed defensively
- * because the exact shape varies across client versions and proxies.
- */
-interface IGraphErrorPayload {
-  status?: number;
-  statusCode?: number;
-  code?: string;
-  message?: string;
-  body?: { error?: { code?: string; message?: string } };
-}
 
 /** Graph error codes that mean "the resource does not exist" (miss family). */
 const RESOURCE_MISS_CODES: ReadonlySet<string> = new Set([

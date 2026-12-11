@@ -134,7 +134,7 @@ describe('toTrustedGraphPath', () => {
       /current user \(me\)/,
     );
     // An unverified/missing expectedUserKey skips the check entirely (unit
-    // callers opt out); provider-level calls always supply one.
+    // callers opt out); the data hooks always supply one.
     expect(toTrustedGraphPath(meLink)).toBe('/me/directReports?$skiptoken=x');
   });
 

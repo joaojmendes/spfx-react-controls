@@ -3,7 +3,7 @@
 
 /** Sort state for directory queries. */
 export interface IPeopleSort {
-  /** Property name to sort by (validated against the provider's sortable list). */
+  /** Property name to sort by (validated against the operation's sortable allow-list). */
   column: string;
   /** Sort direction; defaults to ascending on the server side. */
   direction?: 'ascending' | 'descending';

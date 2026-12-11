@@ -2,7 +2,7 @@
 // See LICENSE in the repository root.
 
 /** Deployed Microsoft Graph cloud endpoints. */
-export type IGraphCloudName =
+export type TGraphCloudName =
   | 'public'
   | 'usGovernment'
   | 'german'
