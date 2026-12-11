@@ -3,7 +3,12 @@
 
 import type { IOrganizationDataProvider } from '../../../people/IOrganizationDataProvider';
 import type { IPeopleDirectoryProvider } from '../../../people/IPeopleDirectoryProvider';
-import type { IPeoplePage, IPeoplePageRequest, IPeopleQuery } from '../../../people/IPeoplePage';
+import type {
+  IPeoplePage,
+  IPeoplePageRequest,
+  IPeopleQuery,
+  IPeopleSort,
+} from '../../../people/IPeoplePage';
 import type { IPerson } from '../../../people/IPerson';
 import {
   PeopleServiceErrorCode,
@@ -33,6 +38,15 @@ const GRAPH_SEARCH_HEADERS = {
 
 /** Maximum page size Graph accepts for `directReports` navigation. */
 const MAX_PAGE_SIZE = 999;
+
+/**
+ * Graph-specific allow-list of `/users` columns accepted by `getPeople`
+ * `sort`. Deliberately narrower than `SORTABLE_PERSON_PROPERTIES` (the
+ * contracts-level list): only these columns are validated as server-side
+ * `$orderby` targets here, and anything else is rejected with a typed
+ * `badRequest` instead of being sent to Graph.
+ */
+export const GRAPH_SORTABLE_USER_PROPERTIES = ['displayName', 'userPrincipalName'] as const;
 
 /** Result count used by `searchPeople` when no `top` is supplied. */
 const DEFAULT_SEARCH_TOP = 25;
@@ -294,18 +308,13 @@ export function createGraphPeopleProvider(
    *   `resolveSearchRequest` helper (`allowODataFilter` is never enabled
    *   here). Host-supplied OData expressions are escaped, never executed.
    *   Empty / whitespace-only filters are unfiltered listing.
-   * - `sort` remains **unsupported** and is rejected with a typed
-   *   `badRequest` error rather than silently ignored.
+   * - `sort` is validated against the Graph-specific allow-list
+   *   ({@link GRAPH_SORTABLE_USER_PROPERTIES}); unsupported columns or
+   *   directions are rejected with a typed `badRequest` rather than
+   *   silently ignored. Sort applies to the first page only — Graph
+   *   continuation tokens embed `$orderby` verbatim.
    */
   async function getPeople(query?: IPeopleQuery): Promise<IPeoplePage<IPerson>> {
-    if (query?.sort !== undefined) {
-      throw createPeopleServiceError(
-        PeopleServiceErrorCode.badRequest,
-        'getPeople does not support sort yet; this is deferred to a later phase.',
-        { retryable: false },
-      );
-    }
-
     if (query?.pageToken) {
       const path = toTrustedGraphPath(query.pageToken, {
         collection: 'users',
@@ -324,6 +333,9 @@ export function createGraphPeopleProvider(
     if (searchRequest.kind === 'filter') {
       // Single percent-encoding of the whole escaped filter value.
       qs.push(`$filter=${encodeURIComponent(searchRequest.filter)}`);
+    }
+    if (query?.sort !== undefined) {
+      qs.push(`$orderby=${buildGraphOrderBy(query.sort)}`);
     }
     if (query?.pageSize !== undefined) {
       qs.push(`$top=${clampPageSize(query.pageSize)}`);
@@ -384,6 +396,35 @@ export function createGraphPeopleProvider(
     getPeople,
     searchPeople,
   };
+}
+
+/**
+ * Compiles a validated Graph `$orderby` clause. The column is checked
+ * against {@link GRAPH_SORTABLE_USER_PROPERTIES} — never interpolated
+ * from arbitrary input — and the direction defaults to ascending.
+ * Unsupported columns or directions throw a typed `badRequest` error.
+ */
+function buildGraphOrderBy(sort: IPeopleSort): string {
+  if (
+    !GRAPH_SORTABLE_USER_PROPERTIES.includes(
+      sort?.column as (typeof GRAPH_SORTABLE_USER_PROPERTIES)[number],
+    )
+  ) {
+    throw createPeopleServiceError(
+      PeopleServiceErrorCode.badRequest,
+      `Unsupported sort column "${String(sort?.column)}". Supported columns: ${GRAPH_SORTABLE_USER_PROPERTIES.join(', ')}.`,
+      { retryable: false },
+    );
+  }
+  if (sort.direction !== undefined && sort.direction !== 'ascending' && sort.direction !== 'descending') {
+    throw createPeopleServiceError(
+      PeopleServiceErrorCode.badRequest,
+      `Unsupported sort direction "${String(sort.direction)}". Use 'ascending' or 'descending'.`,
+      { retryable: false },
+    );
+  }
+  const direction = sort.direction ?? 'ascending';
+  return `${sort.column} ${direction}`;
 }
 
 /** `me` for the current user, otherwise `users/{id}` (id/UPN both valid). */

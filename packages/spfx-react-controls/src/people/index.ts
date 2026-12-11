@@ -34,7 +34,10 @@ export type { IPeopleProfileProvider } from './IPeopleProfileProvider';
 export type { IOrganizationDataProvider } from './IOrganizationDataProvider';
 export type { IPeopleDirectoryProvider } from './IPeopleDirectoryProvider';
 // Graph (automatic mode) services — implemented in `src/services/people/graph`
-export { createGraphPeopleProvider } from '../services/people/graph/GraphPeopleProfileProvider';
+export {
+  createGraphPeopleProvider,
+  GRAPH_SORTABLE_USER_PROPERTIES,
+} from '../services/people/graph/GraphPeopleProfileProvider';
 export type { IGraphPeopleProvider } from '../services/people/graph/GraphPeopleProfileProvider';
 export { createGraphHttpRequest, resolveGraphRequest } from '../services/people/graph/GraphRequest';
 export {
