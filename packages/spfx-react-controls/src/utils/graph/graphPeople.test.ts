@@ -2,19 +2,28 @@
 // See LICENSE in the repository root.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createGraphPeopleProvider } from './GraphPeopleProfileProvider';
-import type { IGraphGetRequest } from './GraphRequest';
+import { createGraphPeopleSource } from './graphPeople';
+import type { IGraphGetRequest, IGraphPeopleSource } from './graphPeople';
 import { buildSelectClause, mapGraphUserToPerson } from './GraphPersonMapper';
 import type { IGraphUserPayload } from './GraphPersonMapper';
 import { isGraphNotFound, toPeopleServiceError } from './graphErrors';
 import { GRAPH_FILTER_UNSUPPORTED_PROPERTIES } from './graphUserFilter';
-import type { PeopleServiceError } from '../../../people/PeopleServiceError';
+import type { PeopleServiceError } from '../../people/PeopleServiceError';
 import {
   PeopleServiceErrorCode,
   isPeopleServiceError,
   createPeopleServiceError,
-} from '../../../people/PeopleServiceError';
-import { PERSON_COLLECTION_FIELDS } from '../../../people/IPerson';
+} from '../../people/PeopleServiceError';
+import { PERSON_COLLECTION_FIELDS } from '../../people/IPerson';
+
+/**
+ * Thin adapter keeping the operation-level tests unchanged from the
+ * factory era: every test builds a `{ graphRequest }` configuration, and
+ * the pure source factory under test is `createGraphPeopleSource`.
+ */
+function createGraphPeopleProvider(options: { graphRequest: IGraphGetRequest }): IGraphPeopleSource {
+  return createGraphPeopleSource({ graphRequest: options.graphRequest });
+}
 
 interface IRecordedRequest {
   path: string;
@@ -138,7 +147,7 @@ describe('isGraphNotFound / toPeopleServiceError', () => {
   });
 });
 
-describe('GraphPeopleProfileProvider', () => {
+describe('createGraphPeopleSource', () => {
   describe('getPerson', () => {
     it('requests /me with extended single-user select when no id is given', async () => {
       const fake = makeFakeGraphRequest(() => createUser({ id: 'me-1', mail: 'me@contoso.com' }));
@@ -1155,47 +1164,9 @@ describe('GraphPeopleProfileProvider', () => {
       expect(params.get('$search')).toBe('"displayName:a&b" OR "mail:a&b"');
     });
 
-    it('reaches the real transport unchanged through GraphHttpRequest', async () => {
-      // Requirement 6: validate against the production adapter, not just
-      // the fake seam — the SDK `api(path)` call must receive exactly the
-      // encoded path plus both search headers.
-      const seen: string[] = [];
-      const seenHeaders: Array<[string, string]> = [];
-      const builder = {
-        header(name: string, value: string) {
-          seenHeaders.push([name, value]);
-          return builder;
-        },
-        get: () => Promise.resolve({ value: [] }),
-      };
-      const context = {
-        msGraphClientFactory: {
-          getClient: () =>
-            Promise.resolve({
-              api: (path: string) => {
-                seen.push(path);
-                return builder;
-              },
-            }),
-        },
-      } as unknown as import('@microsoft/sp-component-base').BaseComponentContext;
-
-      const provider = createGraphPeopleProvider({ context });
-      await provider.searchPeople('ana "x" & b%c', 5);
-
-      expect(seen).toHaveLength(1);
-      const { collection, params } = parseRequest(seen[0]);
-      expect(collection).toBe('/users');
-      expect(params.get('$search')).toBe(
-        '"displayName:ana \\"x\\" & b%c" OR "mail:ana \\"x\\" & b%c"',
-      );
-      expect(params.get('$count')).toBe('true');
-      expect(seenHeaders).toContainEqual(['ConsistencyLevel', 'eventual']);
-      expect(seenHeaders).toContainEqual(['Prefer', 'legacySearch=false']);
-      // The ampersand in the term is singly percent-encoded on the wire.
-      expect(seen[0]).toContain('%26');
-      expect(seen[0]).not.toContain('%2526');
-    });
+    // The real-transport regression ('reaches the real transport unchanged
+    // through the SPFx Graph client') lives in useGraphPeople.test.tsx,
+    // where the production transport seam now exists.
 
     it('resolves an empty array when nothing matched', async () => {
       const fake = makeFakeGraphRequest(() => ({ value: [] }));
@@ -1232,7 +1203,7 @@ describe('GraphPeopleProfileProvider', () => {
 
     it('is assignable to the directory control provider contract', async () => {
       // Compile-time: the provider now declares IPeopleDirectoryProvider.
-      const dirCheck: import('../IPeopleDirectoryProvider').IPeopleDirectoryProvider =
+      const dirCheck: import('../../people/IPeopleDirectoryProvider').IPeopleDirectoryProvider =
         createGraphPeopleProvider({ graphRequest: makeFakeGraphRequest(() => ({ value: [] })) });
       expect(typeof dirCheck.searchPeople).toBe('function');
       expect(typeof dirCheck.getPeople).toBe('function');
@@ -1240,15 +1211,6 @@ describe('GraphPeopleProfileProvider', () => {
     });
   });
 
-  describe('construction', () => {
-    it('throws a typed context-unavailable error without context or override', () => {
-      // Every option is optional, so a bare `{}` is a valid — and invalid —
-      // configuration: no graphRequest means the real adapter is required.
-      expect(() => createGraphPeopleProvider({})).toThrowError(
-        expect.objectContaining({
-          code: PeopleServiceErrorCode.contextUnavailable,
-        }),
-      );
-    });
-  });
+  // Context/transport construction behavior now lives in the React layer
+  // (useGraphPeople) — see useGraphPeople.test.tsx.
 });

@@ -1,5 +1,6 @@
 export * from './useLogging';
 export * from './useGraphAPI';
+export * from './useGraphPeople';
 export * from './useIndexedDB';
 export * from './usePolling';
 export * from './useHeroRotation';

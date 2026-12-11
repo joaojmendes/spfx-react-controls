@@ -33,20 +33,26 @@ export {
 export type { IPeopleProfileProvider } from './IPeopleProfileProvider';
 export type { IOrganizationDataProvider } from './IOrganizationDataProvider';
 export type { IPeopleDirectoryProvider } from './IPeopleDirectoryProvider';
-// Graph (automatic mode) services — implemented in `src/services/people/graph`
+// Graph (automatic mode) implementation — pure utilities live in
+// `src/utils/graph` and the React wiring is the `useGraphPeople` hook
+// (`src/hooks/useGraphPeople`).
 export {
-  createGraphPeopleProvider,
+  createGraphPeopleSource,
   GRAPH_SORTABLE_USER_PROPERTIES,
-} from '../services/people/graph/GraphPeopleProfileProvider';
-export type { IGraphPeopleProvider } from '../services/people/graph/GraphPeopleProfileProvider';
-export { createGraphHttpRequest, resolveGraphRequest } from '../services/people/graph/GraphRequest';
+} from '../utils/graph/graphPeople';
+export type {
+  IGraphPeopleSource,
+  IGraphGetRequest,
+  IGraphPeopleRequestOptions,
+} from '../utils/graph/graphPeople';
 export {
   mapGraphUserToPerson,
   mapGraphDirectoryObjectToPerson,
   buildSelectClause,
   GRAPH_USER_ODATA_TYPE,
-} from '../services/people/graph/GraphPersonMapper';
-export { isGraphNotFound, toPeopleServiceError } from '../services/people/graph/graphErrors';
+} from '../utils/graph/GraphPersonMapper';
+export type { IGraphUserPayload } from '../utils/graph/GraphPersonMapper';
+export { isGraphNotFound, toPeopleServiceError } from '../utils/graph/graphErrors';
 export {
   buildGraphPeopleFilter,
   GRAPH_FILTER_STARTS_WITH_PROPERTIES,
@@ -54,15 +60,13 @@ export {
   GRAPH_FILTER_EXACT_PROPERTIES,
   GRAPH_FILTER_UNSUPPORTED_PROPERTIES,
   GRAPH_FILTER_MAX_CLAUSE_COUNT,
-} from '../services/people/graph/graphUserFilter';
-export { toTrustedGraphPath, toUserKey } from '../services/people/graph/graphNextLink';
+} from '../utils/graph/graphUserFilter';
+export { toTrustedGraphPath, toUserKey } from '../utils/graph/graphNextLink';
 export type {
   GraphCloudName,
   GraphCollectionScope,
   IGraphContinuationValidation,
-} from '../services/people/graph/graphNextLink';
-export type { IGraphGetRequest, IGraphRequestOptions } from '../services/people/graph/GraphRequest';
-export type { IGraphUserPayload } from '../services/people/graph/GraphPersonMapper';
+} from '../utils/graph/graphNextLink';
 
 export type {
   IOptionalSPFxContext,

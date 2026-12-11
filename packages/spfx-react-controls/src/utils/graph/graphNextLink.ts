@@ -4,8 +4,8 @@
 import {
   PeopleServiceErrorCode,
   createPeopleServiceError,
-} from '../../../people/PeopleServiceError';
-import type { PeopleServiceError } from '../../../people/PeopleServiceError';
+} from '../../people/PeopleServiceError';
+import type { PeopleServiceError } from '../../people/PeopleServiceError';
 
 /** Deployed Microsoft Graph cloud endpoints. */
 export type GraphCloudName =

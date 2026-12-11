@@ -5,8 +5,8 @@ import {
   PeopleServiceErrorCode,
   createPeopleServiceError,
   isPeopleServiceError,
-} from '../../../people/PeopleServiceError';
-import type { PeopleServiceError } from '../../../people/PeopleServiceError';
+} from '../../people/PeopleServiceError';
+import type { PeopleServiceError } from '../../people/PeopleServiceError';
 
 /**
  * Structural subset of the Graph JS SDK error payload — parsed defensively
