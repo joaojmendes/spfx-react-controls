@@ -44,6 +44,46 @@ describe('toTrustedGraphPath', () => {
     }
   });
 
+  it('accepts {me|users/{id}}/directReports with query parameters preserved verbatim', () => {
+    expect(toTrustedGraphPath('https://graph.microsoft.com/v1.0/me/directReports')).toBe(
+      '/me/directReports',
+    );
+    expect(
+      toTrustedGraphPath(
+        'https://graph.microsoft.com/v1.0/users/guid-1234/directReports?$skiptoken=AQAB&$top=20&$select=id',
+      ),
+    ).toBe('/users/guid-1234/directReports?$skiptoken=AQAB&$top=20&$select=id');
+  });
+
+  it('rejects unexpected ports', () => {
+    expect(() =>
+      toTrustedGraphPath('https://graph.microsoft.com:8443/v1.0/me/directReports'),
+    ).toThrowError(/port or credentials/);
+  });
+
+  it('rejects embedded credentials', () => {
+    expect(() =>
+      toTrustedGraphPath('https://user:secret@graph.microsoft.com/v1.0/me/directReports'),
+    ).toThrowError(/port or credentials/);
+    expect(() =>
+      toTrustedGraphPath('https://user@graph.microsoft.com/v1.0/me/directReports'),
+    ).toThrowError(/port or credentials/);
+  });
+
+  it('rejects unrelated paths and collections', () => {
+    for (const value of [
+      'https://graph.microsoft.com/v1.0/me', // profile, not a collection
+      'https://graph.microsoft.com/v1.0/messages', // unrelated collection
+      'https://graph.microsoft.com/v1.0/users/u1/messages',
+      'https://graph.microsoft.com/v1.0/groups/g1/directReports', // not me/users
+      'https://graph.microsoft.com/v1.0/users/u1/manager/directReports', // nested
+    ]) {
+      expect(() => toTrustedGraphPath(value)).toThrowError(
+        expect.objectContaining({ code: PeopleServiceErrorCode.badRequest }),
+      );
+    }
+  });
+
   it('marks rejection errors as non-retryable', () => {
     try {
       toTrustedGraphPath('https://evil.example.com/v1.0/me');

@@ -385,6 +385,25 @@ describe('GraphPeopleProfileProvider', () => {
       expect((error as PeopleServiceError).retryable).toBe(true);
     });
 
+    it('keeps only user directoryObjects and skips groups/contacts/incomplete entries', async () => {
+      const fake = new FakeGraphRequest(() => ({
+        value: [
+          { '@odata.type': '#microsoft.graph.user', id: 'u1', displayName: 'Ana', userPrincipalName: 'ana@contoso.com' },
+          { '@odata.type': '#microsoft.graph.group', id: 'g1', displayName: 'All Staff' },
+          { '@odata.type': '#microsoft.graph.contact', id: 'c1', displayName: 'External' },
+          { '@odata.type': '#microsoft.graph.servicePrincipal', id: 's1', displayName: 'Contoso App' },
+          { '@odata.type': '#microsoft.graph.user', displayName: 'No id' }, // incomplete
+          { id: 'u2', displayName: 'Legacy', userPrincipalName: 'legacy@contoso.com' }, // untyped fixture
+          'garbage',
+        ],
+      }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      const result = await provider.getDirectReports('u1');
+
+      expect(result.items.map((p) => p.id)).toEqual(['u1', 'u2']);
+    });
+
     it('rejects untrusted continuation tokens before issuing a request', async () => {
       const fake = new FakeGraphRequest(() => ({ value: [] }));
       const provider = new GraphPeopleProfileProvider({ graphRequest: fake });

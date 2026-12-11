@@ -31,7 +31,12 @@ export type { IPeopleDirectoryProvider } from './IPeopleDirectoryProvider';
 // Graph (automatic mode) — A.3.1 profile foundation
 export { GraphPeopleProfileProvider } from './graph/GraphPeopleProfileProvider';
 export { GraphHttpRequest, resolveGraphRequest } from './graph/GraphRequest';
-export { mapGraphUserToPerson, buildSelectClause } from './graph/GraphPersonMapper';
+export {
+  mapGraphUserToPerson,
+  mapGraphDirectoryObjectToPerson,
+  buildSelectClause,
+  GRAPH_USER_ODATA_TYPE,
+} from './graph/GraphPersonMapper';
 export { isGraphNotFound, toPeopleServiceError } from './graph/graphErrors';
 export { toTrustedGraphPath } from './graph/graphNextLink';
 export type { IGraphGetRequest, IGraphRequestOptions } from './graph/GraphRequest';

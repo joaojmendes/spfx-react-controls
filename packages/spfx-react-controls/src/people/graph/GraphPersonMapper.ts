@@ -72,6 +72,33 @@ export function mapGraphUserToPerson(user: IGraphUserPayload | undefined): IPers
   };
 }
 
+/** Graph discriminator for user resources inside directoryObject collections. */
+export const GRAPH_USER_ODATA_TYPE = '#microsoft.graph.user';
+
+/**
+ * Maps a polymorphic directory collection entry (`directReports` items are
+ * `directoryObject` and may be users, groups, contacts, service principals…)
+ * into a person.
+ *
+ * - Entries tagged with an `@odata.type` other than
+ *   {@link GRAPH_USER_ODATA_TYPE} (groups, contacts, SPNs) are skipped.
+ * - Entries missing `id` (or otherwise incomplete) are skipped.
+ * - Entries **without** an `@odata.type` (typed Graph user payloads and
+ *   pre-existing test fixtures) are accepted, preserving backwards
+ *   compatibility.
+ */
+export function mapGraphDirectoryObjectToPerson(entry: unknown): IPerson | undefined {
+  if (typeof entry !== 'object' || entry === null) {
+    return undefined;
+  }
+  const candidate = entry as IGraphUserPayload & { '@odata.type'?: unknown };
+  const odataType = candidate['@odata.type'];
+  if (odataType !== undefined && odataType !== GRAPH_USER_ODATA_TYPE) {
+    return undefined; // group/contact/servicePrincipal — not a person
+  }
+  return mapGraphUserToPerson(candidate);
+}
+
 const OPTIONAL_PERSON_KEYS: readonly (keyof IPerson)[] = [
   'mail',
   'jobTitle',

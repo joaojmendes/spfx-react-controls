@@ -10,7 +10,7 @@ import { PeopleServiceError, PeopleServiceErrorCode } from '../PeopleServiceErro
 import type { IGraphGetRequest, IGraphRequestOptions } from './GraphRequest';
 import { resolveGraphRequest } from './GraphRequest';
 import { isGraphNotFound, toPeopleServiceError } from './graphErrors';
-import { buildSelectClause, mapGraphUserToPerson } from './GraphPersonMapper';
+import { buildSelectClause, mapGraphDirectoryObjectToPerson, mapGraphUserToPerson } from './GraphPersonMapper';
 import type { IGraphUserPayload } from './GraphPersonMapper';
 import { toTrustedGraphPath } from './graphNextLink';
 
@@ -163,7 +163,9 @@ export class GraphPeopleProfileProvider implements IPeopleProfileProvider {
   private toPeoplePage(payload: IGraphCollectionPayload | undefined): IPeoplePage<IPerson> {
     const items: IPerson[] = [];
     for (const entry of payload?.value ?? []) {
-      const person = mapGraphUserToPerson(entry as IGraphUserPayload);
+      // directReports items are polymorphic directoryObjects: keep users
+      // (and untyped legacy fixtures), skip groups/contacts/etc. safely.
+      const person = mapGraphDirectoryObjectToPerson(entry);
       if (person) {
         items.push(person);
       }
