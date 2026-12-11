@@ -47,6 +47,14 @@ function graphError(status: number, code: string, message = 'graph failure'): Er
   return error;
 }
 
+/** Parses a request path into collection + decoded query params. */
+function parseQueryParams(path: string) {
+  const mark = path.indexOf('?');
+  const collection = mark === -1 ? path : path.slice(0, mark);
+  const params = new URLSearchParams(mark === -1 ? '' : path.slice(mark + 1));
+  return { collection, params };
+}
+
 afterEach(() => {
   vi.restoreAllMocks();
 });
@@ -771,17 +779,108 @@ describe('GraphPeopleProfileProvider', () => {
       expect(fake.requests).toHaveLength(0);
     });
 
-    it('rejects unsupported filter/sort explicitly instead of ignoring them', async () => {
+    it('rejects unsupported sort explicitly instead of ignoring it', async () => {
       const fake = new FakeGraphRequest(() => ({ value: [] }));
       const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
 
       await expect(
-        provider.getPeople({ filter: "startswith(displayName,'a')" }),
-      ).rejects.toMatchObject({ code: PeopleServiceErrorCode.badRequest });
-      await expect(
         provider.getPeople({ sort: { column: 'displayName' } }),
       ).rejects.toMatchObject({ code: PeopleServiceErrorCode.badRequest });
       expect(fake.requests).toHaveLength(0);
+    });
+
+    it('compiles free-text filters into an escaped single-encoded $filter', async () => {
+      const fake = new FakeGraphRequest(() => ({ value: [] }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      await provider.getPeople({ filter: 'Ana' });
+      const { params } = parseQueryParams(fake.requests[0].path);
+      const filter = params.get('$filter') ?? '';
+
+      // Shared contracts-layer builder output: property-scoped startswith
+      // over Graph v1.0 filterable user properties.
+      expect(filter).toContain("startswith(displayName,'Ana')");
+      expect(filter).toContain("endswith(mail,'Ana')");
+      // Single percent-encoding: `encodeURIComponent` emits %2C/%20 for
+      // commas/spaces; a raw space or separator never reaches the wire.
+      expect(fake.requests[0].path).not.toContain(' ');
+      expect(fake.requests[0].path).toContain('%2C');
+      expect(fake.requests[0].path).toContain('%20');
+      expect(params.get('$count')).toBe('true');
+      expect(fake.requests[0].headers).toMatchObject({
+        ConsistencyLevel: 'eventual',
+      });
+    });
+
+    it('escapes quotes in filter terms so OData can never be injected', async () => {
+      const fake = new FakeGraphRequest(() => ({ value: [] }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      // Even an explicit OData expression is treated as free text.
+      await provider.getPeople({ filter: "department eq 'IT' or 1 eq 1" });
+      const { params } = parseQueryParams(fake.requests[0].path);
+      const filter = params.get('$filter') ?? '';
+
+      const decoded = decodeURIComponent(filter);
+      expect(decoded).not.toBe("department eq 'IT' or 1 eq 1");
+      // Apostrophes are OData-doubled inside the compiled literals, so the
+      // whole expression survives only as an escaped string value.
+      expect(decoded).toContain("department eq 'department eq ''IT'' or 1 eq 1'");
+    });
+
+    it('treats empty and whitespace filters as unfiltered listing', async () => {
+      const fake = new FakeGraphRequest(() => ({ value: [] }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      await provider.getPeople({ filter: '' });
+      await provider.getPeople({ filter: '   ' });
+      await provider.getPeople({});
+
+      const paths = fake.requests.map((r) => parseQueryParams(r.path));
+      for (const { params } of paths) {
+        expect(params.get('$filter')).toBeNull();
+        expect([...params.keys()].sort()).toEqual(['$count', '$select']);
+      }
+    });
+
+    it('keeps filter + pageSize on the first page only; continuations use the Graph token', async () => {
+      // The Graph-issued nextLink embeds the filter itself; the provider
+      // must not re-escape or re-append it on the continuation page.
+      const firstPage = `$filter=${encodeURIComponent("startswith(mail,'Ana')")}`;
+      const nextLink = `https://graph.microsoft.com/v1.0/users?${firstPage}&$skiptoken=abc%3D%3D`;
+      const fake = new FakeGraphRequest(() => ({
+        value: [createUser({ id: 'u1' })],
+        '@odata.nextLink': nextLink,
+      }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      const page = await provider.getPeople({ filter: 'Ana', pageSize: 10 });
+      const firstParams = parseQueryParams(fake.requests[0].path).params;
+      expect(firstParams.get('$top')).toBe('10');
+      expect(page.hasMore).toBe(true);
+
+      await provider.getPeople({ pageToken: nextLink });
+      const continuationPath = fake.requests[1].path;
+      // Token replayed verbatim through the trusted-path validator.
+      expect(continuationPath).toContain('/users?');
+      expect(continuationPath).not.toContain('%2524filter'); // no re-encoding
+      expect(decodeURIComponent(continuationPath)).toContain("startswith(mail,'Ana')");
+    });
+
+    it('propagates Graph failures from filtered queries as typed errors', async () => {
+      const denied = new FakeGraphRequest(() => {
+        throw graphError(400, 'BadRequest');
+      });
+      await expect(
+        new GraphPeopleProfileProvider({ graphRequest: denied }).getPeople({ filter: 'Ana' }),
+      ).rejects.toBeInstanceOf(PeopleServiceError);
+
+      const throttled = new FakeGraphRequest(() => {
+        throw graphError(429, 'ThrottledException');
+      });
+      await expect(
+        new GraphPeopleProfileProvider({ graphRequest: throttled }).getPeople({ filter: 'Ana' }),
+      ).rejects.toMatchObject({ code: PeopleServiceErrorCode.throttled });
     });
 
     it('maps Graph failures to typed errors (permission and throttling)', async () => {

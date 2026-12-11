@@ -8,6 +8,7 @@ import type { IPerson } from '../IPerson';
 import { PeopleServiceError, PeopleServiceErrorCode } from '../PeopleServiceError';
 import type { IGraphGetRequest, IGraphRequestOptions } from './GraphRequest';
 import { resolveGraphRequest } from './GraphRequest';
+import { resolveSearchRequest } from '../personSearchFilter';
 import { isGraphNotFound, toPeopleServiceError } from './graphErrors';
 import { buildSelectClause, mapGraphDirectoryObjectToPerson, mapGraphUserToPerson } from './GraphPersonMapper';
 import type { IGraphUserPayload } from './GraphPersonMapper';
@@ -233,20 +234,23 @@ export class GraphPeopleProfileProvider
    * One page of the company directory via the paged `GET /users`
    * collection.
    *
-   * Partial `IPeopleDirectoryProvider` support (the class intentionally
-   * does not implement the interface until `searchPeople` lands):
    * - Collection-safe field projection and server-side pagination; the
    *   `pageToken` is a validated Graph `@odata.nextLink` scoped to the
-   *   `/users` collection.
-   * - `filter` and `sort` are **not supported yet** and are rejected with
-   *   a typed `badRequest` error rather than silently ignored; they are
-   *   deferred to a later phase.
+   *   `/users` collection (the filter travels inside the Graph-issued
+   *   token, so continuations never re-escape).
+   * - `filter` is **always** treated as untrusted free text: it is compiled
+   *   into the escaped multi-property `$filter` by the shared
+   *   {@link resolveSearchRequest} helper (`allowODataFilter` is never
+   *   enabled here). Host-supplied OData expressions are escaped, never
+   *   executed. Empty / whitespace-only filters are unfiltered listing.
+   * - `sort` remains **unsupported** and is rejected with a typed
+   *   `badRequest` error rather than silently ignored.
    */
   async getPeople(query?: IPeopleQuery): Promise<IPeoplePage<IPerson>> {
-    if (query?.filter !== undefined || query?.sort !== undefined) {
+    if (query?.sort !== undefined) {
       throw new PeopleServiceError(
         PeopleServiceErrorCode.badRequest,
-        'getPeople does not support filter/sort yet; this is deferred to a later phase.',
+        'getPeople does not support sort yet; this is deferred to a later phase.',
         { retryable: false },
       );
     }
@@ -265,6 +269,11 @@ export class GraphPeopleProfileProvider
     }
 
     const qs = [`$select=${buildSelectClause('base', true)}`, '$count=true'];
+    const searchRequest = resolveSearchRequest(query?.filter ?? '');
+    if (searchRequest.kind === 'filter') {
+      // Single percent-encoding of the whole escaped filter value.
+      qs.push(`$filter=${encodeURIComponent(searchRequest.filter)}`);
+    }
     if (query?.pageSize !== undefined) {
       qs.push(`$top=${clampPageSize(query.pageSize)}`);
     }
