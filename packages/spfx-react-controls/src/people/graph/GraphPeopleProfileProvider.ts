@@ -52,10 +52,14 @@ export class GraphPeopleProfileProvider implements IPeopleProfileProvider {
   /**
    * Resolves the direct manager of a person; `undefined` when the user has
    * no manager (top of house) or does not exist.
+   *
+   * Uses collection-safe fields — the manager is consumed as an org-chart
+   * node, so single-user detail fields (`aboutMe`/`skills`) are reserved
+   * for {@link getPerson}.
    */
   async getManager(userId?: string): Promise<IPerson | undefined> {
     const path =
-      `/${endpoint(userId)}/manager?$select=${buildSelectClause('extended', false)}`;
+      `/${endpoint(userId)}/manager?$select=${buildSelectClause('extended', true)}`;
     const manager = await this.execute<IGraphUserPayload>(path, 'getManager');
     return mapGraphUserToPerson(manager);
   }

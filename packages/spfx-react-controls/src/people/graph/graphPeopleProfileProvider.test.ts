@@ -2,7 +2,6 @@
 // See LICENSE in the repository root.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { BaseComponentContext } from '@microsoft/sp-component-base';
 import { GraphPeopleProfileProvider } from './GraphPeopleProfileProvider';
 import type { IGraphGetRequest } from './GraphRequest';
 import { buildSelectClause, mapGraphUserToPerson } from './GraphPersonMapper';
@@ -31,10 +30,6 @@ class FakeGraphRequest implements IGraphGetRequest {
     const response = this.responder(path);
     return response instanceof Promise ? response : Promise.resolve(response);
   }
-}
-
-function makeContext(): BaseComponentContext {
-  return {} as BaseComponentContext;
 }
 
 function createUser(overrides: Partial<IGraphUserPayload> & { id: string }): IGraphUserPayload {
@@ -135,7 +130,6 @@ describe('GraphPeopleProfileProvider', () => {
     it('requests /me with extended single-user select when no id is given', async () => {
       const fake = new FakeGraphRequest(() => createUser({ id: 'me-1', mail: 'me@contoso.com' }));
       const provider = new GraphPeopleProfileProvider({
-        context: makeContext(),
         graphRequest: fake,
       });
 
@@ -145,13 +139,13 @@ describe('GraphPeopleProfileProvider', () => {
       expect(person?.mail).toBe('me@contoso.com');
       const [request] = fake.requests;
       expect(request.path.startsWith('/me?$select=')).toBe(true);
-      expect(request.path).toContain('aboutMe'); // detail fields allowed on single reads
-      expect(request.path).not.toContain('headers');
+      expect(request.path).toContain('aboutMe'); // detail fields reserved for single reads
+      expect(request.path).toContain('skills');
     });
 
     it('requests /users/{id} and percent-encodes UPNs', async () => {
       const fake = new FakeGraphRequest(() => createUser({ id: 'u2' }));
-      const provider = new GraphPeopleProfileProvider({ context: makeContext(), graphRequest: fake });
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
 
       await provider.getPerson('ana.costa@contoso.com');
 
@@ -162,7 +156,7 @@ describe('GraphPeopleProfileProvider', () => {
       const fake = new FakeGraphRequest(() => {
         throw graphError(404, 'Request_ResourceNotFound', 'User not found');
       });
-      const provider = new GraphPeopleProfileProvider({ context: makeContext(), graphRequest: fake });
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
 
       await expect(provider.getPerson('ghost')).resolves.toBeUndefined();
     });
@@ -171,7 +165,7 @@ describe('GraphPeopleProfileProvider', () => {
       const fake = new FakeGraphRequest(() => {
         throw graphError(403, 'Forbidden');
       });
-      const provider = new GraphPeopleProfileProvider({ context: makeContext(), graphRequest: fake });
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
 
       await expect(provider.getPerson()).rejects.toMatchObject({
         code: PeopleServiceErrorCode.permissionDenied,
@@ -183,7 +177,7 @@ describe('GraphPeopleProfileProvider', () => {
       const fake = new FakeGraphRequest(() => {
         throw graphError(429, 'TooManyRequests');
       });
-      const provider = new GraphPeopleProfileProvider({ context: makeContext(), graphRequest: fake });
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
 
       const error = await provider.getPerson().catch((e: unknown) => e);
       expect(error).toBeInstanceOf(PeopleServiceError);
@@ -194,7 +188,7 @@ describe('GraphPeopleProfileProvider', () => {
   describe('getManager', () => {
     it('requests the manager navigation on /me', async () => {
       const fake = new FakeGraphRequest(() => createUser({ id: 'boss', displayName: 'Boss' }));
-      const provider = new GraphPeopleProfileProvider({ context: makeContext(), graphRequest: fake });
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
 
       const manager = await provider.getManager();
 
@@ -202,9 +196,22 @@ describe('GraphPeopleProfileProvider', () => {
       expect(fake.requests[0].path).toMatch(/^\/me\/manager\?\$select=/);
     });
 
+    it('uses collection-safe fields (no aboutMe/skills)', async () => {
+      const fake = new FakeGraphRequest(() => createUser({ id: 'boss' }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      await provider.getManager();
+
+      const [request] = fake.requests;
+      expect(request.path).not.toContain('aboutMe');
+      expect(request.path).not.toContain('skills');
+      // The remaining projection matches PERSON_COLLECTION_FIELDS exactly.
+      expect(request.path).toContain(`$select=${PERSON_COLLECTION_FIELDS.join(',')}`);
+    });
+
     it('requests the manager navigation on /users/{id}/manager', async () => {
       const fake = new FakeGraphRequest(() => createUser({ id: 'boss' }));
-      const provider = new GraphPeopleProfileProvider({ context: makeContext(), graphRequest: fake });
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
 
       await provider.getManager('u1');
 
@@ -215,7 +222,7 @@ describe('GraphPeopleProfileProvider', () => {
       const fake = new FakeGraphRequest(() => {
         throw graphError(404, 'ResourceNotFound', 'Manager not found');
       });
-      const provider = new GraphPeopleProfileProvider({ context: makeContext(), graphRequest: fake });
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
 
       await expect(provider.getManager('ceo')).resolves.toBeUndefined();
     });
@@ -233,7 +240,7 @@ describe('GraphPeopleProfileProvider', () => {
           }),
         }),
       );
-      const provider = new GraphPeopleProfileProvider({ context: makeContext(), graphRequest: fake });
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
 
       const chain = await provider.getManagerChain('user');
 
@@ -242,7 +249,7 @@ describe('GraphPeopleProfileProvider', () => {
 
     it('uses $expand=manager($levels=max) with collection-safe select and eventual consistency', async () => {
       const fake = new FakeGraphRequest(() => createUser({ id: 'user' }));
-      const provider = new GraphPeopleProfileProvider({ context: makeContext(), graphRequest: fake });
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
 
       await provider.getManagerChain('user');
 
@@ -255,7 +262,7 @@ describe('GraphPeopleProfileProvider', () => {
 
     it('resolves an empty chain for top-of-house users', async () => {
       const fake = new FakeGraphRequest(() => createUser({ id: 'ceo' })); // no manager
-      const provider = new GraphPeopleProfileProvider({ context: makeContext(), graphRequest: fake });
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
 
       await expect(provider.getManagerChain('ceo')).resolves.toEqual([]);
     });
@@ -265,7 +272,7 @@ describe('GraphPeopleProfileProvider', () => {
       const user: IGraphUserPayload = createUser({ id: 'user', manager: vp });
       (vp as { manager?: unknown }).manager = user; // cycle
       const fake = new FakeGraphRequest(() => user);
-      const provider = new GraphPeopleProfileProvider({ context: makeContext(), graphRequest: fake });
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
 
       await expect(provider.getManagerChain('user')).resolves.toHaveLength(1);
     });
@@ -273,7 +280,9 @@ describe('GraphPeopleProfileProvider', () => {
 
   describe('construction', () => {
     it('throws a typed context-unavailable error without context or override', () => {
-      expect(() => new GraphPeopleProfileProvider({} as never)).toThrowError(
+      // Every option is optional, so a bare `{}` is a valid — and invalid —
+      // configuration: no graphRequest means the real adapter is required.
+      expect(() => new GraphPeopleProfileProvider({})).toThrowError(
         expect.objectContaining({
           code: PeopleServiceErrorCode.contextUnavailable,
         }),

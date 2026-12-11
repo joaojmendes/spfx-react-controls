@@ -2,6 +2,7 @@
 // See LICENSE in the repository root.
 
 import type { BaseComponentContext } from '@microsoft/sp-component-base';
+import { PeopleServiceError, PeopleServiceErrorCode } from '../PeopleServiceError';
 
 /**
  * Minimal request seam over the SPFx Graph client (Graph v1.0 via
@@ -22,9 +23,15 @@ export interface IGraphGetRequest {
 }
 
 export interface IGraphRequestOptions {
-  /** SPFx context supplying `msGraphClientFactory`. */
-  context: BaseComponentContext;
-  /** Optional seam override for tests/diagnostics; defaults to the real client. */
+  /**
+   * SPFx context supplying `msGraphClientFactory`. Required when no
+   * `graphRequest` override is supplied (the real adapter needs it).
+   */
+  context?: BaseComponentContext;
+  /**
+   * Seam override for tests/diagnostics. Supplying this alone is enough —
+   * no SPFx context required.
+   */
   graphRequest?: IGraphGetRequest;
 }
 
@@ -36,8 +43,9 @@ export class GraphHttpRequest implements IGraphGetRequest {
   private readonly context: BaseComponentContext;
   private clientPromise?: Promise<GraphClientLike>;
 
-  constructor(options: IGraphRequestOptions) {
-    this.context = options.context;
+  /** The real adapter always requires an SPFx context. */
+  constructor(context: BaseComponentContext) {
+    this.context = context;
   }
 
   get(path: string, headers?: Record<string, string>): Promise<unknown> {
@@ -83,8 +91,18 @@ export interface GraphRequestBuilderLike {
 
 /**
  * Resolves the active {@link IGraphGetRequest}: honors an explicit
- * `graphRequest` override, otherwise builds one from `context`.
+ * `graphRequest` override, otherwise builds the real client adapter from
+ * `context`. Throws a typed `contextUnavailable` error when neither is set.
  */
 export function resolveGraphRequest(options: IGraphRequestOptions): IGraphGetRequest {
-  return options.graphRequest ?? new GraphHttpRequest(options);
+  if (options?.graphRequest) {
+    return options.graphRequest;
+  }
+  if (!options?.context) {
+    throw new PeopleServiceError(
+      PeopleServiceErrorCode.contextUnavailable,
+      'resolveGraphRequest requires an SPFx context or a custom graphRequest.',
+    );
+  }
+  return new GraphHttpRequest(options.context);
 }
