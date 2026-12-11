@@ -13,7 +13,6 @@ import { buildSelectClause, mapGraphDirectoryObjectToPerson, mapGraphUserToPerso
 import type { IGraphUserPayload } from './GraphPersonMapper';
 import { toTrustedGraphPath, toUserKey } from './graphNextLink';
 import type { GraphCloudName } from './graphNextLink';
-import { escapeODataStringLiteral } from '../personSearchFilter';
 
 /** Headers required by Graph `$expand`/`$count` on collection queries. */
 const EVENTUAL_CONSISTENCY_HEADERS = { ConsistencyLevel: 'eventual' } as const;
@@ -271,16 +270,18 @@ export class GraphPeopleProfileProvider
    * `GET /users?$search`. Completes `IPeopleDirectoryProvider`; optional
    * `searchByPhone` remains unimplemented.
    *
-   * - The term is **always** treated as untrusted free text: it is escaped
-   *   with {@link escapeODataStringLiteral} and wrapped in a Graph string
-   *   literal. Host-supplied OData passthrough (`allowODataFilter`) is
-   *   deliberately not offered here.
+   * - The term is **always** treated as untrusted free text: it is
+   *   expanded into an explicit `displayName:<term> OR mail:<term>`
+   *   property expression, escaped for a Graph search string literal by
+   *   {@link escapeGraphSearchLiteral} (no OData filter quoting), then
+   *   percent-encoded as a query parameter value. Host-supplied OData
+   *   passthrough (`allowODataFilter`) is deliberately not offered here.
    * - Empty / whitespace-only terms resolve to `[]` without any request —
    *   shared with the contracts layer via the same trim semantics.
    * - `top` clamps to Graph's accepted range; Graph's default page size
    *   applies when omitted.
-   * - Collection-safe fields; `$search` requires the `ConsistencyLevel:
-   *   eventual` header.
+   * - Collection-safe fields; `$count=true` and `$search` both require the
+   *   `ConsistencyLevel: eventual` header.
    */
   async searchPeople(term: string, top?: number): Promise<IPerson[]> {
     if (!term || !term.trim()) {
@@ -288,10 +289,10 @@ export class GraphPeopleProfileProvider
     }
 
     const qs = [
-      '$search=',
-      `$search="${escapeGraphSearchLiteral(term)}"`,
+      `$search=${encodeURIComponent(buildGraphSearchExpression(term))}`,
       `$select=${buildSelectClause('base', true)}`,
       `$top=${clampSearchTop(top)}`,
+      '$count=true',
     ].join('&');
     const payload = await this.execute<IGraphCollectionPayload>(
       `/users?${qs}`,
@@ -351,16 +352,25 @@ function endpoint(userId?: string): string {
 }
 
 /**
- * Escapes free text for embedding in a Graph `$search` string literal.
+ * Builds a Graph v1.0 user `$search` expression over the explicitly
+ * supported properties (`displayName` and `mail`), wrapped in the
+ * required double-quoted search string literal.
+ */
+function buildGraphSearchExpression(term: string): string {
+  const escaped = escapeGraphSearchLiteral(term);
+  return `"displayName:${escaped} OR mail:${escaped}"`;
+}
+
+/**
+ * Escapes free text for embedding inside a Graph `$search` string literal.
  *
- * Graph search literals are double-quoted; backslash and double quote are
- * escaped so the term can never terminate the literal (or inject query
- * syntax). The shared `escapeODataStringLiteral` utility runs first so the
- * contracts layer keeps a single escaping entry point — single-quote
- * doubling is inert inside a double-quoted literal.
+ * This is distinct from the OData filter literal escaping in
+ * `personSearchFilter` (which doubles single quotes): Graph search strings
+ * are double-quoted and escape exactly `\` and `"`, so apostrophes are
+ * preserved verbatim (`o'brien` stays intact).
  */
 function escapeGraphSearchLiteral(term: string): string {
-  return escapeODataStringLiteral(term)
+  return term
     .replace(/\\/g, '\\\\')
     .replace(/"/g, '\\"');
 }

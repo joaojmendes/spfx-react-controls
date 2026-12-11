@@ -804,7 +804,15 @@ describe('GraphPeopleProfileProvider', () => {
   });
 
   describe('searchPeople', () => {
-    it('searches /users with an escaped quoted term, $top and eventual consistency', async () => {
+    /** Parses the request path into collection + decoded query params. */
+    function parseRequest(path: string) {
+      const mark = path.indexOf('?');
+      const collection = mark === -1 ? path : path.slice(0, mark);
+      const params = new URLSearchParams(mark === -1 ? '' : path.slice(mark + 1));
+      return { collection, params };
+    }
+
+    it('builds a valid property-scoped v1.0 search with exactly four parameters', async () => {
       const fake = new FakeGraphRequest(() => ({
         value: [createUser({ id: 'u1', displayName: 'Ana' })],
       }));
@@ -813,11 +821,15 @@ describe('GraphPeopleProfileProvider', () => {
       const result = await provider.searchPeople('ana', 10);
       expect(fake.requests).toHaveLength(1);
       const { path, headers } = fake.requests[0];
-      expect(path).toMatch(/^\/users\?/);
-      expect(path).toContain('$search="ana"');
-      expect(path).toContain('$top=10');
-      expect(path).toContain(`$select=${buildSelectClause('base', true)}`);
-      expect(path).not.toContain('aboutMe');
+      const { collection, params } = parseRequest(path);
+
+      expect(collection).toBe('/users');
+      // Exactly the allowed parameters — no duplicates, none unexpected.
+      expect([...params.keys()].sort()).toEqual(['$count', '$search', '$select', '$top']);
+      expect(params.get('$search')).toBe('"displayName:ana OR mail:ana"');
+      expect(params.get('$select')).toBe(buildSelectClause('base', true));
+      expect(params.get('$top')).toBe('10');
+      expect(params.get('$count')).toBe('true');
       expect(headers).toMatchObject({ ConsistencyLevel: 'eventual' });
       expect(result.map((p) => p.id)).toEqual(['u1']);
     });
@@ -827,7 +839,9 @@ describe('GraphPeopleProfileProvider', () => {
       const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
 
       await provider.searchPeople('ana');
-      expect(fake.requests[0].path).toContain('$top=25');
+      const { params } = parseRequest(fake.requests[0].path);
+      expect(params.get('$top')).toBe('25');
+      expect(params.get('$count')).toBe('true');
     });
 
     it('clamps invalid and oversized tops into Graph acceptable range', async () => {
@@ -835,11 +849,11 @@ describe('GraphPeopleProfileProvider', () => {
       const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
 
       await provider.searchPeople('ana', 0);
-      expect(fake.requests[0].path).toContain('$top=1');
+      expect(parseRequest(fake.requests[0].path).params.get('$top')).toBe('1');
       await provider.searchPeople('ana', 5000);
-      expect(fake.requests[1].path).toContain('$top=999');
+      expect(parseRequest(fake.requests[1].path).params.get('$top')).toBe('999');
       await provider.searchPeople('ana', 2.9);
-      expect(fake.requests[2].path).toContain('$top=2');
+      expect(parseRequest(fake.requests[2].path).params.get('$top')).toBe('2');
     });
 
     it('treats empty and whitespace-only terms as "no search" without requests', async () => {
@@ -854,27 +868,78 @@ describe('GraphPeopleProfileProvider', () => {
       expect(fake.requests).toHaveLength(0);
     });
 
-    it('escapes quotes and backslashes so the term can never break the literal', async () => {
+    it('encodes special characters safely without double-encoding (round-trips exactly)', async () => {
       const fake = new FakeGraphRequest(() => ({ value: [] }));
       const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
 
-      await provider.searchPeople('ana" or mail eq "x');
-      await provider.searchPeople('back\\slash');
-      await provider.searchPeople("o'brien");
+      const terms = [
+        'ana" or mail eq "x', // quote injection attempt
+        'back\\slash', // backslash literal
+        "o'brien", // apostrophe must survive verbatim
+        'a&b#c%d?e=f', // query-structure characters
+        'José Ñandu 中文', // Unicode
+      ];
+      for (const term of terms) {
+        await provider.searchPeople(term);
+      }
 
-      const [escapedQuote, escapedBackslash, doubledQuote] = fake.requests;
-      // Double quotes and backslashes are backslash-escaped; the escaped
-      // payload round-trips back to the original term.
-      expect(escapedQuote.path).toContain('$search="ana\\" or mail eq \\"x"');
-      expect(escapedBackslash.path).toContain('$search="back\\\\slash"');
-      // Shared OData literal escaping doubles single quotes (inert in a
-      // double-quoted Graph literal, but harmless).
-      expect(doubledQuote.path).toContain("$search=\"o''brien\"");
-      // No request parameter outside the $search literal can be injected:
-      // every quote inside the term appears escaped.
-      expect(escapedQuote.path.indexOf('or mail')).toBeGreaterThan(
-        escapedQuote.path.indexOf('$search="'),
+      for (const [index, term] of terms.entries()) {
+        const { params } = parseRequest(fake.requests[index].path);
+        // URLSearchParams decodes percent-encoding: the decoded value must
+        // be exactly the escaped expression, with no double-decoding left.
+        const escapedTerm = term
+          .replace(/\\/g, '\\\\')
+          .replace(/"/g, '\\"');
+        expect(params.get('$search')).toBe(
+          `"displayName:${escapedTerm} OR mail:${escapedTerm}"`,
+        );
+      }
+
+      // Apostrophes are NOT OData-doubled (search escaping is separate).
+      const apostrophe = parseRequest(fake.requests[2].path).params.get('$search');
+      expect(apostrophe).toContain("o'brien");
+      expect(apostrophe).not.toContain("''");
+      // A percent sign round-trips as a single %25 (no double-encoding).
+      expect(fake.requests[3].path).toContain('%25');
+      expect(fake.requests[3].path).not.toContain('%2525');
+    });
+
+    it('reaches the real transport unchanged through GraphHttpRequest', async () => {
+      // Requirement 6: validate against the production adapter, not just
+      // the fake seam — the SDK `api(path)` call must receive exactly the
+      // encoded path plus the eventual-consistency header.
+      const seen: string[] = [];
+      const seenHeaders: Array<[string, string]> = [];
+      const builder = {
+        header(name: string, value: string) {
+          seenHeaders.push([name, value]);
+          return builder;
+        },
+        get: () => Promise.resolve({ value: [] }),
+      };
+      const context = {
+        msGraphClientFactory: {
+          getClient: () =>
+            Promise.resolve({
+              api: (path: string) => {
+                seen.push(path);
+                return builder;
+              },
+            }),
+        },
+      } as unknown as import('@microsoft/sp-component-base').BaseComponentContext;
+
+      const provider = new GraphPeopleProfileProvider({ context });
+      await provider.searchPeople('ana "x" & b%c', 5);
+
+      expect(seen).toHaveLength(1);
+      const { collection, params } = parseRequest(seen[0]);
+      expect(collection).toBe('/users');
+      expect(params.get('$search')).toBe(
+        '"displayName:ana \\"x\\" & b%c OR mail:ana \\"x\\" & b%c"',
       );
+      expect(params.get('$count')).toBe('true');
+      expect(seenHeaders).toContainEqual(['ConsistencyLevel', 'eventual']);
     });
 
     it('resolves an empty array when nothing matched', async () => {
