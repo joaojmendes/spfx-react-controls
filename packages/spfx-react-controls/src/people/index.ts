@@ -15,6 +15,7 @@ export {
   PERSON_PROJECTION_EXTENDED,
   SORTABLE_PERSON_PROPERTIES,
   getPersonFields,
+  toCollectionSafeFields,
 } from './IPerson';
 export type {
   IPeoplePage,
@@ -36,8 +37,6 @@ export type {
   IStaticPeopleDataSource,
   IOrganizationControlSource,
   ICompanyDirectoryControlSource,
-  IOrganizationalPeopleProvider,
-  IDirectoryPeopleProvider,
 } from './IPeopleSource';
 export { hasCustomProvider, hasStaticPeople } from './IPeopleSource';
 export type {

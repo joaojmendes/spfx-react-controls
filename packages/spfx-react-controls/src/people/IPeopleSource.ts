@@ -57,12 +57,13 @@ export interface IStaticPeopleDataSource extends IOptionalSPFxContext {
 }
 
 /**
- * Data-source shapes for a control, parameterized by the (branded) provider
- * type the control accepts.
+ * Data-source shapes for a control, parameterized by the provider
+ * capabilities the control requires.
  *
- * Controls must accept only the generic matching their capability: passing a
- * directory-only provider to an organization-shaped control (or vice-versa)
- * is a compile-time error, enforced through the control brands below.
+ * Capability checking is purely structural: passing a provider that lacks
+ * the required methods (e.g. a directory-only provider to the OrganizationChart)
+ * is a compile-time error, and a provider implementing both capability
+ * interfaces works in both controls.
  */
 export type TPeopleSource<TProvider extends { getPerson: unknown }> =
   | IAutomaticPeopleSource
@@ -70,18 +71,18 @@ export type TPeopleSource<TProvider extends { getPerson: unknown }> =
   | IStaticPeopleDataSource;
 
 /**
- * OrganizationChart data source: organization-capable providers only.
- * A plain `IPeopleDirectoryProvider` (no direct reports/peers) is rejected
- * because it is not assignable to {@link IOrganizationalPeopleProvider}.
+ * OrganizationChart data source: the `dataProvider` must be an
+ * {@link IOrganizationDataProvider} (manager/direct-report/peer navigation).
+ * A directory-only provider is rejected structurally.
  */
-export type IOrganizationControlSource = TPeopleSource<IOrganizationalPeopleProvider>;
+export type IOrganizationControlSource = TPeopleSource<IOrganizationDataProvider>;
 
 /**
- * CompanyDirectory data source: directory-capable providers only.
- * A provider must additionally expose the directory brand; an
- * organization-shaped object without it is rejected.
+ * CompanyDirectory data source: the `dataProvider` must be an
+ * {@link IPeopleDirectoryProvider} (directory query/search). An
+ * organization-only provider is rejected structurally.
  */
-export type ICompanyDirectoryControlSource = TPeopleSource<IDirectoryPeopleProvider>;
+export type ICompanyDirectoryControlSource = TPeopleSource<IPeopleDirectoryProvider>;
 
 /**
  * Provider-agnostic union — only used by contract-agnostic helpers and
@@ -103,36 +104,3 @@ export function hasStaticPeople(
 ): source is IStaticPeopleDataSource {
   return !hasCustomProvider(source) && Array.isArray((source as IStaticPeopleDataSource).people);
 }
-
-// ── Per-control compile-time provider guards ──────────────────────────────
-// Public prop types in IControlProps.ts intersect `TPeopleSource<T…>` with a
-// branded `dataProvider` constraint so that `IOrganizationChartProps`
-// rejects directory-only providers and `ICompanyDirectoryProps` rejects
-// providers lacking organization capabilities. The branded types below are
-// the canonical constraints; when the controls are implemented they must
-// intersect these same constraints.
-
-/**
- * Provider brands mixed into host-supplied providers so that the two
- * control prop types can reject each other's providers at compile time.
- *
- * These declarations are ambient (the symbols never exist at runtime).
- * Controls (Phase A.3+) brand providers through their own runtime
- * factories; the types below are the compile-time contract those factories
- * produce. Because the brands are structurally unique (module-scoped
- * `unique symbol`s), a directory-only provider is not assignable to
- * `IOrganizationalPeopleProvider` and vice-versa — a plain structural
- * literal cannot silently satisfy both.
- */
-declare const brandOrganizationProvider: unique symbol;
-declare const brandDirectoryProvider: unique symbol;
-
-/** `IOrganizationDataProvider` branded for the OrganizationChart control. */
-export type IOrganizationalPeopleProvider = IOrganizationDataProvider & {
-  readonly [brandOrganizationProvider]: true;
-};
-
-/** `IPeopleDirectoryProvider` branded for the CompanyDirectory control. */
-export type IDirectoryPeopleProvider = IPeopleDirectoryProvider & {
-  readonly [brandDirectoryProvider]: true;
-};

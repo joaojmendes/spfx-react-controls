@@ -29,7 +29,6 @@
     "build": "tsc && vite build",
     "test": "vitest",
     "lint": "eslint src --ext .ts,.tsx",
-    "type-check": "tsc --noEmit",
     "type-check": "tsc --noEmit && tsc --noEmit -p tsconfig.typecheck.json",
     "prepublishOnly": "npm run build"
   },

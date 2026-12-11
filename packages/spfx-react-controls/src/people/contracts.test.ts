@@ -11,9 +11,8 @@ import type {
   IAutomaticPeopleSource,
   ICustomPeopleDataProviderSource,
   IStaticPeopleDataSource,
-  IOrganizationalPeopleProvider,
-  IDirectoryPeopleProvider,
 } from './IPeopleSource';
+import type { IOrganizationControlSource, ICompanyDirectoryControlSource } from './IPeopleSource';
 import {
   PERSON_BASE_FIELDS,
   PERSON_COLLECTION_FIELDS,
@@ -21,6 +20,7 @@ import {
   PERSON_EXTENDED_FIELDS,
   SORTABLE_PERSON_PROPERTIES,
   getPersonFields,
+  toCollectionSafeFields,
 } from './IPerson';
 import type { IPerson } from './IPerson';
 import type { IPeoplePage } from './IPeoplePage';
@@ -35,16 +35,6 @@ import type { IMyTeamPropsWithChain } from './IMyTeamExtension';
  * that live alongside them. Compile-time provider strictness is covered by
  * `providerContracts.typecheck.test-d.ts` (run via `npm run type-check`).
  */
-
-/** Runtime stand-in for a control-branded organization provider. */
-function asOrgProvider(provider: IOrganizationDataProvider): IOrganizationalPeopleProvider {
-  return provider as unknown as IOrganizationalPeopleProvider;
-}
-
-/** Runtime stand-in for a control-branded directory provider. */
-function asDirProvider(provider: IPeopleDirectoryProvider): IDirectoryPeopleProvider {
-  return provider as unknown as IDirectoryPeopleProvider;
-}
 
 describe('source mode resolution', () => {
   const person: IPerson = {
@@ -119,6 +109,22 @@ describe('person field constants', () => {
     expect(PERSON_BASE_FIELDS).toBe(PERSON_COLLECTION_FIELDS);
   });
 
+  it('toCollectionSafeFields strips detail fields from any field list', () => {
+    // Extended projection includes detail fields — collection queries must
+    // sanitize before `$select`.
+    expect(toCollectionSafeFields(getPersonFields('extended'))).toEqual(
+      PERSON_COLLECTION_FIELDS,
+    );
+    expect(toCollectionSafeFields(['displayName', 'aboutMe', 'skills'])).toEqual([
+      'displayName',
+    ]);
+    // Already-safe lists pass through untouched.
+    expect(toCollectionSafeFields(getPersonFields('base'))).toEqual(
+      PERSON_COLLECTION_FIELDS,
+    );
+    expect(toCollectionSafeFields([])).toEqual([]);
+  });
+
   it('every sortable property is a collection-safe Graph user property', () => {
     expect(SORTABLE_PERSON_PROPERTIES).toContain('displayName');
     for (const unsafeField of PERSON_DETAIL_FIELDS) {
@@ -161,12 +167,13 @@ class StubDirectory implements IPeopleDirectoryProvider {
   searchPeople = () => Promise.resolve([samplePerson]);
 }
 
-// Branded providers are accepted wherever their control source expects one.
-const orgSource: ICustomPeopleDataProviderSource<IOrganizationalPeopleProvider> = {
-  dataProvider: asOrgProvider(new StubProvider()),
+// Structural capability checking: each stub satisfies its control source
+// without any branding.
+const orgSource: IOrganizationControlSource = {
+  dataProvider: new StubProvider(),
 };
-const dirSource: ICustomPeopleDataProviderSource<IDirectoryPeopleProvider> = {
-  dataProvider: asDirProvider(new StubDirectory()),
+const dirSource: ICompanyDirectoryControlSource = {
+  dataProvider: new StubDirectory(),
 };
 
 /**
@@ -182,7 +189,7 @@ const extendedMyTeam: IMyTeamPropsWithChain = {
 };
 
 describe('contracts (type-level)', () => {
-  it('compiles: nodes, pages, branded providers and MyTeam extension', () => {
+  it('compiles: nodes, pages, structural providers and MyTeam extension', () => {
     expect(node.level).toBe(0);
     expect(page.items).toHaveLength(1);
     expect(hasCustomProvider(orgSource)).toBe(true);

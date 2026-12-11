@@ -97,12 +97,25 @@ export const PERSON_PROJECTION_EXTENDED: PersonProjection = 'extended';
  * Resolves a projection to the fields to request.
  *
  * - `'base'` — collection-safe listing fields.
- * - `'extended'` — collection-safe fields; note that a Graph-backed
- *   provider must still omit {@link PERSON_DETAIL_FIELDS} from `$select`
- *   on collection endpoints and fetch them per user when needed.
+ * - `'extended'` — collection-safe fields plus single-user detail fields;
+ *   only valid for individual user reads. Collection queries must pass the
+ *   result through {@link toCollectionSafeFields} before `$select`.
  */
 export function getPersonFields(projection: PersonProjection): readonly string[] {
   return projection === 'extended' ? PERSON_EXTENDED_FIELDS : PERSON_COLLECTION_FIELDS;
+}
+
+const DETAIL_FIELD_SET: ReadonlySet<string> = new Set(PERSON_DETAIL_FIELDS);
+
+/**
+ * Strips single-user-only detail fields from a field list, guaranteeing the
+ * result is safe for `$select` on Graph **collection** queries (people
+ * listings, manager chains, direct reports, search). Passing this around
+ * instead of raw projection results makes accidental detail-field requests
+ * structurally impossible.
+ */
+export function toCollectionSafeFields(fields: readonly string[]): string[] {
+  return fields.filter((field) => !DETAIL_FIELD_SET.has(field));
 }
 
 /** User properties that support server-side `orderby` in Microsoft Graph. */

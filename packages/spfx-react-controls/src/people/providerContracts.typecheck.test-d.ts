@@ -3,7 +3,7 @@
 
 /**
  * Compile-time regression tests for the People provider contracts
- * (Phase A.2.1 — provider strictness).
+ * (Phase A.2.2 — structural capability checking).
  *
  * These files are type-checked by `npm run type-check` via
  * `tsconfig.typecheck.json` (`*.test-d.ts` excluded from the runtime build).
@@ -16,69 +16,68 @@ import type { IOrganizationDataProvider } from './IOrganizationDataProvider';
 import type { IPeopleDirectoryProvider } from './IPeopleDirectoryProvider';
 import type { IPeopleProfileProvider } from './IPeopleProfileProvider';
 import type {
-  IDirectoryPeopleProvider,
-  IOrganizationalPeopleProvider,
-  ICompanyDirectoryControlSource,
-} from './IPeopleSource';
-import type {
   IOrganizationChartProps,
   ICompanyDirectoryProps,
 } from './IControlProps';
 
+/** A provider implementing both capability interfaces (works in both controls). */
+interface IFullProvider extends IOrganizationDataProvider, IPeopleDirectoryProvider {}
+
+declare const fullProvider: IFullProvider;
+declare const orgProvider: IOrganizationDataProvider;
 declare const dirProvider: IPeopleDirectoryProvider;
-declare const brandedOrgProvider: IOrganizationalPeopleProvider;
-declare const brandedDirProvider: IDirectoryPeopleProvider;
 declare const profileProvider: IPeopleProfileProvider;
 
-// ── Valid combinations ────────────────────────────────────────────────────
+// ── Positive: valid combinations ──────────────────────────────────────────
 
-/** Organization control accepts branded organization providers. */
+/** Organization control accepts organization providers. */
 const validOrgProps: IOrganizationChartProps = {
-  dataProvider: brandedOrgProvider,
+  dataProvider: orgProvider,
   startUserId: 'user-id',
-  context: undefined,
   showPeers: true,
 };
 
-/** Directory control accepts branded directory providers. */
+/** Directory control accepts directory providers. */
 const validDirProps: ICompanyDirectoryProps = {
-  dataProvider: brandedDirProvider,
+  dataProvider: dirProvider,
   context: undefined,
   defaultLayout: 'list',
 };
+
+/** A dual-capability provider works in both controls. */
+const validOrgWithFull: IOrganizationChartProps = { dataProvider: fullProvider };
+const validDirWithFull: ICompanyDirectoryProps = { dataProvider: fullProvider };
 
 /** Both controls accept automatic mode (no provider), optionally with a context. */
 const validAutoOrgProps: IOrganizationChartProps = {};
 const validAutoDirProps: ICompanyDirectoryProps = { startUserId: 'upn' };
 
 /** Both controls accept static people data. */
-const validStaticProps: IOrganizationChartProps = {
-  people: [],
-};
+const validStaticProps: IOrganizationChartProps = { people: [] };
 
-/** Both controls accept explicit SPFx context in automatic mode. */
+/** Both controls accept an explicit SPFx context in automatic mode. */
 declare const spfxContext: import('@microsoft/sp-component-base').BaseComponentContext;
 const validContextProps: IOrganizationChartProps = { context: spfxContext };
 
-// ── Invalid combinations ──────────────────────────────────────────────────
+// ── Negative: invalid combinations (must fail to compile) ─────────────────
 
-// A directory-only provider is NOT an organization provider (no
-// getDirectReports/getPeers), even before branding.
+// A directory-only provider lacks getDirectReports/getPeers.
 // @ts-expect-error directory provider lacks organization capabilities
 const invalidOrgProps: IOrganizationChartProps = { dataProvider: dirProvider };
+
+// An organization-only provider lacks getPeople/searchPeople.
+// @ts-expect-error organization provider lacks directory capabilities
+const invalidDirProps: ICompanyDirectoryProps = { dataProvider: orgProvider };
 
 // A bare profile provider satisfies neither control.
 // @ts-expect-error profile provider lacks any control capability
 const invalidOrgProps2: IOrganizationChartProps = { dataProvider: profileProvider };
+// @ts-expect-error profile provider lacks any control capability
+const invalidDirProps2: ICompanyDirectoryProps = { dataProvider: profileProvider };
 
-// The organization brand cannot be forged with a directory-shaped object:
-// unbranded providers are never assignable to the typed sources.
-// @ts-expect-error unbranded provider does not satisfy the org source
-const invalidCross: ICompanyDirectoryControlSource = { dataProvider: brandedOrgProvider };
-
-// Structural literals must never satisfy the branded provider types.
-// @ts-expect-error structural literal cannot satisfy the branded org provider
-const forgedOrg: IOrganizationalPeopleProvider = {} as IOrganizationDataProvider;
+// Object literals missing required provider methods are rejected too.
+// @ts-expect-error missing organization methods
+const invalidOrgLiteral: IOrganizationChartProps = { dataProvider: { getPerson: undefined } };
 
 // Unknown prop keys are rejected (props are exact intersections).
 // @ts-expect-error `showPeers` is not a directory control prop
@@ -89,26 +88,31 @@ const invalidExtraProp: ICompanyDirectoryProps = { showPeers: true };
 /** `expectAssignable`-style assertion without extra dependencies. */
 type ExpectAssignable<TTarget, TSource extends TTarget> = TSource;
 
-type _OrgFromBranded = ExpectAssignable<
-  IOrganizationChartProps,
-  typeof validOrgProps
->;
-type _DirFromBranded = ExpectAssignable<ICompanyDirectoryProps, typeof validDirProps>;
+type _OrgFromOrg = ExpectAssignable<IOrganizationChartProps, typeof validOrgProps>;
+type _DirFromDir = ExpectAssignable<ICompanyDirectoryProps, typeof validDirProps>;
+type _OrgFromFull = ExpectAssignable<IOrganizationChartProps, typeof validOrgWithFull>;
+type _DirFromFull = ExpectAssignable<ICompanyDirectoryProps, typeof validDirWithFull>;
 
 export type {
-  _OrgFromBranded,
-  _DirFromBranded,
+  _OrgFromOrg,
+  _DirFromDir,
+  _OrgFromFull,
+  _DirFromFull,
+  IFullProvider,
 };
 export {
   validOrgProps,
   validDirProps,
+  validOrgWithFull,
+  validDirWithFull,
   validAutoOrgProps,
   validAutoDirProps,
   validStaticProps,
   validContextProps,
   invalidOrgProps,
+  invalidDirProps,
   invalidOrgProps2,
-  invalidCross,
-  forgedOrg,
+  invalidDirProps2,
+  invalidOrgLiteral,
   invalidExtraProp,
 };
