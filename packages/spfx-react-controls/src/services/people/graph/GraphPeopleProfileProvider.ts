@@ -335,7 +335,11 @@ export function createGraphPeopleProvider(
       qs.push(`$filter=${encodeURIComponent(searchRequest.filter)}`);
     }
     if (query?.sort !== undefined) {
-      qs.push(`$orderby=${buildGraphOrderBy(query.sort)}`);
+      // Graph documents "$orderby=displayName desc" on the wire; the whole
+      // clause is a query parameter value and must be percent-encoded once
+      // (the space becomes %20). Column/direction are allow-listed safe
+      // tokens, so encoding cannot alter them.
+      qs.push(`$orderby=${encodeURIComponent(buildGraphOrderBy(query.sort))}`);
     }
     if (query?.pageSize !== undefined) {
       qs.push(`$top=${clampPageSize(query.pageSize)}`);

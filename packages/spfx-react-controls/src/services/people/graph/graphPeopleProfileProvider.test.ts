@@ -793,6 +793,9 @@ describe('GraphPeopleProfileProvider', () => {
       expect(params.get('$orderby')).toBe('displayName asc');
       expect(params.get('$count')).toBe('true');
       expect(fake.requests[0].headers).toMatchObject({ ConsistencyLevel: 'eventual' });
+      // Graph documents query parameter values percent-encoded (the space
+      // must ship as %20, not a raw ' ').
+      expect(fake.requests[0].path).toContain('$orderby=displayName%20asc');
     });
 
     it('supports descending direction and userPrincipalName sorting', async () => {
