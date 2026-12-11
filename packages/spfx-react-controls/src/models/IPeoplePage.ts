@@ -19,27 +19,3 @@ export interface IPeoplePage<T> {
   /** Total match count, when the provider can cheaply compute it. */
   totalCount?: number;
 }
-
-/** Parameters accepted by paginated provider operations. */
-export interface IPeoplePageRequest {
-  /** Token from a previous `IPeoplePage.nextPageToken`; undefined for the first page. */
-  pageToken?: string;
-  /** Desired page size. Providers clamp to their own maximum. */
-  pageSize?: number;
-}
-
-/** Sort state for directory queries. */
-export interface IPeopleSort {
-  /** Property name to sort by (validated against the provider's sortable list). */
-  column: string;
-  /** Sort direction; defaults to ascending on the server side. */
-  direction?: 'ascending' | 'descending';
-}
-
-/** Full query contract of directory-style `getPeople` operations. */
-export interface IPeopleQuery extends IPeoplePageRequest {
-  /** Search term, or a provider-specific filter/OData expression. */
-  filter?: string;
-  /** Optional server-side sort request. */
-  sort?: IPeopleSort;
-}

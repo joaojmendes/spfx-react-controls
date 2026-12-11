@@ -1,32 +1,13 @@
 // Copyright (c) 2026 João Mendes. Licensed under the MIT License.
 // See LICENSE in the repository root.
 
-import type { IPerson, PersonProjection } from '../../people/IPerson';
-import { PERSON_EXTENDED_FIELDS, toCollectionSafeFields } from '../../people/IPerson';
-
-/**
- * Structural subset of the Graph `user` resource (all fields optional —
- * projections and `$expand` fragments never guarantee more).
- */
-export interface IGraphUserPayload {
-  id?: string;
-  displayName?: string;
-  mail?: string;
-  userPrincipalName?: string;
-  jobTitle?: string;
-  department?: string;
-  officeLocation?: string;
-  businessPhones?: string[];
-  mobilePhone?: string;
-  companyName?: string;
-  employeeId?: string;
-  managerId?: string;
-  aboutMe?: string;
-  skills?: string[];
-  userType?: string;
-  photoUrl?: string;
-  manager?: IGraphUserPayload & { manager?: unknown };
-}
+import type { IPerson } from '../models/IPerson';
+import type { IPersonProjection } from '../models/IPersonProjection';
+import type { IGraphUserPayload } from '../models/IGraphUserPayload';
+import {
+  PERSON_EXTENDED_FIELDS,
+  toCollectionSafeFields,
+} from './personFields';
 
 /**
  * Builds the `$select` clause for a projection.
@@ -42,7 +23,7 @@ export interface IGraphUserPayload {
  *   directReports, manager chain `$expand`); false only for single-user
  *   resource reads (`GET /users/{id}`, `/me`).
  */
-export function buildSelectClause(projection: PersonProjection, isCollection: boolean): string {
+export function buildSelectClause(projection: IPersonProjection, isCollection: boolean): string {
   if (projection === 'extended' && !isCollection) {
     return [...PERSON_EXTENDED_FIELDS].join(',');
   }

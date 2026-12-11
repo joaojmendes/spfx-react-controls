@@ -1,12 +1,9 @@
 // Copyright (c) 2026 João Mendes. Licensed under the MIT License.
 // See LICENSE in the repository root.
 
-import {
-  PeopleServiceErrorCode,
-  createPeopleServiceError,
-  isPeopleServiceError,
-} from '../../people/PeopleServiceError';
-import type { PeopleServiceError } from '../../people/PeopleServiceError';
+import { PeopleServiceErrorCode } from '../models/PeopleServiceErrorCode';
+import type { IPeopleServiceError } from '../models/IPeopleServiceError';
+import { createPeopleServiceError, isPeopleServiceError } from './peopleErrors';
 
 /**
  * Structural subset of the Graph JS SDK error payload — parsed defensively
@@ -50,7 +47,7 @@ export function isGraphNotFound(error: unknown): boolean {
 
 /**
  * Converts an unknown failure from a Graph call into a typed
- * {@link PeopleServiceError}:
+ * {@link IPeopleServiceError}:
  *
  * - HTTP 401/403 → `permission-denied` (retryable: consent refresh may help)
  * - HTTP 429 → `throttled`
@@ -58,7 +55,7 @@ export function isGraphNotFound(error: unknown): boolean {
  * - network rejections (TypeError / transport messages) → `network`
  * - everything else → `unknown`
  */
-export function toPeopleServiceError(error: unknown, operation: string): PeopleServiceError {
+export function toPeopleServiceError(error: unknown, operation: string): IPeopleServiceError {
   if (isPeopleServiceError(error)) {
     return error; // already classified
   }

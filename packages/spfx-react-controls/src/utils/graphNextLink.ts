@@ -1,21 +1,15 @@
 // Copyright (c) 2026 João Mendes. Licensed under the MIT License.
 // See LICENSE in the repository root.
 
-import {
-  PeopleServiceErrorCode,
-  createPeopleServiceError,
-} from '../../people/PeopleServiceError';
-import type { PeopleServiceError } from '../../people/PeopleServiceError';
-
-/** Deployed Microsoft Graph cloud endpoints. */
-export type GraphCloudName =
-  | 'public'
-  | 'usGovernment'
-  | 'german'
-  | 'operatedBy21Vianet';
+import { PeopleServiceErrorCode } from '../models/PeopleServiceErrorCode';
+import type { IPeopleServiceError } from '../models/IPeopleServiceError';
+import type { IGraphCloudName } from '../models/IGraphCloudName';
+import type { IGraphCollectionScope } from '../models/IGraphCollectionScope';
+import type { IGraphContinuationValidation } from '../models/IGraphContinuationValidation';
+import { createPeopleServiceError } from './peopleErrors';
 
 /** Default Graph host per supported cloud. */
-const GRAPH_CLOUD_HOSTS: Record<GraphCloudName, string> = {
+const GRAPH_CLOUD_HOSTS: Record<IGraphCloudName, string> = {
   public: 'graph.microsoft.com',
   usGovernment: 'graph.microsoft.us',
   german: 'graph.microsoft.de',
@@ -28,28 +22,6 @@ const GRAPH_CLOUD_HOSTS: Record<GraphCloudName, string> = {
  * via {@link IGraphContinuationValidation.cloud} / `.hosts`.
  */
 const DEFAULT_TRUSTED_HOSTS: readonly string[] = [GRAPH_CLOUD_HOSTS.public];
-
-export interface IGraphContinuationValidation {
-  /**
-   * The subject the continuation belongs to, used to reject cross-user
-   * token reuse. Either `'me'` or `users/{id}` (both percent-decoded).
-   */
-  expectedUserKey?: string;
-  /** Restrict validation to the hosts of this cloud. */
-  cloud?: GraphCloudName;
-  /** Extra/override trusted hosts (e.g. sovereign clouds or tests). */
-  hosts?: readonly string[];
-  /**
-   * Which Graph collection the continuation may target. Defaults to
-   * `'directReports'` (the historical scope); directory listing passes
-   * `'users'`. Scoping prevents a token issued for one operation from
-   * being replayed into another.
-   */
-  collection?: GraphCollectionScope;
-}
-
-/** Continuation collections the validator accepts, per request. */
-export type GraphCollectionScope = 'directReports' | 'users';
 
 /** Subject key for the signed-in user requests (`getDirectReports()` with no id). */
 const ME = 'me';
@@ -68,7 +40,7 @@ const USERS_DIRECTORY_PATH = /^\/users$/;
 
 function isAllowedContinuationPath(
   path: string,
-  collection: GraphCollectionScope = 'directReports',
+  collection: IGraphCollectionScope = 'directReports',
 ): boolean {
   return collection === 'users'
     ? USERS_DIRECTORY_PATH.test(path)
@@ -204,7 +176,7 @@ function isTrustedHost(parsed: URL, validation?: IGraphContinuationValidation): 
   return allowed.includes(parsed.hostname);
 }
 
-function badRequest(message: string): PeopleServiceError {
+function badRequest(message: string): IPeopleServiceError {
   return createPeopleServiceError(PeopleServiceErrorCode.badRequest, message, {
     retryable: false,
   });

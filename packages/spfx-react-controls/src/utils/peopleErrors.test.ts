@@ -1,9 +1,12 @@
+// Copyright (c) 2026 João Mendes. Licensed under the MIT License.
+// See LICENSE in the repository root.
+
 import { describe, expect, it } from 'vitest';
+import { PeopleServiceErrorCode } from '../models/PeopleServiceErrorCode';
 import {
-  PeopleServiceErrorCode,
   createPeopleServiceError,
   isPeopleServiceError,
-} from './PeopleServiceError';
+} from './peopleErrors';
 
 describe('createPeopleServiceError', () => {
   it('builds a real Error with stable structural identity', () => {
@@ -13,7 +16,7 @@ describe('createPeopleServiceError', () => {
     );
 
     expect(error).toBeInstanceOf(Error);
-    expect(error.name).toBe('PeopleServiceError');
+    expect(error.name).toBe('IPeopleServiceError');
     expect(error.code).toBe(PeopleServiceErrorCode.permissionDenied);
     expect(error.message).toBe('User.Read.All is required');
   });
@@ -46,7 +49,7 @@ describe('isPeopleServiceError', () => {
 
   it('recognizes cross-realm duck-typed errors', () => {
     const fromAnotherBundle = new Error('network') as Error & { name: string; code: string };
-    fromAnotherBundle.name = 'PeopleServiceError';
+    fromAnotherBundle.name = 'IPeopleServiceError';
     fromAnotherBundle.code = 'network';
     expect(isPeopleServiceError(fromAnotherBundle)).toBe(true);
   });

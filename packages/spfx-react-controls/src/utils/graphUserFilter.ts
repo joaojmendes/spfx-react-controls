@@ -1,7 +1,7 @@
 // Copyright (c) 2026 João Mendes. Licensed under the MIT License.
 // See LICENSE in the repository root.
 
-import { escapeODataStringLiteral } from '../../people/personSearchFilter';
+import { escapeODataStringLiteral } from './personSearchFilter';
 
 /**
  * Graph v1.0-specific free-text filter builder for the directory `getPeople`

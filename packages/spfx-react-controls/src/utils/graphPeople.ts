@@ -1,25 +1,23 @@
 // Copyright (c) 2026 João Mendes. Licensed under the MIT License.
 // See LICENSE in the repository root.
 
-import type {
-  IPeoplePage,
-  IPeoplePageRequest,
-  IPeopleQuery,
-  IPeopleSort,
-} from '../../people/IPeoplePage';
-import type { IPerson } from '../../people/IPerson';
-import {
-  PeopleServiceErrorCode,
-  createPeopleServiceError,
-} from '../../people/PeopleServiceError';
+import type { IPeoplePage } from '../models/IPeoplePage';
+import type { IPeoplePageRequest } from '../models/IPeoplePageRequest';
+import type { IPeopleQuery } from '../models/IPeopleQuery';
+import type { IPerson } from '../models/IPerson';
+import type { IPeopleSort } from '../models/IPeopleSort';
+import type { IPeopleServiceError } from '../models/IPeopleServiceError';
+import type { IGraphCloudName } from '../models/IGraphCloudName';
+import type { IGraphCollectionPayload } from '../models/IGraphCollectionPayload';
+import { PeopleServiceErrorCode } from '../models/PeopleServiceErrorCode';
+import { createPeopleServiceError } from './peopleErrors';
 import { buildGraphPeopleFilter } from './graphUserFilter';
 import {
   buildSelectClause,
   mapGraphDirectoryObjectToPerson,
   mapGraphUserToPerson,
 } from './GraphPersonMapper';
-import type { IGraphUserPayload } from './GraphPersonMapper';
-import type { GraphCloudName } from './graphNextLink';
+import type { IGraphUserPayload } from '../models/IGraphUserPayload';
 import { toTrustedGraphPath, toUserKey } from './graphNextLink';
 
 /**
@@ -41,7 +39,7 @@ import { toTrustedGraphPath, toUserKey } from './graphNextLink';
  * - `$search` terms are expanded into escaped property expressions.
  * - Continuation tokens are validated (origin, version, scope, subject)
  *   before reuse.
- * - Invalid Graph collection responses produce typed `PeopleServiceError`
+ * - Invalid Graph collection responses produce typed `IPeopleServiceError`
  *   values (`bad-request`), never partial mappings.
  */
 
@@ -73,28 +71,6 @@ export const GRAPH_SORTABLE_USER_PROPERTIES = ['displayName', 'userPrincipalName
 
 /** Result count used by directory search when no `top` is supplied. */
 export const DEFAULT_GRAPH_SEARCH_TOP = 25;
-
-/** Shape of a Graph paged collection response (validated before mapping). */
-export interface IGraphCollectionPayload {
-  value?: unknown[];
-  '@odata.nextLink'?: string;
-  '@odata.count'?: number;
-}
-
-// ── Client-acquisition seam shape (built in the React layer) ─────────────
-
-/**
- * Structural subset of the Graph JS SDK client used by the people data
- * hooks. Declared in utils because it describes the transport the pure
- * path builders target; the hook that acquires the client is typed with
- * `MSGraphClientV3` and structurally satisfies this shape.
- */
-export interface IGraphClientLike {
-  api(path: string): {
-    header(name: string, value: string): unknown;
-    get(): Promise<unknown>;
-  };
-}
 
 // ── Path builders ─────────────────────────────────────────────────────────
 
@@ -158,7 +134,7 @@ export function buildGraphManagerChainPath(userId?: string): string {
 export function buildGraphDirectReportsPath(
   userId: string | undefined,
   page?: IPeoplePageRequest,
-  cloud?: GraphCloudName,
+  cloud?: IGraphCloudName,
 ): string {
   if (page?.pageToken) {
     return toTrustedGraphPath(page.pageToken, {
@@ -185,7 +161,7 @@ export function buildGraphDirectReportsPath(
  */
 export function buildGraphDirectoryPeoplePath(
   query?: IPeopleQuery,
-  cloud?: GraphCloudName,
+  cloud?: IGraphCloudName,
 ): string {
   if (query?.pageToken) {
     return toTrustedGraphPath(query.pageToken, { collection: 'users', cloud });
@@ -226,7 +202,7 @@ export function buildGraphSearchPath(term: string, top?: number): string {
  *
  * Guardrails:
  * - Anything that is not an object carrying a `value` array is an invalid
- *   response and throws a typed `PeopleServiceError` (`bad-request`) —
+ *   response and throws a typed `IPeopleServiceError` (`bad-request`) —
  *   the hooks surface it instead of silently rendering an empty list.
  * - `@odata.nextLink` must be a non-empty string when present; a
  *   non-string value is rejected with the same typed error.
@@ -242,8 +218,9 @@ export function mapGraphCollectionToPeoplePage(
     throw invalidResponseError(operation);
   }
   const collection = payload as IGraphCollectionPayload;
+  const entries = collection.value ?? [];
   const items: IPerson[] = [];
-  for (const entry of collection.value) {
+  for (const entry of entries) {
     const person = mapGraphDirectoryObjectToPerson(entry);
     if (person) {
       items.push(person);
@@ -269,7 +246,7 @@ export function mapGraphCollectionToPeoplePage(
 }
 
 /** Typed `bad-request` error for a malformed Graph collection response. */
-function invalidResponseError(operation: string): PeopleServiceError {
+function invalidResponseError(operation: string): IPeopleServiceError {
   return createPeopleServiceError(
     PeopleServiceErrorCode.badRequest,
     `Microsoft Graph returned an invalid response for the "${operation}" request (expected a collection with a "value" array).`,
