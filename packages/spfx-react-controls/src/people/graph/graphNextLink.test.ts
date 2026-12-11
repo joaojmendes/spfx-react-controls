@@ -14,10 +14,16 @@ describe('toTrustedGraphPath', () => {
     ).toBe('/users/u1/directReports?$skiptoken=abc&$top=10');
   });
 
-  it('accepts graph.microsoft.us as a trusted host', () => {
-    expect(toTrustedGraphPath('https://graph.microsoft.us/v1.0/me/directReports')).toBe(
-      '/me/directReports',
-    );
+  it('accepts graph.microsoft.us only when the usGovernment cloud is configured', () => {
+    expect(
+      toTrustedGraphPath('https://graph.microsoft.us/v1.0/me/directReports', {
+        cloud: 'usGovernment',
+      }),
+    ).toBe('/me/directReports');
+    // Sovereign clouds are not trusted by default.
+    expect(() =>
+      toTrustedGraphPath('https://graph.microsoft.us/v1.0/me/directReports'),
+    ).toThrowError(/not a trusted Microsoft Graph host/);
   });
 
   it('rejects untrusted hosts (SSRF guard on continuation tokens)', () => {
@@ -117,14 +123,19 @@ describe('toTrustedGraphPath', () => {
     ).toBe('/users/ana%20smith/directReports');
   });
 
-  it('accepts /me-normalized continuation tokens for any requested user', () => {
+  it('accepts /me continuation only for self (no explicit user) requests', () => {
     const meLink = 'https://graph.microsoft.com/v1.0/me/directReports?$skiptoken=x';
-    expect(toTrustedGraphPath(meLink, { expectedUserKey: toUserKey('u1') })).toBe(
-      '/me/directReports?$skiptoken=x',
-    );
+    // Requested for the current user (getDirectReports() with no userId): OK.
     expect(toTrustedGraphPath(meLink, { expectedUserKey: toUserKey() })).toBe(
       '/me/directReports?$skiptoken=x',
     );
+    // Explicitly different user: rejected even for a /me token.
+    expect(() => toTrustedGraphPath(meLink, { expectedUserKey: toUserKey('u1') })).toThrowError(
+      /current user \(me\)/,
+    );
+    // An unverified/missing expectedUserKey skips the check entirely (unit
+    // callers opt out); provider-level calls always supply one.
+    expect(toTrustedGraphPath(meLink)).toBe('/me/directReports?$skiptoken=x');
   });
 
   it('restricts trusted hosts to the configured cloud', () => {
@@ -142,6 +153,21 @@ describe('toTrustedGraphPath', () => {
     expect(
       toTrustedGraphPath(comLink, { hosts: ['graph.microsoft.com'] }),
     ).toBe('/me/directReports');
+  });
+
+  it('trusts public cloud hosts by default and sovereign hosts not at all', () => {
+    expect(
+      toTrustedGraphPath('https://graph.microsoft.com/v1.0/me/directReports'),
+    ).toBe('/me/directReports');
+    for (const sovereign of [
+      'https://graph.microsoft.us/v1.0/me/directReports',
+      'https://graph.microsoft.de/v1.0/me/directReports',
+      'https://microsoftgraph.chinacloudapi.cn/v1.0/me/directReports',
+    ]) {
+      expect(() => toTrustedGraphPath(sovereign)).toThrowError(
+        /not a trusted Microsoft Graph host/,
+      );
+    }
   });
 
   it('toUserKey normalizes missing ids to me and encodes ids', () => {

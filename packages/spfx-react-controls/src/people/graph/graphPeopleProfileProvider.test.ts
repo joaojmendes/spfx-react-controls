@@ -416,6 +416,17 @@ describe('GraphPeopleProfileProvider', () => {
       expect(fake.requests).toHaveLength(0);
     });
 
+    it('rejects a /me continuation token replayed into an explicit-user request', async () => {
+      const meLink = 'https://graph.microsoft.com/v1.0/me/directReports?$skiptoken=me1';
+      const fake = new FakeGraphRequest(() => ({ value: [] }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      await expect(
+        provider.getDirectReports('u1', { pageToken: meLink }),
+      ).rejects.toMatchObject({ code: PeopleServiceErrorCode.badRequest });
+      expect(fake.requests).toHaveLength(0);
+    });
+
     it('accepts a /me normalization of a current-user continuation', async () => {
       const meLink = 'https://graph.microsoft.com/v1.0/me/directReports?$skiptoken=me1';
       const fake = new FakeGraphRequest((path) =>

@@ -18,8 +18,12 @@ const GRAPH_CLOUD_HOSTS: Record<GraphCloudName, string> = {
   operatedBy21Vianet: 'microsoftgraph.chinacloudapi.cn',
 };
 
-/** Hosts trusted when no explicit cloud/host configuration is supplied. */
-const DEFAULT_TRUSTED_HOSTS: readonly string[] = Object.values(GRAPH_CLOUD_HOSTS);
+/**
+ * Hosts trusted when no explicit cloud/host configuration is supplied.
+ * Defaults to the public cloud only; sovereign clouds must be opted into
+ * via {@link IGraphContinuationValidation.cloud} / `.hosts`.
+ */
+const DEFAULT_TRUSTED_HOSTS: readonly string[] = [GRAPH_CLOUD_HOSTS.public];
 
 export interface IGraphContinuationValidation {
   /**
@@ -32,6 +36,9 @@ export interface IGraphContinuationValidation {
   /** Extra/override trusted hosts (e.g. sovereign clouds or tests). */
   hosts?: readonly string[];
 }
+
+/** Subject key for the signed-in user requests (`getDirectReports()` with no id). */
+const ME = 'me';
 
 /**
  * Continuation paths this validator allows, relative to the Graph v1.0
@@ -56,9 +63,10 @@ const V10_PREFIX = /^\/v1\.0(?=\/|$)/;
  * 4. Path must explicitly start with `/v1.0/` and match
  *    `{me|users/{id}}/directReports` exactly.
  * 5. When `expectedUserKey` is supplied, the token's subject must match
- *    it. A `me`-subject token is additionally accepted for any user:
- *    Graph legitimately normalizes current-user links to `/me/...`, and
- *    such a link can only ever return the caller's own data.
+ *    it. A `me`-subject token is accepted only for `me` requests: Graph
+ *    legitimately normalizes current-user links to `/me/...`, so it is a
+ *    safe continuation for a no-user (self) call, but replaying it into
+ *    an explicit user request could silently return the caller's data.
  *
  * Valid continuation query strings (`$skiptoken`, `$top`, …) are
  * preserved verbatim.
@@ -109,15 +117,17 @@ export function toTrustedGraphPath(
 export function toUserKey(userId?: string): string {
   const trimmed = userId?.trim();
   if (!trimmed) {
-    return 'me';
+    return ME;
   }
   return encodeURIComponent(trimmed);
 }
 
 /**
  * Rejects continuation tokens issued for a different person. `/me`-subject
- * tokens are trusted for any user because Graph emits them only for the
- * authenticated caller (legitimate normalization of self links).
+ * tokens are trusted only for `me` (self) requests: Graph emits them as a
+ * legitimate normalization of self links, but they cannot be honored for
+ * an explicit (or unverifiable) user request without silently returning
+ * the authenticated caller's data.
  */
 function assertSameUser(
   path: string,
@@ -128,7 +138,12 @@ function assertSameUser(
     return;
   }
   if (path.startsWith('/me')) {
-    return; // self link: safe for any caller (Graph normalizes to /me)
+    if (expected !== ME) {
+      throw badRequest(
+        'Next link targets the current user (me) and cannot be replayed into a continuation for a different or unverified user.',
+      );
+    }
+    return; // self link for a self request: safe (Graph normalizes to /me)
   }
   const tokenUserId = decodeSafe(subjectSegment(path));
   if (tokenUserId !== decodeSafe(expected)) {

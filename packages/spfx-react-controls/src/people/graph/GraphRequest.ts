@@ -36,8 +36,8 @@ export interface IGraphRequestOptions {
   graphRequest?: IGraphGetRequest;
   /**
    * The Graph cloud the provider targets. Restricts continuation-token
-   * origin validation to that cloud's host. Defaults to all supported
-   * Graph clouds (public, US Gov, German, 21Vianet).
+   * origin validation to that cloud's host. Defaults to `public`;
+   * sovereign clouds must be configured explicitly.
    */
   graphCloud?: GraphCloudName;
 }
