@@ -803,6 +803,123 @@ describe('GraphPeopleProfileProvider', () => {
     });
   });
 
+  describe('searchPeople', () => {
+    it('searches /users with an escaped quoted term, $top and eventual consistency', async () => {
+      const fake = new FakeGraphRequest(() => ({
+        value: [createUser({ id: 'u1', displayName: 'Ana' })],
+      }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      const result = await provider.searchPeople('ana', 10);
+      expect(fake.requests).toHaveLength(1);
+      const { path, headers } = fake.requests[0];
+      expect(path).toMatch(/^\/users\?/);
+      expect(path).toContain('$search="ana"');
+      expect(path).toContain('$top=10');
+      expect(path).toContain(`$select=${buildSelectClause('base', true)}`);
+      expect(path).not.toContain('aboutMe');
+      expect(headers).toMatchObject({ ConsistencyLevel: 'eventual' });
+      expect(result.map((p) => p.id)).toEqual(['u1']);
+    });
+
+    it('defaults the result limit when top is omitted', async () => {
+      const fake = new FakeGraphRequest(() => ({ value: [] }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      await provider.searchPeople('ana');
+      expect(fake.requests[0].path).toContain('$top=25');
+    });
+
+    it('clamps invalid and oversized tops into Graph acceptable range', async () => {
+      const fake = new FakeGraphRequest(() => ({ value: [] }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      await provider.searchPeople('ana', 0);
+      expect(fake.requests[0].path).toContain('$top=1');
+      await provider.searchPeople('ana', 5000);
+      expect(fake.requests[1].path).toContain('$top=999');
+      await provider.searchPeople('ana', 2.9);
+      expect(fake.requests[2].path).toContain('$top=2');
+    });
+
+    it('treats empty and whitespace-only terms as "no search" without requests', async () => {
+      const fake = new FakeGraphRequest(() => {
+        throw new Error('must not be called');
+      });
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      await expect(provider.searchPeople('')).resolves.toEqual([]);
+      await expect(provider.searchPeople('   ')).resolves.toEqual([]);
+      await expect(provider.searchPeople(undefined as unknown as string)).resolves.toEqual([]);
+      expect(fake.requests).toHaveLength(0);
+    });
+
+    it('escapes quotes and backslashes so the term can never break the literal', async () => {
+      const fake = new FakeGraphRequest(() => ({ value: [] }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      await provider.searchPeople('ana" or mail eq "x');
+      await provider.searchPeople('back\\slash');
+      await provider.searchPeople("o'brien");
+
+      const [escapedQuote, escapedBackslash, doubledQuote] = fake.requests;
+      // Double quotes and backslashes are backslash-escaped; the escaped
+      // payload round-trips back to the original term.
+      expect(escapedQuote.path).toContain('$search="ana\\" or mail eq \\"x"');
+      expect(escapedBackslash.path).toContain('$search="back\\\\slash"');
+      // Shared OData literal escaping doubles single quotes (inert in a
+      // double-quoted Graph literal, but harmless).
+      expect(doubledQuote.path).toContain("$search=\"o''brien\"");
+      // No request parameter outside the $search literal can be injected:
+      // every quote inside the term appears escaped.
+      expect(escapedQuote.path.indexOf('or mail')).toBeGreaterThan(
+        escapedQuote.path.indexOf('$search="'),
+      );
+    });
+
+    it('resolves an empty array when nothing matched', async () => {
+      const fake = new FakeGraphRequest(() => ({ value: [] }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      await expect(provider.searchPeople('nobody')).resolves.toEqual([]);
+    });
+
+    it('drops entries without a display identity from results', async () => {
+      const fake = new FakeGraphRequest(() => ({
+        value: [createUser({ id: 'u1' }), { id: 'u2' }, null],
+      }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      const result = await provider.searchPeople('test');
+      expect(result.map((p) => p.id)).toEqual(['u1']);
+    });
+
+    it('maps Graph failures to typed errors (permission and throttling)', async () => {
+      const denied = new FakeGraphRequest(() => {
+        throw graphError(403, 'Authorization_RequestDenied');
+      });
+      await expect(
+        new GraphPeopleProfileProvider({ graphRequest: denied }).searchPeople('ana'),
+      ).rejects.toMatchObject({ code: PeopleServiceErrorCode.permissionDenied });
+
+      const throttled = new FakeGraphRequest(() => {
+        throw graphError(429, 'ThrottledException');
+      });
+      await expect(
+        new GraphPeopleProfileProvider({ graphRequest: throttled }).searchPeople('ana'),
+      ).rejects.toMatchObject({ code: PeopleServiceErrorCode.throttled });
+    });
+
+    it('is assignable to the directory control provider contract', async () => {
+      // Compile-time: the provider now declares IPeopleDirectoryProvider.
+      const dirCheck: import('../IPeopleDirectoryProvider').IPeopleDirectoryProvider =
+        new GraphPeopleProfileProvider({ graphRequest: new FakeGraphRequest(() => ({ value: [] })) });
+      expect(typeof dirCheck.searchPeople).toBe('function');
+      expect(typeof dirCheck.getPeople).toBe('function');
+      expect(typeof dirCheck.getPeers).toBe('function');
+    });
+  });
+
   describe('construction', () => {
     it('throws a typed context-unavailable error without context or override', () => {
       // Every option is optional, so a bare `{}` is a valid — and invalid —

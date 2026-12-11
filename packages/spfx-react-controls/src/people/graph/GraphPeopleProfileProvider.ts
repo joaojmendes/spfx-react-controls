@@ -2,6 +2,7 @@
 // See LICENSE in the repository root.
 
 import type { IOrganizationDataProvider } from '../IOrganizationDataProvider';
+import type { IPeopleDirectoryProvider } from '../IPeopleDirectoryProvider';
 import type { IPeoplePage, IPeoplePageRequest, IPeopleQuery } from '../IPeoplePage';
 import type { IPerson } from '../IPerson';
 import { PeopleServiceError, PeopleServiceErrorCode } from '../PeopleServiceError';
@@ -12,12 +13,16 @@ import { buildSelectClause, mapGraphDirectoryObjectToPerson, mapGraphUserToPerso
 import type { IGraphUserPayload } from './GraphPersonMapper';
 import { toTrustedGraphPath, toUserKey } from './graphNextLink';
 import type { GraphCloudName } from './graphNextLink';
+import { escapeODataStringLiteral } from '../personSearchFilter';
 
 /** Headers required by Graph `$expand`/`$count` on collection queries. */
 const EVENTUAL_CONSISTENCY_HEADERS = { ConsistencyLevel: 'eventual' } as const;
 
 /** Maximum page size Graph accepts for `directReports` navigation. */
 const MAX_PAGE_SIZE = 999;
+
+/** Result count used by `searchPeople` when no `top` is supplied. */
+const DEFAULT_SEARCH_TOP = 25;
 
 /** Shape of a Graph paged collection response. */
 interface IGraphCollectionPayload {
@@ -31,11 +36,11 @@ interface IGraphCollectionPayload {
  * {@link IOrganizationDataProvider} — the automatic-mode organization
  * foundation shared by the future OrganizationChart control.
  *
- * Implements every mandatory member of the interface
+ * Implements every mandatory member of both provider contracts
  * (`getPerson`, `getManager`, `getManagerChain`, `getDirectReports`,
- * `getPeers`). `IPeopleDirectoryProvider` remains intentionally
- * unimplemented: `getPeople()` exists as its directory-listing
- * foundation, but `searchPeople` is still missing.
+ * `getPeers`; `getPeople`, `searchPeople`). Optional `searchByPhone`
+ * remains unimplemented — the directory control hides the phone-search
+ * affordance when it is absent. `getPeople` still defers `filter`/`sort`.
  *
  * Contract compliance:
  * - Expected misses (unknown user, missing manager, top-of-house chain,
@@ -43,7 +48,9 @@ interface IGraphCollectionPayload {
  *   they never reject.
  * - Unexpected failures reject with {@link PeopleServiceError}.
  */
-export class GraphPeopleProfileProvider implements IOrganizationDataProvider {
+export class GraphPeopleProfileProvider
+  implements IOrganizationDataProvider, IPeopleDirectoryProvider
+{
   private readonly graphRequest: IGraphGetRequest;
   private readonly cloud?: GraphCloudName;
 
@@ -259,6 +266,41 @@ export class GraphPeopleProfileProvider implements IOrganizationDataProvider {
     return this.toPeoplePage(payload);
   }
 
+  /**
+   * Lightweight free-text people search (picker suggestions) via
+   * `GET /users?$search`. Completes `IPeopleDirectoryProvider`; optional
+   * `searchByPhone` remains unimplemented.
+   *
+   * - The term is **always** treated as untrusted free text: it is escaped
+   *   with {@link escapeODataStringLiteral} and wrapped in a Graph string
+   *   literal. Host-supplied OData passthrough (`allowODataFilter`) is
+   *   deliberately not offered here.
+   * - Empty / whitespace-only terms resolve to `[]` without any request —
+   *   shared with the contracts layer via the same trim semantics.
+   * - `top` clamps to Graph's accepted range; Graph's default page size
+   *   applies when omitted.
+   * - Collection-safe fields; `$search` requires the `ConsistencyLevel:
+   *   eventual` header.
+   */
+  async searchPeople(term: string, top?: number): Promise<IPerson[]> {
+    if (!term || !term.trim()) {
+      return [];
+    }
+
+    const qs = [
+      '$search=',
+      `$search="${escapeGraphSearchLiteral(term)}"`,
+      `$select=${buildSelectClause('base', true)}`,
+      `$top=${clampSearchTop(top)}`,
+    ].join('&');
+    const payload = await this.execute<IGraphCollectionPayload>(
+      `/users?${qs}`,
+      'searchPeople',
+      EVENTUAL_CONSISTENCY_HEADERS,
+    );
+    return this.toPeoplePage(payload).items;
+  }
+
   private toPeoplePage(payload: IGraphCollectionPayload | undefined): IPeoplePage<IPerson> {
     const items: IPerson[] = [];
     for (const entry of payload?.value ?? []) {
@@ -306,6 +348,29 @@ export class GraphPeopleProfileProvider implements IOrganizationDataProvider {
 function endpoint(userId?: string): string {
   const trimmed = userId?.trim();
   return trimmed ? `users/${encodeGraphSegment(trimmed)}` : 'me';
+}
+
+/**
+ * Escapes free text for embedding in a Graph `$search` string literal.
+ *
+ * Graph search literals are double-quoted; backslash and double quote are
+ * escaped so the term can never terminate the literal (or inject query
+ * syntax). The shared `escapeODataStringLiteral` utility runs first so the
+ * contracts layer keeps a single escaping entry point — single-quote
+ * doubling is inert inside a double-quoted literal.
+ */
+function escapeGraphSearchLiteral(term: string): string {
+  return escapeODataStringLiteral(term)
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"');
+}
+
+/** Clamps a `searchPeople` top into Graph's accepted range. */
+function clampSearchTop(top?: number): number {
+  if (top === undefined) {
+    return DEFAULT_SEARCH_TOP;
+  }
+  return clampPageSize(top);
 }
 
 /** Clamps a requested page size into Graph's accepted range. */
