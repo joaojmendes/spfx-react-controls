@@ -1,9 +1,7 @@
 // Copyright (c) 2026 João Mendes. Licensed under the MIT License.
 // See LICENSE in the repository root.
 
-import type {
-  IPeopleProfileProvider,
-} from '../IPeopleProfileProvider';
+import type { IOrganizationDataProvider } from '../IOrganizationDataProvider';
 import type { IPeoplePage, IPeoplePageRequest } from '../IPeoplePage';
 import type { IPerson } from '../IPerson';
 import { PeopleServiceError, PeopleServiceErrorCode } from '../PeopleServiceError';
@@ -29,21 +27,22 @@ interface IGraphCollectionPayload {
 }
 
 /**
- * Microsoft Graph (v1.0) implementation of {@link IPeopleProfileProvider} —
- * the automatic-mode profile foundation shared by the future
- * OrganizationChart and CompanyDirectory controls.
+ * Microsoft Graph (v1.0) implementation of
+ * {@link IOrganizationDataProvider} — the automatic-mode organization
+ * foundation shared by the future OrganizationChart control.
  *
- * Implements only {@link IPeopleProfileProvider} plus
- * `getDirectReports()` (first org capability). The class deliberately does
- * **not** declare `IOrganizationDataProvider` until its remaining
- * (`getPeers`) and directory (`getPeople`/`searchPeople`) members exist.
+ * Implements every mandatory member of the interface
+ * (`getPerson`, `getManager`, `getManagerChain`, `getDirectReports`,
+ * `getPeers`). Directory search (`IPeopleDirectoryProvider`) remains
+ * intentionally unimplemented.
  *
  * Contract compliance:
- * - Expected misses (unknown user, missing manager, top-of-house chain)
- *   resolve with `undefined`/`[]`; they never reject.
+ * - Expected misses (unknown user, missing manager, top-of-house chain,
+ *   personless manager page) resolve with `undefined`/`[]`/empty pages;
+ *   they never reject.
  * - Unexpected failures reject with {@link PeopleServiceError}.
  */
-export class GraphPeopleProfileProvider implements IPeopleProfileProvider {
+export class GraphPeopleProfileProvider implements IOrganizationDataProvider {
   private readonly graphRequest: IGraphGetRequest;
   private readonly cloud?: GraphCloudName;
 
@@ -165,6 +164,51 @@ export class GraphPeopleProfileProvider implements IPeopleProfileProvider {
       EVENTUAL_CONSISTENCY_HEADERS,
     );
     return this.toPeoplePage(payload);
+  }
+
+  /**
+   * One page of a person's peers: the other direct reports of the same
+   * manager, excluding the person themselves.
+   *
+   * Composition, per call (including continuations):
+   * 1. Resolve the subject's manager (`getManager`) — expected misses and
+   *    top-of-house users resolve with an empty page.
+   * 2. Resolve the subject's id (lightweight `$select=id` read) so the
+   *    exclusion filter works for both guid and UPN input identities.
+   * 3. Page the manager's direct reports through
+   *    {@link getDirectReports}. Re-resolving the manager on every call
+   *    keeps continuation safety: token subjects are validated against
+   *    the *current* manager, so a token issued for a different manager
+   *    is rejected instead of leaking another branch's reports.
+   *
+   * Pages whose only entry is the subject keep `hasMore`/`nextPageToken`
+   * so server-side pagination stays correct after client-side filtering;
+   * `totalCount` is omitted because the exclusion count is unknown when
+   * `@odata.count` includes the subject.
+   */
+  async getPeers(userId?: string, page?: IPeoplePageRequest): Promise<IPeoplePage<IPerson>> {
+    const manager = await this.getManager(userId);
+    if (!manager?.id) {
+      return { items: [], hasMore: false };
+    }
+    const subject = await this.execute<IGraphUserPayload>(
+      `/${endpoint(userId)}?$select=id`,
+      'getPeers',
+    );
+    if (!subject?.id) {
+      return { items: [], hasMore: false };
+    }
+
+    const reports = await this.getDirectReports(manager.id, page);
+    const items = reports.items.filter((person) => person.id !== subject.id);
+    const result: IPeoplePage<IPerson> = {
+      items,
+      hasMore: reports.hasMore,
+    };
+    if (reports.nextPageToken) {
+      result.nextPageToken = reports.nextPageToken;
+    }
+    return result;
   }
 
   private toPeoplePage(payload: IGraphCollectionPayload | undefined): IPeoplePage<IPerson> {

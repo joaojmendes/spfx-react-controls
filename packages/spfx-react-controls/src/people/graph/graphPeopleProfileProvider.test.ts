@@ -485,6 +485,174 @@ describe('GraphPeopleProfileProvider', () => {
     });
   });
 
+  describe('getPeers', () => {
+    /** Responder covering the standard manager + subject + reports flow. */
+    function peerResponder(pages: Record<string, unknown>, manager = createUser({ id: 'm1', displayName: 'Mgr' })) {
+      return (path: string) => {
+        if (path.startsWith('/users/u1/manager')) {
+          return manager;
+        }
+        if (path === '/users/u1?$select=id') {
+          return createUser({ id: 'u1' });
+        }
+        for (const [marker, payload] of Object.entries(pages)) {
+          if (path.includes(marker)) {
+            return payload;
+          }
+        }
+        return { value: [] };
+      };
+    }
+
+    it('excludes the subject from the manager direct reports', async () => {
+      const fake = new FakeGraphRequest(
+        peerResponder({
+          '/users/m1/directReports': {
+            value: [createUser({ id: 'u1' }), createUser({ id: 'u2' }), createUser({ id: 'u3' })],
+          },
+        }),
+      );
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      const result = await provider.getPeers('u1');
+      expect(result.items.map((p) => p.id)).toEqual(['u2', 'u3']);
+      expect(result.hasMore).toBe(false);
+      expect(result.totalCount).toBeUndefined();
+      // Resolves manager, then subject id, then pages the manager's reports.
+      expect(fake.requests[0].path).toContain('/users/u1/manager');
+      expect(fake.requests[1].path).toBe('/users/u1?$select=id');
+      expect(fake.requests[2].path).toContain('/users/m1/directReports');
+    });
+
+    it('works in current-user mode (/me)', async () => {
+      const fake = new FakeGraphRequest((path) => {
+        if (path.startsWith('/me/manager')) {
+          return createUser({ id: 'm1', displayName: 'Mgr' });
+        }
+        if (path === '/me?$select=id') {
+          return createUser({ id: 'u1' });
+        }
+        return { value: [createUser({ id: 'u2' })] };
+      });
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      const result = await provider.getPeers();
+      expect(result.items.map((p) => p.id)).toEqual(['u2']);
+      expect(fake.requests[0].path).toContain('/me/manager');
+      expect(fake.requests[2].path).toContain('/users/m1/directReports');
+    });
+
+    it('resolves an empty page for top-of-house users without issuing report requests', async () => {
+      const fake = new FakeGraphRequest((path) =>
+        path.startsWith('/users/u1/manager') ? { value: [] } : createUser({ id: 'u1' }),
+      );
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      await expect(provider.getPeers('u1')).resolves.toEqual({
+        items: [],
+        hasMore: false,
+      });
+      expect(fake.requests).toHaveLength(1); // only the manager read
+    });
+
+    it('resolves an empty page when the person does not exist', async () => {
+      const fake = new FakeGraphRequest(() => {
+        throw graphError(404, 'ResourceNotFound');
+      });
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      await expect(provider.getPeers('ghost')).resolves.toEqual({
+        items: [],
+        hasMore: false,
+      });
+    });
+
+    it('paginates over the manager reports and excludes the subject', async () => {
+      // Page 1 contains only the subject (excluded client-side) plus a
+      // continuation; pagination state must survive the filtering.
+      const fake = new FakeGraphRequest(
+        (path) => {
+          if (path.startsWith('/users/u1/manager')) {
+            return createUser({ id: 'm1', displayName: 'Mgr' });
+          }
+          if (path === '/users/u1?$select=id') {
+            return createUser({ id: 'u1' });
+          }
+          if (path.includes('$skiptoken')) {
+            return { value: [createUser({ id: 'u3' }), createUser({ id: 'u4' })] };
+          }
+          return {
+            value: [createUser({ id: 'u1' })],
+            '@odata.nextLink':
+              'https://graph.microsoft.com/v1.0/users/m1/directReports?$skiptoken=p2',
+          };
+        },
+      );
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      const first = await provider.getPeers('u1');
+      expect(first.items).toHaveLength(0); // only the subject was on page 1
+      expect(first.hasMore).toBe(true);
+      expect(first.nextPageToken).toBeDefined();
+
+      const second = await provider.getPeers('u1', { pageToken: first.nextPageToken });
+      expect(second.items.map((p) => p.id)).toEqual(['u3', 'u4']);
+      expect(second.hasMore).toBe(false);
+
+      // Continuations re-validate against the current manager (m1).
+      const continuation = fake.requests.at(-1)?.path ?? '';
+      expect(continuation).toBe('/users/m1/directReports?$skiptoken=p2');
+    });
+
+    it('rejects continuation tokens issued for another manager without requesting them', async () => {
+      const fake = new FakeGraphRequest(
+        peerResponder({}), // manager m1 + subject u1, no report fixtures
+      );
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      const foreignToken =
+        'https://graph.microsoft.com/v1.0/users/u9/directReports?$skiptoken=evil';
+      await expect(
+        provider.getPeers('u1', { pageToken: foreignToken }),
+      ).rejects.toMatchObject({ code: PeopleServiceErrorCode.badRequest });
+
+      // No request ever replayed the foreign token.
+      for (const { path } of fake.requests) {
+        expect(path).not.toContain('$skiptoken=evil');
+      }
+    });
+
+    it('rejects untrusted continuation hosts before replaying them', async () => {
+      const fake = new FakeGraphRequest(
+        peerResponder({}),
+      );
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      await expect(
+        provider.getPeers('u1', {
+          pageToken: 'https://evil.example.com/v1.0/users/m1/directReports',
+        }),
+      ).rejects.toMatchObject({ code: PeopleServiceErrorCode.badRequest });
+    });
+
+    it('fails with a typed error when the direct reports page fails', async () => {
+      const fake = new FakeGraphRequest((path) => {
+        if (path.startsWith('/users/u1/manager')) {
+          return createUser({ id: 'm1' });
+        }
+        if (path === '/users/u1?$select=id') {
+          return createUser({ id: 'u1' });
+        }
+        throw graphError(401, 'InvalidAuthenticationToken');
+      });
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      await expect(provider.getPeers('u1')).rejects.toMatchObject({
+        code: PeopleServiceErrorCode.permissionDenied,
+      });
+    });
+  });
+
   describe('construction', () => {
     it('throws a typed context-unavailable error without context or override', () => {
       // Every option is optional, so a bare `{}` is a valid — and invalid —
