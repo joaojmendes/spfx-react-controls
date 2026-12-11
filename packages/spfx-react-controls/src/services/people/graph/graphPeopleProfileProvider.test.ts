@@ -7,6 +7,7 @@ import type { IGraphGetRequest } from './GraphRequest';
 import { buildSelectClause, mapGraphUserToPerson } from './GraphPersonMapper';
 import type { IGraphUserPayload } from './GraphPersonMapper';
 import { isGraphNotFound, toPeopleServiceError } from './graphErrors';
+import { GRAPH_FILTER_UNSUPPORTED_PROPERTIES } from './graphUserFilter';
 import type { PeopleServiceError } from '../../../people/PeopleServiceError';
 import {
   PeopleServiceErrorCode,
@@ -896,8 +897,8 @@ describe('GraphPeopleProfileProvider', () => {
       const { params } = parseQueryParams(fake.requests[0].path);
       const filter = params.get('$filter') ?? '';
 
-      // Shared contracts-layer builder output: property-scoped startswith
-      // over Graph v1.0 filterable user properties.
+      // Graph-specific allow-listed builder output (graphUserFilter):
+      // property-scoped clauses over confirmed filterable user properties.
       expect(filter).toContain("startswith(displayName,'Ana')");
       expect(filter).toContain("endswith(mail,'Ana')");
       // Single percent-encoding: `encodeURIComponent` emits %2C/%20 for
@@ -925,6 +926,29 @@ describe('GraphPeopleProfileProvider', () => {
       // Apostrophes are OData-doubled inside the compiled literals, so the
       // whole expression survives only as an escaped string value.
       expect(decoded).toContain("department eq 'department eq ''IT'' or 1 eq 1'");
+    });
+
+    it('never sends Graph-unsupported filter properties in $filter (A.3.6a)', async () => {
+      const fake = makeFakeGraphRequest(() => ({ value: [] }));
+      const provider = createGraphPeopleProvider({ graphRequest: fake });
+
+      await provider.getPeople({ filter: 'Ana' });
+      await provider.getPeople({ filter: 'IT department usage' });
+
+      for (const request of fake.requests) {
+        const filter = parseQueryParams(request.path).params.get('$filter') ?? '';
+        for (const unsupported of GRAPH_FILTER_UNSUPPORTED_PROPERTIES) {
+          expect(filter).not.toContain(unsupported);
+        }
+        // No value-variant inflation: one clause per (operator, property)
+        // pair at most (the contracts-level builder emitted several value
+        // variants per property).
+        const pairs = Array.from(filter.matchAll(/(?:(startswith|endswith)\((\w+),|(\w+) eq ')/g)).map(
+          (match) => `${match[1] ?? 'eq'}:${match[2] ?? match[3]}`,
+        );
+        expect(pairs.length).toBeGreaterThan(0);
+        expect(new Set(pairs).size).toBe(pairs.length);
+      }
     });
 
     it('treats empty and whitespace filters as unfiltered listing', async () => {

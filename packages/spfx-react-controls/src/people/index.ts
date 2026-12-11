@@ -47,6 +47,14 @@ export {
   GRAPH_USER_ODATA_TYPE,
 } from '../services/people/graph/GraphPersonMapper';
 export { isGraphNotFound, toPeopleServiceError } from '../services/people/graph/graphErrors';
+export {
+  buildGraphPeopleFilter,
+  GRAPH_FILTER_STARTS_WITH_PROPERTIES,
+  GRAPH_FILTER_ENDS_WITH_PROPERTIES,
+  GRAPH_FILTER_EXACT_PROPERTIES,
+  GRAPH_FILTER_UNSUPPORTED_PROPERTIES,
+  GRAPH_FILTER_MAX_CLAUSE_COUNT,
+} from '../services/people/graph/graphUserFilter';
 export { toTrustedGraphPath, toUserKey } from '../services/people/graph/graphNextLink';
 export type {
   GraphCloudName,

@@ -16,7 +16,7 @@ import {
 } from '../../../people/PeopleServiceError';
 import type { IGraphGetRequest, IGraphRequestOptions } from './GraphRequest';
 import { resolveGraphRequest } from './GraphRequest';
-import { resolveSearchRequest } from '../../../people/personSearchFilter';
+import { buildGraphPeopleFilter } from './graphUserFilter';
 import { isGraphNotFound, toPeopleServiceError } from './graphErrors';
 import { buildSelectClause, mapGraphDirectoryObjectToPerson, mapGraphUserToPerson } from './GraphPersonMapper';
 import type { IGraphUserPayload } from './GraphPersonMapper';
@@ -304,9 +304,10 @@ export function createGraphPeopleProvider(
    *   `/users` collection (the filter travels inside the Graph-issued
    *   token, so continuations never re-escape).
    * - `filter` is **always** treated as untrusted free text: it is compiled
-   *   into the escaped multi-property `$filter` by the shared
-   *   `resolveSearchRequest` helper (`allowODataFilter` is never enabled
-   *   here). Host-supplied OData expressions are escaped, never executed.
+   *   into an escaped, allow-listed `$filter` by `buildGraphPeopleFilter`
+   *   (Graph-specific property subset — there is no OData passthrough here,
+   *   and the shared transport-agnostic builder is deliberately not used
+   *   because its property list includes clauses Graph v1.0 rejects).
    *   Empty / whitespace-only filters are unfiltered listing.
    * - `sort` is validated against the Graph-specific allow-list
    *   ({@link GRAPH_SORTABLE_USER_PROPERTIES}); unsupported columns or
@@ -329,10 +330,13 @@ export function createGraphPeopleProvider(
     }
 
     const qs = [`$select=${buildSelectClause('base', true)}`, '$count=true'];
-    const searchRequest = resolveSearchRequest(query?.filter ?? '');
-    if (searchRequest.kind === 'filter') {
+    // Graph-specific allow-listed free-text builder: never uses the shared
+    // transport-agnostic builder, whose property list includes clauses
+    // Graph v1.0 rejects (see graphUserFilter for the audit).
+    const filter = buildGraphPeopleFilter(query?.filter ?? '');
+    if (filter) {
       // Single percent-encoding of the whole escaped filter value.
-      qs.push(`$filter=${encodeURIComponent(searchRequest.filter)}`);
+      qs.push(`$filter=${encodeURIComponent(filter)}`);
     }
     if (query?.sort !== undefined) {
       // Graph documents "$orderby=displayName desc" on the wire; the whole
