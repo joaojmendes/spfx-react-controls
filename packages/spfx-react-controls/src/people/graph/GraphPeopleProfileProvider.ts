@@ -12,7 +12,8 @@ import { resolveGraphRequest } from './GraphRequest';
 import { isGraphNotFound, toPeopleServiceError } from './graphErrors';
 import { buildSelectClause, mapGraphDirectoryObjectToPerson, mapGraphUserToPerson } from './GraphPersonMapper';
 import type { IGraphUserPayload } from './GraphPersonMapper';
-import { toTrustedGraphPath } from './graphNextLink';
+import { toTrustedGraphPath, toUserKey } from './graphNextLink';
+import type { GraphCloudName } from './graphNextLink';
 
 /** Headers required by Graph `$expand`/`$count` on collection queries. */
 const EVENTUAL_CONSISTENCY_HEADERS = { ConsistencyLevel: 'eventual' } as const;
@@ -44,6 +45,7 @@ interface IGraphCollectionPayload {
  */
 export class GraphPeopleProfileProvider implements IPeopleProfileProvider {
   private readonly graphRequest: IGraphGetRequest;
+  private readonly cloud?: GraphCloudName;
 
   constructor(options: IGraphRequestOptions) {
     if (!options?.context && !options?.graphRequest) {
@@ -53,6 +55,7 @@ export class GraphPeopleProfileProvider implements IPeopleProfileProvider {
       );
     }
     this.graphRequest = resolveGraphRequest(options);
+    this.cloud = options.graphCloud;
   }
 
   /** Resolves one person's full profile; `undefined` when the user does not exist. */
@@ -137,8 +140,12 @@ export class GraphPeopleProfileProvider implements IPeopleProfileProvider {
   ): Promise<IPeoplePage<IPerson>> {
     if (page?.pageToken) {
       // Continuation: the token is a Graph nextLink; validation lives in
-      // toTrustedGraphPath (throws badRequest for untrusted origins).
-      const path = toTrustedGraphPath(page.pageToken);
+      // toTrustedGraphPath (throws badRequest for untrusted origins or
+      // tokens issued for a different person).
+      const path = toTrustedGraphPath(page.pageToken, {
+        expectedUserKey: toUserKey(userId),
+        cloud: this.cloud,
+      });
       const payload = await this.execute<IGraphCollectionPayload>(
         path,
         'getDirectReports',

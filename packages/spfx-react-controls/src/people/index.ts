@@ -38,7 +38,11 @@ export {
   GRAPH_USER_ODATA_TYPE,
 } from './graph/GraphPersonMapper';
 export { isGraphNotFound, toPeopleServiceError } from './graph/graphErrors';
-export { toTrustedGraphPath } from './graph/graphNextLink';
+export { toTrustedGraphPath, toUserKey } from './graph/graphNextLink';
+export type {
+  GraphCloudName,
+  IGraphContinuationValidation,
+} from './graph/graphNextLink';
 export type { IGraphGetRequest, IGraphRequestOptions } from './graph/GraphRequest';
 export type { IGraphUserPayload } from './graph/GraphPersonMapper';
 

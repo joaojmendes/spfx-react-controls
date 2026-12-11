@@ -325,6 +325,7 @@ describe('GraphPeopleProfileProvider', () => {
       expect(first.hasMore).toBe(true);
       expect(first.nextPageToken).toBe(pageLink);
 
+      // Same user as the first page: the token's subject (`u2`) matches.
       const second = await provider.getDirectReports('u2', { pageToken: first.nextPageToken });
       expect(second.items.map((p) => p.id)).toEqual(['r3']);
       expect(second.hasMore).toBe(false);
@@ -402,6 +403,61 @@ describe('GraphPeopleProfileProvider', () => {
       const result = await provider.getDirectReports('u1');
 
       expect(result.items.map((p) => p.id)).toEqual(['u1', 'u2']);
+    });
+
+    it('rejects cross-user continuation tokens before issuing a request', async () => {
+      const fake = new FakeGraphRequest(() => ({ value: [] }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      // pageLink was issued for users/u2 but is replayed for u1.
+      await expect(
+        provider.getDirectReports('u1', { pageToken: pageLink }),
+      ).rejects.toMatchObject({ code: PeopleServiceErrorCode.badRequest });
+      expect(fake.requests).toHaveLength(0);
+    });
+
+    it('accepts a /me normalization of a current-user continuation', async () => {
+      const meLink = 'https://graph.microsoft.com/v1.0/me/directReports?$skiptoken=me1';
+      const fake = new FakeGraphRequest((path) =>
+        path.includes('$skiptoken=me1')
+          ? { value: [createUser({ id: 'r2' })] }
+          : { value: [createUser({ id: 'r1' })], '@odata.nextLink': meLink },
+      );
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      const first = await provider.getDirectReports();
+      const second = await provider.getDirectReports(undefined, {
+        pageToken: first.nextPageToken,
+      });
+      expect(second.items.map((p) => p.id)).toEqual(['r2']);
+      expect(fake.requests[1].path).toBe('/me/directReports?$skiptoken=me1');
+    });
+
+    it('keeps partial profiles that carry a display identity, skipping id-only entries', async () => {
+      const fake = new FakeGraphRequest(() => ({
+        value: [
+          { '@odata.type': '#microsoft.graph.user', id: 'u1', displayName: 'Ana' }, // partial but named
+          { id: 'u2' }, // minimal projection: id only — not renderable
+        ],
+      }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      const result = await provider.getDirectReports('u1');
+      expect(result.items.map((p) => p.id)).toEqual(['u1']);
+    });
+
+    it('skips directoryObject entries without any display identity', async () => {
+      const fake = new FakeGraphRequest(() => ({
+        value: [
+          { '@odata.type': '#microsoft.graph.user', id: 'n1' }, // id only, typed
+          { '@odata.type': '#microsoft.graph.user', id: 'n2', displayName: '   ' }, // blank
+          { '@odata.type': '#microsoft.graph.user', id: 'n3', userPrincipalName: 'x@y.z' }, // UPN counts
+        ],
+      }));
+      const provider = new GraphPeopleProfileProvider({ graphRequest: fake });
+
+      const result = await provider.getDirectReports('u1');
+      expect(result.items.map((p) => p.id)).toEqual(['n3']);
     });
 
     it('rejects untrusted continuation tokens before issuing a request', async () => {

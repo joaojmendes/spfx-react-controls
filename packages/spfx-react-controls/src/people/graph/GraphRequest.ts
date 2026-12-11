@@ -3,6 +3,7 @@
 
 import type { BaseComponentContext } from '@microsoft/sp-component-base';
 import { PeopleServiceError, PeopleServiceErrorCode } from '../PeopleServiceError';
+import type { GraphCloudName } from './graphNextLink';
 
 /**
  * Minimal request seam over the SPFx Graph client (Graph v1.0 via
@@ -33,6 +34,12 @@ export interface IGraphRequestOptions {
    * no SPFx context required.
    */
   graphRequest?: IGraphGetRequest;
+  /**
+   * The Graph cloud the provider targets. Restricts continuation-token
+   * origin validation to that cloud's host. Defaults to all supported
+   * Graph clouds (public, US Gov, German, 21Vianet).
+   */
+  graphCloud?: GraphCloudName;
 }
 
 /**

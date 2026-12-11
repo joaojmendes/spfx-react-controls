@@ -2,7 +2,7 @@
 // See LICENSE in the repository root.
 
 import { describe, expect, it } from 'vitest';
-import { toTrustedGraphPath } from './graphNextLink';
+import { toTrustedGraphPath, toUserKey } from './graphNextLink';
 import { PeopleServiceErrorCode } from '../PeopleServiceError';
 
 describe('toTrustedGraphPath', () => {
@@ -82,6 +82,72 @@ describe('toTrustedGraphPath', () => {
         expect.objectContaining({ code: PeopleServiceErrorCode.badRequest }),
       );
     }
+  });
+
+  it('rejects links without the explicit v1.0 root', () => {
+    expect(() =>
+      toTrustedGraphPath('https://graph.microsoft.com/users/u1/directReports?$skiptoken=x'),
+    ).toThrowError(/explicit Graph v1\.0 root/);
+    // beta and other versions are equally rejected
+    expect(() =>
+      toTrustedGraphPath('https://graph.microsoft.com/beta/me/directReports'),
+    ).toThrowError(
+      expect.objectContaining({ code: PeopleServiceErrorCode.badRequest }),
+    );
+  });
+
+  it('rejects cross-user token reuse via expectedUserKey', () => {
+    const link = 'https://graph.microsoft.com/v1.0/users/u2/directReports?$skiptoken=x';
+    // Same user (raw and percent-encoded forms of the same id) → accepted.
+    expect(toTrustedGraphPath(link, { expectedUserKey: 'u2' })).toBe(
+      '/users/u2/directReports?$skiptoken=x',
+    );
+    expect(
+      toTrustedGraphPath(link, { expectedUserKey: encodeURIComponent('u2') }),
+    ).toBe('/users/u2/directReports?$skiptoken=x');
+    // Different user → rejected.
+    expect(() => toTrustedGraphPath(link, { expectedUserKey: 'u1' })).toThrowError(
+      /different user/,
+    );
+    // A percent-encoded id decodes back to the requested identity.
+    expect(
+      toTrustedGraphPath('https://graph.microsoft.com/v1.0/users/ana%20smith/directReports', {
+        expectedUserKey: toUserKey('ana smith'),
+      }),
+    ).toBe('/users/ana%20smith/directReports');
+  });
+
+  it('accepts /me-normalized continuation tokens for any requested user', () => {
+    const meLink = 'https://graph.microsoft.com/v1.0/me/directReports?$skiptoken=x';
+    expect(toTrustedGraphPath(meLink, { expectedUserKey: toUserKey('u1') })).toBe(
+      '/me/directReports?$skiptoken=x',
+    );
+    expect(toTrustedGraphPath(meLink, { expectedUserKey: toUserKey() })).toBe(
+      '/me/directReports?$skiptoken=x',
+    );
+  });
+
+  it('restricts trusted hosts to the configured cloud', () => {
+    const govLink = 'https://graph.microsoft.us/v1.0/me/directReports';
+    const comLink = 'https://graph.microsoft.com/v1.0/me/directReports';
+
+    expect(toTrustedGraphPath(govLink, { cloud: 'usGovernment' })).toBe('/me/directReports');
+    expect(() => toTrustedGraphPath(govLink, { cloud: 'public' })).toThrowError(
+      /not a trusted Microsoft Graph host/,
+    );
+    expect(() => toTrustedGraphPath(comLink, { cloud: 'usGovernment' })).toThrowError(
+      /not a trusted Microsoft Graph host/,
+    );
+    // Explicit hosts override the cloud mapping.
+    expect(
+      toTrustedGraphPath(comLink, { hosts: ['graph.microsoft.com'] }),
+    ).toBe('/me/directReports');
+  });
+
+  it('toUserKey normalizes missing ids to me and encodes ids', () => {
+    expect(toUserKey()).toBe('me');
+    expect(toUserKey('  ')).toBe('me');
+    expect(toUserKey('ana@contoso.com')).toBe('ana%40contoso.com');
   });
 
   it('marks rejection errors as non-retryable', () => {

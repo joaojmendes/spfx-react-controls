@@ -96,7 +96,23 @@ export function mapGraphDirectoryObjectToPerson(entry: unknown): IPerson | undef
   if (odataType !== undefined && odataType !== GRAPH_USER_ODATA_TYPE) {
     return undefined; // group/contact/servicePrincipal — not a person
   }
+  if (!hasDisplayIdentity(candidate)) {
+    // Directory entries with neither a name nor an addressable UPN/mail
+    // cannot be rendered as people; skip them safely. ID-only users
+    // (valid partial profiles from minimal $select projections) pass.
+    return undefined;
+  }
   return mapGraphUserToPerson(candidate);
+}
+
+/**
+ * Sufficient display identity: any non-blank `displayName`, or
+ * `userPrincipalName`, or `mail`. ID alone is not display identity.
+ */
+function hasDisplayIdentity(candidate: IGraphUserPayload): boolean {
+  return [candidate.displayName, candidate.userPrincipalName, candidate.mail].some(
+    (value) => typeof value === 'string' && value.trim() !== '',
+  );
 }
 
 const OPTIONAL_PERSON_KEYS: readonly (keyof IPerson)[] = [
