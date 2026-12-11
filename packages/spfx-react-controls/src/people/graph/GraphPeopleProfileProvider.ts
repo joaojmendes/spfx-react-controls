@@ -353,12 +353,14 @@ function endpoint(userId?: string): string {
 
 /**
  * Builds a Graph v1.0 user `$search` expression over the explicitly
- * supported properties (`displayName` and `mail`), wrapped in the
- * required double-quoted search string literal.
+ * supported properties (`displayName` and `mail`) per the documented
+ * syntax: each property clause carries its own double quotes and the
+ * uppercase `OR` operator lives outside them, e.g.
+ * `"displayName:ana" OR "mail:ana"`.
  */
 function buildGraphSearchExpression(term: string): string {
   const escaped = escapeGraphSearchLiteral(term);
-  return `"displayName:${escaped} OR mail:${escaped}"`;
+  return `"displayName:${escaped}" OR "mail:${escaped}"`;
 }
 
 /**

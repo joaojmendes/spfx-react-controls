@@ -826,7 +826,7 @@ describe('GraphPeopleProfileProvider', () => {
       expect(collection).toBe('/users');
       // Exactly the allowed parameters — no duplicates, none unexpected.
       expect([...params.keys()].sort()).toEqual(['$count', '$search', '$select', '$top']);
-      expect(params.get('$search')).toBe('"displayName:ana OR mail:ana"');
+      expect(params.get('$search')).toBe('"displayName:ana" OR "mail:ana"');
       expect(params.get('$select')).toBe(buildSelectClause('base', true));
       expect(params.get('$top')).toBe('10');
       expect(params.get('$count')).toBe('true');
@@ -891,7 +891,7 @@ describe('GraphPeopleProfileProvider', () => {
           .replace(/\\/g, '\\\\')
           .replace(/"/g, '\\"');
         expect(params.get('$search')).toBe(
-          `"displayName:${escapedTerm} OR mail:${escapedTerm}"`,
+          `"displayName:${escapedTerm}" OR "mail:${escapedTerm}"`,
         );
       }
 
@@ -936,7 +936,7 @@ describe('GraphPeopleProfileProvider', () => {
       const { collection, params } = parseRequest(seen[0]);
       expect(collection).toBe('/users');
       expect(params.get('$search')).toBe(
-        '"displayName:ana \\"x\\" & b%c OR mail:ana \\"x\\" & b%c"',
+        '"displayName:ana \\"x\\" & b%c" OR "mail:ana \\"x\\" & b%c"',
       );
       expect(params.get('$count')).toBe('true');
       expect(seenHeaders).toContainEqual(['ConsistencyLevel', 'eventual']);
