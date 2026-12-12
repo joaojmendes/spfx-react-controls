@@ -277,14 +277,19 @@ function invalidResponseError(operation: string): IPeopleServiceError {
  */
 export function extractTopDownManagerChain(user: IGraphUserPayload | undefined): IPerson[] {
   const chainBottomUp: IGraphUserPayload[] = [];
-  let current = user?.manager;
-  const seen = new Set<string>(user?.id ? [user.id] : []);
+  let current = isChainPayload(user) ? user.manager : undefined;
+  const seen = new Set<string>();
+  const userId = typeof user?.id === 'string' ? user.id.trim() : '';
+  if (userId) {
+    seen.add(userId);
+  }
   while (current) {
-    if (current.id) {
-      if (seen.has(current.id)) {
+    const currentId = typeof current.id === 'string' ? current.id.trim() : '';
+    if (currentId) {
+      if (seen.has(currentId)) {
         break;
       }
-      seen.add(current.id);
+      seen.add(currentId);
     }
     chainBottomUp.push(current);
     current = unwrapNestedManager(current);
@@ -300,17 +305,21 @@ export function extractTopDownManagerChain(user: IGraphUserPayload | undefined):
   return persons; // most senior first
 }
 
-/** Walks the typed nesting of `$expand=manager($levels=max)` responses. */
-function unwrapNestedManager(
-  payload: IGraphUserPayload & { manager?: unknown } | undefined,
-): (IGraphUserPayload & { manager?: unknown }) | undefined {
-  const nested = payload?.manager as unknown;
-  if (typeof nested === 'object' && nested !== null) {
-    return nested as IGraphUserPayload & { manager?: unknown };
-  }
-  // Graph returns `"manager@odata.navigationLink"` for delta payloads or
-  // when the expand was rejected; anything non-object ends the chain.
-  return undefined;
+/**
+ * Walks the `$expand=manager($levels=max)` nesting. Runtime validation
+ * only: Graph returns `"manager@odata.navigationLink"` for delta payloads
+ * or when the expand was rejected, so anything that is not an object ends
+ * the chain. The declared {@link IGraphUserPayload} type is self-referencing;
+ * the object check keeps untrusted JSON from being trusted blindly.
+ */
+function unwrapNestedManager(payload: IGraphUserPayload | undefined): IGraphUserPayload | undefined {
+  const nested: unknown = payload?.manager;
+  return isChainPayload(nested) ? nested : undefined;
+}
+
+/** Runtime guard: non-null objects only (no structural assumptions). */
+function isChainPayload(value: unknown): value is IGraphUserPayload {
+  return typeof value === 'object' && value !== null;
 }
 
 // ── Clause construction ───────────────────────────────────────────────────

@@ -2,7 +2,7 @@
 // See LICENSE in the repository root.
 
 import { describe, expect, it } from 'vitest';
-import { readdirSync, readFileSync } from 'fs';
+import { existsSync, readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 
 /**
@@ -17,7 +17,7 @@ const LEGACY_ALLOWLIST: ReadonlySet<string> = new Set([
   'AIAssistantConfig',
   'AIAssistantMessage',
   'ExportDataFetcher',
-  'ParsedAIResponse',
+  'IUseFluentEmojiResult',
   'ParsedAIResponse',
   'ParserOptions',
   'TeamsReactionImageStyle',
@@ -92,18 +92,22 @@ describe('model naming convention (I-interface / T-type-alias)', () => {
     }
   });
 
-  it('converts the phase contracts to interfaces (regression: A.4.0b)', () => {
-    // These three were type aliases in earlier phases; they must be
-    // interfaces carrying the I prefix.
-    const sources: Record<string, string> = {
-      'IOrganizationChartProps.ts': 'IOrganizationChartProps',
-      'ICompanyDirectoryProps.ts': 'ICompanyDirectoryProps',
-      'IPersonCardActions.ts': 'IPersonCardActions',
-    };
-    for (const [file, name] of Object.entries(sources)) {
-      const source = readFileSync(join(MODELS_DIR, file), 'utf8');
-      expect(source, file).toMatch(new RegExp(`export interface ${name}\\b`));
-      expect(source, file).not.toMatch(new RegExp(`export type ${name}\\b`));
+  it('converts the phase contracts to interfaces (regression: A.4.0b/4.0c)', () => {
+    // These props contracts were type aliases in earlier phases; they
+    // must be interfaces carrying the I prefix.
+    for (const name of ['IOrganizationChartProps', 'ICompanyDirectoryProps']) {
+      const source = readFileSync(join(MODELS_DIR, `${name}.ts`), 'utf8');
+      expect(source, name).toMatch(new RegExp(`export interface ${name}\\b`));
+      expect(source, name).not.toMatch(new RegExp(`export type ${name}\\b`));
     }
+  });
+
+  it('keeps the person-card action map a T-prefixed type alias (regression: A.4.0c)', () => {
+    // `TPersonCardActions` is a mapped Record, not a contract: an empty
+    // interface extending it was explicitly rejected in review.
+    const source = readFileSync(join(MODELS_DIR, 'TPersonCardActions.ts'), 'utf8');
+    expect(source).toMatch(/export type TPersonCardActions\b/);
+    expect(source).not.toMatch(/export interface TPersonCardActions\b/);
+    expect(existsSync(join(MODELS_DIR, 'IPersonCardActions.ts'))).toBe(false);
   });
 });

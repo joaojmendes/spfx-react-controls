@@ -32,7 +32,18 @@ import { createPeopleServiceError } from './peopleErrors';
  * against accidental builder bloat — it is enforced in
  * {@link buildGraphPeopleFilter}, not sourced from Graph.
  *
- * ## Supported free-text properties (all `startswith` unless noted)
+ * ## Free-text vs. OData filter expressions
+ *
+ * This module **only** compiles untrusted free text into escaped filter
+ * clauses; it never parses or passes through OData expressions. The
+ * contracts-level helpers in `personSearchFilter`
+ * (`isODataFilterExpression`, `resolveSearchRequest` with
+ * `allowODataFilter`) serve a different, host-owned flow where an explicit
+ * OData expression is trusted by the host — that path must never reach
+ * `GET /users` free-text compilation, and this builder deliberately has no
+ * passthrough branch.
+ *
+ * ## Emitted free-text clauses (all over one escaped, trimmed term)
  *
  * | Operator      | Properties |
  * | ------------- | ---------- |
@@ -41,31 +52,37 @@ import { createPeopleServiceError } from './peopleErrors';
  * | `eq`          | department; plus `userType` when the term is `member`/`guest`, and `id` when the term is a GUID |
  *
  * Graph semantics relied on by this list (per the "Support for filter by
- * properties of directory objects" tables): `displayName`, `givenName`,
- * `surname`, `jobTitle`, `mail`, `mailNickname`, `department` and
- * `userPrincipalName` support `eq`/`startswith` by default; `endswith` is
- * supported on `mail`/`userPrincipalName` only with advanced query
- * parameters; `companyName`, `mobilePhone`, `officeLocation` and
- * `onPremisesSamAccountName` require advanced query parameters for both
- * operators. All Graph string functions are case-insensitive, so value
- * variants would only duplicate identical clauses.
+ * properties of directory objects" tables in the advanced-query docs):
+ * `displayName`, `givenName`, `surname`, `jobTitle`, `mail`,
+ * `mailNickname`, `department` and `userPrincipalName` support
+ * `eq`/`startswith` by default; `endswith` is supported **only** on
+ * `mail` and `userPrincipalName`, and only with advanced query parameters
+ * (`ConsistencyLevel: eventual` + `$count=true`, which the directory
+ * query path always sends); `companyName`, `mobilePhone`, `officeLocation`
+ * and `onPremisesSamAccountName` require advanced query parameters for
+ * both operators. All Graph string functions are case-insensitive, so
+ * value variants would only duplicate identical clauses.
  *
  * ## Intentionally excluded (with reasons)
  *
- * These exclusions keep free-text search predictable and cheap; Graph does
- * support some of them, but only via operators this builder never emits
- * (`eq`/lambda `any`) or under semantics that do not fit free-text search:
+ * Exclusions keep the free-text OR chain inside the internal clause cap
+ * and free-text semantics predictable. Where Graph does support a
+ * property, the reason for exclusion is stated precisely:
  *
- * - `city`, `country`, `state` — top-level user properties, but only
- *   `eq` (default) / advanced `eq` fit free text; they are not in the
- *   `startswith` free-text subset. (`postalCode`, `streetAddress` support
- *   advanced `eq`/`startswith` but are excluded from free-text the same
- *   way — they are exact-match style fields.)
+ * - `city`, `country` — DO support default `eq`/`startswith` per the docs
+ *   table, but they are geo/location fields, out of the free-text
+ *   name/contact subset, and adding them would exceed the internal clause
+ *   cap with marginal search value.
+ * - `state` — `eq` only (no `startswith`), so a free-text prefix search
+ *   over it would 400; exact-match semantics do not suit free text.
+ * - `postalCode`, `streetAddress`, `faxNumber` — advanced-query
+ *   `eq`/`startswith` only; excluded to keep query cost and surface
+ *   predictable.
  * - `employeeId` — `eq` only (default and advanced); exact-match style,
- *   not free-text.
- * - `employeeType`, `preferredLanguage`, `usageLocation`, `faxNumber` —
- *   advanced-query `eq` (and `faxNumber` `startswith`) only; out of the
- *   free-text subset for query-cost predictability.
+ *   not prefix search.
+ * - `employeeType`, `preferredLanguage`, `usageLocation` — advanced-query
+ *   `eq` (`usageLocation` also `startswith`, excluded for the same cost
+ *   reason as above); out of the name/contact free-text subset.
  * - `businessPhones` — collection-typed; only the advanced
  *   `businessPhones/any(p:…)` lambda is supported. Phone lookup belongs to
  *   the phone-search helper / `searchByPhone` contract member, not

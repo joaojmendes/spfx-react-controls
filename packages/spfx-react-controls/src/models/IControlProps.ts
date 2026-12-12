@@ -7,7 +7,7 @@
  * this module only composes the public surface.
  */
 export type { TPersonCardActionName } from './TPersonCardActionName';
-export type { IPersonCardActions } from './IPersonCardActions';
+export type { TPersonCardActions } from './TPersonCardActions';
 export type { IPeopleControlHandle } from './IPeopleControlHandle';
 export type { IPeopleControlCommonProps } from './IPeopleControlCommonProps';
 export type { IOrganizationChartStrings } from './IOrganizationChartStrings';

@@ -3,7 +3,7 @@
 
 import type * as React from 'react';
 import type { IPerson } from './IPerson';
-import type { IPersonCardActions } from './IPersonCardActions';
+import type { TPersonCardActions } from './TPersonCardActions';
 import type { IPeopleControlCommonProps } from './IPeopleControlCommonProps';
 import type { ICompanyDirectoryDataProps } from './ICompanyDirectoryDataProps';
 import type { ICompanyDirectoryStrings } from './ICompanyDirectoryStrings';
@@ -35,7 +35,7 @@ export interface ICompanyDirectoryProps
   /** Fired when a person is activated (card click or row double-click). */
   onPersonClick?: (person: IPerson) => void;
   /** Per-action person-card overrides. */
-  actions?: IPersonCardActions;
+  actions?: TPersonCardActions;
   /** Localization overrides; falls back to the library strings. */
   strings?: Partial<ICompanyDirectoryStrings>;
 }

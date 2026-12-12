@@ -359,9 +359,7 @@ export {
   GRAPH_USER_ODATA_TYPE,
   GRAPH_ORG_CONTACT_ODATA_TYPE,
   isGraphOrgContactPayload,
-  isGraphDirectoryEntry,
   mapGraphDirectoryObjectToPerson,
-  buildSelectClause,
 } from './utils/GraphPersonMapper';
 export {
   EVENTUAL_CONSISTENCY_HEADERS,
@@ -396,17 +394,7 @@ export {
 } from './utils/graphUserFilter';
 export {
   buildPersonSearchFilter,
-  escapeODataStringLiteral,
-  getSearchValueVariants,
-  isODataFilterExpression,
-  resolveSearchRequest,
-  SEARCH_VALUE_VARIANT_LIMIT,
-  ODATA_FILTER_PATTERNS,
 } from './utils/personSearchFilter';
-export {
-  toTrustedGraphPath,
-  toUserKey,
-} from './utils/graphNextLink';
 export {
   getPersonFields,
   toCollectionSafeFields,

@@ -31,5 +31,11 @@ export interface IGraphUserPayload {
   skills?: string[];
   userType?: string;
   photoUrl?: string;
-  manager?: IGraphUserPayload & { manager?: unknown };
+  /**
+   * Nested manager from `$expand=manager($levels=max)`. The self-referencing
+   * type also admits `orgContact` entries (structurally compatible: id,
+   * displayName, mail). At runtime the field may arrive as a navigation
+   * link or another non-object value; `unwrapNestedManager` validates it.
+   */
+  manager?: IGraphUserPayload;
 }

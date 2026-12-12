@@ -3,7 +3,7 @@
 
 import type * as React from 'react';
 import type { IPerson } from './IPerson';
-import type { IPersonCardActions } from './IPersonCardActions';
+import type { TPersonCardActions } from './TPersonCardActions';
 import type { IPeopleControlCommonProps } from './IPeopleControlCommonProps';
 import type { IOrganizationChartDataProps } from './IOrganizationChartDataProps';
 import type { IOrganizationChartStrings } from './IOrganizationChartStrings';
@@ -35,7 +35,7 @@ export interface IOrganizationChartProps
   /** Fired when the focal person changes (undefined when the picker is cleared). */
   onUserSelect?: (person: IPerson | undefined) => void;
   /** Per-action person-card overrides. */
-  actions?: IPersonCardActions;
+  actions?: TPersonCardActions;
   /** Localization overrides; falls back to the library strings. */
   strings?: Partial<IOrganizationChartStrings>;
 }

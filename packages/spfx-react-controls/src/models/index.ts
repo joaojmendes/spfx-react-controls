@@ -41,7 +41,7 @@ export * from './IGraphCollectionPayload';
 export * from './IGraphErrorPayload';
 export * from './IGraphUserPayload';
 export * from './IGraphOrgContactPayload';
-export * from './IPersonCardActions';
+export * from './TPersonCardActions';
 export * from './TPersonCardActionName';
 export * from './IPeopleControlCommonProps';
 export * from './IPeopleControlHandle';

@@ -12,7 +12,7 @@
  * value so a payload typed as this interface can never be tagged as
  * anything else.
  */
-export interface IOrgContactPayload {
+export interface IGraphOrgContactPayload {
   /** Polymorphic discriminator; always `'#microsoft.graph.orgContact'`. */
   '@odata.type'?: '#microsoft.graph.orgContact';
   id?: string;

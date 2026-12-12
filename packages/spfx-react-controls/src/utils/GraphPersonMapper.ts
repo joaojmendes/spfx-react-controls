@@ -4,7 +4,7 @@
 import type { IPerson } from '../models/IPerson';
 import type { TPersonProjection } from '../models/TPersonProjection';
 import type { IGraphUserPayload } from '../models/IGraphUserPayload';
-import type { IOrgContactPayload } from '../models/IGraphOrgContactPayload';
+import type { IGraphOrgContactPayload } from '../models/IGraphOrgContactPayload';
 import {
   PERSON_EXTENDED_FIELDS,
   toCollectionSafeFields,
@@ -34,20 +34,27 @@ export function buildSelectClause(projection: TPersonProjection, isCollection: b
 /**
  * Maps a Graph `user` payload onto the shared {@link IPerson} contract.
  *
- * Rules:
- * - `id` is required by the contract; payloads without one resolve to
- *   `undefined` (callers treat that as a miss).
+ * Rules (validated at runtime — Graph payloads are untrusted JSON):
+ * - `id` is required by the contract and must be a non-blank string;
+ *   payloads without a usable id resolve to `undefined` (callers treat
+ *   that as a miss).
+ * - Identity fields are coerced with `String(...)` only for display;
+ *   non-string optional properties stay absent.
  * - Absent optional fields stay absent (`undefined`) so consumers can
  *   distinguish "not set" from empty string.
  * - `managerId` is preserved when the projection includes it so the
  *   organization chart can link nodes without extra round-trips.
  */
 export function mapGraphUserToPerson(user: IGraphUserPayload | undefined): IPerson | undefined {
-  if (!user?.id) {
+  if (typeof user !== 'object' || user === null) {
+    return undefined;
+  }
+  const id = typeof user.id === 'string' ? user.id.trim() : '';
+  if (id === '') {
     return undefined;
   }
   const mapped: IPerson = {
-    id: user.id,
+    id,
     displayName: String(user.displayName ?? '').trim(),
     userPrincipalName: String(user.userPrincipalName ?? '').trim(),
     ...pickDefined(user, OPTIONAL_PERSON_KEYS),
@@ -85,7 +92,7 @@ export function isGraphOrgContactPayload(payload: unknown): boolean {
   return (
     typeof payload === 'object' &&
     payload !== null &&
-    (payload as Pick<IOrgContactPayload, '@odata.type'>)['@odata.type'] ===
+    (payload as Pick<IGraphOrgContactPayload, '@odata.type'>)['@odata.type'] ===
       GRAPH_ORG_CONTACT_ODATA_TYPE
   );
 }
@@ -114,7 +121,9 @@ export function isGraphDirectoryEntry(entry: unknown): entry is IGraphUserPayloa
  *   into a user-only endpoint.
  * - Entries tagged with any other `@odata.type` (groups, mail contacts,
  *   SPNs, applications) are skipped — they are not reportable people.
- * - Entries missing `id` (or otherwise incomplete) are skipped.
+ * - Entries without a non-blank string `id` (or otherwise incomplete) are
+ *   skipped: a person without a directory id cannot be navigated, so it
+ *   never reaches the mapping.
  * - Entries **without** an `@odata.type` (typed Graph user payloads and
  *   pre-existing test fixtures) are accepted, preserving backwards
  *   compatibility.
@@ -136,6 +145,12 @@ export function mapGraphDirectoryObjectToPerson(entry: unknown): IPerson | undef
     // Directory entries with neither a name nor an addressable UPN/mail
     // cannot be rendered as people; skip them safely. ID-only users
     // (valid partial profiles from minimal $select projections) pass.
+    return undefined;
+  }
+  // The IPerson contract requires a usable directory id; without one the
+  // entry cannot be navigated or cached, so it is skipped here rather
+  // than mapped and filtered downstream.
+  if (typeof candidate.id !== 'string' || candidate.id.trim() === '') {
     return undefined;
   }
   return mapGraphUserToPerson(candidate);
