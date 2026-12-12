@@ -812,6 +812,26 @@ export const lv: ILibraryStrings = {
     "makeCall": "Zvanīt",
     "startVideoCall": "Sāciet videozvanu"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Meklēt Meklēt darbinieks placeholder...',
+    "searchPeoplePlaceholder": 'Meklēt Meklēt people placeholder...',
+    "selectedUsers": 'Atlasīt Selected lietotāji',
+    "selectUsers": 'Atlasīt Atlasīt lietotāji',
+    "searching": 'Notiek ielāde Meklēšana...',
+    "loadingMore": 'Notiek ielāde Ielāde more...',
+    "showingDirectReports": 'Rādīt Showing direct reports',
+    "alsoWorksWith": 'Also works with',
+    "email": 'E-pasts',
+    "phone": 'Tālrunis',
+    "department": 'Nodaļa',
+    "location": 'Atrašanās vieta',
+    "actions": 'Darbības',
+    "startChat": 'Sāciet tērzēšanu',
+    "sendEmail": 'Nosūtiet e-pastu',
+    "makeCall": 'Zvanīt',
+    "startVideoCall": 'Sāciet videozvanu'
+  },
   "recentlyUsedInsights": {
     "retry": "Mēģināt vēlreiz",
     "refresh": "Atjaunot",

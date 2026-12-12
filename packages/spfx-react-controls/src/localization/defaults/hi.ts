@@ -812,6 +812,26 @@ export const hi: ILibraryStrings = {
     "makeCall": "कॉल करें",
     "startVideoCall": "वीडियो कॉल प्रारंभ करें"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'कर्मचारी खोजने के लिए लिखें...',
+    "searchPeoplePlaceholder": 'लोग खोजें...',
+    "selectedUsers": 'चयनित उपयोगकर्ता',
+    "selectUsers": 'उपयोगकर्ता चुनें',
+    "searching": 'खोजा जा रहा है...',
+    "loadingMore": 'और लोड हो रहा है...',
+    "showingDirectReports": 'प्रत्यक्ष अधीनस्थ दिखाए जा रहे हैं',
+    "alsoWorksWith": 'इसके साथ भी काम करता है',
+    "email": 'ईमेल',
+    "phone": 'फ़ोन',
+    "department": 'विभाग',
+    "location": 'स्थान',
+    "actions": 'कार्रवाइयाँ',
+    "startChat": 'चैट प्रारंभ करें',
+    "sendEmail": 'एक ईमेल भेजें',
+    "makeCall": 'कॉल करें',
+    "startVideoCall": 'वीडियो कॉल प्रारंभ करें'
+  },
   "recentlyUsedInsights": {
     "retry": "पुनः प्रयास करें",
     "refresh": "ताज़ा करें",

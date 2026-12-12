@@ -1231,6 +1231,26 @@ export const en: ILibraryStrings = {
     startVideoCall: 'Start a video call',
   },
 
+  organizationChart: {
+    searchEmployeePlaceholder: 'Type to search for employee...',
+    searchPeoplePlaceholder: 'Search for people...',
+    selectedUsers: 'Selected Users',
+    selectUsers: 'Select Users',
+    searching: 'Searching...',
+    loadingMore: 'Loading more...',
+    showingDirectReports: 'Showing Direct Reports',
+    alsoWorksWith: 'also works with',
+    email: 'Email',
+    phone: 'Phone',
+    department: 'Department',
+    location: 'Location',
+    actions: 'actions',
+    startChat: 'Start a chat',
+    sendEmail: 'Send an email',
+    makeCall: 'Make a call',
+    startVideoCall: 'Start a video call',
+  },
+
   recentlyUsedInsights: {
     retry: 'Retry',
     refresh: 'Refresh',

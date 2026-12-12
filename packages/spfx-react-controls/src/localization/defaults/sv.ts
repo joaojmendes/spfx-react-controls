@@ -812,6 +812,26 @@ export const sv: ILibraryStrings = {
     "makeCall": "Ring ett samtal",
     "startVideoCall": "Starta ett videosamtal"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Sök Sök medarbetare placeholder...',
+    "searchPeoplePlaceholder": 'Sök Sök people placeholder...',
+    "selectedUsers": 'Välj Selected användare',
+    "selectUsers": 'Välj Välj användare',
+    "searching": 'Läser in Söker...',
+    "loadingMore": 'Läser in Läser in more...',
+    "showingDirectReports": 'Visa Showing direct reports',
+    "alsoWorksWith": 'Also works with',
+    "email": 'E-post',
+    "phone": 'Telefon',
+    "department": 'Avdelning',
+    "location": 'Plats',
+    "actions": 'Åtgärder',
+    "startChat": 'Starta en chatt',
+    "sendEmail": 'Skicka ett mejl',
+    "makeCall": 'Ring ett samtal',
+    "startVideoCall": 'Starta ett videosamtal'
+  },
   "recentlyUsedInsights": {
     "retry": "Försök igen",
     "refresh": "Uppdatera",

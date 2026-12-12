@@ -812,6 +812,26 @@ export const et: ILibraryStrings = {
     "makeCall": "Helistage",
     "startVideoCall": "Alustage videokõnet"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Töötaja otsimiseks hakake tippima...',
+    "searchPeoplePlaceholder": 'Otsi inimesi...',
+    "selectedUsers": 'Valitud kasutajad',
+    "selectUsers": 'Vali kasutajad',
+    "searching": 'Otsimine...',
+    "loadingMore": 'Laaditakse veel...',
+    "showingDirectReports": 'Kuvatakse otsesed alluvad',
+    "alsoWorksWith": 'töötab ka koos',
+    "email": 'Meil',
+    "phone": 'Telefon',
+    "department": 'Osakond',
+    "location": 'Asukoht',
+    "actions": 'toimingud',
+    "startChat": 'Alustage vestlust',
+    "sendEmail": 'Saada meil',
+    "makeCall": 'Helistage',
+    "startVideoCall": 'Alustage videokõnet'
+  },
   "recentlyUsedInsights": {
     "retry": "Proovi uuesti",
     "refresh": "Värskenda",

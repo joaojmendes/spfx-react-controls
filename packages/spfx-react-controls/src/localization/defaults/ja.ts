@@ -812,6 +812,26 @@ export const ja: ILibraryStrings = {
     "makeCall": "電話をかける",
     "startVideoCall": "ビデオ通話を開始する"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": '検索従業員placeholder...',
+    "searchPeoplePlaceholder": '検索peopleplaceholder...',
+    "selectedUsers": '選択 selectedユーザー',
+    "selectUsers": '選択 選択ユーザー',
+    "searching": '検索中...',
+    "loadingMore": '読み込みmore...',
+    "showingDirectReports": '表示 showingdirectreports',
+    "alsoWorksWith": 'alsoworkswith',
+    "email": 'メール',
+    "phone": '電話',
+    "department": '部署',
+    "location": '場所',
+    "actions": '操作',
+    "startChat": 'チャットを開始する',
+    "sendEmail": 'メールを送信する',
+    "makeCall": '電話をかける',
+    "startVideoCall": 'ビデオ通話を開始する'
+  },
   "recentlyUsedInsights": {
     "retry": "再試行",
     "refresh": "更新",

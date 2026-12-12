@@ -812,6 +812,26 @@ export const ro: ILibraryStrings = {
     "makeCall": "Efectuați un apel",
     "startVideoCall": "Porniți un apel video"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Căutare Căutare angajat placeholder...',
+    "searchPeoplePlaceholder": 'Căutare Căutare people placeholder...',
+    "selectedUsers": 'Selectare Selected utilizatori',
+    "selectUsers": 'Selectare Selectare utilizatori',
+    "searching": 'Se încarcă Căutare...',
+    "loadingMore": 'Se încarcă Se încarcă more...',
+    "showingDirectReports": 'Afișare Showing direct reports',
+    "alsoWorksWith": 'Also works with',
+    "email": 'E-mail',
+    "phone": 'Telefon',
+    "department": 'Departament',
+    "location": 'Locație',
+    "actions": 'Acțiuni',
+    "startChat": 'Începeți un chat',
+    "sendEmail": 'Trimite un e-mail',
+    "makeCall": 'Efectuați un apel',
+    "startVideoCall": 'Porniți un apel video'
+  },
   "recentlyUsedInsights": {
     "retry": "Încearcă din nou",
     "refresh": "Reîmprospătare",

@@ -812,6 +812,26 @@ export const cs: ILibraryStrings = {
     "makeCall": "Zavolejte",
     "startVideoCall": "Zahajte videohovor"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Začněte psát a vyhledejte zaměstnance...',
+    "searchPeoplePlaceholder": 'Vyhledat osoby...',
+    "selectedUsers": 'Vybraní uživatelé',
+    "selectUsers": 'Vybrat uživatele',
+    "searching": 'Vyhledávání...',
+    "loadingMore": 'Načítání dalších položek...',
+    "showingDirectReports": 'Zobrazení přímých podřízených',
+    "alsoWorksWith": 'také spolupracuje s',
+    "email": 'E-mail',
+    "phone": 'Telefon',
+    "department": 'Oddělení',
+    "location": 'Poloha',
+    "actions": 'akce',
+    "startChat": 'Zahajte chat',
+    "sendEmail": 'Pošlete e-mail',
+    "makeCall": 'Zavolejte',
+    "startVideoCall": 'Zahajte videohovor'
+  },
   "recentlyUsedInsights": {
     "retry": "Zkusit znovu",
     "refresh": "Obnovit",

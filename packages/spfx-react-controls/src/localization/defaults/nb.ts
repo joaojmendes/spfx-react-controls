@@ -812,6 +812,26 @@ export const nb: ILibraryStrings = {
     "makeCall": "Ring",
     "startVideoCall": "Start en videosamtale"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Søk Søk ansatt placeholder...',
+    "searchPeoplePlaceholder": 'Søk Søk people placeholder...',
+    "selectedUsers": 'Velg Selected brukere',
+    "selectUsers": 'Velg Velg brukere',
+    "searching": 'Laster Søker...',
+    "loadingMore": 'Laster Laster more...',
+    "showingDirectReports": 'Vis Showing direct reports',
+    "alsoWorksWith": 'Also works with',
+    "email": 'E-post',
+    "phone": 'Telefon',
+    "department": 'Avdeling',
+    "location": 'Plassering',
+    "actions": 'Handlinger',
+    "startChat": 'Start en chat',
+    "sendEmail": 'Send en e-post',
+    "makeCall": 'Ring',
+    "startVideoCall": 'Start en videosamtale'
+  },
   "recentlyUsedInsights": {
     "retry": "Prøv igjen",
     "refresh": "Oppdater",

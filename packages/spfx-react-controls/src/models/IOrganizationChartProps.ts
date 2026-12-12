@@ -9,9 +9,9 @@ import type { IOrganizationChartDataProps } from './IOrganizationChartDataProps'
 import type { IOrganizationChartStrings } from './IOrganizationChartStrings';
 
 /**
- * PROPOSED public props — `OrganizationChart` control (no UI implementation
- * in this phase). Data lifecycle lives in `useOrganizationChartData`; the
- * control receives the same mode props and forwards them to that hook.
+ * Public props — `OrganizationChart` control. Data lifecycle lives in
+ * `useOrganizationChartData`; the control receives the same mode props and
+ * forwards them to that hook.
  */
 export interface IOrganizationChartProps
   extends IOrganizationChartDataProps,

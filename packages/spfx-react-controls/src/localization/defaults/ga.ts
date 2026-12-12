@@ -812,6 +812,26 @@ export const ga: ILibraryStrings = {
     "makeCall": "Déan glaoch",
     "startVideoCall": "Cuir tús le físghlao"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Clóscríobh chun fostaí a chuardach...',
+    "searchPeoplePlaceholder": 'Cuardaigh daoine...',
+    "selectedUsers": 'Úsáideoirí roghnaithe',
+    "selectUsers": 'Roghnaigh úsáideoirí',
+    "searching": 'Á chuardach...',
+    "loadingMore": 'Tuilleadh á lódáil...',
+    "showingDirectReports": 'Fostaithe díreacha á dtaispeáint',
+    "alsoWorksWith": 'oibríonn sé freisin le',
+    "email": 'Ríomhphost',
+    "phone": 'Fón',
+    "department": 'Roinn',
+    "location": 'Suíomh',
+    "actions": 'gníomhartha',
+    "startChat": 'Cuir tús le comhrá',
+    "sendEmail": 'Seol ríomhphost',
+    "makeCall": 'Déan glaoch',
+    "startVideoCall": 'Cuir tús le físghlao'
+  },
   "recentlyUsedInsights": {
     "retry": "Bain triail as arís",
     "refresh": "Nuashonraigh",

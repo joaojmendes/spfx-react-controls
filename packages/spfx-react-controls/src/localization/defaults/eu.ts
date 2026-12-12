@@ -812,6 +812,26 @@ export const eu: ILibraryStrings = {
     "makeCall": "Egin dei bat",
     "startVideoCall": "Hasi bideo-deia"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Idatzi langile bat bilatzeko...',
+    "searchPeoplePlaceholder": 'Bilatu pertsonak...',
+    "selectedUsers": 'Hautatutako erabiltzaileak',
+    "selectUsers": 'Hautatu erabiltzaileak',
+    "searching": 'Bilatzen...',
+    "loadingMore": 'Gehiago kargatzen...',
+    "showingDirectReports": 'Zuzeneko mendekoak erakusten',
+    "alsoWorksWith": 'honekin ere lan egiten du',
+    "email": 'Posta elektronikoa',
+    "phone": 'Telefonoa',
+    "department": 'Saila',
+    "location": 'Kokalekua',
+    "actions": 'ekintzak',
+    "startChat": 'Hasi txat bat',
+    "sendEmail": 'Bidali mezu elektroniko bat',
+    "makeCall": 'Egin dei bat',
+    "startVideoCall": 'Hasi bideo-deia'
+  },
   "recentlyUsedInsights": {
     "retry": "Saiatu berriro",
     "refresh": "Freskatu",

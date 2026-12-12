@@ -812,6 +812,26 @@ export const cy: ILibraryStrings = {
     "makeCall": "Gwnewch alwad",
     "startVideoCall": "Dechreuwch alwad fideo"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Teipiwch i chwilio am weithiwr...',
+    "searchPeoplePlaceholder": 'Chwilio am bobl...',
+    "selectedUsers": 'Defnyddwyr a ddewiswyd',
+    "selectUsers": 'Dewis defnyddwyr',
+    "searching": 'Wrthi’n chwilio...',
+    "loadingMore": 'Wrthi’n llwytho rhagor...',
+    "showingDirectReports": 'Yn dangos adroddiadau uniongyrchol',
+    "alsoWorksWith": 'hefyd yn gweithio gyda',
+    "email": 'E-bost',
+    "phone": 'Ffôn',
+    "department": 'Adran',
+    "location": 'Lleoliad',
+    "actions": 'gweithredoedd',
+    "startChat": 'Dechrau sgwrs',
+    "sendEmail": 'Anfon e-bost',
+    "makeCall": 'Gwnewch alwad',
+    "startVideoCall": 'Dechreuwch alwad fideo'
+  },
   "recentlyUsedInsights": {
     "retry": "Ailgais",
     "refresh": "Adnewyddu",

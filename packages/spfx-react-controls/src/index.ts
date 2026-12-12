@@ -320,6 +320,7 @@ export * from './components/OTPField';
 export * from './components/LivePersona';
 export * from './components/ListToolbar';
 export * from './components/userCard';
+export * from './components/organizationChart';
 export * from './components/StackedUsers';
 export * from './components/ListItemActivityMessage';
 export * from './components/ListItemAttachments';
@@ -407,6 +408,7 @@ export {
   PERSON_DETAIL_FIELDS,
   PERSON_PROJECTION_EXTENDED,
 } from './utils/personFields';
+export { toTrustedGraphPath, toUserKey } from './utils/graphNextLink';
 
 // Export the FluentUIProvider for theme management
 export { FluentUIProvider } from './components/fluentUIProvider';

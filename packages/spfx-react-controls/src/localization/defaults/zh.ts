@@ -812,6 +812,26 @@ export const zh: ILibraryStrings = {
     "makeCall": "拨打电话",
     "startVideoCall": "开始视频通话"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": '搜索 搜索员工placeholder...',
+    "searchPeoplePlaceholder": '搜索 搜索peopleplaceholder...',
+    "selectedUsers": '选择 selected用户',
+    "selectUsers": '选择 选择用户',
+    "searching": '正在加载 正在搜索...',
+    "loadingMore": '正在加载 正在加载more...',
+    "showingDirectReports": '显示 showingdirectreports',
+    "alsoWorksWith": 'alsoworkswith',
+    "email": '电子邮件',
+    "phone": '电话',
+    "department": '部门',
+    "location": '位置',
+    "actions": '操作',
+    "startChat": '开始聊天',
+    "sendEmail": '发送电子邮件',
+    "makeCall": '拨打电话',
+    "startVideoCall": '开始视频通话'
+  },
   "recentlyUsedInsights": {
     "retry": "重试",
     "refresh": "刷新",

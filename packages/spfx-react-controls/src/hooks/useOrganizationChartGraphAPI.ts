@@ -24,6 +24,18 @@ const USER_BASE_FIELDS =
   'id,displayName,mail,userPrincipalName,jobTitle,department,officeLocation,businessPhones,mobilePhone,companyName,employeeId,userType';
 const USER_EXTENDED_FIELDS = `${USER_BASE_FIELDS},aboutMe,skills`;
 
+// Source widget's sortable User properties for server-side `$orderby`
+// (source `SORTABLE_USER_PROPERTIES`).
+const SORTABLE_USER_PROPERTIES: string[] = [
+  'displayName',
+  'mail',
+  'userPrincipalName',
+  'givenName',
+  'surname',
+  'userType',
+  'department',
+];
+
 /**
  * Microsoft Graph API operations for the organization chart, migrated from
  * the original widget (`m365-widgets` `useGraphAPIs`). The Graph requests,
@@ -410,6 +422,171 @@ export const useOrganizationChartGraphAPI = ({
     [getUserManager, getUserDirectReports, getUserProfile, logError],
   );
 
+  /**
+   * Search users in the organization (source `searchUsers`): OData filter
+   * passthrough when the term already is one, otherwise a `startswith`
+   * filter over display name, UPN and mail.
+   */
+  const searchUsers = React.useCallback(
+    async (searchTerm: string, top: number = 20): Promise<IPerson[]> => {
+      try {
+        const client = await getGraphClient();
+
+        let apiCall = client.api('/users');
+
+        if (
+          searchTerm.includes(' eq ') ||
+          searchTerm.includes(' and ') ||
+          searchTerm.includes(' or ') ||
+          searchTerm.includes('contains(') ||
+          searchTerm.includes('startswith(')
+        ) {
+          apiCall = apiCall.filter(searchTerm);
+        } else {
+          const filterExpression = `startswith(displayName,'${searchTerm}') or startswith(userPrincipalName,'${searchTerm}') or startswith(mail,'${searchTerm}')`;
+          apiCall = apiCall.filter(filterExpression);
+        }
+
+        const response = (await apiCall
+          .select(USER_BASE_FIELDS)
+          .top(top)
+          .get()) as { value?: unknown[] } | undefined;
+
+        if (!response?.value?.length) {
+          return [];
+        }
+
+        const users: IPerson[] = [];
+        for (const entry of response.value) {
+          const user = mapGraphUserToPerson(
+            entry as Parameters<typeof mapGraphUserToPerson>[0],
+            mappingOptions,
+          );
+          if (user) {
+            users.push(user);
+          }
+        }
+        return users;
+      } catch (error) {
+        throw handleGraphError(error, 'searchUsers');
+      }
+    },
+    [getGraphClient, handleGraphError, mappingOptions],
+  );
+
+  /**
+   * Get users with pagination support (source `getUsers`): continuation
+   * tokens reuse the `@odata.nextLink` verbatim; the initial request
+   * supports server-side sort (validated against the source's sortable
+   * property list) and filter (query-string, OData or simple term).
+   */
+  const getUsers = React.useCallback(
+    async (
+      pageToken?: string,
+      pageSize: number = 20,
+      filter?: string,
+      sortColumn?: string,
+      sortDirection: 'ascending' | 'descending' = 'ascending',
+    ): Promise<IPeoplePage<IPerson>> => {
+      try {
+        const client = await getGraphClient();
+        let response: {
+          value?: Array<Record<string, unknown> & { '@removed'?: boolean }>;
+          '@odata.nextLink'?: string;
+          '@odata.count'?: number;
+        };
+
+        if (pageToken) {
+          response = (await client.api(pageToken).get()) as typeof response;
+        } else {
+          let apiCall = client
+            .api('/users')
+            .select(`${USER_BASE_FIELDS},managerId`)
+            .top(pageSize)
+            .count(true);
+
+          if (sortColumn) {
+            if (!SORTABLE_USER_PROPERTIES.includes(sortColumn)) {
+              logError(
+                `Sort property '${sortColumn}' is not supported by Microsoft Graph API for User objects. Skipping server-side sorting.`,
+                new Error(`Unsupported sort property: ${sortColumn}`),
+              );
+            } else {
+              const direction = sortDirection === 'descending' ? 'desc' : 'asc';
+              apiCall = apiCall.orderby(`${sortColumn} ${direction}`);
+            }
+          }
+
+          if (filter) {
+            apiCall = apiCall.header('ConsistencyLevel', 'eventual');
+
+            if (filter.includes('$')) {
+              const params = new URLSearchParams(
+                filter.startsWith('?') ? filter.slice(1) : filter,
+              );
+
+              const searchParam = params.get('$search');
+              if (searchParam) {
+                const searchTerm = searchParam.replace(/^"|"$/g, '');
+                if (searchTerm.includes(':')) {
+                  apiCall = apiCall.search(`"${searchTerm}"`);
+                } else {
+                  const filterExpression = `startswith(displayName,'${searchTerm}') or startswith(mail,'${searchTerm}') or contains(displayName,'${searchTerm}')`;
+                  apiCall = apiCall.filter(filterExpression);
+                }
+              }
+
+              const filterParam = params.get('$filter');
+              if (filterParam) {
+                apiCall = apiCall.filter(filterParam);
+              }
+
+              const orderByParam = params.get('$orderby');
+              if (orderByParam) {
+                apiCall = apiCall.orderby(orderByParam);
+              }
+            } else if (
+              filter.includes(' eq ') ||
+              filter.includes('contains(') ||
+              filter.includes('startswith(')
+            ) {
+              apiCall = apiCall.filter(filter);
+            } else {
+              const filterExpression = `startswith(displayName,'${filter}') or contains(displayName,'${filter}') or startswith(mail,'${filter}')`;
+              apiCall = apiCall.filter(filterExpression);
+            }
+          }
+
+          response = (await apiCall.get()) as typeof response;
+        }
+
+        const users: IPerson[] = [];
+        for (const entry of response?.value ?? []) {
+          if (entry['@removed']) {
+            continue;
+          }
+          const user = mapGraphUserToPerson(
+            entry as Parameters<typeof mapGraphUserToPerson>[0],
+            mappingOptions,
+          );
+          if (user) {
+            users.push(user);
+          }
+        }
+
+        return {
+          items: users,
+          hasMore: Boolean(response?.['@odata.nextLink']),
+          nextPageToken: response?.['@odata.nextLink'],
+          totalCount: response?.['@odata.count'],
+        };
+      } catch (error) {
+        throw handleGraphError(error, 'getUsers');
+      }
+    },
+    [getGraphClient, handleGraphError, logError, mappingOptions],
+  );
+
   // Early return with error functions if context is not available. The
   // source throws a plain Error; the library contract requires the typed
   // `contextUnavailable` classification, so the source's intent keeps its
@@ -431,6 +608,8 @@ export const useOrganizationChartGraphAPI = ({
       getUserPeers: errorFn,
       getUserPhoto: errorFn,
       getTotalDirectReports: errorFn,
+      searchUsers: errorFn,
+      getUsers: errorFn,
     } as IUseOrganizationChartGraphAPIReturn;
   }
 
@@ -442,5 +621,7 @@ export const useOrganizationChartGraphAPI = ({
     getUserPeers,
     getUserPhoto,
     getTotalDirectReports,
+    searchUsers,
+    getUsers,
   };
 };

@@ -17,6 +17,10 @@ export interface IGraphRequestBuilder {
   count(enabled: boolean): IGraphRequestBuilder;
   /** `$orderby` clause (the SPFx client maps this to the Graph query option). */
   orderby(clause: string): IGraphRequestBuilder;
+  /** `$filter` clause (OData filter expression). */
+  filter(clause: string): IGraphRequestBuilder;
+  /** `$search` query (requires eventual consistency). */
+  search(query: string): IGraphRequestBuilder;
   /** Adds a request header (e.g. `ConsistencyLevel: eventual`). */
   header(name: string, value: string): IGraphRequestBuilder;
   /** Executes the request and resolves the parsed Graph payload. */

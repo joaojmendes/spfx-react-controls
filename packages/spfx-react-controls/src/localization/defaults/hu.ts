@@ -812,6 +812,26 @@ export const hu: ILibraryStrings = {
     "makeCall": "Hívjon",
     "startVideoCall": "Indítson videohívást"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Írjon be szöveget alkalmazott kereséséhez...',
+    "searchPeoplePlaceholder": 'Személyek keresése...',
+    "selectedUsers": 'Kijelölt felhasználók',
+    "selectUsers": 'Felhasználók kiválasztása',
+    "searching": 'Keresés...',
+    "loadingMore": 'Továbbiak betöltése...',
+    "showingDirectReports": 'Közvetlen beosztottak megjelenítése',
+    "alsoWorksWith": 'együtt dolgozik ezzel is',
+    "email": 'E-mail',
+    "phone": 'Telefon',
+    "department": 'Részleg',
+    "location": 'Hely',
+    "actions": 'műveletek',
+    "startChat": 'Indítson csevegést',
+    "sendEmail": 'Küldj e-mailt',
+    "makeCall": 'Hívjon',
+    "startVideoCall": 'Indítson videohívást'
+  },
   "recentlyUsedInsights": {
     "retry": "Újra próbál",
     "refresh": "Frissítés",

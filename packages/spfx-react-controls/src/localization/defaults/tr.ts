@@ -812,6 +812,26 @@ export const tr: ILibraryStrings = {
     "makeCall": "Arama yap",
     "startVideoCall": "Video görüşmesi başlatma"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Ara Ara çalışan placeholder...',
+    "searchPeoplePlaceholder": 'Ara Ara people placeholder...',
+    "selectedUsers": 'Seç Selected kullanıcılar',
+    "selectUsers": 'Seç Seç kullanıcılar',
+    "searching": 'Yükleniyor Aranıyor...',
+    "loadingMore": 'Yükleniyor Yükleniyor more...',
+    "showingDirectReports": 'Göster Showing direct reports',
+    "alsoWorksWith": 'Also works with',
+    "email": 'E-posta',
+    "phone": 'Telefon',
+    "department": 'Departman',
+    "location": 'Konum',
+    "actions": 'Eylemler',
+    "startChat": 'Sohbet başlat',
+    "sendEmail": 'E-posta gönder',
+    "makeCall": 'Arama yap',
+    "startVideoCall": 'Video görüşmesi başlatma'
+  },
   "recentlyUsedInsights": {
     "retry": "Yeniden dene",
     "refresh": "Yenile",

@@ -812,6 +812,26 @@ export const mk: ILibraryStrings = {
     "makeCall": "Направете повик",
     "startVideoCall": "Започнете видео повик"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Пребарај Пребарај вработен placeholder...',
+    "searchPeoplePlaceholder": 'Пребарај Пребарај people placeholder...',
+    "selectedUsers": 'Избери Selected корисници',
+    "selectUsers": 'Избери Избери корисници',
+    "searching": 'Се вчитува Пребарување...',
+    "loadingMore": 'Се вчитува Вчитување more...',
+    "showingDirectReports": 'Прикажи Showing direct reports',
+    "alsoWorksWith": 'Also works with',
+    "email": 'Е-пошта',
+    "phone": 'Телефон',
+    "department": 'Оддел',
+    "location": 'Локација',
+    "actions": 'Дејства',
+    "startChat": 'Започнете разговор',
+    "sendEmail": 'Испратете е-пошта',
+    "makeCall": 'Направете повик',
+    "startVideoCall": 'Започнете видео повик'
+  },
   "recentlyUsedInsights": {
     "retry": "Обиди се повторно",
     "refresh": "Освежи",

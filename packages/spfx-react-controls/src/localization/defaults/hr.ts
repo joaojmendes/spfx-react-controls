@@ -812,6 +812,26 @@ export const hr: ILibraryStrings = {
     "makeCall": "Nazovite",
     "startVideoCall": "Započnite video poziv"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Unesite tekst za pretragu zaposlenika...',
+    "searchPeoplePlaceholder": 'Pretraži osobe...',
+    "selectedUsers": 'Odabrani korisnici',
+    "selectUsers": 'Odaberi korisnike',
+    "searching": 'Pretraživanje...',
+    "loadingMore": 'Učitavanje dodatnih stavki...',
+    "showingDirectReports": 'Prikazuju se direktno podređeni',
+    "alsoWorksWith": 'također surađuje s',
+    "email": 'E-pošta',
+    "phone": 'Telefon',
+    "department": 'Odjel',
+    "location": 'Lokacija',
+    "actions": 'radnje',
+    "startChat": 'Započnite razgovor',
+    "sendEmail": 'Pošalji e-mail',
+    "makeCall": 'Nazovite',
+    "startVideoCall": 'Započnite video poziv'
+  },
   "recentlyUsedInsights": {
     "retry": "Pokušaj ponovo",
     "refresh": "Osvježi",

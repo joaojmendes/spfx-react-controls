@@ -812,6 +812,26 @@ export const uk: ILibraryStrings = {
     "makeCall": "Зробіть дзвінок",
     "startVideoCall": "Розпочати відеодзвінок"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Пошук Пошук працівник placeholder...',
+    "searchPeoplePlaceholder": 'Пошук Пошук people placeholder...',
+    "selectedUsers": 'Вибрати Selected користувачі',
+    "selectUsers": 'Вибрати Вибрати користувачі',
+    "searching": 'Завантаження Пошук...',
+    "loadingMore": 'Завантаження Завантаження more...',
+    "showingDirectReports": 'Показати Showing direct reports',
+    "alsoWorksWith": 'Also works with',
+    "email": 'Електронна пошта',
+    "phone": 'Телефон',
+    "department": 'Відділ',
+    "location": 'Розташування',
+    "actions": 'Дії',
+    "startChat": 'Розпочати чат',
+    "sendEmail": 'Надіслати електронний лист',
+    "makeCall": 'Зробіть дзвінок',
+    "startVideoCall": 'Розпочати відеодзвінок'
+  },
   "recentlyUsedInsights": {
     "retry": "Спробувати знову",
     "refresh": "Оновити",

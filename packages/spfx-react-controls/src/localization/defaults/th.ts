@@ -812,6 +812,26 @@ export const th: ILibraryStrings = {
     "makeCall": "โทรออก",
     "startVideoCall": "เริ่มแฮงเอาท์วิดีโอ"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'ค้นหา ค้นหา พนักงาน placeholder...',
+    "searchPeoplePlaceholder": 'ค้นหา ค้นหา people placeholder...',
+    "selectedUsers": 'เลือก selected ผู้ใช้',
+    "selectUsers": 'เลือก เลือก ผู้ใช้',
+    "searching": 'กำลังโหลด กำลังค้นหา...',
+    "loadingMore": 'กำลังโหลด กำลังโหลด more...',
+    "showingDirectReports": 'แสดง showing direct reports',
+    "alsoWorksWith": 'also works with',
+    "email": 'อีเมล',
+    "phone": 'โทรศัพท์',
+    "department": 'แผนก',
+    "location": 'ตำแหน่งที่ตั้ง',
+    "actions": 'การดำเนินการ',
+    "startChat": 'เริ่มแชท',
+    "sendEmail": 'ส่งอีเมล',
+    "makeCall": 'โทรออก',
+    "startVideoCall": 'เริ่มแฮงเอาท์วิดีโอ'
+  },
   "recentlyUsedInsights": {
     "retry": "ลองใหม่",
     "refresh": "รีเฟรช",

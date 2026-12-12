@@ -812,6 +812,26 @@ export const fi: ILibraryStrings = {
     "makeCall": "Soita puhelu",
     "startVideoCall": "Aloita videopuhelu"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Kirjoita hakeaksesi työntekijää...',
+    "searchPeoplePlaceholder": 'Hae henkilöitä...',
+    "selectedUsers": 'Valitut käyttäjät',
+    "selectUsers": 'Valitse käyttäjät',
+    "searching": 'Haetaan...',
+    "loadingMore": 'Ladataan lisää...',
+    "showingDirectReports": 'Näytetään suorat alaiset',
+    "alsoWorksWith": 'työskentelee myös henkilön kanssa',
+    "email": 'Sähköposti',
+    "phone": 'Puhelin',
+    "department": 'Osasto',
+    "location": 'Sijainti',
+    "actions": 'toiminnot',
+    "startChat": 'Aloita chat',
+    "sendEmail": 'Lähetä sähköpostia',
+    "makeCall": 'Soita puhelu',
+    "startVideoCall": 'Aloita videopuhelu'
+  },
   "recentlyUsedInsights": {
     "retry": "Yritä uudelleen",
     "refresh": "Päivitä",

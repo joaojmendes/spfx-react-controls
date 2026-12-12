@@ -80,6 +80,8 @@ function createSpyClient(
         top: () => builder,
         count: () => builder,
         orderby: () => builder,
+        filter: () => builder,
+        search: () => builder,
         header(name: string, value: string) {
           headers[path] = { ...(headers[path] ?? {}), [name]: value };
           return builder;

@@ -812,6 +812,26 @@ export const ca: ILibraryStrings = {
     "makeCall": "Fes una trucada",
     "startVideoCall": "Inicia una videotrucada"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Escriviu per cercar un empleat...',
+    "searchPeoplePlaceholder": 'Cerca persones...',
+    "selectedUsers": 'Usuaris seleccionats',
+    "selectUsers": 'Seleccioneu usuaris',
+    "searching": 'S\\\'està cercant...',
+    "loadingMore": 'S\\\'està carregant més...',
+    "showingDirectReports": 'Es mostren els subordinats directes',
+    "alsoWorksWith": 'també treballa amb',
+    "email": 'Correu electrònic',
+    "phone": 'Telèfon',
+    "department": 'Departament',
+    "location": 'Ubicació',
+    "actions": 'accions',
+    "startChat": 'Inicia un xat',
+    "sendEmail": 'Envieu un correu electrònic',
+    "makeCall": 'Fes una trucada',
+    "startVideoCall": 'Inicia una videotrucada'
+  },
   "recentlyUsedInsights": {
     "retry": "Torna a intentar-ho",
     "refresh": "Actualitza",

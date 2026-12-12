@@ -54,4 +54,22 @@ export interface IUseOrganizationChartGraphAPIReturn {
   ) => Promise<IPeoplePage<IPerson>>;
   /** Profile photo as a base64 data URL (`undefined` when unavailable). */
   getUserPhoto: (userId?: string) => Promise<string | undefined>;
+  /**
+   * Directory user search (source `searchUsers`): an OData filter when the
+   * term already is one, otherwise a `startswith` filter over display name,
+   * UPN and mail. Photo URLs are enriched like every other operation.
+   */
+  searchUsers: (searchTerm: string, top?: number) => Promise<IPerson[]>;
+  /**
+   * Paginated `/users` collection (source `getUsers`): continuation-token
+   * paging, optional server-side sort/filter. `nextPageToken` is Graph's
+   * `@odata.nextLink`.
+   */
+  getUsers: (
+    pageToken?: string,
+    pageSize?: number,
+    filter?: string,
+    sortColumn?: string,
+    sortDirection?: 'ascending' | 'descending',
+  ) => Promise<IPeoplePage<IPerson>>;
 }

@@ -266,8 +266,9 @@ export function useOrganizationChartData(
       userId: string | undefined,
       page?: IPeoplePageRequest,
     ): Promise<IPeoplePage<IPerson>> => {
+      const pageSize = page?.pageSize ?? DEFAULT_PAGE_SIZE;
       if (!page?.pageToken) {
-        return graph.getUserDirectReports(userId, DEFAULT_PAGE_SIZE);
+        return graph.getUserDirectReports(userId, pageSize);
       }
       // Library security posture: continuation tokens are validated (host
       // allow-list, /v1.0 root, subject match) before reuse — the source
@@ -276,7 +277,7 @@ export function useOrganizationChartData(
       // concrete subject ids before the page fetch.
       return graph.getUserDirectReports(
         userId,
-        DEFAULT_PAGE_SIZE,
+        pageSize,
         toTrustedGraphPath(page.pageToken, {
           expectedUserKey: userId?.trim(),
         }),
@@ -392,12 +393,14 @@ export function useOrganizationChartData(
     async (
       userId?: string,
       pageToken?: string,
+      pageSize?: number,
     ): Promise<IPeoplePage<IPerson> | undefined> => {
       try {
         if (mode === "custom" && loadData) {
-          const page: IPeoplePageRequest | undefined = pageToken
-            ? { pageToken }
-            : undefined;
+          const page: IPeoplePageRequest | undefined =
+            pageToken || pageSize
+              ? { pageToken, pageSize }
+              : undefined;
           return await loadData.loadDirectReports(
             resolveSubjectId(userId),
             page,
@@ -411,7 +414,7 @@ export function useOrganizationChartData(
           const reports = staticPeople.filter(
             (candidate) => candidate.managerId === subject.id,
           );
-          return pageFromOffset(reports, pageToken);
+          return pageFromOffset(reports, pageToken, pageSize);
         }
         // Automatic: resolve the subject id first so `me`-scoped default
         // focus can be reported with concrete identifiers.
@@ -420,7 +423,9 @@ export function useOrganizationChartData(
           (await loadUserRecordAutomatic()).user.id;
         return await loadDirectReportsAutomatic(
           subjectId,
-          pageToken ? { pageToken } : undefined,
+          pageToken || pageSize
+            ? { pageToken, pageSize }
+            : undefined,
         );
       } catch (caught) {
         setError(
@@ -444,12 +449,14 @@ export function useOrganizationChartData(
     async (
       userId?: string,
       pageToken?: string,
+      pageSize?: number,
     ): Promise<IPeoplePage<IPerson> | undefined> => {
       try {
         if (mode === "custom" && loadData) {
-          const page: IPeoplePageRequest | undefined = pageToken
-            ? { pageToken }
-            : undefined;
+          const page: IPeoplePageRequest | undefined =
+            pageToken || pageSize
+              ? { pageToken, pageSize }
+              : undefined;
           return await loadData.loadPeers(
             resolveSubjectId(userId),
             page,
@@ -468,7 +475,7 @@ export function useOrganizationChartData(
               candidate.managerId === subject.managerId &&
               candidate.id !== subject.id,
           );
-          return pageFromOffset(peers, pageToken);
+          return pageFromOffset(peers, pageToken, pageSize);
         }
 
         // Automatic: the migrated source composition — peers are the
@@ -478,7 +485,7 @@ export function useOrganizationChartData(
         const subjectId = resolveSubjectId(userId);
         const page = await graph.getUserPeers(
           subjectId,
-          DEFAULT_PAGE_SIZE,
+          pageSize ?? DEFAULT_PAGE_SIZE,
           pageToken,
         );
         // Library security posture: continuation tokens are validated

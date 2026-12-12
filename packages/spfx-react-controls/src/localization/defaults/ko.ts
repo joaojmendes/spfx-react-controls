@@ -812,6 +812,26 @@ export const ko: ILibraryStrings = {
     "makeCall": "전화 걸기",
     "startVideoCall": "화상 통화 시작"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": '검색직원placeholder...',
+    "searchPeoplePlaceholder": '검색peopleplaceholder...',
+    "selectedUsers": '선택 selected사용자',
+    "selectUsers": '선택 선택사용자',
+    "searching": '검색 중...',
+    "loadingMore": '로드more...',
+    "showingDirectReports": '표시 showingdirectreports',
+    "alsoWorksWith": 'alsoworkswith',
+    "email": '이메일',
+    "phone": '전화',
+    "department": '부서',
+    "location": '위치',
+    "actions": '작업',
+    "startChat": '채팅 시작',
+    "sendEmail": '이메일 보내기',
+    "makeCall": '전화 걸기',
+    "startVideoCall": '화상 통화 시작'
+  },
   "recentlyUsedInsights": {
     "retry": "다시 시도",
     "refresh": "새로 고침",

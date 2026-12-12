@@ -812,6 +812,26 @@ export const ru: ILibraryStrings = {
     "makeCall": "Позвонить",
     "startVideoCall": "Начать видеозвонок"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Поиск Поиск сотрудник placeholder...',
+    "searchPeoplePlaceholder": 'Поиск Поиск people placeholder...',
+    "selectedUsers": 'Выбрать Selected пользователи',
+    "selectUsers": 'Выбрать Выбрать пользователи',
+    "searching": 'Загрузка Поиск...',
+    "loadingMore": 'Загрузка Загрузка more...',
+    "showingDirectReports": 'Показать Showing direct reports',
+    "alsoWorksWith": 'Also works with',
+    "email": 'Электронная почта',
+    "phone": 'Телефон',
+    "department": 'Отдел',
+    "location": 'Расположение',
+    "actions": 'Действия',
+    "startChat": 'Начать чат',
+    "sendEmail": 'Отправить электронное письмо',
+    "makeCall": 'Позвонить',
+    "startVideoCall": 'Начать видеозвонок'
+  },
   "recentlyUsedInsights": {
     "retry": "Повторить",
     "refresh": "Обновить",

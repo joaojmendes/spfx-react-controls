@@ -812,6 +812,26 @@ export const az: ILibraryStrings = {
     "makeCall": "Zəng edin",
     "startVideoCall": "Video zəngə başlayın"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'İşçi axtarmaq üçün yazın...',
+    "searchPeoplePlaceholder": 'İnsanları axtar...',
+    "selectedUsers": 'Seçilmiş istifadəçilər',
+    "selectUsers": 'İstifadəçiləri seçin',
+    "searching": 'Axtarılır...',
+    "loadingMore": 'Daha çox yüklənir...',
+    "showingDirectReports": 'Birbaşa tabeliyindəkilər göstərilir',
+    "alsoWorksWith": 'həmçinin birlikdə işləyir',
+    "email": 'E-poçt',
+    "phone": 'Telefon',
+    "department": 'Şöbə',
+    "location": 'Məkan',
+    "actions": 'əməliyyatlar',
+    "startChat": 'Söhbətə başlayın',
+    "sendEmail": 'E-poçt göndərin',
+    "makeCall": 'Zəng edin',
+    "startVideoCall": 'Video zəngə başlayın'
+  },
   "recentlyUsedInsights": {
     "retry": "Yenidən cəhd et",
     "refresh": "Yenilə",

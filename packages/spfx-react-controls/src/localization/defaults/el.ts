@@ -812,6 +812,26 @@ export const el: ILibraryStrings = {
     "makeCall": "Κάνε μια κλήση",
     "startVideoCall": "Ξεκινήστε μια βιντεοκλήση"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Πληκτρολογήστε για αναζήτηση εργαζομένου...',
+    "searchPeoplePlaceholder": 'Αναζήτηση ατόμων...',
+    "selectedUsers": 'Επιλεγμένοι χρήστες',
+    "selectUsers": 'Επιλογή χρηστών',
+    "searching": 'Αναζήτηση...',
+    "loadingMore": 'Φόρτωση περισσότερων...',
+    "showingDirectReports": 'Εμφάνιση άμεσων υφισταμένων',
+    "alsoWorksWith": 'συνεργάζεται επίσης με',
+    "email": 'Email',
+    "phone": 'Τηλέφωνο',
+    "department": 'Τμήμα',
+    "location": 'Τοποθεσία',
+    "actions": 'ενέργειες',
+    "startChat": 'Ξεκινήστε μια συνομιλία',
+    "sendEmail": 'Στείλτε ένα email',
+    "makeCall": 'Κάνε μια κλήση',
+    "startVideoCall": 'Ξεκινήστε μια βιντεοκλήση'
+  },
   "recentlyUsedInsights": {
     "retry": "Δοκιμή ξανά",
     "refresh": "Ανανέωση",

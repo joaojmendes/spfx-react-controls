@@ -64,5 +64,6 @@ export * from './IconPicker';
 export * from './FieldCollectionData';
 export * from './FileTypeIcon';
 export * from './CustomTooltip';
+export * from './organizationChart';
 export * from './SPFilePicker';
  

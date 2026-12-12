@@ -812,6 +812,26 @@ export const he: ILibraryStrings = {
     "makeCall": "תתקשר",
     "startVideoCall": "התחל שיחת וידאו"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'הקלד כדי לחפש עובד...',
+    "searchPeoplePlaceholder": 'חפש אנשים...',
+    "selectedUsers": 'משתמשים שנבחרו',
+    "selectUsers": 'בחר משתמשים',
+    "searching": 'מחפש...',
+    "loadingMore": 'טוען עוד...',
+    "showingDirectReports": 'מציג כפיפים ישירים',
+    "alsoWorksWith": 'עובד גם עם',
+    "email": 'דואר אלקטרוני',
+    "phone": 'טלפון',
+    "department": 'מחלקה',
+    "location": 'מיקום',
+    "actions": 'פעולות',
+    "startChat": 'התחל צ\\\'אט',
+    "sendEmail": 'שלח מייל',
+    "makeCall": 'תתקשר',
+    "startVideoCall": 'התחל שיחת וידאו'
+  },
   "recentlyUsedInsights": {
     "retry": "נסה שוב",
     "refresh": "רענן",

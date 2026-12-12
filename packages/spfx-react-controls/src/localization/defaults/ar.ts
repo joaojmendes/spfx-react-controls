@@ -812,6 +812,26 @@ export const ar: ILibraryStrings = {
     "makeCall": "قم بإجراء مكالمة",
     "startVideoCall": "ابدأ مكالمة فيديو"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'اكتب للبحث عن موظف...',
+    "searchPeoplePlaceholder": 'البحث عن أشخاص...',
+    "selectedUsers": 'المستخدمون المحددون',
+    "selectUsers": 'تحديد المستخدمين',
+    "searching": 'جار البحث...',
+    "loadingMore": 'جار تحميل المزيد...',
+    "showingDirectReports": 'عرض المرؤوسين المباشرين',
+    "alsoWorksWith": 'يعمل أيضا مع',
+    "email": 'البريد الإلكتروني',
+    "phone": 'الهاتف',
+    "department": 'القسم',
+    "location": 'الموقع',
+    "actions": 'الإجراءات',
+    "startChat": 'ابدأ محادثة',
+    "sendEmail": 'إرسال بريد إلكتروني',
+    "makeCall": 'قم بإجراء مكالمة',
+    "startVideoCall": 'ابدأ مكالمة فيديو'
+  },
   "recentlyUsedInsights": {
     "retry": "إعادة المحاولة",
     "refresh": "تحديث",

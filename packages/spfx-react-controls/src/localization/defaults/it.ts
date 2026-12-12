@@ -812,6 +812,26 @@ export const it: ILibraryStrings = {
     "makeCall": "Fai una chiamata",
     "startVideoCall": "Avvia una videochiamata"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Cerca Cerca dipendente placeholder...',
+    "searchPeoplePlaceholder": 'Cerca Cerca people placeholder...',
+    "selectedUsers": 'Seleziona Selected utenti',
+    "selectUsers": 'Seleziona Seleziona utenti',
+    "searching": 'Caricamento Ricerca...',
+    "loadingMore": 'Caricamento Caricamento more...',
+    "showingDirectReports": 'Mostra Showing direct reports',
+    "alsoWorksWith": 'Also works with',
+    "email": 'E-mail',
+    "phone": 'Telefono',
+    "department": 'Reparto',
+    "location": 'Posizione',
+    "actions": 'Azioni',
+    "startChat": 'Avvia una chat',
+    "sendEmail": 'Invia un\\\'e-mail',
+    "makeCall": 'Fai una chiamata',
+    "startVideoCall": 'Avvia una videochiamata'
+  },
   "recentlyUsedInsights": {
     "retry": "Riprova",
     "refresh": "Aggiorna",

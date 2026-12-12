@@ -812,6 +812,26 @@ export const ms: ILibraryStrings = {
     "makeCall": "Buat panggilan",
     "startVideoCall": "Mulakan panggilan video"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Cari Cari pekerja placeholder...',
+    "searchPeoplePlaceholder": 'Cari Cari people placeholder...',
+    "selectedUsers": 'Pilih Selected pengguna',
+    "selectUsers": 'Pilih Pilih pengguna',
+    "searching": 'Memuatkan Mencari...',
+    "loadingMore": 'Memuatkan Memuatkan more...',
+    "showingDirectReports": 'Tunjukkan Showing direct reports',
+    "alsoWorksWith": 'Also works with',
+    "email": 'E-mel',
+    "phone": 'Telefon',
+    "department": 'Jabatan',
+    "location": 'Lokasi',
+    "actions": 'Tindakan',
+    "startChat": 'Mulakan sembang',
+    "sendEmail": 'Hantar e-mel',
+    "makeCall": 'Buat panggilan',
+    "startVideoCall": 'Mulakan panggilan video'
+  },
   "recentlyUsedInsights": {
     "retry": "Cuba lagi",
     "refresh": "Muat semula",

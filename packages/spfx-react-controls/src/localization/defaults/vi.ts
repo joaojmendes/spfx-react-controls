@@ -812,6 +812,26 @@ export const vi: ILibraryStrings = {
     "makeCall": "Thực hiện cuộc gọi",
     "startVideoCall": "Bắt đầu cuộc gọi điện video"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Tìm kiếm Tìm kiếm nhân viên placeholder...',
+    "searchPeoplePlaceholder": 'Tìm kiếm Tìm kiếm people placeholder...',
+    "selectedUsers": 'Chọn Selected người dùng',
+    "selectUsers": 'Chọn Chọn người dùng',
+    "searching": 'Đang tải Đang tìm kiếm...',
+    "loadingMore": 'Đang tải Đang tải more...',
+    "showingDirectReports": 'Hiển thị Showing direct reports',
+    "alsoWorksWith": 'Also works with',
+    "email": 'Email',
+    "phone": 'Điện thoại',
+    "department": 'Phòng ban',
+    "location": 'Vị trí',
+    "actions": 'Hành động',
+    "startChat": 'Bắt đầu trò chuyện',
+    "sendEmail": 'Gửi email',
+    "makeCall": 'Thực hiện cuộc gọi',
+    "startVideoCall": 'Bắt đầu cuộc gọi điện video'
+  },
   "recentlyUsedInsights": {
     "retry": "Thử lại",
     "refresh": "Làm mới",

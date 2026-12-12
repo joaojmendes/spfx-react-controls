@@ -812,6 +812,26 @@ export const da: ILibraryStrings = {
     "makeCall": "Foretag et opkald",
     "startVideoCall": "Start et videoopkald"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Skriv for at søge efter en medarbejder...',
+    "searchPeoplePlaceholder": 'Søg efter personer...',
+    "selectedUsers": 'Valgte brugere',
+    "selectUsers": 'Vælg brugere',
+    "searching": 'Søger...',
+    "loadingMore": 'Indlæser flere...',
+    "showingDirectReports": 'Viser direkte underordnede',
+    "alsoWorksWith": 'arbejder også sammen med',
+    "email": 'Mail',
+    "phone": 'Telefon',
+    "department": 'Afdeling',
+    "location": 'Placering',
+    "actions": 'handlinger',
+    "startChat": 'Start en chat',
+    "sendEmail": 'Send en e-mail',
+    "makeCall": 'Foretag et opkald',
+    "startVideoCall": 'Start et videoopkald'
+  },
   "recentlyUsedInsights": {
     "retry": "Prøv igen",
     "refresh": "Opdater",

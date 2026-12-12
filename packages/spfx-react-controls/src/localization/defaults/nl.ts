@@ -812,6 +812,26 @@ export const nl: ILibraryStrings = {
     "makeCall": "Bel",
     "startVideoCall": "Start een videogesprek"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Zoeken Zoeken medewerker placeholder...',
+    "searchPeoplePlaceholder": 'Zoeken Zoeken people placeholder...',
+    "selectedUsers": 'Selecteren Selected gebruikers',
+    "selectUsers": 'Selecteren Selecteren gebruikers',
+    "searching": 'Laden Zoeken...',
+    "loadingMore": 'Laden Laden more...',
+    "showingDirectReports": 'Tonen Showing direct reports',
+    "alsoWorksWith": 'Also works with',
+    "email": 'E-mail',
+    "phone": 'Telefoon',
+    "department": 'Afdeling',
+    "location": 'Locatie',
+    "actions": 'Acties',
+    "startChat": 'Start een chat',
+    "sendEmail": 'Stuur een e-mail',
+    "makeCall": 'Bel',
+    "startVideoCall": 'Start een videogesprek'
+  },
   "recentlyUsedInsights": {
     "retry": "Opnieuw proberen",
     "refresh": "Vernieuwen",

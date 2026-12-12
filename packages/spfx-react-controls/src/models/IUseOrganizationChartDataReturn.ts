@@ -58,7 +58,7 @@ export interface IUseOrganizationChartDataReturn {
    * yet). Pass `pageToken` from a previous page to continue; the default
    * page size is clamped to Graph's maximum and defaults server-side.
    */
-  loadMoreDirectReports(userId?: string, pageToken?: string): Promise<IPeoplePage<IPerson> | undefined>;
+  loadMoreDirectReports(userId?: string, pageToken?: string, pageSize?: number): Promise<IPeoplePage<IPerson> | undefined>;
   /** Loads one page of `userId`'s peers (or the focal person's). */
-  loadMorePeers(userId?: string, pageToken?: string): Promise<IPeoplePage<IPerson> | undefined>;
+  loadMorePeers(userId?: string, pageToken?: string, pageSize?: number): Promise<IPeoplePage<IPerson> | undefined>;
 }

@@ -1,3 +1,4 @@
+import type { IOrganizationChartStrings } from '../models/IOrganizationChartStrings';
 import {
   IStrings as ICalendarStrings,
   ICalendarControlStrings,
@@ -1749,6 +1750,8 @@ export interface ILibraryStrings {
   recentlySharedInsights?: IRecentlySharedInsightsStrings;
   /** Trending Insights strings */
   trendingInsights?: ITrendingInsightsStrings;
+  /** OrganizationChart control strings */
+  organizationChart?: IOrganizationChartStrings;
 }
 
 // ─── Task Strings ─────────────────────────────────────────────────────────────

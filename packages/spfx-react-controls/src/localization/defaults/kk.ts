@@ -812,6 +812,26 @@ export const kk: ILibraryStrings = {
     "makeCall": "Қоңырау шалыңыз",
     "startVideoCall": "Бейне қоңырауды бастаңыз"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Іздеу Іздеу қызметкер placeholder...',
+    "searchPeoplePlaceholder": 'Іздеу Іздеу people placeholder...',
+    "selectedUsers": 'Таңдау Selected пайдаланушылар',
+    "selectUsers": 'Таңдау Таңдау пайдаланушылар',
+    "searching": 'Жүктелуде Іздеу...',
+    "loadingMore": 'Жүктелуде Жүктеу more...',
+    "showingDirectReports": 'Көрсету Showing direct reports',
+    "alsoWorksWith": 'Also works with',
+    "email": 'Электрондық пошта',
+    "phone": 'Телефон',
+    "department": 'Бөлім',
+    "location": 'Орын',
+    "actions": 'Әрекеттер',
+    "startChat": 'Чатты бастаңыз',
+    "sendEmail": 'Электрондық поштаны жіберу',
+    "makeCall": 'Қоңырау шалыңыз',
+    "startVideoCall": 'Бейне қоңырауды бастаңыз'
+  },
   "recentlyUsedInsights": {
     "retry": "Қайта көру",
     "refresh": "Жаңарту",

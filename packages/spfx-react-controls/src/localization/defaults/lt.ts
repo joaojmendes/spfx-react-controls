@@ -812,6 +812,26 @@ export const lt: ILibraryStrings = {
     "makeCall": "Paskambink",
     "startVideoCall": "Pradėkite vaizdo skambutį"
   },
+
+  "organizationChart": {
+    "searchEmployeePlaceholder": 'Ieškoti Ieškoti darbuotojas placeholder...',
+    "searchPeoplePlaceholder": 'Ieškoti Ieškoti people placeholder...',
+    "selectedUsers": 'Pasirinkti Selected naudotojai',
+    "selectUsers": 'Pasirinkti Pasirinkti naudotojai',
+    "searching": 'Įkeliama Ieškoma...',
+    "loadingMore": 'Įkeliama Įkėlimas more...',
+    "showingDirectReports": 'Rodyti Showing direct reports',
+    "alsoWorksWith": 'Also works with',
+    "email": 'El. paštas',
+    "phone": 'Telefonas',
+    "department": 'Skyrius',
+    "location": 'Vieta',
+    "actions": 'Veiksmai',
+    "startChat": 'Pradėkite pokalbį',
+    "sendEmail": 'Siųsti el. laišką',
+    "makeCall": 'Paskambink',
+    "startVideoCall": 'Pradėkite vaizdo skambutį'
+  },
   "recentlyUsedInsights": {
     "retry": "Bandyti dar kartą",
     "refresh": "Atnaujinti",
