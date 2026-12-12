@@ -31,18 +31,19 @@ export interface IUseOrganizationChartDataReturn {
   /** Typed error of the last failed operation; cleared on success. */
   error: IPeopleServiceError | undefined;
   /**
-   * Loads the focal person with their manager, manager chain and the first
-   * page of direct reports. Pass `userId` to focus another person, or
+   * Loads the focal person with their manager and full manager chain.
+   * Pass `userId` to focus another person (object id or UPN), or
    * `undefined` to return to the default focus (signed-in user in
    * automatic mode; first entry of `people` in static mode).
    */
   selectUser(userId?: string): Promise<void>;
-  /** Re-runs the last successful `selectUser` (refresh). */
+  /** Re-runs the last `selectUser` target (refresh). */
   refresh(): Promise<void>;
   /**
-   * Loads the given (or last successful) user's direct reports page.
-   * `pageToken` continues the previous page. Peers of `userId` (or the
-   * focal person when omitted).
+   * Loads one page of the given user's direct reports; `userId` falls back
+   * to the focal person (or the signed-in user when nothing is selected
+   * yet). Pass `pageToken` from a previous page to continue; the default
+   * page size is clamped to Graph's maximum and defaults server-side.
    */
   loadMoreDirectReports(userId?: string, pageToken?: string): Promise<IPeoplePage<IPerson> | undefined>;
   /** Loads one page of `userId`'s peers (or the focal person's). */

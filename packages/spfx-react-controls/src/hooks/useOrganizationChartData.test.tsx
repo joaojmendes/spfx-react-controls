@@ -458,6 +458,68 @@ describe('useOrganizationChartData — automatic mode', () => {
     expect(second?.hasMore).toBe(false);
   });
 
+  it('maps the SharePoint photo URL and mail fallback onto every Graph person', async () => {
+    const profileWithUpn = {
+      id: 'me-id',
+      displayName: 'Me',
+      userPrincipalName: 'me@contoso.com',
+    };
+    const context = {
+      ...stubContext(
+        createSpyClient((path) => {
+          if (path.includes('$expand=manager')) {
+            return {
+              id: 'me-id',
+              userPrincipalName: 'me@contoso.com',
+              manager: {
+                id: 'vp-id',
+                displayName: 'VP',
+                userPrincipalName: 'vp@contoso.com',
+              },
+            };
+          }
+          if (path.includes('/manager')) {
+            return {
+              id: 'vp-id',
+              displayName: 'VP',
+              userPrincipalName: 'vp@contoso.com',
+            };
+          }
+          if (path.includes('/directReports')) {
+            return {
+              value: [
+                {
+                  '@odata.type': '#microsoft.graph.user',
+                  id: 'r1',
+                  displayName: 'Report',
+                  userPrincipalName: 'r1@contoso.com',
+                },
+              ],
+            };
+          }
+          // Profile without a directory `mail` — Graph omits it for some users.
+          return profileWithUpn;
+        }).client,
+      ),
+      pageContext: { web: { absoluteUrl: 'https://contoso.sharepoint.com/sites/team' } },
+    } as unknown as BaseComponentContext;
+    const hook = mountHook({ context });
+
+    await act(() => hook.current.selectUser());
+    await act(async () => {
+      await hook.current.loadMoreDirectReports('me-id');
+    });
+
+    // Source-widget parity: profile-picture URL from the site URL + UPN,
+    // and `mail` falling back to the UPN when the directory has none.
+    const photo = (upn: string) =>
+      `https://contoso.sharepoint.com/sites/team/_layouts/15/userphoto.aspx?size=M&accountname=${encodeURIComponent(upn)}`;
+    expect(hook.current.person?.photoUrl).toBe(photo('me@contoso.com'));
+    expect(hook.current.person?.mail).toBe('me@contoso.com');
+    expect(hook.current.manager?.photoUrl).toBe(photo('vp@contoso.com'));
+    expect(hook.current.managers.map((m) => m.photoUrl)).toEqual([photo('vp@contoso.com')]);
+  });
+
   it('rejects an untrusted continuation token without hitting the network', async () => {
     const { client, requests } = createSpyClient(() => meProfile);
     const hook = mountHook({ context: stubContext(client) });

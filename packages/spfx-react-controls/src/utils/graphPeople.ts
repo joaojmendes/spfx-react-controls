@@ -10,6 +10,7 @@ import type { IPeopleServiceError } from '../models/IPeopleServiceError';
 import type { TGraphCloudName } from '../models/TGraphCloudName';
 import type { IGraphCollectionPayload } from '../models/IGraphCollectionPayload';
 import { isGraphDirectoryEntry } from './GraphPersonMapper';
+import type { IPersonMappingOptions } from './GraphPersonMapper';
 import { PeopleServiceErrorCode } from '../models/PeopleServiceErrorCode';
 import { createPeopleServiceError } from './peopleErrors';
 import { buildGraphPeopleFilter } from './graphUserFilter';
@@ -214,6 +215,7 @@ export function buildGraphSearchPath(term: string, top?: number): string {
 export function mapGraphCollectionToPeoplePage(
   payload: unknown,
   operation: string,
+  options?: IPersonMappingOptions,
 ): IPeoplePage<IPerson> {
   if (!isCollectionPayloadShape(payload)) {
     throw invalidResponseError(operation);
@@ -221,7 +223,9 @@ export function mapGraphCollectionToPeoplePage(
   const { '@odata.nextLink': nextLinkValue, '@odata.count': count } = payload;
   const items: IPerson[] = [];
   for (const entry of payload.value ?? []) {
-    const person = isGraphDirectoryEntry(entry) ? mapGraphDirectoryObjectToPerson(entry) : undefined;
+    const person = isGraphDirectoryEntry(entry)
+      ? mapGraphDirectoryObjectToPerson(entry, options)
+      : undefined;
     if (person) {
       items.push(person);
     }
@@ -275,7 +279,10 @@ function invalidResponseError(operation: string): IPeopleServiceError {
  * Defensive cycle guard: seeded with the subject so a malformed chain
  * that loops back terminates and excludes the subject.
  */
-export function extractTopDownManagerChain(user: IGraphUserPayload | undefined): IPerson[] {
+export function extractTopDownManagerChain(
+  user: IGraphUserPayload | undefined,
+  options?: IPersonMappingOptions,
+): IPerson[] {
   const chainBottomUp: IGraphUserPayload[] = [];
   let current = isChainPayload(user) ? user.manager : undefined;
   const seen = new Set<string>();
@@ -297,7 +304,7 @@ export function extractTopDownManagerChain(user: IGraphUserPayload | undefined):
 
   const persons: IPerson[] = [];
   for (let i = chainBottomUp.length - 1; i >= 0; i -= 1) {
-    const person = mapGraphUserToPerson(chainBottomUp[i]);
+    const person = mapGraphUserToPerson(chainBottomUp[i], options);
     if (person) {
       persons.push(person);
     }

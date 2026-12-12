@@ -45,7 +45,10 @@ export function buildSelectClause(projection: TPersonProjection, isCollection: b
  * - `managerId` is preserved when the projection includes it so the
  *   organization chart can link nodes without extra round-trips.
  */
-export function mapGraphUserToPerson(user: IGraphUserPayload | undefined): IPerson | undefined {
+export function mapGraphUserToPerson(
+  user: IGraphUserPayload | undefined,
+  options?: IPersonMappingOptions,
+): IPerson | undefined {
   if (typeof user !== 'object' || user === null) {
     return undefined;
   }
@@ -53,12 +56,26 @@ export function mapGraphUserToPerson(user: IGraphUserPayload | undefined): IPers
   if (id === '') {
     return undefined;
   }
+  const userPrincipalName = String(user.userPrincipalName ?? '').trim();
   const mapped: IPerson = {
     id,
     displayName: String(user.displayName ?? '').trim(),
-    userPrincipalName: String(user.userPrincipalName ?? '').trim(),
+    userPrincipalName,
     ...pickDefined(user, OPTIONAL_PERSON_KEYS),
   };
+  // Fallback parity: the source widgets report the UPN as the mail address
+  // when the directory has no separate `mail` (shared-mailbox-heavy tenants).
+  if (mapped.mail === undefined && userPrincipalName !== '') {
+    mapped.mail = userPrincipalName;
+  }
+  // Source-widget parity: people carry the SharePoint profile picture URL
+  // (opt-in via `IPersonMappingOptions.resolvePhotoUrl` from the calling
+  // hook; Graph never sends photos in these projections).
+  const photoUrl =
+    mapped.photoUrl ?? options?.resolvePhotoUrl?.(userPrincipalName);
+  if (photoUrl !== undefined) {
+    mapped.photoUrl = photoUrl;
+  }
   if (isGraphOrgContactPayload(user)) {
     // OrgContact entries cannot be profiled as users: flag them so the
     // organization-chart hooks never route a manager of this kind into a
@@ -69,6 +86,18 @@ export function mapGraphUserToPerson(user: IGraphUserPayload | undefined): IPers
     mapped.userPrincipalName = '';
   }
   return mapped;
+}
+
+/**
+ * Opt-in enrichment applied on top of the raw Graph payload mapping so the
+ * organization-chart people match the source widget's records:
+ *
+ * - `resolvePhotoUrl` builds the SharePoint profile-picture URL for a
+ *   user principal name (undefined when no photo can be resolved).
+ */
+export interface IPersonMappingOptions {
+  /** Resolves the person's photo URL from their user principal name. */
+  resolvePhotoUrl?: (userPrincipalName: string) => string | undefined;
 }
 
 /** Graph discriminator for user resources inside directoryObject collections. */
@@ -128,7 +157,10 @@ export function isGraphDirectoryEntry(entry: unknown): entry is IGraphUserPayloa
  *   pre-existing test fixtures) are accepted, preserving backwards
  *   compatibility.
  */
-export function mapGraphDirectoryObjectToPerson(entry: unknown): IPerson | undefined {
+export function mapGraphDirectoryObjectToPerson(
+  entry: unknown,
+  options?: IPersonMappingOptions,
+): IPerson | undefined {
   if (!isGraphDirectoryEntry(entry)) {
     return undefined;
   }
@@ -153,7 +185,7 @@ export function mapGraphDirectoryObjectToPerson(entry: unknown): IPerson | undef
   if (typeof candidate.id !== 'string' || candidate.id.trim() === '') {
     return undefined;
   }
-  return mapGraphUserToPerson(candidate);
+  return mapGraphUserToPerson(candidate, options);
 }
 
 /**

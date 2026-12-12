@@ -57,7 +57,25 @@ describe('buildSelectClause', () => {
 describe('mapGraphUserToPerson', () => {
   it('maps core fields and omits absent optionals', () => {
     const person = mapGraphUserToPerson({ id: 'u1', displayName: 'Ana', userPrincipalName: 'ana@contoso.com' });
-    expect(person).toEqual({ id: 'u1', displayName: 'Ana', userPrincipalName: 'ana@contoso.com' });
+    // The UPN falls back to `mail` when the directory carries no separate
+    // mail address (source-widget parity).
+    expect(person).toEqual({
+      id: 'u1',
+      displayName: 'Ana',
+      userPrincipalName: 'ana@contoso.com',
+      mail: 'ana@contoso.com',
+    });
+  });
+
+  it('preserves a real mail over the UPN and applies the photo resolver', () => {
+    const person = mapGraphUserToPerson(
+      { id: 'u1', displayName: 'Ana', userPrincipalName: 'ana@contoso.com', mail: 'ana.smith@contoso.com' },
+      { resolvePhotoUrl: (upn) => `https://contoso.sharepoint.com/_layouts/15/userphoto.aspx?accountname=${upn}` },
+    );
+    expect(person?.mail).toBe('ana.smith@contoso.com');
+    expect(person?.photoUrl).toBe(
+      'https://contoso.sharepoint.com/_layouts/15/userphoto.aspx?accountname=ana@contoso.com',
+    );
   });
 
   it('preserves managerId and detail fields when present', () => {

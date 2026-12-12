@@ -26,6 +26,8 @@ import {
   isGraphDirectoryEntry,
   mapGraphDirectoryObjectToPerson,
 } from "../utils/GraphPersonMapper";
+import type { IPersonMappingOptions } from "../utils/GraphPersonMapper";
+import { buildUserPhotoUrl } from "../components/PeoplePicker/PeoplePicker.helpers";
 import {
   EVENTUAL_CONSISTENCY_HEADERS,
   buildGraphDirectReportsPath,
@@ -189,6 +191,23 @@ export function useOrganizationChartData(
     [context],
   );
 
+  /**
+   * Mapping options for the automatic mode: every Graph-mapped person
+   * carries the SharePoint profile-picture URL, matching the source
+   * widget's `photoUrl` enrichment (Graph never sends photos in these
+   * projections).
+   */
+  const mappingOptions = useMemo<IPersonMappingOptions | undefined>(() => {
+    const siteUrl = context?.pageContext?.web?.absoluteUrl;
+    if (!siteUrl) {
+      return undefined;
+    }
+    return {
+      resolvePhotoUrl: (upn: string) =>
+        buildUserPhotoUrl(siteUrl, upn),
+    };
+  }, [context]);
+
   const loadProfileAutomatic = useCallback(
     async (userId?: string): Promise<IPerson | undefined> =>
       mapGraphDirectoryObjectToPerson(
@@ -196,8 +215,9 @@ export function useOrganizationChartData(
           "organizationChart.loadProfile",
           buildGraphUserProfilePath(userId),
         ),
+        mappingOptions,
       ),
-    [requestGraph],
+    [requestGraph, mappingOptions],
   );
 
   const loadManagerAutomatic = useCallback(
@@ -209,8 +229,9 @@ export function useOrganizationChartData(
           undefined,
           true, // 404 = top of house, an expected miss
         ),
+        mappingOptions,
       ),
-    [requestGraph],
+    [requestGraph, mappingOptions],
   );
 
   const loadManagerChainAutomatic = useCallback(
@@ -221,10 +242,10 @@ export function useOrganizationChartData(
         EVENTUAL_CONSISTENCY_HEADERS,
       );
       return isGraphDirectoryEntry(payload)
-        ? extractTopDownManagerChain(payload)
+        ? extractTopDownManagerChain(payload, mappingOptions)
         : [];
     },
-    [requestGraph],
+    [requestGraph, mappingOptions],
   );
 
   const loadDirectReportsAutomatic = useCallback(
@@ -239,8 +260,9 @@ export function useOrganizationChartData(
           EVENTUAL_CONSISTENCY_HEADERS,
         ),
         "directReports",
+        mappingOptions,
       ),
-    [requestGraph, cloud],
+    [requestGraph, cloud, mappingOptions],
   );
 
   // ── Static primitives ──────────────────────────────────────────────────
