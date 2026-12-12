@@ -30,6 +30,7 @@
     "test": "vitest",
     "lint": "eslint src --ext .ts,.tsx",
     "type-check": "tsc --noEmit && tsc --noEmit -p tsconfig.typecheck.json",
+    "verify:exports": "node scripts/verify-package-exports.mjs",
     "prepublishOnly": "npm run build"
   },
   "publishConfig": {

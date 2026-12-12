@@ -23,4 +23,4 @@ export interface IUseFluentEmojiReturn {
 }
 
 /** @deprecated Use `IUseFluentEmojiReturn` instead. */
-export type IUseFluentEmojiResult = IUseFluentEmojiReturn;
+export interface IUseFluentEmojiResult extends IUseFluentEmojiReturn {}

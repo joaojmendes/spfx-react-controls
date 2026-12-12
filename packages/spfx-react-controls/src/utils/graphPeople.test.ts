@@ -239,6 +239,48 @@ describe('mapGraphCollectionToPeoplePage', () => {
       ?.personKind).toBe('orgContact');
   });
 
+  it('maps the actual Graph polymorphic directoryObject shapes (A.4.0b regression)', () => {
+    // A single page exercising every @odata.type shape Graph v1.0 can put
+    // inside `directReports` (directoryObject collections):
+    // user (tagged), orgContact (tagged), group/contact/spn (skipped),
+    // and untagged legacy/typed-model payloads (accepted).
+    const page = mapGraphCollectionToPeoplePage(
+      {
+        value: [
+          { '@odata.type': '#microsoft.graph.user', id: 'u1', displayName: 'Ana', userPrincipalName: 'ana@contoso.com' },
+          { '@odata.type': '#microsoft.graph.orgContact', id: 'oc1', displayName: 'Vendor' },
+          { '@odata.type': '#microsoft.graph.group', id: 'g1', displayName: 'Team' },
+          { '@odata.type': '#microsoft.graph.contact', id: 'c1', displayName: 'Contact' },
+          { '@odata.type': '#microsoft.graph.servicePrincipal', id: 's1', displayName: 'App' },
+          { id: 'u2', displayName: 'Untyped legacy', userPrincipalName: 'u2@contoso.com' },
+        ],
+      },
+      'op',
+    );
+    expect(page.items.map((p) => [p.id, p.personKind])).toEqual([
+      ['u1', undefined],
+      ['oc1', 'orgContact'],
+      ['u2', undefined],
+    ]);
+  });
+
+  it('preserves personKind=orgContact through the $expand=manager($levels=max) chain', () => {
+    const chain = extractTopDownManagerChain({
+      id: 'me',
+      displayName: 'Me',
+      userPrincipalName: 'me@contoso.com',
+      '@odata.type': '#microsoft.graph.user',
+      manager: {
+        id: 'oc1',
+        displayName: 'Vendor Lead',
+        '@odata.type': '#microsoft.graph.orgContact',
+      } as unknown as Parameters<typeof extractTopDownManagerChain>[0]['manager'],
+    });
+    expect(chain.map((p) => [p.id, p.personKind])).toEqual([
+      ['oc1', 'orgContact'],
+    ]);
+  });
+
   it('rejects non-string or blank @odata.nextLink as an invalid response', () => {
     for (const nextLink of [123, '', '   ']) {
       expect(() =>

@@ -62,4 +62,54 @@ describe('isPeopleServiceError', () => {
     expect(isPeopleServiceError(null)).toBe(false);
     expect(isPeopleServiceError('boom')).toBe(false);
   });
+
+  it('rejects identity markers whose code is not a stable PeopleServiceErrorCode (A.4.0b)', () => {
+    // Forged/broken markers (typo'd or removed codes) must not pass the guard.
+    const forged = new Error('network') as Error & { name: string; code: unknown };
+    forged.name = 'PeopleServiceError';
+    forged.code = 'not-a-real-code';
+    expect(isPeopleServiceError(forged)).toBe(false);
+
+    forged.code = undefined;
+    expect(isPeopleServiceError(forged)).toBe(false);
+  });
+
+  it('keeps recognizing every real enum code (guard accepts all stable values)', () => {
+    for (const code of Object.values(PeopleServiceErrorCode)) {
+      expect(isPeopleServiceError(createPeopleServiceError(code, 'x'))).toBe(true);
+    }
+  });
+
+  it('rejects invalid codes at creation time instead of shipping a broken marker', () => {
+    expect(() =>
+      createPeopleServiceError('not-a-real-code' as PeopleServiceErrorCode, 'x'),
+    ).toThrowError(/valid PeopleServiceErrorCode/);
+  });
+});
+
+describe('createPeopleServiceError stack preservation', () => {
+  it('keeps the factory call-site stack and appends the cause stack (A.4.0b)', () => {
+    const cause = new Error('ETIMEDOUT');
+    cause.stack = 'Error: ETIMEDOUT\n    at socketTimeout (transport.ts:1)';
+    const error = createPeopleServiceError(PeopleServiceErrorCode.network, 'upstream failed', {
+      cause,
+      retryable: true,
+    });
+
+    // The wrapper frame (where the typed error was created) is retained…
+    expect(error.stack).toContain('upstream failed');
+    // …and the cause frame is appended instead of discarded.
+    expect(error.stack).toContain('Caused by:');
+    expect(error.stack).toContain('at socketTimeout (transport.ts:1)');
+  });
+
+  it('leaves the stack untouched when there is no Error cause', () => {
+    const error = createPeopleServiceError(PeopleServiceErrorCode.badRequest, 'bad payload', {
+      cause: 'string cause',
+    });
+    // The identity marker name is part of the factory call-site frame.
+    expect(error.stack).toContain('PeopleServiceError: bad payload');
+    expect(error.stack).not.toContain('Caused by:');
+    expect(error.stack).toContain('peopleErrors');
+  });
 });

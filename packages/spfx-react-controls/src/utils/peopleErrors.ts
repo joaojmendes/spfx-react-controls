@@ -16,6 +16,14 @@ export function createPeopleServiceError(
   message: string,
   options?: IPeopleServiceErrorOptions,
 ): IPeopleServiceError {
+  // Validate the classification at the boundary: an unstable/typo'd code
+  // would make `isPeopleServiceError` guard against a shape no producer can
+  // emit, so reject it eagerly instead of shipping a corrupted marker.
+  if (!isPeopleServiceErrorCode(code)) {
+    throw new TypeError(
+      `createPeopleServiceError requires a valid PeopleServiceErrorCode; received ${JSON.stringify(code)}.`,
+    );
+  }
   const error = new Error(message) as IPeopleServiceError;
   // `name` is the runtime identity marker checked by isPeopleServiceError.
   // It deliberately stays 'PeopleServiceError' (no `I` prefix): it is an
@@ -29,10 +37,21 @@ export function createPeopleServiceError(
       enumerable: true,
     },
   });
+  // Preserve meaningful stacks: keep the factory call-site stack (where the
+  // typed error was raised — the frame developers need) and append the
+  // cause's stack below it when one exists, so neither frame is lost.
   if (options?.cause instanceof Error && options.cause.stack) {
-    error.stack = options.cause.stack;
+    error.stack = `${error.stack ?? `${error.name}: ${error.message}`}\nCaused by: ${options.cause.stack}`;
   }
   return error;
+}
+
+const PEOPLE_SERVICE_ERROR_CODES: ReadonlySet<string> = new Set(
+  Object.values(PeopleServiceErrorCode),
+);
+
+function isPeopleServiceErrorCode(value: unknown): value is PeopleServiceErrorCode {
+  return typeof value === 'string' && PEOPLE_SERVICE_ERROR_CODES.has(value);
 }
 
 /**
@@ -49,6 +68,6 @@ export function isPeopleServiceError(error: unknown): error is IPeopleServiceErr
   return (
     error instanceof Error &&
     (error as { name?: unknown }).name === 'PeopleServiceError' &&
-    (error as { code?: unknown }).code !== undefined
+    isPeopleServiceErrorCode((error as { code?: unknown }).code)
   );
 }

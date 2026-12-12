@@ -4,6 +4,7 @@
 import type { IPerson } from '../models/IPerson';
 import type { TPersonProjection } from '../models/TPersonProjection';
 import type { IGraphUserPayload } from '../models/IGraphUserPayload';
+import type { IOrgContactPayload } from '../models/IGraphOrgContactPayload';
 import {
   PERSON_EXTENDED_FIELDS,
   toCollectionSafeFields,
@@ -84,9 +85,20 @@ export function isGraphOrgContactPayload(payload: unknown): boolean {
   return (
     typeof payload === 'object' &&
     payload !== null &&
-    (payload as { '@odata.type'?: unknown })['@odata.type'] ===
+    (payload as Pick<IOrgContactPayload, '@odata.type'>)['@odata.type'] ===
       GRAPH_ORG_CONTACT_ODATA_TYPE
   );
+}
+
+/**
+ * Type guard for anything that may be shaped like a Graph user/orgContact
+ * directory entry. Only the runtime shape (non-null object) is checked
+ * here; the `@odata.type` discriminator and required display identity are
+ * validated by {@link mapGraphDirectoryObjectToPerson} before mapping, so
+ * no unchecked structural cast escapes this guard.
+ */
+export function isGraphDirectoryEntry(entry: unknown): entry is IGraphUserPayload {
+  return typeof entry === 'object' && entry !== null;
 }
 
 /**
@@ -108,10 +120,10 @@ export function isGraphOrgContactPayload(payload: unknown): boolean {
  *   compatibility.
  */
 export function mapGraphDirectoryObjectToPerson(entry: unknown): IPerson | undefined {
-  if (typeof entry !== 'object' || entry === null) {
+  if (!isGraphDirectoryEntry(entry)) {
     return undefined;
   }
-  const candidate = entry as IGraphUserPayload & { '@odata.type'?: unknown };
+  const candidate = entry;
   const odataType = candidate['@odata.type'];
   if (
     odataType !== undefined &&

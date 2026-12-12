@@ -94,4 +94,30 @@ describe('buildGraphPeopleFilter', () => {
     expect(buildGraphPeopleFilter('  Ana  ')).not.toContain('%');
     expect(buildGraphPeopleFilter('  Ana  ')).not.toContain("'  Ana");
   });
+
+  it('enforces the internal clause limit against the current allow-lists (A.4.0b)', () => {
+    // Worst case adds both conditional eq properties (member/guest + GUID
+    // cannot coincide in one term, but the guard must hold regardless).
+    const worstCase =
+      GRAPH_FILTER_STARTS_WITH_PROPERTIES.length +
+      GRAPH_FILTER_ENDS_WITH_PROPERTIES.length +
+      GRAPH_FILTER_EXACT_PROPERTIES.length +
+      2;
+    expect(worstCase).toBeLessThanOrEqual(GRAPH_FILTER_MAX_CLAUSE_COUNT);
+    // The limit constant must match the worst-case plan exactly (both
+    // conditional eq properties) — bumping either list without the
+    // constant fails this test.
+    expect(worstCase).toBe(GRAPH_FILTER_MAX_CLAUSE_COUNT);
+    // Guid input compiles to base + one conditional eq clause: still within
+    // the limit, and it exercises the guard's realistic worst path.
+    const guid = '11111111-2222-3333-4444-555555555555';
+    const clauses = extractClauses(buildGraphPeopleFilter(guid));
+    expect(clauses.length).toBeLessThanOrEqual(GRAPH_FILTER_MAX_CLAUSE_COUNT);
+    expect(clauses.length).toBe(
+      GRAPH_FILTER_STARTS_WITH_PROPERTIES.length +
+        GRAPH_FILTER_ENDS_WITH_PROPERTIES.length +
+        GRAPH_FILTER_EXACT_PROPERTIES.length +
+        1,
+    );
+  });
 });

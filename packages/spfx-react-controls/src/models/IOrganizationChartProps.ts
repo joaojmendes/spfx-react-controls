@@ -13,8 +13,9 @@ import type { IOrganizationChartStrings } from './IOrganizationChartStrings';
  * in this phase). Data lifecycle lives in `useOrganizationChartData`; the
  * control receives the same mode props and forwards them to that hook.
  */
-export type IOrganizationChartProps = IOrganizationChartDataProps &
-  IPeopleControlCommonProps & {
+export interface IOrganizationChartProps
+  extends IOrganizationChartDataProps,
+    IPeopleControlCommonProps {
   /** Default focus person beyond `startUserId`; uncontrolled once the user picks. */
   initialUserId?: string;
   /** Direct reports / peers page size. Defaults to 20. */
@@ -37,4 +38,4 @@ export type IOrganizationChartProps = IOrganizationChartDataProps &
   actions?: IPersonCardActions;
   /** Localization overrides; falls back to the library strings. */
   strings?: Partial<IOrganizationChartStrings>;
-};
+}

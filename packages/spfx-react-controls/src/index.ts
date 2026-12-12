@@ -333,9 +333,90 @@ export * from './components/KPIControl';
 // Skeleton Loader
 export * from './components/Skeleton';
 
-// export models
-export * from './models/IEventItem';
-export * from './models/INewsItem';
+// Public model contracts (I-prefixed interfaces / T-prefixed type aliases).
+// Previously only IEventItem/INewsItem were exported and the models barrel
+// re-exported IPerson twice; the barrel now owns all model exports exactly once.
+export * from './models';
+
+// People data contracts + pure Microsoft Graph utilities (organization
+// chart / company directory architecture phase). Exported by name so the
+// package root stays free of ambiguous re-exports: GraphPersonMapper's
+// `mapGraphUserToPerson` intentionally stays internal because the public
+// `mapGraphUserToPerson` (PeoplePicker) is the published PeoplePicker
+// helper with a different (picker-item) contract.
+export {
+  resolvePeopleDataMode,
+} from './utils/peopleDataMode';
+export {
+  createPeopleServiceError,
+  isPeopleServiceError,
+} from './utils/peopleErrors';
+export {
+  isGraphNotFound,
+  toPeopleServiceError,
+} from './utils/graphErrors';
+export {
+  GRAPH_USER_ODATA_TYPE,
+  GRAPH_ORG_CONTACT_ODATA_TYPE,
+  isGraphOrgContactPayload,
+  isGraphDirectoryEntry,
+  mapGraphDirectoryObjectToPerson,
+  buildSelectClause,
+} from './utils/GraphPersonMapper';
+export {
+  EVENTUAL_CONSISTENCY_HEADERS,
+  GRAPH_SEARCH_HEADERS,
+  MAX_GRAPH_PAGE_SIZE,
+  GRAPH_SORTABLE_USER_PROPERTIES,
+  DEFAULT_GRAPH_SEARCH_TOP,
+  toGraphUserEndpoint,
+  buildGraphUserProfilePath,
+  buildGraphManagerPath,
+  buildGraphManagerProbePath,
+  buildGraphUserKeyPath,
+  buildGraphManagerChainPath,
+  buildGraphDirectReportsPath,
+  buildGraphDirectoryPeoplePath,
+  buildGraphSearchPath,
+  mapGraphCollectionToPeoplePage,
+  extractTopDownManagerChain,
+  buildGraphOrderBy,
+  buildGraphSearchExpression,
+  escapeGraphSearchLiteral,
+  clampGraphSearchTop,
+  clampGraphPageSize,
+} from './utils/graphPeople';
+export {
+  GRAPH_FILTER_STARTS_WITH_PROPERTIES,
+  GRAPH_FILTER_ENDS_WITH_PROPERTIES,
+  GRAPH_FILTER_EXACT_PROPERTIES,
+  GRAPH_FILTER_UNSUPPORTED_PROPERTIES,
+  GRAPH_FILTER_MAX_CLAUSE_COUNT,
+  buildGraphPeopleFilter,
+} from './utils/graphUserFilter';
+export {
+  buildPersonSearchFilter,
+  escapeODataStringLiteral,
+  getSearchValueVariants,
+  isODataFilterExpression,
+  resolveSearchRequest,
+  SEARCH_VALUE_VARIANT_LIMIT,
+  ODATA_FILTER_PATTERNS,
+} from './utils/personSearchFilter';
+export {
+  toTrustedGraphPath,
+  toUserKey,
+} from './utils/graphNextLink';
+export {
+  getPersonFields,
+  toCollectionSafeFields,
+  SORTABLE_PERSON_PROPERTIES,
+  PERSON_COLLECTION_FIELDS,
+  PERSON_EXTENDED_FIELDS,
+  PERSON_BASE_FIELDS,
+  PERSON_DETAIL_FIELDS,
+  PERSON_PROJECTION_EXTENDED,
+} from './utils/personFields';
 
 // Export the FluentUIProvider for theme management
 export { FluentUIProvider } from './components/fluentUIProvider';

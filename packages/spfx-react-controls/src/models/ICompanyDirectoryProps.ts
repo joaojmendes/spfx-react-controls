@@ -13,8 +13,9 @@ import type { ICompanyDirectoryStrings } from './ICompanyDirectoryStrings';
  * in this phase). Data lifecycle lives in `useCompanyDirectoryData`; the
  * control receives the same mode props and forwards them to that hook.
  */
-export type ICompanyDirectoryProps = ICompanyDirectoryDataProps &
-  IPeopleControlCommonProps & {
+export interface ICompanyDirectoryProps
+  extends ICompanyDirectoryDataProps,
+    IPeopleControlCommonProps {
   /** Initial layout. Defaults to `'grid'`. */
   defaultLayout?: 'grid' | 'list';
   /** Page size for infinite/detailed paging. Defaults to 20. */
@@ -37,4 +38,4 @@ export type ICompanyDirectoryProps = ICompanyDirectoryDataProps &
   actions?: IPersonCardActions;
   /** Localization overrides; falls back to the library strings. */
   strings?: Partial<ICompanyDirectoryStrings>;
-};
+}

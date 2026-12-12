@@ -9,6 +9,7 @@ import type { IPeopleSort } from '../models/IPeopleSort';
 import type { IPeopleServiceError } from '../models/IPeopleServiceError';
 import type { TGraphCloudName } from '../models/TGraphCloudName';
 import type { IGraphCollectionPayload } from '../models/IGraphCollectionPayload';
+import { isGraphDirectoryEntry } from './GraphPersonMapper';
 import { PeopleServiceErrorCode } from '../models/PeopleServiceErrorCode';
 import { createPeopleServiceError } from './peopleErrors';
 import { buildGraphPeopleFilter } from './graphUserFilter';
@@ -214,19 +215,17 @@ export function mapGraphCollectionToPeoplePage(
   payload: unknown,
   operation: string,
 ): IPeoplePage<IPerson> {
-  if (typeof payload !== 'object' || payload === null || !Array.isArray((payload as IGraphCollectionPayload).value)) {
+  if (!isCollectionPayloadShape(payload)) {
     throw invalidResponseError(operation);
   }
-  const collection = payload as IGraphCollectionPayload;
-  const entries = collection.value ?? [];
+  const { '@odata.nextLink': nextLinkValue, '@odata.count': count } = payload;
   const items: IPerson[] = [];
-  for (const entry of entries) {
-    const person = mapGraphDirectoryObjectToPerson(entry);
+  for (const entry of payload.value ?? []) {
+    const person = isGraphDirectoryEntry(entry) ? mapGraphDirectoryObjectToPerson(entry) : undefined;
     if (person) {
       items.push(person);
     }
   }
-  const nextLinkValue = collection['@odata.nextLink'];
   let nextLink: string | undefined;
   if (nextLinkValue !== undefined) {
     if (typeof nextLinkValue !== 'string' || nextLinkValue.trim() === '') {
@@ -238,11 +237,25 @@ export function mapGraphCollectionToPeoplePage(
   if (nextLink) {
     result.nextPageToken = nextLink;
   }
-  const count = collection['@odata.count'];
   if (typeof count === 'number') {
     result.totalCount = count;
   }
   return result;
+}
+
+/**
+ * Runtime guard for Graph collection responses: the `value` key must be an
+ * array. Narrowing happens only here, after the `Array.isArray` check, so
+ * the rest of the function works on the typed shape — no structural casts.
+ */
+function isCollectionPayloadShape(
+  payload: unknown,
+): payload is IGraphCollectionPayload {
+  return (
+    typeof payload === 'object' &&
+    payload !== null &&
+    Array.isArray((payload as IGraphCollectionPayload).value)
+  );
 }
 
 /** Typed `bad-request` error for a malformed Graph collection response. */

@@ -2,6 +2,8 @@
 // See LICENSE in the repository root.
 
 import { escapeODataStringLiteral } from './personSearchFilter';
+import { PeopleServiceErrorCode } from '../models/PeopleServiceErrorCode';
+import { createPeopleServiceError } from './peopleErrors';
 
 /**
  * Graph v1.0-specific free-text filter builder for the directory `getPeople`
@@ -12,12 +14,23 @@ import { escapeODataStringLiteral } from './personSearchFilter';
  * are not used here):
  *
  * The shared contracts-level builder is transport-agnostic and mirrors the
- * source CompanyDirectory's historical property lists. Several of those
- * properties or operators are **not** valid `GET /users` `$filter` clauses
- * in Microsoft Graph v1.0 production, so Graph rejects the whole request
- * with HTTP 400. This builder restricts free-text search to the confirmed
- * filterable subset, keeping OR-clause counts small (Graph limits filter
- * complexity) while preserving safe escaping and single percent-encoding.
+ * source CompanyDirectory's historical property lists. Microsoft Graph
+ * requires **advanced query parameters** for most `GET /users` `$filter`
+ * capabilities: either `eq` works by default, but operators such as
+ * `startswith`/`endswith` on most properties require the
+ * `ConsistencyLevel: eventual` header **and** `$count=true` (see Microsoft
+ * Learn: "Advanced query capabilities on Microsoft Entra ID objects").
+ * This builder emits only the clauses the free-text directory listing
+ * supports, keeps the compiled OR chain bounded by
+ * {@link GRAPH_FILTER_MAX_CLAUSE_COUNT}, and preserves safe escaping and
+ * single percent-encoding. Callers must send the compiled filter together
+ * with `EVENTUAL_CONSISTENCY_HEADERS` and `$count=true`.
+ *
+ * Clause-count limit: Microsoft Graph documents **no numeric cap** on
+ * `$filter` OR clauses (only general URL/query-parameter sizing limits),
+ * so {@link GRAPH_FILTER_MAX_CLAUSE_COUNT} is an **internal** guardrail
+ * against accidental builder bloat — it is enforced in
+ * {@link buildGraphPeopleFilter}, not sourced from Graph.
  *
  * ## Supported free-text properties (all `startswith` unless noted)
  *
@@ -27,19 +40,36 @@ import { escapeODataStringLiteral } from './personSearchFilter';
  * | `endswith`    | mail, userPrincipalName |
  * | `eq`          | department; plus `userType` when the term is `member`/`guest`, and `id` when the term is a GUID |
  *
+ * Graph semantics relied on by this list (per the "Support for filter by
+ * properties of directory objects" tables): `displayName`, `givenName`,
+ * `surname`, `jobTitle`, `mail`, `mailNickname`, `department` and
+ * `userPrincipalName` support `eq`/`startswith` by default; `endswith` is
+ * supported on `mail`/`userPrincipalName` only with advanced query
+ * parameters; `companyName`, `mobilePhone`, `officeLocation` and
+ * `onPremisesSamAccountName` require advanced query parameters for both
+ * operators. All Graph string functions are case-insensitive, so value
+ * variants would only duplicate identical clauses.
+ *
  * ## Intentionally excluded (with reasons)
  *
- * - `city`, `country`, `state`, `postalCode`, `streetAddress` — not
- *   top-level user resource properties; they live under
- *   `physicalOfficeAddress` and require navigation syntax, which is outside
- *   the confirmed free-text subset.
- * - `employeeId`, `employeeType`, `usageLocation`, `faxNumber`,
- *   `preferredLanguage` — not part of the confirmed filterable user subset
- *   (flagged by independent production review; several are not user
- *   resource properties in Graph v1.0 at all).
- * - `businessPhones` — collection-typed property; string functions over it
- *   are outside the confirmed subset. Phone lookup belongs to the optional
- *   `searchByPhone` contract member, not free-text.
+ * These exclusions keep free-text search predictable and cheap; Graph does
+ * support some of them, but only via operators this builder never emits
+ * (`eq`/lambda `any`) or under semantics that do not fit free-text search:
+ *
+ * - `city`, `country`, `state` — top-level user properties, but only
+ *   `eq` (default) / advanced `eq` fit free text; they are not in the
+ *   `startswith` free-text subset. (`postalCode`, `streetAddress` support
+ *   advanced `eq`/`startswith` but are excluded from free-text the same
+ *   way — they are exact-match style fields.)
+ * - `employeeId` — `eq` only (default and advanced); exact-match style,
+ *   not free-text.
+ * - `employeeType`, `preferredLanguage`, `usageLocation`, `faxNumber` —
+ *   advanced-query `eq` (and `faxNumber` `startswith`) only; out of the
+ *   free-text subset for query-cost predictability.
+ * - `businessPhones` — collection-typed; only the advanced
+ *   `businessPhones/any(p:…)` lambda is supported. Phone lookup belongs to
+ *   the phone-search helper / `searchByPhone` contract member, not
+ *   free-text.
  * - Case/diacritic **value variants** — Graph's `startswith`/`endswith`/`eq`
  *   string functions are case-insensitive, so the contracts-level variant
  *   expansion would only multiply identical-clause OR terms. A single
@@ -86,7 +116,11 @@ export const GRAPH_FILTER_UNSUPPORTED_PROPERTIES: readonly string[] = [
   'businessPhones',
 ] as const;
 
-/** Upper bound on compiled OR clauses (guards against accidental bloat). */
+/**
+ * Upper bound on compiled OR clauses. Internal guardrail against accidental
+ * builder bloat — Microsoft Graph documents no numeric per-request OR-clause
+ * cap (general URL sizing only) — enforced by {@link buildGraphPeopleFilter}.
+ */
 export const GRAPH_FILTER_MAX_CLAUSE_COUNT = 16;
 
 function isGuidValue(value: string): boolean {
@@ -166,6 +200,13 @@ export function buildGraphPeopleFilter(searchTerm: string): string {
   }
 
   const clauses = buildGraphPropertyClausePlan(trimmed);
+  if (clauses.length > GRAPH_FILTER_MAX_CLAUSE_COUNT) {
+    throw createPeopleServiceError(
+      PeopleServiceErrorCode.badRequest,
+      `Compiled people filter exceeds the ${GRAPH_FILTER_MAX_CLAUSE_COUNT}-clause internal limit (${clauses.length} planned). This is a builder regression, not a Graph limit.`,
+      { retryable: false },
+    );
+  }
 
   return clauses.map(({ operator, property }) =>
     buildPropertyClause(property, operator, searchValue),
