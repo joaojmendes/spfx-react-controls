@@ -10,7 +10,7 @@ import type { IPeopleServiceError } from '../models/IPeopleServiceError';
 import type { TGraphCloudName } from '../models/TGraphCloudName';
 import type { IGraphCollectionPayload } from '../models/IGraphCollectionPayload';
 import { isGraphDirectoryEntry } from './GraphPersonMapper';
-import type { IPersonMappingOptions } from './GraphPersonMapper';
+import type { IPersonMappingOptions } from '../models/IPersonMappingOptions';
 import { PeopleServiceErrorCode } from '../models/PeopleServiceErrorCode';
 import { createPeopleServiceError } from './peopleErrors';
 import { buildGraphPeopleFilter } from './graphUserFilter';

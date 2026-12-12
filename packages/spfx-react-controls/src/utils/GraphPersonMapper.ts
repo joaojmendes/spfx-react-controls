@@ -2,6 +2,7 @@
 // See LICENSE in the repository root.
 
 import type { IPerson } from '../models/IPerson';
+import type { IPersonMappingOptions } from '../models/IPersonMappingOptions';
 import type { TPersonProjection } from '../models/TPersonProjection';
 import type { IGraphUserPayload } from '../models/IGraphUserPayload';
 import type { IGraphOrgContactPayload } from '../models/IGraphOrgContactPayload';
@@ -63,11 +64,12 @@ export function mapGraphUserToPerson(
     userPrincipalName,
     ...pickDefined(user, OPTIONAL_PERSON_KEYS),
   };
-  // Fallback parity: the source widgets report the UPN as the mail address
-  // when the directory has no separate `mail` (shared-mailbox-heavy tenants).
-  if (mapped.mail === undefined && userPrincipalName !== '') {
-    mapped.mail = userPrincipalName;
-  }
+  // Fallback parity: the source widgets report `mail || userPrincipalName`,
+  // so a directory `mail` of any kind (including an empty-string value)
+  // wins and the UPN is only the fallback.
+  mapped.mail = user.mail !== undefined && user.mail !== null
+    ? String(user.mail)
+    : (userPrincipalName !== '' ? userPrincipalName : undefined);
   // Source-widget parity: people carry the SharePoint profile picture URL
   // (opt-in via `IPersonMappingOptions.resolvePhotoUrl` from the calling
   // hook; Graph never sends photos in these projections).
@@ -86,18 +88,6 @@ export function mapGraphUserToPerson(
     mapped.userPrincipalName = '';
   }
   return mapped;
-}
-
-/**
- * Opt-in enrichment applied on top of the raw Graph payload mapping so the
- * organization-chart people match the source widget's records:
- *
- * - `resolvePhotoUrl` builds the SharePoint profile-picture URL for a
- *   user principal name (undefined when no photo can be resolved).
- */
-export interface IPersonMappingOptions {
-  /** Resolves the person's photo URL from their user principal name. */
-  resolvePhotoUrl?: (userPrincipalName: string) => string | undefined;
 }
 
 /** Graph discriminator for user resources inside directoryObject collections. */
@@ -199,7 +189,6 @@ function hasDisplayIdentity(candidate: IGraphUserPayload): boolean {
 }
 
 const OPTIONAL_PERSON_KEYS: readonly (keyof IPerson)[] = [
-  'mail',
   'jobTitle',
   'department',
   'officeLocation',

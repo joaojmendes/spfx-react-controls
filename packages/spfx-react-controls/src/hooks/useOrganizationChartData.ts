@@ -26,7 +26,7 @@ import {
   isGraphDirectoryEntry,
   mapGraphDirectoryObjectToPerson,
 } from "../utils/GraphPersonMapper";
-import type { IPersonMappingOptions } from "../utils/GraphPersonMapper";
+import type { IPersonMappingOptions } from "../models/IPersonMappingOptions";
 import { buildUserPhotoUrl } from "../components/PeoplePicker/PeoplePicker.helpers";
 import {
   EVENTUAL_CONSISTENCY_HEADERS,
@@ -279,12 +279,25 @@ export function useOrganizationChartData(
     [staticPeople, startUserId],
   );
 
+  /**
+   * Resolves the effective person for an operation: an explicit `userId`,
+   * else the currently loaded person, else `startUserId` (honored in all
+   * three data modes), else the data source's own default (the signed-in
+   * user in Graph mode, the first entry in static mode).
+   */
+  const resolveSubjectId = useCallback(
+    (userId?: string): string | undefined =>
+      userId?.trim() || person?.id || startUserId?.trim(),
+    [person, startUserId],
+  );
+
   // ── Focal load / refresh ───────────────────────────────────────────────
 
   const selectUser = useCallback(
     async (userId?: string): Promise<void> => {
       const token = ++requestTokenRef.current;
-      selectedUserIdRef.current = userId;
+      const effectiveUserId = userId?.trim() || startUserId?.trim();
+      selectedUserIdRef.current = effectiveUserId;
       setIsLoading(true);
       setError(undefined);
       try {
@@ -294,19 +307,19 @@ export function useOrganizationChartData(
 
         if (mode === "custom" && loadData) {
           [loadedPerson, loadedManager, loadedChain] = await Promise.all([
-            loadData.loadPerson(userId),
-            loadData.loadManager(userId),
-            loadData.loadManagerChain(userId),
+            loadData.loadPerson(effectiveUserId),
+            loadData.loadManager(effectiveUserId),
+            loadData.loadManagerChain(effectiveUserId),
           ]);
         } else if (mode === "static") {
-          loadedPerson = staticSubject(userId);
+          loadedPerson = staticSubject(effectiveUserId);
           loadedManager = staticManagerOf(staticPeople, loadedPerson);
           loadedChain = staticManagerChain(staticPeople, loadedPerson);
         } else {
           [loadedPerson, loadedManager, loadedChain] = await Promise.all([
-            loadProfileAutomatic(userId),
-            loadManagerAutomatic(userId),
-            loadManagerChainAutomatic(userId),
+            loadProfileAutomatic(effectiveUserId),
+            loadManagerAutomatic(effectiveUserId),
+            loadManagerChainAutomatic(effectiveUserId),
           ]);
         }
 
@@ -339,6 +352,7 @@ export function useOrganizationChartData(
       loadProfileAutomatic,
       loadData,
       mode,
+      startUserId,
       staticPeople,
       staticSubject,
     ],
@@ -362,7 +376,7 @@ export function useOrganizationChartData(
             ? { pageToken }
             : undefined;
           return await loadData.loadDirectReports(
-            userId ?? selectedUserIdRef.current,
+            resolveSubjectId(userId),
             page,
           );
         }
@@ -379,9 +393,7 @@ export function useOrganizationChartData(
         // Automatic: resolve the subject id first so `me`-scoped default
         // focus can be reported with concrete identifiers.
         const subjectId =
-          userId?.trim() ||
-          selectedUserIdRef.current ||
-          (await loadProfileAutomatic())?.id;
+          resolveSubjectId(userId) ?? (await loadProfileAutomatic())?.id;
         return await loadDirectReportsAutomatic(
           subjectId,
           pageToken ? { pageToken } : undefined,
@@ -398,6 +410,7 @@ export function useOrganizationChartData(
       loadProfileAutomatic,
       loadData,
       mode,
+      resolveSubjectId,
       staticPeople,
       staticSubject,
     ],
@@ -414,7 +427,7 @@ export function useOrganizationChartData(
             ? { pageToken }
             : undefined;
           return await loadData.loadPeers(
-            userId ?? selectedUserIdRef.current,
+            resolveSubjectId(userId),
             page,
           );
         }
@@ -437,14 +450,15 @@ export function useOrganizationChartData(
         // Automatic: peers are the manager's direct reports minus the
         // subject. An orgContact manager is not addressable through
         // user-rooted endpoints, so its "peers" are an empty page.
-        const manager = await loadManagerAutomatic(userId);
+        // The manager is the *selected person's* manager (correction 4).
+        const subjectId =
+          resolveSubjectId(userId) ?? (await loadProfileAutomatic())?.id;
+        const manager = subjectId
+          ? await loadManagerAutomatic(subjectId)
+          : undefined;
         if (!manager || manager.personKind === "orgContact") {
           return EMPTY_PAGE;
         }
-        const subjectId =
-          userId?.trim() ||
-          selectedUserIdRef.current ||
-          (await loadProfileAutomatic())?.id;
         const page = await loadDirectReportsAutomatic(
           manager.id,
           pageToken ? { pageToken } : undefined,
@@ -459,14 +473,13 @@ export function useOrganizationChartData(
         if (page.nextPageToken) {
           result.nextPageToken = page.nextPageToken;
         }
+        // The source widget derives the peer total from the *collection*
+        // count (`@odata.count`) minus the subject: the subject is always
+        // a member of the manager's direct-report collection, so the total
+        // is the collection count minus one. Graph omits `@odata.count`
+        // on continuation pages; there is no total to report.
         if (typeof page.totalCount === "number") {
-          const selfOnPage = page.items.some(
-            (candidate) => candidate.id === subjectId,
-          );
-          result.totalCount = Math.max(
-            0,
-            page.totalCount - (selfOnPage ? 1 : 0),
-          );
+          result.totalCount = Math.max(0, page.totalCount - 1);
         }
         return result;
       } catch (caught) {
@@ -480,6 +493,7 @@ export function useOrganizationChartData(
       loadProfileAutomatic,
       loadData,
       mode,
+      resolveSubjectId,
       staticPeople,
       staticSubject,
     ],

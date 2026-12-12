@@ -506,8 +506,9 @@ describe('useOrganizationChartData — automatic mode', () => {
     const hook = mountHook({ context });
 
     await act(() => hook.current.selectUser());
+    let reports: IPeoplePage<IPerson> | undefined;
     await act(async () => {
-      await hook.current.loadMoreDirectReports('me-id');
+      reports = await hook.current.loadMoreDirectReports('me-id');
     });
 
     // Source-widget parity: profile-picture URL from the site URL + UPN,
@@ -518,6 +519,103 @@ describe('useOrganizationChartData — automatic mode', () => {
     expect(hook.current.person?.mail).toBe('me@contoso.com');
     expect(hook.current.manager?.photoUrl).toBe(photo('vp@contoso.com'));
     expect(hook.current.managers.map((m) => m.photoUrl)).toEqual([photo('vp@contoso.com')]);
+    // Direct-report pages carry the same enrichment.
+    expect(reports?.items.map((p) => p.photoUrl)).toEqual([photo('r1@contoso.com')]);
+    expect(reports?.items.map((p) => p.mail)).toEqual(['r1@contoso.com']);
+  });
+
+  it('keeps a directory mail value even when it is an empty string', async () => {
+    const profileWithBlankMail = {
+      id: 'me-id',
+      displayName: 'Me',
+      userPrincipalName: 'me@contoso.com',
+      mail: '',
+    };
+    const { client } = createSpyClient(() => profileWithBlankMail);
+    const hook = mountHook({ context: stubContext(client) });
+
+    await act(() => hook.current.selectUser());
+
+    // Original `mail || userPrincipalName` fallback only replaces an
+    // absent mail; an empty-string mail is preserved verbatim.
+    expect(hook.current.person?.mail).toBe('');
+  });
+
+  it('honors startUserId as the default focus in automatic mode', async () => {
+    const { client, requests } = createSpyClient((path) =>
+      path.includes('$expand=manager')
+        ? expandedChain
+        : path.includes('/manager')
+          ? probeManager
+          : { id: 'vp-id', displayName: 'VP', userPrincipalName: 'vp@contoso.com' },
+    );
+    const hook = mountHook({ context: stubContext(client), startUserId: 'vp@contoso.com' });
+
+    await act(() => hook.current.selectUser());
+
+    expect(hook.current.person?.id).toBe('vp-id');
+    // The profile read targets the startUserId, not `me`.
+    expect(requests.some((path) => path.startsWith('/users/vp'))).toBe(true);
+  });
+
+  it('peers resolve through the currently selected person manager', async () => {
+    const { client, requests } = createSpyClient((path) => {
+      if (path.includes('/directReports')) {
+        return {
+          value: [
+            { '@odata.type': '#microsoft.graph.user', id: 'vp-id', displayName: 'VP' },
+            { '@odata.type': '#microsoft.graph.user', id: 'me-id', displayName: 'Me' },
+          ],
+          '@odata.count': 2,
+        };
+      }
+      if (path.includes('/manager')) {
+        return { id: 'vp-id', displayName: 'VP', userPrincipalName: 'vp@contoso.com' };
+      }
+      return { id: 'me-id', displayName: 'Me', userPrincipalName: 'me@contoso.com' };
+    });
+    const hook = mountHook({ context: stubContext(client) });
+
+    await act(() => hook.current.selectUser());
+
+    // With no explicit userId, peers must key off the *loaded* person.
+    let peers: IPeoplePage<IPerson> | undefined;
+    await act(async () => {
+      peers = await hook.current.loadMorePeers();
+    });
+    expect(peers?.items.map((p) => p.id)).toEqual(['vp-id']);
+    expect(peers?.totalCount).toBe(1);
+    expect(requests.some((path) => path.includes('/users/vp-id/directReports'))).toBe(true);
+  });
+
+  it('peers total comes from the collection count minus the subject', async () => {
+    const { client } = createSpyClient((path) => {
+      if (path.includes('/directReports')) {
+        return {
+          value: [
+            { '@odata.type': '#microsoft.graph.user', id: 'r1', displayName: 'Report One' },
+            { '@odata.type': '#microsoft.graph.user', id: 'r2', displayName: 'Report Two' },
+          ],
+          '@odata.count': 3,
+        };
+      }
+      if (path.includes('/manager')) {
+        return { id: 'mgr-id', displayName: 'Mgr', userPrincipalName: 'mgr@contoso.com' };
+      }
+      return { id: 'me-id', displayName: 'Me', userPrincipalName: 'me@contoso.com' };
+    });
+    const hook = mountHook({ context: stubContext(client) });
+
+    await act(() => hook.current.selectUser('me-id'));
+
+    // The subject is always a member of the manager's report collection,
+    // so the total is the collection count minus one regardless of which
+    // members appear on the current page.
+    let peers: IPeoplePage<IPerson> | undefined;
+    await act(async () => {
+      peers = await hook.current.loadMorePeers('me-id');
+    });
+    expect(peers?.totalCount).toBe(2);
   });
 
   it('rejects an untrusted continuation token without hitting the network', async () => {

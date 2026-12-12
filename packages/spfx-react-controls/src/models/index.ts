@@ -19,6 +19,7 @@ export * from './IPeopleServiceError';
 export * from './PeopleServiceErrorCode';
 export * from './IPeopleServiceErrorOptions';
 export * from './IPerson';
+export * from './IPersonMappingOptions';
 export * from './TPersonProjection';
 export * from './IPeoplePage';
 export * from './IPeoplePageRequest';
