@@ -1,0 +1,57 @@
+// Copyright (c) 2026 João Mendes. Licensed under the MIT License.
+// See LICENSE in the repository root.
+
+import type { BaseComponentContext } from '@microsoft/sp-component-base';
+import type { IPeoplePage } from './IPeoplePage';
+import type { IPerson } from './IPerson';
+
+/** Props of the migrated OrganizationChart Graph-API hook. */
+export interface IUseOrganizationChartGraphAPIProps {
+  /**
+   * SPFx context used to obtain the Microsoft Graph client. When omitted
+   * the hook falls back to the `SPFxControlsProvider` context; without
+   * either, every operation throws `Context not available` (source
+   * behavior).
+   */
+  context?: BaseComponentContext;
+}
+
+/**
+ * Return value of the migrated OrganizationChart Graph-API hook — the
+ * source widget's original operation set, with the widget's record shapes
+ * mapped onto the library `IPerson` / `IPeoplePage` contracts.
+ */
+export interface IUseOrganizationChartGraphAPIReturn {
+  /** Single-user profile read (extended projection), photo URL enriched. */
+  getUserProfile: (userId?: string) => Promise<IPerson>;
+  /** Direct manager (`undefined` at top of house — an expected 404 miss). */
+  getUserManager: (userId?: string) => Promise<IPerson | undefined>;
+  /**
+   * Full manager chain via `$expand=manager($levels=max)`, ordered most
+   * senior first, each member carrying its direct-report count.
+   */
+  getAllManagers: (userId?: string) => Promise<IPerson[]>;
+  /**
+   * Total direct-report count (`GET .../directReports/$count`); 0 for
+   * expected misses or failures, mirroring the source hook.
+   */
+  getTotalDirectReports: (userId?: string) => Promise<number>;
+  /** One page of direct reports; `nextPageToken` is Graph's `@odata.nextLink`. */
+  getUserDirectReports: (
+    userId?: string,
+    pageSize?: number,
+    nextPageToken?: string,
+  ) => Promise<IPeoplePage<IPerson>>;
+  /**
+   * One page of peers: the *target person's* manager's direct reports
+   * minus the target person; `totalCount` is the collection count minus
+   * the subject.
+   */
+  getUserPeers: (
+    userId?: string,
+    pageSize?: number,
+    nextPageToken?: string,
+  ) => Promise<IPeoplePage<IPerson>>;
+  /** Profile photo as a base64 data URL (`undefined` when unavailable). */
+  getUserPhoto: (userId?: string) => Promise<string | undefined>;
+}

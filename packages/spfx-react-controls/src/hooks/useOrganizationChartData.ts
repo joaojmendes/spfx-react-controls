@@ -10,34 +10,21 @@ import {
   useState,
 } from "react";
 import { SPFxContext } from "../spfx/SPFxContext";
-import { useLogging } from "./useLogging";
+import { useIndexedDBCache } from "./useIndexedDB";
+import { useOrganizationChartGraphAPI } from "./useOrganizationChartGraphAPI";
 import type { IPerson } from "../models/IPerson";
 import type { IPeoplePage } from "../models/IPeoplePage";
 import type { IPeoplePageRequest } from "../models/IPeoplePageRequest";
 import type { IPeopleServiceError } from "../models/IPeopleServiceError";
 import type { IOrganizationChartDataProps } from "../models/IOrganizationChartDataProps";
-import type { IUseOrganizationChartDataReturn } from "../models/IUseOrganizationChartDataReturn";
+import type {
+  IUseOrganizationChartDataReturn,
+} from "../models/IUseOrganizationChartDataReturn";
+import type { IOrganizationNode } from "../models/IOrganizationNode";
 import type { TPeopleDataMode } from "../models/TPeopleDataMode";
-import type { IGraphRequestClient } from "../models/IGraphRequestClient";
-import { PeopleServiceErrorCode } from "../models/PeopleServiceErrorCode";
-import { createPeopleServiceError } from "../utils/peopleErrors";
-import { isGraphNotFound, toPeopleServiceError } from "../utils/graphErrors";
-import {
-  isGraphDirectoryEntry,
-  mapGraphDirectoryObjectToPerson,
-} from "../utils/GraphPersonMapper";
-import type { IPersonMappingOptions } from "../models/IPersonMappingOptions";
-import { buildUserPhotoUrl } from "../components/PeoplePicker/PeoplePicker.helpers";
-import {
-  EVENTUAL_CONSISTENCY_HEADERS,
-  buildGraphDirectReportsPath,
-  buildGraphManagerChainPath,
-  buildGraphManagerProbePath,
-  buildGraphUserProfilePath,
-  clampGraphPageSize,
-  extractTopDownManagerChain,
-  mapGraphCollectionToPeoplePage,
-} from "../utils/graphPeople";
+import { toPeopleServiceError } from "../utils/graphErrors";
+import { toTrustedGraphPath } from "../utils/graphNextLink";
+import { clampGraphPageSize } from "../utils/graphPeople";
 import { resolvePeopleDataMode } from "../utils/peopleDataMode";
 
 /** Default page size for direct reports / peers (mirrors the source widget). */
@@ -45,6 +32,19 @@ const DEFAULT_PAGE_SIZE = 20;
 
 /** Empty page returned for expected misses (no manager, no peers). */
 const EMPTY_PAGE: IPeoplePage<IPerson> = { items: [], hasMore: false };
+
+/** Focal user record cached by the source widget (`IUserData.user`). */
+interface ICachedOrganizationalUser {
+  user: IPerson;
+  totalDirectReports: number;
+}
+
+/** Source-widget cache retention for the organization-chart user record. */
+const ORGANIZATION_USER_CACHE_MAX_AGE_MS = 2 * 60 * 60 * 1000;
+
+/** Cache entry key for the focal user (source `CacheKeys.userData`). */
+const getUserCacheKey = (targetUserId?: string): string =>
+  `user_${targetUserId || "me"}`;
 
 // ── Static-mode helpers (pure) ────────────────────────────────────────────
 
@@ -104,10 +104,10 @@ function staticManagerChain(
  * Data modes (precedence per {@link resolvePeopleDataMode}):
  * - `custom`: every operation delegates to the `loadData` callbacks.
  * - `static`: everything is derived in memory from the `people` array.
- * - `automatic`: Microsoft Graph through the SPFx context
- *   (`context.msGraphClientFactory.getClient('3')`), reusing the pure
- *   Graph utilities in `utils/graphPeople` (validated request paths,
- *   continuation-token validation, orgContact tagging, typed errors).
+ * - `automatic`: Microsoft Graph through the migrated source widget's data
+ *   layer (`useOrganizationChartGraphAPI`), incl. its IndexedDB cache of
+ *   the focal user record, manager chain with per-manager report counts
+ *   and the source's peers/total-count semantics.
  *
  * Stale-response protection: every focal load carries a monotonic token;
  * only the latest one commits state. Expected misses (unknown user, top of
@@ -117,14 +117,29 @@ export function useOrganizationChartData(
   props: IOrganizationChartDataProps,
 ): IUseOrganizationChartDataReturn {
   const providerContext = useContext(SPFxContext);
-  const context = props.context ?? providerContext;
-  const { loadData, people, startUserId, cloud } = props;
+  const { loadData, people, startUserId } = props;
   const mode: TPeopleDataMode = resolvePeopleDataMode(props);
-  const { error: logError } = useLogging("OrganizationChart");
+
+  // Migrated source data layer: all Graph access for automatic mode. The
+  // explicit context prop wins; otherwise the SPFxControlsProvider context.
+  const graph = useOrganizationChartGraphAPI({
+    context: props.context ?? providerContext,
+  });
+
+  // Focal-user cache with the source widget's retention semantics
+  // (2 hours, entries age out via the mount-time sweep).
+  const userCache = useIndexedDBCache<ICachedOrganizationalUser>({
+    deleteExpiredOnRead: false,
+    maxAgeMs: ORGANIZATION_USER_CACHE_MAX_AGE_MS,
+  });
 
   const [person, setPerson] = useState<IPerson | undefined>(undefined);
   const [manager, setManager] = useState<IPerson | undefined>(undefined);
   const [managers, setManagers] = useState<IPerson[]>([]);
+  const [totalDirectReports, setTotalDirectReports] = useState(0);
+  const [organizationTree, setOrganizationTree] = useState<
+    IOrganizationNode | undefined
+  >(undefined);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<IPeopleServiceError | undefined>(
     undefined,
@@ -150,119 +165,124 @@ export function useOrganizationChartData(
     [],
   );
 
+  /**
+   * Typed-error commit shared by every mode: a superseded load never
+   * commits; the first commit also drops any chart state left by a
+   * previous subject.
+   */
+  const handleTypedFailure = useCallback(
+    (typed: IPeopleServiceError, isCurrentToken: () => boolean): boolean => {
+      if (!isCurrentToken()) {
+        return false;
+      }
+      setError(typed);
+      setPerson(undefined);
+      setManager(undefined);
+      setManagers([]);
+      setTotalDirectReports(0);
+      setOrganizationTree(undefined);
+      return true;
+    },
+    [],
+  );
+
   // ── Automatic (Graph) primitives ───────────────────────────────────────
 
   /**
-   * Executes one Graph request. `treatNotFoundAsMiss` converts a 404 into
-   * a typed miss (`undefined`); every other failure becomes a typed
-   * `IPeopleServiceError`.
+   * Migrated source composition: the focal user record (profile + total
+   * direct reports) from the IndexedDB cache when fresh, otherwise fetched
+   * from Graph and cached (source `fetchUserData` with `CacheKeys.userData`
+   * and the source cache manager's 2-hour retention).
    */
-  const requestGraph = useCallback(
+  const loadUserRecordAutomatic = useCallback(
     async (
-      operation: string,
-      path: string,
-      headers?: Readonly<Record<string, string>>,
-      treatNotFoundAsMiss = false,
-    ): Promise<unknown | undefined> => {
-      if (!context?.msGraphClientFactory) {
-        throw createPeopleServiceError(
-          PeopleServiceErrorCode.contextUnavailable,
-          "No SPFx context is available for the automatic Microsoft Graph data mode. Pass `context`, render inside SPFxControlsProvider, or use the static/custom data modes.",
-          { retryable: false },
-        );
-      }
-      const client: IGraphRequestClient =
-        await context.msGraphClientFactory.getClient("3");
-      let request = client.api(path);
-      if (headers) {
-        for (const [name, value] of Object.entries(headers)) {
-          request = request.header(name, value);
-        }
-      }
+      userId?: string,
+    ): Promise<ICachedOrganizationalUser> => {
+      const cacheKey = getUserCacheKey(userId);
+      let cached: ICachedOrganizationalUser | undefined;
       try {
-        return await request.get();
-      } catch (caught) {
-        if (treatNotFoundAsMiss && isGraphNotFound(caught)) {
-          return undefined;
+        cached = await userCache.getCachedData(cacheKey);
+      } catch {
+        cached = undefined; // cache misses never fail the load
+      }
+      if (cached?.user) {
+        return cached;
+      }
+
+      const user = await graph.getUserProfile(userId);
+      const totalDirectReports = await graph.getTotalDirectReports(userId);
+      const record: ICachedOrganizationalUser = { user, totalDirectReports };
+      await userCache.setCachedData(cacheKey, record);
+      return record;
+    },
+    [graph, userCache],
+  );
+
+  /** Focal load (source fetch order: profile + manager + chain + count). */
+  const selectUserAutomatic = useCallback(
+    async (
+      effectiveUserId: string | undefined,
+      isCurrentToken: () => boolean,
+    ): Promise<boolean> => {
+      try {
+        const [record, loadedManager, chain] = await Promise.all([
+          loadUserRecordAutomatic(effectiveUserId),
+          graph.getUserManager(effectiveUserId),
+          graph.getAllManagers(effectiveUserId),
+        ]);
+        if (!isCurrentToken()) {
+          return false;
         }
-        throw toPeopleServiceError(caught, operation);
+
+        const { user, totalDirectReports: loadedCount } = record;
+        setPerson(user);
+        setManager(loadedManager);
+        setManagers(chain);
+        setTotalDirectReports(loadedCount);
+        setOrganizationTree({
+          ...user,
+          managerId: loadedManager?.id,
+          managers: chain,
+          level: 0,
+          isExpanded: true,
+          hasDirectReports: loadedCount > 0,
+          totalDirectReports: loadedCount,
+        });
+        return true;
+      } catch (caught) {
+        const typed = toPeopleServiceError(
+          caught,
+          "organizationChart.fetchUserData",
+        );
+        return handleTypedFailure(typed, isCurrentToken);
       }
     },
-    [context],
+    [graph, loadUserRecordAutomatic],
   );
 
-  /**
-   * Mapping options for the automatic mode: every Graph-mapped person
-   * carries the SharePoint profile-picture URL, matching the source
-   * widget's `photoUrl` enrichment (Graph never sends photos in these
-   * projections).
-   */
-  const mappingOptions = useMemo<IPersonMappingOptions | undefined>(() => {
-    const siteUrl = context?.pageContext?.web?.absoluteUrl;
-    if (!siteUrl) {
-      return undefined;
-    }
-    return {
-      resolvePhotoUrl: (upn: string) =>
-        buildUserPhotoUrl(siteUrl, upn),
-    };
-  }, [context]);
-
-  const loadProfileAutomatic = useCallback(
-    async (userId?: string): Promise<IPerson | undefined> =>
-      mapGraphDirectoryObjectToPerson(
-        await requestGraph(
-          "organizationChart.loadProfile",
-          buildGraphUserProfilePath(userId),
-        ),
-        mappingOptions,
-      ),
-    [requestGraph, mappingOptions],
-  );
-
-  const loadManagerAutomatic = useCallback(
-    async (userId?: string): Promise<IPerson | undefined> =>
-      mapGraphDirectoryObjectToPerson(
-        await requestGraph(
-          "organizationChart.loadManager",
-          buildGraphManagerProbePath(userId),
-          undefined,
-          true, // 404 = top of house, an expected miss
-        ),
-        mappingOptions,
-      ),
-    [requestGraph, mappingOptions],
-  );
-
-  const loadManagerChainAutomatic = useCallback(
-    async (userId?: string): Promise<IPerson[]> => {
-      const payload = await requestGraph(
-        "organizationChart.loadManagerChain",
-        buildGraphManagerChainPath(userId),
-        EVENTUAL_CONSISTENCY_HEADERS,
-      );
-      return isGraphDirectoryEntry(payload)
-        ? extractTopDownManagerChain(payload, mappingOptions)
-        : [];
-    },
-    [requestGraph, mappingOptions],
-  );
-
+  /** One page of direct reports through the migrated Graph hook. */
   const loadDirectReportsAutomatic = useCallback(
     async (
       userId: string | undefined,
       page?: IPeoplePageRequest,
-    ): Promise<IPeoplePage<IPerson>> =>
-      mapGraphCollectionToPeoplePage(
-        await requestGraph(
-          "organizationChart.loadDirectReports",
-          buildGraphDirectReportsPath(userId, page, cloud),
-          EVENTUAL_CONSISTENCY_HEADERS,
-        ),
-        "directReports",
-        mappingOptions,
-      ),
-    [requestGraph, cloud, mappingOptions],
+    ): Promise<IPeoplePage<IPerson>> => {
+      if (!page?.pageToken) {
+        return graph.getUserDirectReports(userId, DEFAULT_PAGE_SIZE);
+      }
+      // Library security posture: continuation tokens are validated (host
+      // allow-list, /v1.0 root, subject match) before reuse — the source
+      // widget trusted them verbatim. The subject key stays unconstrained
+      // because the source reports peers/direct reports without resolving
+      // concrete subject ids before the page fetch.
+      return graph.getUserDirectReports(
+        userId,
+        DEFAULT_PAGE_SIZE,
+        toTrustedGraphPath(page.pageToken, {
+          expectedUserKey: userId?.trim(),
+        }),
+      );
+    },
+    [graph],
   );
 
   // ── Static primitives ──────────────────────────────────────────────────
@@ -316,11 +336,15 @@ export function useOrganizationChartData(
           loadedManager = staticManagerOf(staticPeople, loadedPerson);
           loadedChain = staticManagerChain(staticPeople, loadedPerson);
         } else {
-          [loadedPerson, loadedManager, loadedChain] = await Promise.all([
-            loadProfileAutomatic(effectiveUserId),
-            loadManagerAutomatic(effectiveUserId),
-            loadManagerChainAutomatic(effectiveUserId),
-          ]);
+          const committed = await selectUserAutomatic(
+            effectiveUserId,
+            () => isCurrent(token),
+          );
+          if (!committed) {
+            return; // superseded load: state already managed by the winner
+          }
+          setIsLoading(false);
+          return;
         }
 
         if (!isCurrent(token)) {
@@ -329,27 +353,26 @@ export function useOrganizationChartData(
         setPerson(loadedPerson);
         setManager(loadedManager);
         setManagers(loadedChain);
+        setTotalDirectReports(0);
+        setOrganizationTree(undefined);
         setIsLoading(false);
       } catch (caught) {
-        if (!isCurrent(token)) {
-          return;
-        }
         // Errors from custom callbacks are already typed and pass through
         // `toPeopleServiceError` unchanged.
         const typed = toPeopleServiceError(
           caught,
-          "organizationChart.loadProfile",
+          "organizationChart.fetchUserData",
         );
-        logError(typed.message, typed);
-        setError(typed);
+        if (!handleTypedFailure(typed, () => isCurrent(token))) {
+          return;
+        }
         setIsLoading(false);
       }
     },
     [
+      handleTypedFailure,
       isCurrent,
-      loadManagerChainAutomatic,
-      loadManagerAutomatic,
-      loadProfileAutomatic,
+      selectUserAutomatic,
       loadData,
       mode,
       startUserId,
@@ -393,7 +416,8 @@ export function useOrganizationChartData(
         // Automatic: resolve the subject id first so `me`-scoped default
         // focus can be reported with concrete identifiers.
         const subjectId =
-          resolveSubjectId(userId) ?? (await loadProfileAutomatic())?.id;
+          resolveSubjectId(userId) ??
+          (await loadUserRecordAutomatic()).user.id;
         return await loadDirectReportsAutomatic(
           subjectId,
           pageToken ? { pageToken } : undefined,
@@ -407,8 +431,8 @@ export function useOrganizationChartData(
     },
     [
       loadDirectReportsAutomatic,
-      loadProfileAutomatic,
       loadData,
+      loadUserRecordAutomatic,
       mode,
       resolveSubjectId,
       staticPeople,
@@ -447,51 +471,37 @@ export function useOrganizationChartData(
           return pageFromOffset(peers, pageToken);
         }
 
-        // Automatic: peers are the manager's direct reports minus the
-        // subject. An orgContact manager is not addressable through
-        // user-rooted endpoints, so its "peers" are an empty page.
-        // The manager is the *selected person's* manager (correction 4).
-        const subjectId =
-          resolveSubjectId(userId) ?? (await loadProfileAutomatic())?.id;
-        const manager = subjectId
-          ? await loadManagerAutomatic(subjectId)
-          : undefined;
-        if (!manager || manager.personKind === "orgContact") {
-          return EMPTY_PAGE;
-        }
-        const page = await loadDirectReportsAutomatic(
-          manager.id,
-          pageToken ? { pageToken } : undefined,
+        // Automatic: the migrated source composition — peers are the
+        // *subject's* manager's direct reports minus the subject, with the
+        // source's total = collection count minus the subject. When no
+        // subject resolves, the source falls back to `/me` peers.
+        const subjectId = resolveSubjectId(userId);
+        const page = await graph.getUserPeers(
+          subjectId,
+          DEFAULT_PAGE_SIZE,
+          pageToken,
         );
-        const excludingSelf = subjectId
-          ? page.items.filter((candidate) => candidate.id !== subjectId)
-          : page.items;
-        const result: IPeoplePage<IPerson> = {
-          items: excludingSelf,
-          hasMore: page.hasMore,
-        };
+        // Library security posture: continuation tokens are validated
+        // (host allow-list, /v1.0 root, subject match) before reuse — the
+        // source widget trusted them verbatim. Peers tokens are scoped to
+        // the *manager's* report collection, so the token subject is left
+        // unconstrained here.
         if (page.nextPageToken) {
-          result.nextPageToken = page.nextPageToken;
+          return {
+            ...page,
+            nextPageToken: toTrustedGraphPath(page.nextPageToken),
+          };
         }
-        // The source widget derives the peer total from the *collection*
-        // count (`@odata.count`) minus the subject: the subject is always
-        // a member of the manager's direct-report collection, so the total
-        // is the collection count minus one. Graph omits `@odata.count`
-        // on continuation pages; there is no total to report.
-        if (typeof page.totalCount === "number") {
-          result.totalCount = Math.max(0, page.totalCount - 1);
-        }
-        return result;
+        return page;
       } catch (caught) {
         setError(toPeopleServiceError(caught, "organizationChart.loadPeers"));
         return undefined;
       }
     },
     [
-      loadDirectReportsAutomatic,
-      loadManagerAutomatic,
-      loadProfileAutomatic,
+      graph,
       loadData,
+      loadUserRecordAutomatic,
       mode,
       resolveSubjectId,
       staticPeople,
@@ -504,6 +514,8 @@ export function useOrganizationChartData(
       person,
       manager,
       managers,
+      organizationTree,
+      totalDirectReports,
       isLoading,
       error,
       selectUser,
@@ -515,6 +527,8 @@ export function useOrganizationChartData(
       person,
       manager,
       managers,
+      organizationTree,
+      totalDirectReports,
       isLoading,
       error,
       selectUser,

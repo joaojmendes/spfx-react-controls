@@ -1,6 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useLogging } from './useLogging';
-import type { IUseIndexedDBCacheReturn, IUseCachedDataReturn } from '../models/IUseIndexedDB';
+import type {
+  IUseIndexedDBCacheOptions,
+  IUseIndexedDBCacheReturn,
+  IUseCachedDataReturn,
+} from '../models/IUseIndexedDB';
 
 export type { IUseIndexedDBCacheReturn, IUseCachedDataReturn } from '../models/IUseIndexedDB';
 
@@ -139,13 +143,16 @@ const writeEntry = async <T>(
   key: string,
   value: T,
   expirationInMinutes?: number,
+  maxAgeMs?: number,
 ): Promise<void> => {
   const entry: ICacheEntry<T> = {
     key,
     value,
-    expiresAt: expirationInMinutes === undefined
-      ? undefined
-      : Date.now() + expirationInMinutes * MILLISECONDS_PER_MINUTE,
+    expiresAt: expirationInMinutes !== undefined
+      ? Date.now() + expirationInMinutes * MILLISECONDS_PER_MINUTE
+      : maxAgeMs !== undefined
+        ? Date.now() + maxAgeMs
+        : undefined,
   };
 
   await executeWrite('write', (objectStore) => {
@@ -165,11 +172,49 @@ const clearEntries = async (): Promise<void> => {
   });
 };
 
+/** Deletes every entry whose expiration has passed (source-widget sweep). */
+const sweepExpiredEntries = async (): Promise<void> => {
+  const database = await openDatabase();
+
+  return new Promise<void>((resolve, reject) => {
+    const transaction = database.transaction(CACHE_STORE_NAME, 'readwrite');
+    const objectStore = transaction.objectStore(CACHE_STORE_NAME);
+
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(createIndexedDBError('sweep', transaction.error));
+    transaction.onabort = () => reject(createIndexedDBError('sweep', transaction.error));
+
+    const request = objectStore.openCursor();
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (!cursor) {
+        return;
+      }
+      const entry = cursor.value as ICacheEntry<unknown> | undefined;
+      if (entry?.expiresAt !== undefined && Date.now() >= entry.expiresAt) {
+        void cursor.delete();
+      }
+      void cursor.continue();
+    };
+  });
+};
+
 /** Hook for IndexedDB-backed caching with optional expiration. */
 export const useIndexedDBCache = <T = unknown>(
-  { deleteExpiredOnRead = true }: { deleteExpiredOnRead?: boolean } = {},
+  { deleteExpiredOnRead = true, maxAgeMs }: IUseIndexedDBCacheOptions = {},
 ): IUseIndexedDBCacheReturn<T> => {
   const { warn, error: logError } = useLogging();
+
+  // Source-widget parity: entries age out through a mount-time sweep while
+  // `deleteExpiredOnRead: false` keeps reading them until then.
+  useEffect(() => {
+    if (maxAgeMs === undefined || deleteExpiredOnRead) {
+      return;
+    }
+    sweepExpiredEntries().catch((error: unknown) => {
+      logError('Error sweeping expired cache entries:', error instanceof Error ? error : undefined);
+    });
+  }, [deleteExpiredOnRead, logError, maxAgeMs]);
 
   const getCachedData = useCallback(async (key: string): Promise<T | undefined> => {
     try {
@@ -186,12 +231,12 @@ export const useIndexedDBCache = <T = unknown>(
     expirationInMinutes?: number,
   ): Promise<void> => {
     try {
-      await writeEntry(key, value, expirationInMinutes);
+      await writeEntry(key, value, expirationInMinutes, maxAgeMs);
     } catch (error) {
       logError('Error writing to IndexedDB cache:', error instanceof Error ? error : undefined);
       warn('IndexedDB cache write failed — storage may be full or unavailable');
     }
-  }, [logError, warn]);
+  }, [logError, warn, maxAgeMs]);
 
   const removeCachedData = useCallback(async (key: string): Promise<void> => {
     try {

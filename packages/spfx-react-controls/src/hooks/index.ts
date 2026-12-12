@@ -12,3 +12,4 @@ export * from './useAppToast';
 export * from './useExportData';
 export * from './useNewsCardInteraction';
 export { useOrganizationChartData } from './useOrganizationChartData';
+export { useOrganizationChartGraphAPI } from './useOrganizationChartGraphAPI';

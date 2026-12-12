@@ -1,6 +1,7 @@
 // Copyright (c) 2026 João Mendes. Licensed under the MIT License.
 // See LICENSE in the repository root.
 
+import type { IOrganizationNode } from './IOrganizationNode';
 import type { IPerson } from './IPerson';
 import type { IPeoplePage } from './IPeoplePage';
 import type { IPeopleServiceError } from './IPeopleServiceError';
@@ -23,9 +24,21 @@ export interface IUseOrganizationChartDataReturn {
   manager: IPerson | undefined;
   /**
    * Full manager chain above `person`, most senior first (the breadcrumb
-   * path). Empty for top-of-house users.
+   * path). Empty for top-of-house users. In automatic mode each member
+   * carries its `totalDirectReports` count (source-widget behavior).
    */
   managers: IPerson[];
+  /**
+   * Chart-root node for `person` (`undefined` before the first focus loads
+   * or on a miss): the focal person plus their manager chain and direct
+   * report facts. Mirrors the source widget's `organizationTree`.
+   */
+  organizationTree?: IOrganizationNode;
+  /**
+   * Total direct reports of the focal person (automatic mode), `0` when
+   * not yet loaded or on a miss. Mirrors the source widget's count.
+   */
+  totalDirectReports: number;
   /** `true` while a focal load or refresh is in flight. */
   isLoading: boolean;
   /** Typed error of the last failed operation; cleared on success. */

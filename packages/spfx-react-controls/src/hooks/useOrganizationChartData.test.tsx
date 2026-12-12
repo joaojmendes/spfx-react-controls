@@ -79,6 +79,7 @@ function createSpyClient(
         select: () => builder,
         top: () => builder,
         count: () => builder,
+        orderby: () => builder,
         header(name: string, value: string) {
           headers[path] = { ...(headers[path] ?? {}), [name]: value };
           return builder;
@@ -511,12 +512,15 @@ describe('useOrganizationChartData — automatic mode', () => {
       reports = await hook.current.loadMoreDirectReports('me-id');
     });
 
-    // Source-widget parity: profile-picture URL from the site URL + UPN,
-    // and `mail` falling back to the UPN when the directory has none.
+    // Source-widget parity: profile-picture URL from the site URL + UPN
+    // (the source's `size=L` `username` template, preserved verbatim), and
+    // `mail` falling back to the UPN when the directory has none.
     const photo = (upn: string) =>
-      `https://contoso.sharepoint.com/sites/team/_layouts/15/userphoto.aspx?size=M&accountname=${encodeURIComponent(upn)}`;
+      `https://contoso.sharepoint.com/sites/team//_layouts/15/userphoto.aspx?size=L&username=${upn}`;
     expect(hook.current.person?.photoUrl).toBe(photo('me@contoso.com'));
     expect(hook.current.person?.mail).toBe('me@contoso.com');
+    // The source reports the manager chain without per-manager counts;
+    // enrichment applies the same way.
     expect(hook.current.manager?.photoUrl).toBe(photo('vp@contoso.com'));
     expect(hook.current.managers.map((m) => m.photoUrl)).toEqual([photo('vp@contoso.com')]);
     // Direct-report pages carry the same enrichment.
@@ -524,7 +528,7 @@ describe('useOrganizationChartData — automatic mode', () => {
     expect(reports?.items.map((p) => p.mail)).toEqual(['r1@contoso.com']);
   });
 
-  it('keeps a directory mail value even when it is an empty string', async () => {
+  it('falls back from an empty-string mail to the UPN (source `mail || upn`)', async () => {
     const profileWithBlankMail = {
       id: 'me-id',
       displayName: 'Me',
@@ -536,9 +540,37 @@ describe('useOrganizationChartData — automatic mode', () => {
 
     await act(() => hook.current.selectUser());
 
-    // Original `mail || userPrincipalName` fallback only replaces an
-    // absent mail; an empty-string mail is preserved verbatim.
-    expect(hook.current.person?.mail).toBe('');
+    // Migrated source behavior: `mail || userPrincipalName` — an
+    // empty-string mail is falsy and falls back to the UPN.
+    expect(hook.current.person?.mail).toBe('me@contoso.com');
+  });
+
+  it('enriches a chain member without a UPN with the source empty-username photo URL', async () => {
+    const { client } = createSpyClient((path) => {
+      if (path.includes('$expand=manager')) {
+        return {
+          id: 'me-id',
+          displayName: 'Me',
+          userPrincipalName: 'me@contoso.com',
+          manager: { id: 'vp-id', displayName: 'VP' },
+        };
+      }
+      if (path.includes('/manager')) return probeManager;
+      return meProfile;
+    });
+    const context = {
+      ...stubContext(client),
+      pageContext: { web: { absoluteUrl: 'https://contoso.sharepoint.com/sites/team' } },
+    } as unknown as BaseComponentContext;
+    const hook = mountHook({ context });
+
+    await act(() => hook.current.selectUser());
+
+    // The source builds photo URLs inside a per-person `try` block even
+    // for payloads without a UPN — `username=` stays empty.
+    expect(hook.current.managers[0]?.photoUrl).toBe(
+      'https://contoso.sharepoint.com/sites/team//_layouts/15/userphoto.aspx?size=L&username=',
+    );
   });
 
   it('honors startUserId as the default focus in automatic mode', async () => {
@@ -578,14 +610,42 @@ describe('useOrganizationChartData — automatic mode', () => {
 
     await act(() => hook.current.selectUser());
 
-    // With no explicit userId, peers must key off the *loaded* person.
+    // With an explicit userId, peers must resolve through *that person's*
+    // manager (source `getUserPeers` composition).
+    let peers: IPeoplePage<IPerson> | undefined;
+    await act(async () => {
+      peers = await hook.current.loadMorePeers('me-id');
+    });
+    expect(peers?.items.map((p) => p.id)).toEqual(['vp-id']);
+    expect(peers?.totalCount).toBe(1);
+    expect(requests.some((path) => path.includes('/users/vp-id/directReports'))).toBe(true);
+  });
+
+  it('falls back to /me peers when no explicit subject is known', async () => {
+    const { client, requests } = createSpyClient((path) => {
+      if (path.includes('/directReports')) {
+        return {
+          value: [{ '@odata.type': '#microsoft.graph.user', id: 'vp-id', displayName: 'VP' }],
+          '@odata.count': 1,
+        };
+      }
+      if (path.includes('/manager')) {
+        return { id: 'vp-id', displayName: 'VP', userPrincipalName: 'vp@contoso.com' };
+      }
+      return meProfile;
+    });
+    const hook = mountHook({ context: stubContext(client) });
+
+    await act(() => hook.current.selectUser());
+
+    // Source parity: with no explicitly requested subject the peers call
+    // targets `/me` (the source's `userId ?? /me` endpoints).
     let peers: IPeoplePage<IPerson> | undefined;
     await act(async () => {
       peers = await hook.current.loadMorePeers();
     });
     expect(peers?.items.map((p) => p.id)).toEqual(['vp-id']);
-    expect(peers?.totalCount).toBe(1);
-    expect(requests.some((path) => path.includes('/users/vp-id/directReports'))).toBe(true);
+    expect(requests.some((path) => path.startsWith('/me/manager'))).toBe(true);
   });
 
   it('peers total comes from the collection count minus the subject', async () => {

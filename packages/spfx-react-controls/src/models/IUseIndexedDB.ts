@@ -1,3 +1,21 @@
+export interface IUseIndexedDBCacheOptions {
+  /**
+   * Delete expired entries while reading. Defaults to `true`.
+   *
+   * Pass `false` with `maxAgeMs` to reproduce the migrated widgets'
+   * retention semantics: entries age out only via the mount-time sweep and
+   * are still served until then.
+   */
+  deleteExpiredOnRead?: boolean;
+  /**
+   * Maximum entry age in **milliseconds** (source-widget semantics, e.g.
+   * the 2-hour organization-chart retention). Entries older than this are
+   * swept on mount. Entries written through `setCachedData` without an
+   * explicit `expirationInMinutes` inherit this age limit.
+   */
+  maxAgeMs?: number;
+}
+
 export interface IUseIndexedDBCacheReturn<T> {
   /**
    * Retrieve a cached value by key.
@@ -9,7 +27,8 @@ export interface IUseIndexedDBCacheReturn<T> {
    * Persist a value in the cache.
    * @param key - Cache entry key.
    * @param value - Value to cache.
-   * @param expirationInMinutes - Time-to-live in minutes. Omit to cache indefinitely.
+   * @param expirationInMinutes - Time-to-live in minutes. Omit to cache
+   * indefinitely, or until the instance `maxAgeMs` retention applies.
    */
   setCachedData: (key: string, value: T, expirationInMinutes?: number) => Promise<void>;
   /**

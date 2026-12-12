@@ -32,6 +32,7 @@ export * from './ICompanyDirectoryDataCallbacks';
 export * from './IGraphRequestBuilder';
 export * from './IGraphRequestClient';
 export * from './IUseOrganizationChartDataReturn';
+export * from './IUseOrganizationChartGraphAPI';
 export * from './IOrganizationChartDataProps';
 export * from './ICompanyDirectoryDataProps';
 export * from './IControlProps';

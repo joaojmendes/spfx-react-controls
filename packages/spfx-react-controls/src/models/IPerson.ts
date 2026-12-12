@@ -43,6 +43,12 @@ export interface IPerson {
   /** Directory user type (e.g. `Member`, `Guest`). */
   userType?: string;
   /**
+   * Total number of direct reports of this person. Populated for manager
+   * chain members in the organization-chart automatic mode (source-widget
+   * behavior); absent elsewhere.
+   */
+  totalDirectReports?: number;
+  /**
    * Directory kind of the record. Absent or `'user'` for regular users;
    * `'orgContact'` marks non-user directory entries (Graph `orgContact`)
    * that can appear in hierarchies but cannot be profiled as users or

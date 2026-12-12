@@ -22,6 +22,7 @@ export {
   toasterId,
   useExportData,
   useOrganizationChartData,
+  useOrganizationChartGraphAPI,
 } from './hooks';
 
 // Utilities
