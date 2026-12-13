@@ -4,9 +4,9 @@ import { Card, Tooltip, tokens } from "@fluentui/react-components";
 
 import { css } from "@emotion/css";
 import { data } from "./data";
-import { TypographyControl } from "../typographyControl";
+import { TypographyControl } from "../TypographyControl";
 
-export interface  MarkerProps {
+export interface MarkerProps {
   data: data;
   flagClass?: string;
   onClick?: (data: data) => void;
@@ -94,7 +94,8 @@ export const Marker: React.FC<MarkerProps> = ({
   renderToolTip,
   renderMarker,
 }) => {
-  const markerContent = renderMarker?.(data) ?? renderDefaultMarker(data, flagClass);
+  const markerContent =
+    renderMarker?.(data) ?? renderDefaultMarker(data, flagClass);
   const tooltipContent = renderToolTip?.(data) ?? renderDefaultTooltip(data);
 
   const handleMarkerClick = React.useCallback(

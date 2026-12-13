@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useLogging } from './useLogging';
 import type {
   IUseIndexedDBCacheOptions,
@@ -254,12 +254,18 @@ export const useIndexedDBCache = <T = unknown>(
     }
   }, [logError]);
 
-  return {
-    getCachedData,
-    setCachedData,
-    removeCachedData,
-    clearCache,
-  };
+  // Stable identity: consumers depend on these callbacks (the data hook
+  // memoizes loads on the cache), so the returned object must not change
+  // when the underlying callbacks do not.
+  return useMemo(
+    () => ({
+      getCachedData,
+      setCachedData,
+      removeCachedData,
+      clearCache,
+    }),
+    [getCachedData, setCachedData, removeCachedData, clearCache],
+  );
 };
 
 /** Hook for caching asynchronously fetched data in IndexedDB. */

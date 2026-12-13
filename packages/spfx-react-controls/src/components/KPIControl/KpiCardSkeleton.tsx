@@ -8,7 +8,7 @@ import {
   SkeletonItem,
 } from "@fluentui/react-components";
 import * as React from "react";
-import { Stack as Stack } from "../stack";
+import { Stack as Stack } from "../Stack";
 import { useKpiStyles } from "./useKpiStyles";
 import { css } from "@emotion/css";
 

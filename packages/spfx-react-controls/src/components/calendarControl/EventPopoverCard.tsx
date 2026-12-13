@@ -15,7 +15,7 @@ import {
 import { EventDetailsPopover } from "./EventDetailsPopover";
 import { IEvent } from "./models/IEvents";
 import { IEventPopoverCardStrings } from "./models/IStrings";
-import { Stack as Stack } from "../stack";
+import { Stack as Stack } from "../Stack";
 import { useWeekViewStyles } from "./hooks/useWeekViewStyles";
 import { css } from "@emotion/css";
 import { useCalendarStrings } from "../../hooks/useLocalizationStrings";
@@ -113,7 +113,12 @@ export const EventPopoverCard: React.FC<EventPopoverCardProps> = ({
             aria-labelledby={headerId}
             className={mergeClasses(styles.popoverContent)}
           >
-            <EventDetailsPopover event={event} strings={calendarStrings.eventDetailsPopover} locale={locale} timeZone={timeZone} />
+            <EventDetailsPopover
+              event={event}
+              strings={calendarStrings.eventDetailsPopover}
+              locale={locale}
+              timeZone={timeZone}
+            />
           </PopoverSurface>
         </Popover>
       ) : (

@@ -23,8 +23,8 @@ import {
   Search20Regular,
 } from "@fluentui/react-icons";
 import { arrayMove } from "@dnd-kit/sortable";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import { FieldCollectionDataDragContext } from "./FieldCollectionDataDragContext";
 import { FieldCollectionDataFieldInput } from "./FieldCollectionDataFieldInput";
 import { FieldCollectionDataSortableRow } from "./FieldCollectionDataSortableRow";
@@ -191,7 +191,11 @@ export function FieldCollectionDataEditor<T extends object>({
   );
 
   const validateFieldOnBlur = React.useCallback(
-    (row: IEditableRow<T>, field: IFieldCollectionDataField<T>, rowIndex: number): void => {
+    (
+      row: IEditableRow<T>,
+      field: IFieldCollectionDataField<T>,
+      rowIndex: number,
+    ): void => {
       void runAsyncValidation(row, field, rowIndex, row.item);
     },
     [runAsyncValidation],
@@ -231,12 +235,7 @@ export function FieldCollectionDataEditor<T extends object>({
         validationTimers.current.set(
           key,
           window.setTimeout(() => {
-            void runAsyncValidation(
-              row,
-              field,
-              rowIndex,
-              nextItem,
-            );
+            void runAsyncValidation(row, field, rowIndex, nextItem);
           }, delay),
         );
       }
@@ -388,19 +387,15 @@ export function FieldCollectionDataEditor<T extends object>({
     validateAll,
   ]);
 
-  const hasFieldErrors = Object.values(errors).some(
-    (rowErrors) => Object.values(rowErrors).some(Boolean),
+  const hasFieldErrors = Object.values(errors).some((rowErrors) =>
+    Object.values(rowErrors).some(Boolean),
   );
   const dragDisabled = disabled || !allowReorder || Boolean(searchText.trim());
   const hasVisibleRows = visibleRows.length > 0;
   const pageLabel = formatTemplate(strings.pageOf, page, pageCount);
 
   return (
-    <Stack
-      direction="vertical"
-      gap="m"
-      className={styles.editor}
-    >
+    <Stack direction="vertical" gap="m" className={styles.editor}>
       <Stack
         direction="horizontal"
         justifyContent="space-between"
@@ -465,12 +460,17 @@ export function FieldCollectionDataEditor<T extends object>({
                       key={field.id}
                       style={{
                         minWidth:
-                          field.minWidth ?? field.width ??
+                          field.minWidth ??
+                          field.width ??
                           FIELD_COLLECTION_DATA_DEFAULT_MIN_WIDTH,
                         width: field.width,
                       }}
                     >
-                      <Stack direction="horizontal" gap="xs" alignItems="center">
+                      <Stack
+                        direction="horizontal"
+                        gap="xs"
+                        alignItems="center"
+                      >
                         <TypographyControl fontSize="xs" fontWeight="semibold">
                           {getFieldLabel(field)}
                         </TypographyControl>
@@ -486,7 +486,7 @@ export function FieldCollectionDataEditor<T extends object>({
                       </Stack>
                     </TableHeaderCell>
                   ))}
-                  {(allowDuplicate || allowDelete) ? (
+                  {allowDuplicate || allowDelete ? (
                     <TableHeaderCell
                       style={{
                         width: FIELD_COLLECTION_DATA_DEFAULT_ACTION_WIDTH,
@@ -512,7 +512,8 @@ export function FieldCollectionDataEditor<T extends object>({
                         className={styles.fieldCell}
                         style={{
                           minWidth:
-                            field.minWidth ?? field.width ??
+                            field.minWidth ??
+                            field.width ??
                             FIELD_COLLECTION_DATA_DEFAULT_MIN_WIDTH,
                           width: field.width,
                         }}
@@ -549,7 +550,7 @@ export function FieldCollectionDataEditor<T extends object>({
                         />
                       </TableCell>
                     ))}
-                    {(allowDuplicate || allowDelete) ? (
+                    {allowDuplicate || allowDelete ? (
                       <TableCell className={styles.actionCell}>
                         <Stack direction="horizontal" gap="xs">
                           {allowDuplicate ? (

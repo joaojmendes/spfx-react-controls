@@ -1,18 +1,14 @@
-import * as React from 'react';
-import {
-  Button,
-  Link,
-  mergeClasses,
-} from '@fluentui/react-components';
-import { Stack } from '../stack';
-import { PhotoAlbumImage } from './PhotoAlbumImage';
+import * as React from "react";
+import { Button, Link, mergeClasses } from "@fluentui/react-components";
+import { Stack } from "../Stack";
+import { PhotoAlbumImage } from "./PhotoAlbumImage";
 import {
   buildPhotoAlbumImageAttributes,
   mergePhotoAlbumStyles,
   photoAlbumRound,
   resolvePhotoAlbumContextProps,
-} from './photoAlbumUtils';
-import { usePhotoAlbumStyles } from './usePhotoAlbumStyles';
+} from "./photoAlbumUtils";
+import { usePhotoAlbumStyles } from "./usePhotoAlbumStyles";
 import type {
   PhotoAlbumComponentProps,
   PhotoAlbumLayoutModel,
@@ -20,9 +16,11 @@ import type {
   PhotoAlbumPhotoContext,
   PhotoAlbumRenderers,
   PhotoAlbumResponsiveSizes,
-} from './PhotoAlbum.types';
+} from "./PhotoAlbum.types";
 
-export interface PhotoAlbumPhotoItemProps<TPhoto extends PhotoAlbumPhoto = PhotoAlbumPhoto> {
+export interface PhotoAlbumPhotoItemProps<
+  TPhoto extends PhotoAlbumPhoto = PhotoAlbumPhoto,
+> {
   context: PhotoAlbumPhotoContext<TPhoto>;
   model: PhotoAlbumLayoutModel<TPhoto>;
   photosCount: number;
@@ -55,7 +53,10 @@ export function PhotoAlbumPhotoItem<TPhoto extends PhotoAlbumPhoto>({
     return <>{renderers.photo({ onClick }, context)}</>;
   }
 
-  const configuredImageProps = resolvePhotoAlbumContextProps(componentsProps.image, context);
+  const configuredImageProps = resolvePhotoAlbumContextProps(
+    componentsProps.image,
+    context,
+  );
   const imageAttributes = buildPhotoAlbumImageAttributes(
     photo,
     sizes,
@@ -65,16 +66,20 @@ export function PhotoAlbumPhotoItem<TPhoto extends PhotoAlbumPhoto>({
     model.spacing,
     model.padding,
   );
-  const imageProps: React.ImgHTMLAttributes<HTMLImageElement> & { src: string } = {
-    loading: 'lazy',
-    decoding: 'async',
+  const imageProps: React.ImgHTMLAttributes<HTMLImageElement> & {
+    src: string;
+  } = {
+    loading: "lazy",
+    decoding: "async",
     src: photo.src,
-    alt: photo.alt ?? '',
+    alt: photo.alt ?? "",
     title: photo.title,
     ...imageAttributes,
     ...configuredImageProps,
     style: mergePhotoAlbumStyles(
-      { aspectRatio: `${Math.max(context.width, 1)} / ${Math.max(context.height, 1)}` },
+      {
+        aspectRatio: `${Math.max(context.width, 1)} / ${Math.max(context.height, 1)}`,
+      },
       configuredImageProps?.style,
     ),
   };
@@ -91,13 +96,21 @@ export function PhotoAlbumPhotoItem<TPhoto extends PhotoAlbumPhoto>({
 
   let photoContent: React.ReactNode;
   if (photo.href) {
-    const configuredLinkProps = resolvePhotoAlbumContextProps(componentsProps.link, context);
+    const configuredLinkProps = resolvePhotoAlbumContextProps(
+      componentsProps.link,
+      context,
+    );
     const linkProps: React.AnchorHTMLAttributes<HTMLAnchorElement> = {
       href: photo.href,
-      'aria-label': ariaLabel,
+      "aria-label": ariaLabel,
       ...configuredLinkProps,
-      className: mergeClasses(styles.interactive, configuredLinkProps?.className),
-      onClick: onClick as React.MouseEventHandler<HTMLAnchorElement> | undefined,
+      className: mergeClasses(
+        styles.interactive,
+        configuredLinkProps?.className,
+      ),
+      onClick: onClick as
+        | React.MouseEventHandler<HTMLAnchorElement>
+        | undefined,
       children: image,
     };
     photoContent = renderers.link ? (
@@ -106,12 +119,18 @@ export function PhotoAlbumPhotoItem<TPhoto extends PhotoAlbumPhoto>({
       <Link {...linkProps} />
     );
   } else if (onClick) {
-    const configuredButtonProps = resolvePhotoAlbumContextProps(componentsProps.button, context);
+    const configuredButtonProps = resolvePhotoAlbumContextProps(
+      componentsProps.button,
+      context,
+    );
     const buttonProps: React.ButtonHTMLAttributes<HTMLButtonElement> = {
-      type: 'button',
-      'aria-label': ariaLabel,
+      type: "button",
+      "aria-label": ariaLabel,
       ...configuredButtonProps,
-      className: mergeClasses(styles.interactive, configuredButtonProps?.className),
+      className: mergeClasses(
+        styles.interactive,
+        configuredButtonProps?.className,
+      ),
       onClick: onClick as React.MouseEventHandler<HTMLButtonElement>,
       children: image,
     };
@@ -124,10 +143,13 @@ export function PhotoAlbumPhotoItem<TPhoto extends PhotoAlbumPhoto>({
     photoContent = image;
   }
 
-  const configuredWrapperProps = resolvePhotoAlbumContextProps(componentsProps.wrapper, context);
+  const configuredWrapperProps = resolvePhotoAlbumContextProps(
+    componentsProps.wrapper,
+    context,
+  );
   const wrapperProps: React.HTMLAttributes<HTMLDivElement> & {
-    'data-photo-index'?: number;
-    'data-photo-key'?: string;
+    "data-photo-index"?: number;
+    "data-photo-key"?: string;
   } = {
     ...configuredWrapperProps,
     className: mergeClasses(styles.photo, configuredWrapperProps?.className),
@@ -135,8 +157,8 @@ export function PhotoAlbumPhotoItem<TPhoto extends PhotoAlbumPhoto>({
       { padding: model.padding, ...wrapperStyle },
       configuredWrapperProps?.style,
     ),
-    'data-photo-index': index,
-    'data-photo-key': photo.key,
+    "data-photo-index": index,
+    "data-photo-key": photo.key,
     children: (
       <>
         {photoContent}

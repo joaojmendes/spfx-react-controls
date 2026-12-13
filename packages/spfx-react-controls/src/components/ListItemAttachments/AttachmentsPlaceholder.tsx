@@ -1,9 +1,9 @@
-import * as React from 'react';
-import { Button } from '@fluentui/react-components';
-import { ArrowUploadRegular, CloudArrowUpRegular } from '@fluentui/react-icons';
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import type { ListItemAttachmentsStyles } from './useListItemAttachmentsStyles';
+import * as React from "react";
+import { Button } from "@fluentui/react-components";
+import { ArrowUploadRegular, CloudArrowUpRegular } from "@fluentui/react-icons";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import type { ListItemAttachmentsStyles } from "./useListItemAttachmentsStyles";
 
 export interface IAttachmentsPlaceholderProps {
   title: string;
@@ -52,4 +52,4 @@ export const AttachmentsPlaceholder: React.FC<IAttachmentsPlaceholderProps> = ({
   </Stack>
 );
 
-AttachmentsPlaceholder.displayName = 'AttachmentsPlaceholder';
+AttachmentsPlaceholder.displayName = "AttachmentsPlaceholder";

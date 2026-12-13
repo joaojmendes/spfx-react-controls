@@ -9,15 +9,15 @@ import {
   tokens,
 } from "@fluentui/react-components";
 import { Icon } from "@iconify/react";
-import { SearchControl } from "../searchControl";
-import { DropdownField } from "../dropDownField";
+import { SearchControl } from "../SearchControl";
+import { DropdownField } from "../DropDownField";
 import { ICON_COLLECTIONS } from "./iconCollections";
 import type { IIconCollection } from "./iconCollections";
 import { useIconifyIcons } from "./useIconifyIcons";
 import { useIconifySearch } from "./useIconifySearch";
 import { useIconPickerStyles } from "./useIconPickerStyles";
 import type { IIconPickerProps } from "./IIconPickerProps";
-import { Stack } from "../stack";
+import { Stack } from "../Stack";
 import { Grid } from "../Grid";
 import { useIconPickerStrings } from "../../hooks/useLocalizationStrings";
 
@@ -61,7 +61,8 @@ export const IconPicker = React.memo(function IconPicker({
   style,
 }: IIconPickerProps) {
   const strings = useIconPickerStrings();
-  const resolvedSearchPlaceholder = searchPlaceholder ?? strings.searchPlaceholder;
+  const resolvedSearchPlaceholder =
+    searchPlaceholder ?? strings.searchPlaceholder;
   const resolvedCollections = React.useMemo(
     () => collections ?? ICON_COLLECTIONS,
     [collections],
@@ -94,8 +95,8 @@ export const IconPicker = React.memo(function IconPicker({
     () =>
       isAllMode
         ? allSentinel
-        : resolvedCollections.find((c) => c.key === activeCollectionKey) ??
-          resolvedCollections[0],
+        : (resolvedCollections.find((c) => c.key === activeCollectionKey) ??
+          resolvedCollections[0]),
     [resolvedCollections, activeCollectionKey, isAllMode, allSentinel],
   );
 
@@ -115,7 +116,13 @@ export const IconPicker = React.memo(function IconPicker({
         .filter((iconName) => matchesIconQuery(iconName, trimmedQuery));
     }
     return effectiveCategories[activeCategory]?.icons ?? [];
-  }, [isAllMode, globalSearchIcons, effectiveCategories, activeCategory, query]);
+  }, [
+    isAllMode,
+    globalSearchIcons,
+    effectiveCategories,
+    activeCategory,
+    query,
+  ]);
 
   const styles = useIconPickerStyles({ popoverWidth, iconSize });
 
@@ -127,7 +134,10 @@ export const IconPicker = React.memo(function IconPicker({
   const collectionOptions = React.useMemo(
     () => [
       { value: ALL_KEY, text: strings.allIconSets },
-      ...resolvedCollections.map((col) => ({ value: col.key, text: col.label })),
+      ...resolvedCollections.map((col) => ({
+        value: col.key,
+        text: col.label,
+      })),
     ],
     [resolvedCollections, strings.allIconSets],
   );
@@ -172,22 +182,16 @@ export const IconPicker = React.memo(function IconPicker({
     [onIconSelect, handleOpenChange],
   );
 
-  const handleCategoryChange = React.useCallback(
-    (idx: number) => {
-      setActiveCategory(idx);
-      setQuery("");
-    },
-    [],
-  );
+  const handleCategoryChange = React.useCallback((idx: number) => {
+    setActiveCategory(idx);
+    setQuery("");
+  }, []);
 
-  const handleCollectionChange = React.useCallback(
-    (key: string) => {
-      setActiveCollectionKey(key);
-      setActiveCategory(0);
-      setQuery("");
-    },
-    [],
-  );
+  const handleCollectionChange = React.useCallback((key: string) => {
+    setActiveCollectionKey(key);
+    setActiveCategory(0);
+    setQuery("");
+  }, []);
 
   const popoverClassName = className
     ? `${styles.popover} ${className}`
@@ -227,7 +231,9 @@ export const IconPicker = React.memo(function IconPicker({
                   : strings.categoryPlaceholder
               }
               value={
-                effectiveCategories[activeCategory] ? String(activeCategory) : ""
+                effectiveCategories[activeCategory]
+                  ? String(activeCategory)
+                  : ""
               }
               options={categoryOptions}
               onChange={(value) => handleCategoryChange(Number(value))}
@@ -249,25 +255,22 @@ export const IconPicker = React.memo(function IconPicker({
         </div>
 
         {/* Icon grid */}
-        {(isAllMode ? globalSearchLoading : loadingKey === activeCollection.key) ? (
+        {(
+          isAllMode ? globalSearchLoading : loadingKey === activeCollection.key
+        ) ? (
           <Grid
             minItemWidth={iconSize + 16}
             maxHeight={maxGridHeight}
             padding="S"
-            
             styles={{ gap: "2px" }}
           >
             {Array.from({ length: 30 }, (_, i) => (
-              <SkeletonItem
-                key={i}
-                className={styles.skeletonItem}
-              />
+              <SkeletonItem key={i} className={styles.skeletonItem} />
             ))}
           </Grid>
         ) : (
           <Grid
             minItemWidth={iconSize + 16}
-           
             maxHeight={maxGridHeight}
             enableInfiniteScroll
             padding="S"
@@ -297,11 +300,7 @@ export const IconPicker = React.memo(function IconPicker({
                     )}
                     onClick={() => handleIconSelect(iconName)}
                   >
-                    <Icon
-                      icon={iconName}
-                      width={iconSize}
-                      height={iconSize}
-                    />
+                    <Icon icon={iconName} width={iconSize} height={iconSize} />
                   </Card>
                 );
               })

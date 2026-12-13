@@ -1,6 +1,6 @@
-import * as React from 'react';
-import type { Editor } from '@tiptap/core';
-import { cx } from '@emotion/css';
+import * as React from "react";
+import type { Editor } from "@tiptap/core";
+import { cx } from "@emotion/css";
 import {
   Button,
   Divider,
@@ -15,7 +15,7 @@ import {
   ToolbarButton,
   tokens,
   Tooltip,
-} from '@fluentui/react-components';
+} from "@fluentui/react-components";
 import {
   ArrowReset24Regular,
   BorderAll24Regular,
@@ -36,24 +36,24 @@ import {
   LineHorizontal324Regular,
   LineStyle24Regular,
   LineThickness24Regular,
-} from '@fluentui/react-icons';
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
+} from "@fluentui/react-icons";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import type {
   TextControlTableBorderColor,
   TextControlTableBorderLineStyle,
   TextControlTableBorderStyle,
   TextControlTableBorderWeight,
-} from './TextControl.types';
+} from "./TextControl.types";
 import {
   applyTextControlTableBorderColor,
   applyTextControlTableBorderLineStyle,
   applyTextControlTableBorderStyle,
   applyTextControlTableBorderWeight,
   resetTextControlTableBorders,
-} from './textControlTableHelpers';
-import { useTextControlStyles } from './useTextControlStyles';
-import { useTextControlStrings } from '../../hooks/useLocalizationStrings';
+} from "./textControlTableHelpers";
+import { useTextControlStyles } from "./useTextControlStyles";
+import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
 export interface TextControlTableBordersMenuProps {
   editor: Editor;
@@ -85,46 +85,76 @@ interface TextControlTableBorderPropertyMenuProps<T extends string> {
   onSelect: (value: T) => void;
 }
 
-const BORDER_WEIGHT_GROUP = 'table-border-weight';
-const BORDER_LINE_STYLE_GROUP = 'table-border-line-style';
-const BORDER_COLOR_GROUP = 'table-border-color';
+const BORDER_WEIGHT_GROUP = "table-border-weight";
+const BORDER_LINE_STYLE_GROUP = "table-border-line-style";
+const BORDER_COLOR_GROUP = "table-border-color";
 
-const TABLE_BORDER_PRESET_OPTIONS: readonly TextControlTableBorderPresetOption[] = [
-  { value: 'bordered', label: 'All borders', icon: <BorderAll24Regular /> },
-  { value: 'top', label: 'Top border', icon: <BorderTop24Regular /> },
-  { value: 'bottom', label: 'Bottom border', icon: <BorderBottom24Regular /> },
-  { value: 'left', label: 'Left border', icon: <BorderLeft24Regular /> },
-  { value: 'right', label: 'Right border', icon: <BorderRight24Regular /> },
-  { value: 'outside', label: 'Outside borders', icon: <BorderOutside24Regular /> },
-  { value: 'inside', label: 'Inside borders', icon: <BorderInside24Regular /> },
-  { value: 'horizontal', label: 'Inside horizontal borders', icon: <BorderTopBottom24Regular /> },
-  { value: 'vertical', label: 'Inside vertical borders', icon: <BorderLeftRight24Regular /> },
-  { value: 'borderless', label: 'No borders', icon: <BorderNone24Regular /> },
-];
+const TABLE_BORDER_PRESET_OPTIONS: readonly TextControlTableBorderPresetOption[] =
+  [
+    { value: "bordered", label: "All borders", icon: <BorderAll24Regular /> },
+    { value: "top", label: "Top border", icon: <BorderTop24Regular /> },
+    {
+      value: "bottom",
+      label: "Bottom border",
+      icon: <BorderBottom24Regular />,
+    },
+    { value: "left", label: "Left border", icon: <BorderLeft24Regular /> },
+    { value: "right", label: "Right border", icon: <BorderRight24Regular /> },
+    {
+      value: "outside",
+      label: "Outside borders",
+      icon: <BorderOutside24Regular />,
+    },
+    {
+      value: "inside",
+      label: "Inside borders",
+      icon: <BorderInside24Regular />,
+    },
+    {
+      value: "horizontal",
+      label: "Inside horizontal borders",
+      icon: <BorderTopBottom24Regular />,
+    },
+    {
+      value: "vertical",
+      label: "Inside vertical borders",
+      icon: <BorderLeftRight24Regular />,
+    },
+    { value: "borderless", label: "No borders", icon: <BorderNone24Regular /> },
+  ];
 
-const TABLE_BORDER_WEIGHT_OPTIONS: readonly TextControlTableBorderPropertyOption<TextControlTableBorderWeight>[] = [
-  { value: 'thin', label: '1 px', icon: <LineHorizontal124Regular /> },
-  { value: 'medium', label: '2 px', icon: <LineThickness24Regular /> },
-  { value: 'thick', label: '3 px', icon: <LineHorizontal324Regular /> },
-];
+const TABLE_BORDER_WEIGHT_OPTIONS: readonly TextControlTableBorderPropertyOption<TextControlTableBorderWeight>[] =
+  [
+    { value: "thin", label: "1 px", icon: <LineHorizontal124Regular /> },
+    { value: "medium", label: "2 px", icon: <LineThickness24Regular /> },
+    { value: "thick", label: "3 px", icon: <LineHorizontal324Regular /> },
+  ];
 
-const TABLE_BORDER_LINE_STYLE_OPTIONS: readonly TextControlTableBorderPropertyOption<TextControlTableBorderLineStyle>[] = [
-  { value: 'solid', label: 'Solid', icon: <LineHorizontal124Regular /> },
-  { value: 'dashed', label: 'Dashed', icon: <LineHorizontal1Dashes24Regular /> },
-  { value: 'dotted', label: 'Dotted', icon: <LineStyle24Regular /> },
-  { value: 'double', label: 'Double', icon: <LineHorizontal324Regular /> },
-];
+const TABLE_BORDER_LINE_STYLE_OPTIONS: readonly TextControlTableBorderPropertyOption<TextControlTableBorderLineStyle>[] =
+  [
+    { value: "solid", label: "Solid", icon: <LineHorizontal124Regular /> },
+    {
+      value: "dashed",
+      label: "Dashed",
+      icon: <LineHorizontal1Dashes24Regular />,
+    },
+    { value: "dotted", label: "Dotted", icon: <LineStyle24Regular /> },
+    { value: "double", label: "Double", icon: <LineHorizontal324Regular /> },
+  ];
 
-const TABLE_BORDER_COLORS: readonly TextControlTableBorderPropertyOption<TextControlTableBorderColor>[] = [
-  { value: 'neutral', label: 'Theme neutral' },
-  { value: 'brand', label: 'Theme brand' },
-  { value: 'red', label: 'Red' },
-  { value: 'green', label: 'Green' },
-  { value: 'purple', label: 'Purple' },
-  { value: 'orange', label: 'Orange' },
-];
+const TABLE_BORDER_COLORS: readonly TextControlTableBorderPropertyOption<TextControlTableBorderColor>[] =
+  [
+    { value: "neutral", label: "Theme neutral" },
+    { value: "brand", label: "Theme brand" },
+    { value: "red", label: "Red" },
+    { value: "green", label: "Green" },
+    { value: "purple", label: "Purple" },
+    { value: "orange", label: "Orange" },
+  ];
 
-const TABLE_BORDER_COLOR_VALUES: Readonly<Record<TextControlTableBorderColor, string>> = {
+const TABLE_BORDER_COLOR_VALUES: Readonly<
+  Record<TextControlTableBorderColor, string>
+> = {
   neutral: tokens.colorNeutralStroke2,
   brand: tokens.colorBrandStroke1,
   red: tokens.colorPaletteRedBackground3,
@@ -133,7 +163,7 @@ const TABLE_BORDER_COLOR_VALUES: Readonly<Record<TextControlTableBorderColor, st
   orange: tokens.colorPaletteMarigoldBackground3,
 };
 
-const TextControlTableBorderPropertyMenu = <T extends string,>({
+const TextControlTableBorderPropertyMenu = <T extends string>({
   group,
   label,
   value,
@@ -161,10 +191,17 @@ const TextControlTableBorderPropertyMenu = <T extends string,>({
           icon={icon}
           aria-label={`${localizedLabel}: ${localizedValueLabel}`}
         >
-          <Stack direction="horizontal" alignItems="center" justifyContent="space-between" width="100%">
+          <Stack
+            direction="horizontal"
+            alignItems="center"
+            justifyContent="space-between"
+            width="100%"
+          >
             <TypographyControl fontSize="s">{localizedLabel}</TypographyControl>
             <Stack direction="horizontal" alignItems="center" gap="xs">
-              <TypographyControl fontSize="s">{localizedValueLabel}</TypographyControl>
+              <TypographyControl fontSize="s">
+                {localizedValueLabel}
+              </TypographyControl>
               <ChevronRightRegular />
             </Stack>
           </Stack>
@@ -181,7 +218,9 @@ const TextControlTableBorderPropertyMenu = <T extends string,>({
               className={styles.textMenuItem}
               onClick={() => onSelect(option.value)}
             >
-              <TypographyControl fontSize="s">{strings.colorLabels[option.label] ?? option.label}</TypographyControl>
+              <TypographyControl fontSize="s">
+                {strings.colorLabels[option.label] ?? option.label}
+              </TypographyControl>
             </MenuItemRadio>
           ))}
         </MenuList>
@@ -190,38 +229,44 @@ const TextControlTableBorderPropertyMenu = <T extends string,>({
   );
 };
 
-TextControlTableBorderPropertyMenu.displayName = 'TextControlTableBorderPropertyMenu';
+TextControlTableBorderPropertyMenu.displayName =
+  "TextControlTableBorderPropertyMenu";
 
-export const TextControlTableBordersMenu: React.FC<TextControlTableBordersMenuProps> = ({
-  editor,
-  value,
-  weight,
-  lineStyle,
-  color,
-}) => {
+export const TextControlTableBordersMenu: React.FC<
+  TextControlTableBordersMenuProps
+> = ({ editor, value, weight, lineStyle, color }) => {
   const styles = useTextControlStyles();
   const strings = useTextControlStrings();
   const presetLabels: Record<TextControlTableBorderStyle, string> = {
-    bordered: strings.colorLabels['All borders'] ?? 'All borders',
-    top: strings.colorLabels['Top border'] ?? 'Top border',
-    bottom: strings.colorLabels['Bottom border'] ?? 'Bottom border',
-    left: strings.colorLabels['Left border'] ?? 'Left border',
-    right: strings.colorLabels['Right border'] ?? 'Right border',
-    outside: strings.colorLabels['Outside borders'] ?? 'Outside borders',
-    inside: strings.colorLabels['Inside borders'] ?? 'Inside borders',
-    horizontal: strings.colorLabels['Inside horizontal borders'] ?? 'Inside horizontal borders',
-    vertical: strings.colorLabels['Inside vertical borders'] ?? 'Inside vertical borders',
+    bordered: strings.colorLabels["All borders"] ?? "All borders",
+    top: strings.colorLabels["Top border"] ?? "Top border",
+    bottom: strings.colorLabels["Bottom border"] ?? "Bottom border",
+    left: strings.colorLabels["Left border"] ?? "Left border",
+    right: strings.colorLabels["Right border"] ?? "Right border",
+    outside: strings.colorLabels["Outside borders"] ?? "Outside borders",
+    inside: strings.colorLabels["Inside borders"] ?? "Inside borders",
+    horizontal:
+      strings.colorLabels["Inside horizontal borders"] ??
+      "Inside horizontal borders",
+    vertical:
+      strings.colorLabels["Inside vertical borders"] ??
+      "Inside vertical borders",
     borderless: strings.noBorders,
   };
   const [open, setOpen] = React.useState(false);
-  const selectedPreset = TABLE_BORDER_PRESET_OPTIONS.find((option) => option.value === value)
-    ?? TABLE_BORDER_PRESET_OPTIONS[0];
-  const selectedWeight = TABLE_BORDER_WEIGHT_OPTIONS.find((option) => option.value === weight)
-    ?? TABLE_BORDER_WEIGHT_OPTIONS[0];
-  const selectedLineStyle = TABLE_BORDER_LINE_STYLE_OPTIONS.find((option) => option.value === lineStyle)
-    ?? TABLE_BORDER_LINE_STYLE_OPTIONS[0];
-  const selectedColor = TABLE_BORDER_COLORS.find((option) => option.value === color)
-    ?? TABLE_BORDER_COLORS[0];
+  const selectedPreset =
+    TABLE_BORDER_PRESET_OPTIONS.find((option) => option.value === value) ??
+    TABLE_BORDER_PRESET_OPTIONS[0];
+  const selectedWeight =
+    TABLE_BORDER_WEIGHT_OPTIONS.find((option) => option.value === weight) ??
+    TABLE_BORDER_WEIGHT_OPTIONS[0];
+  const selectedLineStyle =
+    TABLE_BORDER_LINE_STYLE_OPTIONS.find(
+      (option) => option.value === lineStyle,
+    ) ?? TABLE_BORDER_LINE_STYLE_OPTIONS[0];
+  const selectedColor =
+    TABLE_BORDER_COLORS.find((option) => option.value === color) ??
+    TABLE_BORDER_COLORS[0];
   const colorOptions = TABLE_BORDER_COLORS.map((option) => ({
     ...option,
     icon: (
@@ -256,26 +301,37 @@ export const TextControlTableBordersMenu: React.FC<TextControlTableBordersMenuPr
         data-text-control-table-border-menu=""
       >
         <Stack direction="vertical" gap="s">
-          <TypographyControl fontSize="s" fontWeight="semibold">{strings.border}</TypographyControl>
+          <TypographyControl fontSize="s" fontWeight="semibold">
+            {strings.border}
+          </TypographyControl>
           <Stack className={styles.tableBorderGrid}>
             {TABLE_BORDER_PRESET_OPTIONS.map((option) => (
-              <Tooltip key={option.value} content={presetLabels[option.value]} relationship="label">
+              <Tooltip
+                key={option.value}
+                content={presetLabels[option.value]}
+                relationship="label"
+              >
                 <Button
                   appearance="transparent"
                   className={cx(
                     styles.tableBorderPresetButton,
-                    option.value === value && styles.tableBorderPresetButtonSelected,
+                    option.value === value &&
+                      styles.tableBorderPresetButtonSelected,
                   )}
                   icon={option.icon}
                   aria-label={presetLabels[option.value]}
                   aria-pressed={option.value === value}
-                  onClick={() => applyTextControlTableBorderStyle(editor, option.value)}
+                  onClick={() =>
+                    applyTextControlTableBorderStyle(editor, option.value)
+                  }
                 />
               </Tooltip>
             ))}
           </Stack>
           <Divider />
-          <TypographyControl fontSize="s" fontWeight="semibold">{strings.borderProperties}</TypographyControl>
+          <TypographyControl fontSize="s" fontWeight="semibold">
+            {strings.borderProperties}
+          </TypographyControl>
           <TextControlTableBorderPropertyMenu
             group={BORDER_WEIGHT_GROUP}
             label={strings.weight}
@@ -283,7 +339,9 @@ export const TextControlTableBordersMenu: React.FC<TextControlTableBordersMenuPr
             valueLabel={selectedWeight.label}
             icon={<LineThickness24Regular />}
             options={TABLE_BORDER_WEIGHT_OPTIONS}
-            onSelect={(nextWeight) => applyTextControlTableBorderWeight(editor, nextWeight)}
+            onSelect={(nextWeight) =>
+              applyTextControlTableBorderWeight(editor, nextWeight)
+            }
           />
           <TextControlTableBorderPropertyMenu
             group={BORDER_LINE_STYLE_GROUP}
@@ -292,7 +350,9 @@ export const TextControlTableBordersMenu: React.FC<TextControlTableBordersMenuPr
             valueLabel={selectedLineStyle.label}
             icon={<LineStyle24Regular />}
             options={TABLE_BORDER_LINE_STYLE_OPTIONS}
-            onSelect={(nextLineStyle) => applyTextControlTableBorderLineStyle(editor, nextLineStyle)}
+            onSelect={(nextLineStyle) =>
+              applyTextControlTableBorderLineStyle(editor, nextLineStyle)
+            }
           />
           <TextControlTableBorderPropertyMenu
             group={BORDER_COLOR_GROUP}
@@ -301,7 +361,9 @@ export const TextControlTableBordersMenu: React.FC<TextControlTableBordersMenuPr
             valueLabel={selectedColor.label}
             icon={<ColorLine24Regular />}
             options={colorOptions}
-            onSelect={(nextColor) => applyTextControlTableBorderColor(editor, nextColor)}
+            onSelect={(nextColor) =>
+              applyTextControlTableBorderColor(editor, nextColor)
+            }
           />
           <Divider />
           <Button
@@ -310,7 +372,9 @@ export const TextControlTableBordersMenu: React.FC<TextControlTableBordersMenuPr
             icon={<ArrowReset24Regular />}
             onClick={() => resetTextControlTableBorders(editor)}
           >
-            <TypographyControl fontSize="s">{strings.resetToDefault}</TypographyControl>
+            <TypographyControl fontSize="s">
+              {strings.resetToDefault}
+            </TypographyControl>
           </Button>
         </Stack>
       </PopoverSurface>
@@ -318,4 +382,4 @@ export const TextControlTableBordersMenu: React.FC<TextControlTableBordersMenuPr
   );
 };
 
-TextControlTableBordersMenu.displayName = 'TextControlTableBordersMenu';
+TextControlTableBordersMenu.displayName = "TextControlTableBordersMenu";

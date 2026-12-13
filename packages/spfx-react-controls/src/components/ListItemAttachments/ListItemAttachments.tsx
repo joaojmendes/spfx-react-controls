@@ -9,7 +9,7 @@ import {
 import { DismissRegular } from "@fluentui/react-icons";
 import { useFileTypeIcons } from "../../hooks/useFileTypeIcons";
 import { useListItemAttachmentsStrings } from "../../hooks/useLocalizationStrings";
-import { Stack } from "../stack";
+import { Stack } from "../Stack";
 import {
   AttachmentsDisplayMode,
   type IListItemAttachmentFile,
@@ -23,7 +23,10 @@ import { AttachmentsPlaceholder } from "./AttachmentsPlaceholder";
 import { AttachmentList } from "./AttachmentList";
 import { AttachmentTiles } from "./AttachmentTiles";
 import { DeleteAttachmentDialog } from "./DeleteAttachmentDialog";
-import { getAttachmentPreviewUrl, toPendingAttachment } from "./listItemAttachmentsUtils";
+import {
+  getAttachmentPreviewUrl,
+  toPendingAttachment,
+} from "./listItemAttachmentsUtils";
 import { useAttachmentFileActions } from "./useAttachmentFileActions";
 import { useFileDrop } from "./useFileDrop";
 import { useListItemAttachments } from "./useListItemAttachments";
@@ -78,7 +81,7 @@ export const ListItemAttachments = React.forwardRef<
   const { getFileTypeIcon } = useFileTypeIcons();
 
   const resolvedWebUrl = React.useMemo(
-    () => webUrl ?? context?.pageContext?.web?.absoluteUrl ?? '',
+    () => webUrl ?? context?.pageContext?.web?.absoluteUrl ?? "",
     [webUrl, context],
   );
 

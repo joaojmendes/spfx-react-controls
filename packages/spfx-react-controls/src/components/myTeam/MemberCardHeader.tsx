@@ -1,10 +1,10 @@
-import React from 'react';
-import { Avatar, Tooltip } from '@fluentui/react-components';
-import { Stack } from '../stack';
-import { UserCard } from '../userCard';
-import { useSPFxContext } from '../../spfx/useSPFxContext';
-import type { IMemberCardHeaderProps } from './IMemberCardHeaderProps';
-import { TypographyControl } from '../typographyControl';
+import React from "react";
+import { Avatar, Tooltip } from "@fluentui/react-components";
+import { Stack } from "../Stack";
+import { UserCard } from "../UserCard";
+import { useSPFxContext } from "../../spfx/useSPFxContext";
+import type { IMemberCardHeaderProps } from "./IMemberCardHeaderProps";
+import { TypographyControl } from "../TypographyControl";
 
 export const MemberCardHeader: React.FC<IMemberCardHeaderProps> = ({
   userId,
@@ -30,32 +30,62 @@ export const MemberCardHeader: React.FC<IMemberCardHeaderProps> = ({
         <Avatar
           name={displayName}
           color="colorful"
-          size={avatarSize as 16 | 20 | 24 | 28 | 32 | 36 | 40 | 48 | 56 | 64 | 72 | 96 | 120 | 128}
+          size={
+            avatarSize as
+              | 16
+              | 20
+              | 24
+              | 28
+              | 32
+              | 36
+              | 40
+              | 48
+              | 56
+              | 64
+              | 72
+              | 96
+              | 120
+              | 128
+          }
         />
       )}
       <Stack>
-        <Tooltip content={displayName ?? ''} relationship="label">
-            <Stack direction="horizontal" alignItems="center" gap="4px">
-              <TypographyControl fontWeight="semibold" block numberOfLines={1} truncate>
-                {displayName ?? 'N/A'}
+        <Tooltip content={displayName ?? ""} relationship="label">
+          <Stack direction="horizontal" alignItems="center" gap="4px">
+            <TypographyControl
+              fontWeight="semibold"
+              block
+              numberOfLines={1}
+              truncate
+            >
+              {displayName ?? "N/A"}
+            </TypographyControl>
+            {countLabel && (
+              <TypographyControl
+                fontWeight="semibold"
+                color="colorBrandForeground1"
+              >
+                {countLabel}
               </TypographyControl>
-              {countLabel && (
-                <TypographyControl fontWeight="semibold" color="colorBrandForeground1">
-                  {countLabel}
-                </TypographyControl>
-              )}
-            </Stack>
+            )}
+          </Stack>
         </Tooltip>
         {jobTitle && (
           <Tooltip content={jobTitle} relationship="label">
-          <TypographyControl fontSize="xs" color="colorNeutralForeground3" block numberOfLines={2} truncate>
-            {jobTitle}
-          </TypographyControl>
+            <TypographyControl
+              fontSize="xs"
+              color="colorNeutralForeground3"
+              block
+              numberOfLines={2}
+              truncate
+            >
+              {jobTitle}
+            </TypographyControl>
           </Tooltip>
-        )}    
+        )}
       </Stack>
     </Stack>
   );
 };
 
-MemberCardHeader.displayName = 'MemberCardHeader';
+MemberCardHeader.displayName = "MemberCardHeader";

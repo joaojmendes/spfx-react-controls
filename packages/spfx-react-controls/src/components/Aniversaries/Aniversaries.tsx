@@ -1,5 +1,5 @@
-import * as React from 'react';
-import { cx } from '@emotion/css';
+import * as React from "react";
+import { cx } from "@emotion/css";
 import {
   Avatar,
   Badge,
@@ -7,19 +7,19 @@ import {
   Spinner,
   Tooltip,
   tokens,
-} from '@fluentui/react-components';
+} from "@fluentui/react-components";
 import {
   ArrowRightRegular,
   CalendarLtrRegular,
   ChatRegular,
   SparkleFilled,
-} from '@fluentui/react-icons';
-import { IconButton } from '../iconButton';
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import type { IAniversariesProps, IAniversaryItem } from './IAniversariesProps';
-import { useAniversariesStyles } from './useAniversariesStyles';
-import { useAnniversariesStrings } from '../../hooks/useLocalizationStrings';
+} from "@fluentui/react-icons";
+import { IconButton } from "../IconButton";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import type { IAniversariesProps, IAniversaryItem } from "./IAniversariesProps";
+import { useAniversariesStyles } from "./useAniversariesStyles";
+import { useAnniversariesStrings } from "../../hooks/useLocalizationStrings";
 
 interface IPreparedItem {
   item: IAniversaryItem;
@@ -31,7 +31,9 @@ const DEFAULT_MAX_ITEMS = 5;
 
 const parseDate = (value: Date | string): Date | undefined => {
   if (value instanceof Date) {
-    return Number.isNaN(value.getTime()) ? undefined : new Date(value.getTime());
+    return Number.isNaN(value.getTime())
+      ? undefined
+      : new Date(value.getTime());
   }
 
   const localDateMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
@@ -76,7 +78,7 @@ const getYearsOfService = (
   item: IAniversaryItem,
   occurrence: Date,
 ): number | undefined => {
-  if (typeof item.yearsOfService === 'number') {
+  if (typeof item.yearsOfService === "number") {
     return item.yearsOfService;
   }
 
@@ -117,7 +119,7 @@ const prepareItems = (
 };
 
 const getDetails = (item: IAniversaryItem): string =>
-  [item.jobTitle, item.department].filter(Boolean).join(' · ');
+  [item.jobTitle, item.department].filter(Boolean).join(" · ");
 
 export const Aniversaries: React.FC<IAniversariesProps> = ({
   items,
@@ -135,7 +137,7 @@ export const Aniversaries: React.FC<IAniversariesProps> = ({
   emptyMessage,
   locale,
   today = new Date(),
- 
+
   rowClassName,
   onItemClick,
   onCongratulate,
@@ -146,12 +148,13 @@ export const Aniversaries: React.FC<IAniversariesProps> = ({
   const styles = useAniversariesStyles();
   const strings = useAnniversariesStrings();
   const resolvedTitle = title === undefined ? strings.defaultTitle : title;
-  const resolvedEmptyMessage = emptyMessage === undefined ? strings.emptyMessage : emptyMessage;
+  const resolvedEmptyMessage =
+    emptyMessage === undefined ? strings.emptyMessage : emptyMessage;
   const resolvedViewAllAriaLabel = viewAllAriaLabel ?? strings.viewAllAriaLabel;
   const getResolvedCongratulateAriaLabel = React.useCallback(
     (item: IAniversaryItem): string =>
       getCongratulateAriaLabel?.(item) ??
-      strings.congratulate.replace('{0}', item.displayName),
+      strings.congratulate.replace("{0}", item.displayName),
     [getCongratulateAriaLabel, strings.congratulate],
   );
 
@@ -167,15 +170,15 @@ export const Aniversaries: React.FC<IAniversariesProps> = ({
   const dateFormatter = React.useMemo(
     () =>
       new Intl.DateTimeFormat(locale, {
-        day: 'numeric',
-        month: 'short',
+        day: "numeric",
+        month: "short",
       }),
     [locale],
   );
 
   const handleRowKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>, item: IAniversaryItem) => {
-      if (!onItemClick || (event.key !== 'Enter' && event.key !== ' ')) {
+      if (!onItemClick || (event.key !== "Enter" && event.key !== " ")) {
         return;
       }
 
@@ -203,8 +206,9 @@ export const Aniversaries: React.FC<IAniversariesProps> = ({
     <Stack
       direction="vertical"
       gap="s"
-   
-      aria-label={typeof resolvedTitle === 'string' ? resolvedTitle : strings.defaultTitle}
+      aria-label={
+        typeof resolvedTitle === "string" ? resolvedTitle : strings.defaultTitle
+      }
     >
       {(resolvedTitle || description || onViewAll) && (
         <Stack
@@ -212,7 +216,6 @@ export const Aniversaries: React.FC<IAniversariesProps> = ({
           alignItems="center"
           justifyContent="space-between"
           gap="m"
-       
         >
           <Stack direction="vertical" gap="xs" className={styles.headingText}>
             {resolvedTitle && (
@@ -254,19 +257,12 @@ export const Aniversaries: React.FC<IAniversariesProps> = ({
         </Stack>
       )}
 
-      {loading &&
-        renderState(
-          <Spinner size="tiny" label={strings.loading} />,
-        )}
+      {loading && renderState(<Spinner size="tiny" label={strings.loading} />)}
 
       {!loading &&
         preparedItems.length === 0 &&
         renderState(
-          <TypographyControl
-            as="p"
-            fontSize="s"
-            className={styles.stateText}
-          >
+          <TypographyControl as="p" fontSize="s" className={styles.stateText}>
             {resolvedEmptyMessage}
           </TypographyControl>,
         )}
@@ -288,13 +284,13 @@ export const Aniversaries: React.FC<IAniversariesProps> = ({
                   clickable && styles.clickableRow,
                   rowClassName,
                 )}
-                role={clickable ? 'button' : undefined}
+                role={clickable ? "button" : undefined}
                 tabIndex={clickable ? 0 : undefined}
                 aria-label={`${item.displayName}, ${dateFormatter.format(nextOccurrence)}`}
                 onClick={clickable ? () => onItemClick?.(item) : undefined}
                 onKeyDown={
                   clickable
-                    ? event => handleRowKeyDown(event, item)
+                    ? (event) => handleRowKeyDown(event, item)
                     : undefined
                 }
               >
@@ -331,7 +327,9 @@ export const Aniversaries: React.FC<IAniversariesProps> = ({
                     >
                       <Avatar
                         name={item.displayName}
-                        image={item.photoUrl ? { src: item.photoUrl } : undefined}
+                        image={
+                          item.photoUrl ? { src: item.photoUrl } : undefined
+                        }
                         size={40}
                         color="colorful"
                         className={styles.avatar}
@@ -348,11 +346,7 @@ export const Aniversaries: React.FC<IAniversariesProps> = ({
                       gap="xs"
                       className={styles.personText}
                     >
-                      <Stack
-                        direction="horizontal"
-                        alignItems="center"
-                        gap="s"
-                      >
+                      <Stack direction="horizontal" alignItems="center" gap="s">
                         <TypographyControl
                           as="span"
                           fontSize="m"
@@ -419,14 +413,15 @@ export const Aniversaries: React.FC<IAniversariesProps> = ({
                       </Stack>
                     )}
 
-                    {showYears && typeof yearsOfService === 'number' && (
+                    {showYears && typeof yearsOfService === "number" && (
                       <Badge
-                        appearance={featured ? 'filled' : 'tint'}
-                        color={featured ? 'brand' : 'informative'}
+                        appearance={featured ? "filled" : "tint"}
+                        color={featured ? "brand" : "informative"}
                         size="medium"
                         className={styles.yearsBadge}
                       >
-                        {yearsOfService} {yearsOfService === 1 ? strings.year : strings.years}
+                        {yearsOfService}{" "}
+                        {yearsOfService === 1 ? strings.year : strings.years}
                       </Badge>
                     )}
 
@@ -437,7 +432,7 @@ export const Aniversaries: React.FC<IAniversariesProps> = ({
                       >
                         <Stack
                           className={styles.action}
-                          onClick={event => event.stopPropagation()}
+                          onClick={(event) => event.stopPropagation()}
                         >
                           <IconButton
                             icon={<ChatRegular />}
@@ -460,4 +455,3 @@ export const Aniversaries: React.FC<IAniversariesProps> = ({
     </Stack>
   );
 };
-

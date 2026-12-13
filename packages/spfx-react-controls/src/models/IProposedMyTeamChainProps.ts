@@ -1,7 +1,7 @@
 // Copyright (c) 2026 João Mendes. Licensed under the MIT License.
 // See LICENSE in the repository root.
 
-import type { ITeamMember } from '../components/myTeam/ITeamMember';
+import type { ITeamMember } from "../components/MyTeam/ITeamMember";
 
 /**
  * PROPOSED non-breaking extension of `IMyTeamProps`.

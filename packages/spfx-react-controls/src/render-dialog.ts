@@ -1,1 +1,1 @@
-export * from './components/renderDialog';
+export * from "./components/RenderDialog";

@@ -1,12 +1,12 @@
-import * as React from 'react';
-import { tokens, Link, mergeClasses } from '@fluentui/react-components';
+import * as React from "react";
+import { tokens, Link, mergeClasses } from "@fluentui/react-components";
 
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import { useEventMiniCardStyles } from './useEventMiniCardStyles';
-import { useTimeZoneHelper } from '../../hooks/useTimeZoneHelper';
-import { IEventMiniCardProps } from './IEventMiniCardProps';
-import { useEventCardStrings } from '../../hooks/useLocalizationStrings';
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import { useEventMiniCardStyles } from "./useEventMiniCardStyles";
+import { useTimeZoneHelper } from "../../hooks/useTimeZoneHelper";
+import { IEventMiniCardProps } from "./IEventMiniCardProps";
+import { useEventCardStrings } from "../../hooks/useLocalizationStrings";
 
 export const EventMiniCard: React.FC<IEventMiniCardProps> = ({
   item,
@@ -22,23 +22,28 @@ export const EventMiniCard: React.FC<IEventMiniCardProps> = ({
   const { formatDate } = useTimeZoneHelper(timeZone, locale);
 
   const parsedStartDate = React.useMemo(
-    () => (startDate instanceof Date ? startDate : new Date(startDate as string)),
+    () =>
+      startDate instanceof Date ? startDate : new Date(startDate as string),
     [startDate],
   );
 
   const parsedEndDate = React.useMemo(
     () =>
-      endDate ? (endDate instanceof Date ? endDate : new Date(endDate as string)) : undefined,
+      endDate
+        ? endDate instanceof Date
+          ? endDate
+          : new Date(endDate as string)
+        : undefined,
     [endDate],
   );
 
   const { month, day, weekday, startTime, endTime } = React.useMemo(
     () => ({
-      month: formatDate(parsedStartDate, 'MMM').toUpperCase(),
-      day: formatDate(parsedStartDate, 'd'),
-      weekday: formatDate(parsedStartDate, 'EEEE'),
-      startTime: formatDate(parsedStartDate, 'p'),
-      endTime: parsedEndDate ? formatDate(parsedEndDate, 'p') : undefined,
+      month: formatDate(parsedStartDate, "MMM").toUpperCase(),
+      day: formatDate(parsedStartDate, "d"),
+      weekday: formatDate(parsedStartDate, "EEEE"),
+      startTime: formatDate(parsedStartDate, "p"),
+      endTime: parsedEndDate ? formatDate(parsedEndDate, "p") : undefined,
     }),
     [parsedStartDate, parsedEndDate, formatDate],
   );
@@ -61,13 +66,20 @@ export const EventMiniCard: React.FC<IEventMiniCardProps> = ({
       paddingBottom="s"
       paddingLeft="m"
       paddingRight="m"
-      className={`${classes.card}${className ? ` ${className}` : ''}`}
+      className={`${classes.card}${className ? ` ${className}` : ""}`}
     >
       {/* Left panel: image fills it OR brand-colour background — always flush, same size */}
-      <div className={`${classes.imagePanel}${imageUrl ? '' : ` ${classes.imagePanelBrand}`}`}>
+      <div
+        className={`${classes.imagePanel}${imageUrl ? "" : ` ${classes.imagePanelBrand}`}`}
+      >
         {imageUrl && (
           <>
-            <img src={imageUrl} alt={title} loading="lazy" className={classes.image} />
+            <img
+              src={imageUrl}
+              alt={title}
+              loading="lazy"
+              className={classes.image}
+            />
             <div className={classes.imageOverlay} />
           </>
         )}
@@ -92,11 +104,7 @@ export const EventMiniCard: React.FC<IEventMiniCardProps> = ({
       </div>
 
       {/* Content */}
-      <Stack
-        direction="vertical"
-        gap="xs"
-        className={classes.contentArea}
-      >
+      <Stack direction="vertical" gap="xs" className={classes.contentArea}>
         {isInteractive ? (
           <Link
             className={classes.headlineLink}
@@ -104,7 +112,7 @@ export const EventMiniCard: React.FC<IEventMiniCardProps> = ({
               e.stopPropagation();
               e.preventDefault();
               if (linkUrl) {
-                window.open(linkUrl, '_blank', 'noopener,noreferrer');
+                window.open(linkUrl, "_blank", "noopener,noreferrer");
               } else if (onClick) {
                 onClick(e as unknown as React.MouseEvent<HTMLDivElement>);
               }

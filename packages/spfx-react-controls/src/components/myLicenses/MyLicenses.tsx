@@ -31,9 +31,9 @@ import skypeForBusinessSvg from "../../assets/skype-for-business.svg";
 import powerBiSvg from "../../assets/power-bi.svg";
 import visualStudioSvg from "../../assets/visual-studio.svg";
 import windowsDefenderSvg from "../../assets/windows-defender.svg";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
-import { ShowMessage } from "../showMessage";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import { ShowMessage } from "../ShowMessage";
 import { EMessageType } from "../../constants/EMessageTypes";
 import {
   CheckboxVisibility,
@@ -184,13 +184,24 @@ export const MyLicenses: React.FC<IMyLicensesProps> = React.memo(
     });
     const columnPickerOptions: IButtonMenuOption[] = useMemo(
       () => [
-        { key: "name", text: strings.license, itemType: "checkbox", disabled: true },
+        {
+          key: "name",
+          text: strings.license,
+          itemType: "checkbox",
+          disabled: true,
+        },
         { key: "description", text: strings.description, itemType: "checkbox" },
         { key: "category", text: strings.category, itemType: "checkbox" },
         { key: "status", text: strings.status, itemType: "checkbox" },
         { key: "seats", text: strings.seats, itemType: "checkbox" },
       ],
-      [strings.category, strings.description, strings.license, strings.seats, strings.status],
+      [
+        strings.category,
+        strings.description,
+        strings.license,
+        strings.seats,
+        strings.status,
+      ],
     );
 
     const columns: IColumn<ILicense>[] = useMemo(
@@ -204,11 +215,17 @@ export const MyLicenses: React.FC<IMyLicensesProps> = React.memo(
           columnActionsMode: ColumnActionsMode.clickable,
           showSortIconWhenUnsorted: true,
           isSorted: sortState.columnKey === "name",
-          isSortedDescending: sortState.columnKey === "name" && sortState.isDescending,
+          isSortedDescending:
+            sortState.columnKey === "name" && sortState.isDescending,
           onRender: (item) => {
             const icon = resolveIcon(item);
             return (
-              <Stack direction="horizontal" alignItems="center" gap="8px" padding="4px 0">
+              <Stack
+                direction="horizontal"
+                alignItems="center"
+                gap="8px"
+                padding="4px 0"
+              >
                 {icon ? (
                   <InlineSVG
                     src={icon}
@@ -280,7 +297,8 @@ export const MyLicenses: React.FC<IMyLicensesProps> = React.memo(
           columnActionsMode: ColumnActionsMode.clickable,
           showSortIconWhenUnsorted: true,
           isSorted: sortState.columnKey === "status",
-          isSortedDescending: sortState.columnKey === "status" && sortState.isDescending,
+          isSortedDescending:
+            sortState.columnKey === "status" && sortState.isDescending,
           onRender: (item) => {
             const key = (item.status ?? "").toLowerCase();
             const color = STATUS_COLOR[key] ?? "subtle";
@@ -300,7 +318,8 @@ export const MyLicenses: React.FC<IMyLicensesProps> = React.memo(
           columnActionsMode: ColumnActionsMode.clickable,
           showSortIconWhenUnsorted: true,
           isSorted: sortState.columnKey === "seats",
-          isSortedDescending: sortState.columnKey === "seats" && sortState.isDescending,
+          isSortedDescending:
+            sortState.columnKey === "seats" && sortState.isDescending,
           onRender: (item) => {
             if (item.seats == null)
               return <TypographyControl fontSize="s">—</TypographyControl>;
@@ -313,12 +332,18 @@ export const MyLicenses: React.FC<IMyLicensesProps> = React.memo(
           },
         },
       ],
-      [sortState, strings.category, strings.description, strings.license, strings.seats, strings.status],
+      [
+        sortState,
+        strings.category,
+        strings.description,
+        strings.license,
+        strings.seats,
+        strings.status,
+      ],
     );
 
     const visibleColumns = useMemo(
-      () =>
-        columns.filter((column) => visibleColumnIds.includes(column.key)),
+      () => columns.filter((column) => visibleColumnIds.includes(column.key)),
       [columns, visibleColumnIds],
     );
 
@@ -374,7 +399,9 @@ export const MyLicenses: React.FC<IMyLicensesProps> = React.memo(
             columns={visibleColumns}
             getKey={(item) => item.id}
             height={virtualizedHeight}
-            selectionMode={onRowClick ? SelectionMode.single : SelectionMode.none}
+            selectionMode={
+              onRowClick ? SelectionMode.single : SelectionMode.none
+            }
             checkboxVisibility={CheckboxVisibility.hidden}
             selectedKeys={EMPTY_SELECTED_KEYS}
             onSelectionChanged={({ selectedItems }) => {

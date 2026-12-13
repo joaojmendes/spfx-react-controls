@@ -1,6 +1,6 @@
-import React from 'react';
-import { Skeleton, SkeletonItem, tokens } from '@fluentui/react-components';
-import { Stack } from '../stack';
+import React from "react";
+import { Skeleton, SkeletonItem, tokens } from "@fluentui/react-components";
+import { Stack } from "../Stack";
 
 /**
  * Skeleton loader for the Teams grid.
@@ -9,7 +9,13 @@ import { Stack } from '../stack';
 export const TeamsSkeleton: React.FC<{ count?: number }> = React.memo(
   ({ count = 8 }) => {
     return (
-      <Stack paddingTop="m" paddingBottom="m" paddingLeft="m" paddingRight="m" gap="0px">
+      <Stack
+        paddingTop="m"
+        paddingBottom="m"
+        paddingLeft="m"
+        paddingRight="m"
+        gap="0px"
+      >
         {/* Header row */}
         <Stack
           direction="horizontal"
@@ -43,7 +49,9 @@ export const TeamsSkeleton: React.FC<{ count?: number }> = React.memo(
               gap="l"
               paddingTop="s"
               paddingBottom="s"
-              style={{ borderBottom: `1px solid ${tokens.colorNeutralBackground3}` }}
+              style={{
+                borderBottom: `1px solid ${tokens.colorNeutralBackground3}`,
+              }}
             >
               {/* Team column — avatar + name + description */}
               <Stack
@@ -57,10 +65,10 @@ export const TeamsSkeleton: React.FC<{ count?: number }> = React.memo(
                 </Skeleton>
                 <Stack gap="xxs" style={{ flex: 1, minWidth: 0 }}>
                   <Skeleton>
-                    <SkeletonItem style={{ width: '65%' }} size={16} />
+                    <SkeletonItem style={{ width: "65%" }} size={16} />
                   </Skeleton>
                   <Skeleton>
-                    <SkeletonItem style={{ width: '80%' }} size={12} />
+                    <SkeletonItem style={{ width: "80%" }} size={12} />
                   </Skeleton>
                 </Stack>
               </Stack>
@@ -76,7 +84,7 @@ export const TeamsSkeleton: React.FC<{ count?: number }> = React.memo(
         </Stack>
       </Stack>
     );
-  }
+  },
 );
 
-TeamsSkeleton.displayName = 'TeamsSkeleton';
+TeamsSkeleton.displayName = "TeamsSkeleton";

@@ -1,6 +1,6 @@
-import React from 'react';
-import { Skeleton, SkeletonItem, tokens } from '@fluentui/react-components';
-import { Stack } from '../stack';
+import React from "react";
+import { Skeleton, SkeletonItem, tokens } from "@fluentui/react-components";
+import { Stack } from "../Stack";
 
 /**
  * Skeleton loader for the UserGroups grid.
@@ -9,7 +9,13 @@ import { Stack } from '../stack';
 export const UserGroupsSkeleton: React.FC<{ count?: number }> = React.memo(
   ({ count = 8 }) => {
     return (
-      <Stack paddingTop="m" paddingBottom="m" paddingLeft="m" paddingRight="m" gap="0px">
+      <Stack
+        paddingTop="m"
+        paddingBottom="m"
+        paddingLeft="m"
+        paddingRight="m"
+        gap="0px"
+      >
         {/* Header row */}
         <Stack
           direction="horizontal"
@@ -48,7 +54,9 @@ export const UserGroupsSkeleton: React.FC<{ count?: number }> = React.memo(
               gap="l"
               paddingTop="s"
               paddingBottom="s"
-              style={{ borderBottom: `1px solid ${tokens.colorNeutralBackground3}` }}
+              style={{
+                borderBottom: `1px solid ${tokens.colorNeutralBackground3}`,
+              }}
             >
               {/* Group column — avatar + name */}
               <Stack
@@ -61,21 +69,21 @@ export const UserGroupsSkeleton: React.FC<{ count?: number }> = React.memo(
                   <SkeletonItem shape="square" size={32} />
                 </Skeleton>
                 <Skeleton style={{ flex: 1 }}>
-                  <SkeletonItem style={{ width: '70%' }} />
+                  <SkeletonItem style={{ width: "70%" }} />
                 </Skeleton>
               </Stack>
 
               {/* Group type column */}
               <div style={{ width: 200, minWidth: 150 }}>
                 <Skeleton>
-                  <SkeletonItem style={{ width: '60%' }} />
+                  <SkeletonItem style={{ width: "60%" }} />
                 </Skeleton>
               </div>
 
               {/* Email column */}
               <div style={{ flex: 1, minWidth: 200 }}>
                 <Skeleton>
-                  <SkeletonItem style={{ width: '80%' }} />
+                  <SkeletonItem style={{ width: "80%" }} />
                 </Skeleton>
               </div>
             </Stack>
@@ -83,7 +91,7 @@ export const UserGroupsSkeleton: React.FC<{ count?: number }> = React.memo(
         </Stack>
       </Stack>
     );
-  }
+  },
 );
 
-UserGroupsSkeleton.displayName = 'UserGroupsSkeleton';
+UserGroupsSkeleton.displayName = "UserGroupsSkeleton";

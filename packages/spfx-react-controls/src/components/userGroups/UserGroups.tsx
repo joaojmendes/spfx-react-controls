@@ -1,30 +1,30 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from "react";
 import {
   Avatar,
   Badge,
   Link,
   TableCellLayout,
-} from '@fluentui/react-components';
-import { PeopleTeam24Regular } from '@fluentui/react-icons';
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import { ShowMessage } from '../showMessage';
-import { EMessageType } from '../../constants/EMessageTypes';
+} from "@fluentui/react-components";
+import { PeopleTeam24Regular } from "@fluentui/react-icons";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import { ShowMessage } from "../ShowMessage";
+import { EMessageType } from "../../constants/EMessageTypes";
 import {
   CheckboxVisibility,
   ColumnActionsMode,
   DetailsList,
   SelectionMode,
-} from '../DetailsList';
-import type { IColumn } from '../DetailsList';
-import type { IGroupMembership } from './IGroupMembership';
-import { GroupType } from './IGroupMembership';
-import type { IUserGroupsProps } from './IUserGroupsProps';
-import { UserGroupsSkeleton } from './UserGroupsSkeleton';
-import { useUserGroupsStyles } from './useUserGroupsStyles';
-import { useUserGroupsStrings } from '../../hooks/useLocalizationStrings';
+} from "../DetailsList";
+import type { IColumn } from "../DetailsList";
+import type { IGroupMembership } from "./IGroupMembership";
+import { GroupType } from "./IGroupMembership";
+import type { IUserGroupsProps } from "./IUserGroupsProps";
+import { UserGroupsSkeleton } from "./UserGroupsSkeleton";
+import { useUserGroupsStyles } from "./useUserGroupsStyles";
+import { useUserGroupsStrings } from "../../hooks/useLocalizationStrings";
 
-type GroupColumnKey = 'displayName' | 'groupType' | 'mail';
+type GroupColumnKey = "displayName" | "groupType" | "mail";
 
 interface IGroupSortState {
   columnKey: GroupColumnKey;
@@ -36,10 +36,10 @@ const GROUP_COMPARATORS: Record<
   (left: IGroupMembership, right: IGroupMembership) => number
 > = {
   displayName: (left, right) =>
-    (left.displayName ?? '').localeCompare(right.displayName ?? ''),
+    (left.displayName ?? "").localeCompare(right.displayName ?? ""),
   groupType: (left, right) =>
-    (left.groupType ?? '').localeCompare(right.groupType ?? ''),
-  mail: (left, right) => (left.mail ?? '').localeCompare(right.mail ?? ''),
+    (left.groupType ?? "").localeCompare(right.groupType ?? ""),
+  mail: (left, right) => (left.mail ?? "").localeCompare(right.mail ?? ""),
 };
 
 const EMPTY_SELECTED_KEYS: readonly React.Key[] = [];
@@ -69,24 +69,22 @@ export const UserGroups: React.FC<IUserGroupsProps> = React.memo((props) => {
   const strings = useUserGroupsStrings();
   const [sortState, setSortState] = useState<IGroupSortState>();
 
-
   const getGroupTypeColor = useCallback(
-    (groupType?: string): 'success' | 'warning' | 'danger' | 'informative' => {
-      if (!groupType) return 'informative';
-      if (groupType.includes(GroupType.Unified)) return 'success';
-      if (groupType.includes(GroupType.Security)) return 'danger';
-      if (groupType.includes(GroupType.DynamicMembership)) return 'warning';
-      return 'informative';
+    (groupType?: string): "success" | "warning" | "danger" | "informative" => {
+      if (!groupType) return "informative";
+      if (groupType.includes(GroupType.Unified)) return "success";
+      if (groupType.includes(GroupType.Security)) return "danger";
+      if (groupType.includes(GroupType.DynamicMembership)) return "warning";
+      return "informative";
     },
-    []
+    [],
   );
-
 
   const handleRowClick = useCallback(
     (item: IGroupMembership) => {
       onRowClick?.(item);
     },
-    [onRowClick]
+    [onRowClick],
   );
 
   const handleSort = useCallback((columnKey: GroupColumnKey): void => {
@@ -102,17 +100,17 @@ export const UserGroups: React.FC<IUserGroupsProps> = React.memo((props) => {
   const columns: IColumn<IGroupMembership>[] = useMemo(
     () => [
       {
-        key: 'displayName',
+        key: "displayName",
         name: strings.group,
         minWidth: 250,
         currentWidth: 250,
         isResizable: true,
         columnActionsMode: ColumnActionsMode.clickable,
         showSortIconWhenUnsorted: true,
-        isSorted: sortState?.columnKey === 'displayName',
+        isSorted: sortState?.columnKey === "displayName",
         isSortedDescending:
-          sortState?.columnKey === 'displayName' && sortState.isDescending,
-        onColumnClick: () => handleSort('displayName'),
+          sortState?.columnKey === "displayName" && sortState.isDescending,
+        onColumnClick: () => handleSort("displayName"),
         onRender: (item) => (
           <TableCellLayout>
             <Stack
@@ -138,17 +136,17 @@ export const UserGroups: React.FC<IUserGroupsProps> = React.memo((props) => {
         ),
       },
       {
-        key: 'groupType',
+        key: "groupType",
         name: strings.groupType,
         minWidth: 150,
         currentWidth: 200,
         isResizable: true,
         columnActionsMode: ColumnActionsMode.clickable,
         showSortIconWhenUnsorted: true,
-        isSorted: sortState?.columnKey === 'groupType',
+        isSorted: sortState?.columnKey === "groupType",
         isSortedDescending:
-          sortState?.columnKey === 'groupType' && sortState.isDescending,
-        onColumnClick: () => handleSort('groupType'),
+          sortState?.columnKey === "groupType" && sortState.isDescending,
+        onColumnClick: () => handleSort("groupType"),
         onRender: (item) => (
           <TableCellLayout>
             <Badge
@@ -162,7 +160,7 @@ export const UserGroups: React.FC<IUserGroupsProps> = React.memo((props) => {
         ),
       },
       {
-        key: 'mail',
+        key: "mail",
         name: strings.email,
         minWidth: 200,
         currentWidth: 300,
@@ -170,13 +168,16 @@ export const UserGroups: React.FC<IUserGroupsProps> = React.memo((props) => {
         isResizable: true,
         columnActionsMode: ColumnActionsMode.clickable,
         showSortIconWhenUnsorted: true,
-        isSorted: sortState?.columnKey === 'mail',
-        isSortedDescending: sortState?.columnKey === 'mail' && sortState.isDescending,
-        onColumnClick: () => handleSort('mail'),
+        isSorted: sortState?.columnKey === "mail",
+        isSortedDescending:
+          sortState?.columnKey === "mail" && sortState.isDescending,
+        onColumnClick: () => handleSort("mail"),
         onRender: (item) => (
           <TableCellLayout>
             <Stack className={styles.truncatedCell} marginRight="m">
-              <TypographyControl>{item.mail ?? strings.notAvailable}</TypographyControl>
+              <TypographyControl>
+                {item.mail ?? strings.notAvailable}
+              </TypographyControl>
             </Stack>
           </TableCellLayout>
         ),
@@ -192,32 +193,36 @@ export const UserGroups: React.FC<IUserGroupsProps> = React.memo((props) => {
       strings.groupType,
       strings.notAvailable,
       styles.truncatedCell,
-    ]
+    ],
   );
 
-  const sortedGroups = useMemo(
-    () => {
-      if (!sortState) {
-        return groups;
-      }
-      const comparator = GROUP_COMPARATORS[sortState.columnKey];
-      return [...groups].sort((left, right) => {
-        const result = comparator(left, right);
-        return sortState.isDescending ? -result : result;
-      });
-    },
-    [groups, sortState],
-  );
-
+  const sortedGroups = useMemo(() => {
+    if (!sortState) {
+      return groups;
+    }
+    const comparator = GROUP_COMPARATORS[sortState.columnKey];
+    return [...groups].sort((left, right) => {
+      const result = comparator(left, right);
+      return sortState.isDescending ? -result : result;
+    });
+  }, [groups, sortState]);
 
   return (
-    <Stack width="100%" height="100%" className={` ${className ? ` ${className}` : ''}`}>
+    <Stack
+      width="100%"
+      height="100%"
+      className={` ${className ? ` ${className}` : ""}`}
+    >
       {/* Error state */}
-      {error && <ShowMessage message={error} messageType={EMessageType.ERROR} />}
+      {error && (
+        <ShowMessage message={error} messageType={EMessageType.ERROR} />
+      )}
 
       {/* Initial loading skeleton */}
       {!error && isLoading && groups.length === 0 && (
-        <UserGroupsSkeleton count={Math.round(virtualizedHeight / GROUP_ROW_HEIGHT)} />
+        <UserGroupsSkeleton
+          count={Math.round(virtualizedHeight / GROUP_ROW_HEIGHT)}
+        />
       )}
 
       {/* Grid (shown once we have data OR loading is done) */}
@@ -253,4 +258,4 @@ export const UserGroups: React.FC<IUserGroupsProps> = React.memo((props) => {
   );
 });
 
-UserGroups.displayName = 'UserGroups';
+UserGroups.displayName = "UserGroups";

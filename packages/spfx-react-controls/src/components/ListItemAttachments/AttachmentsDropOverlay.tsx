@@ -1,8 +1,8 @@
-import * as React from 'react';
-import { CloudArrowUpRegular } from '@fluentui/react-icons';
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import type { ListItemAttachmentsStyles } from './useListItemAttachmentsStyles';
+import * as React from "react";
+import { CloudArrowUpRegular } from "@fluentui/react-icons";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import type { ListItemAttachmentsStyles } from "./useListItemAttachmentsStyles";
 
 export interface IAttachmentsDropOverlayProps {
   label: string;
@@ -26,4 +26,4 @@ export const AttachmentsDropOverlay: React.FC<IAttachmentsDropOverlayProps> = ({
   </Stack>
 );
 
-AttachmentsDropOverlay.displayName = 'AttachmentsDropOverlay';
+AttachmentsDropOverlay.displayName = "AttachmentsDropOverlay";

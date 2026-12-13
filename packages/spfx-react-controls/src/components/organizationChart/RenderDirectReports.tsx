@@ -1,21 +1,21 @@
 // Copyright (c) 2026 João Mendes. Licensed under the MIT License.
 // See LICENSE in the repository root.
 
-import * as React from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import * as React from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-import { Caption1, ProgressBar } from '@fluentui/react-components';
-import type { BaseComponentContext } from '@microsoft/sp-component-base';
+import { Caption1, ProgressBar } from "@fluentui/react-components";
+import type { BaseComponentContext } from "@microsoft/sp-component-base";
 
-import { EMessageType } from '../../constants/EMessageTypes';
-import { ShowMessage } from '../showMessage';
-import { StackV2 as Stack } from '../stack';
-import { PersonCard } from './PersonCard';
-import { useRenderDirectReportsStyles } from './useRenderDirectReportsStyles';
-import type { IPerson } from '../../models/IPerson';
-import type { IPeoplePage } from '../../models/IPeoplePage';
-import type { IOrganizationChartStrings } from '../../models/IOrganizationChartStrings';
-import type { TPersonCardActions } from '../../models/TPersonCardActions';
+import { EMessageType } from "../../constants/EMessageTypes";
+import { ShowMessage } from "../ShowMessage";
+import { StackV2 as Stack } from "../Stack";
+import { PersonCard } from "./PersonCard";
+import { useRenderDirectReportsStyles } from "./useRenderDirectReportsStyles";
+import type { IPerson } from "../../models/IPerson";
+import type { IPeoplePage } from "../../models/IPeoplePage";
+import type { IOrganizationChartStrings } from "../../models/IOrganizationChartStrings";
+import type { TPersonCardActions } from "../../models/TPersonCardActions";
 
 export interface IRenderDirectReportsProps {
   /** Focal person id whose direct reports are listed. */
@@ -81,15 +81,12 @@ export const RenderDirectReports: React.FunctionComponent<
     let cancelled = false;
     (async () => {
       const directReportsResults = await loadMoreDirectReports(
-        userId || '',
+        userId || "",
         undefined,
         pageSize,
       );
       if (cancelled) return;
-      if (
-        directReportsResults &&
-        directReportsResults.items.length > 0
-      ) {
+      if (directReportsResults && directReportsResults.items.length > 0) {
         setAllDirectReports(directReportsResults.items);
         setHasMore(directReportsResults.hasMore);
         setNextPageToken(directReportsResults.nextPageToken);
@@ -138,7 +135,7 @@ export const RenderDirectReports: React.FunctionComponent<
           return newMap;
         });
       } catch (caught) {
-        console.error('Error checking direct reports:', caught);
+        console.error("Error checking direct reports:", caught);
       }
     };
 
@@ -182,7 +179,7 @@ export const RenderDirectReports: React.FunctionComponent<
       const errorMessage =
         err instanceof Error
           ? err.message
-          : 'Failed to load more direct reports';
+          : "Failed to load more direct reports";
       setError(errorMessage);
       setHasMore(false);
     } finally {
@@ -191,7 +188,15 @@ export const RenderDirectReports: React.FunctionComponent<
         isScrollLoadingRef.current = false;
       }, 300);
     }
-  }, [isLoading, hasMore, error, userId, loadMoreDirectReports, nextPageToken, pageSize]);
+  }, [
+    isLoading,
+    hasMore,
+    error,
+    userId,
+    loadMoreDirectReports,
+    nextPageToken,
+    pageSize,
+  ]);
 
   // Check if we need to load more data
   const checkShouldLoadMore = useCallback(() => {
@@ -232,10 +237,10 @@ export const RenderDirectReports: React.FunctionComponent<
       handleScroll();
     };
 
-    container.addEventListener('scroll', scrollHandler, { passive: true });
+    container.addEventListener("scroll", scrollHandler, { passive: true });
 
     return (): void => {
-      container.removeEventListener('scroll', scrollHandler);
+      container.removeEventListener("scroll", scrollHandler);
       if (scrollDebounceTimeoutRef.current) {
         clearTimeout(scrollDebounceTimeoutRef.current);
       }
@@ -255,7 +260,7 @@ export const RenderDirectReports: React.FunctionComponent<
           marginTop: 10,
           paddingLeft: 20,
           paddingRight: 20,
-          display: 'inline-flex',
+          display: "inline-flex",
         }}
       >
         {`${strings.showingDirectReports} (${allDirectReports.length})`}

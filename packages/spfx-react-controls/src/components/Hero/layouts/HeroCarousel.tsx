@@ -1,13 +1,18 @@
-import * as React from 'react';
+import * as React from "react";
 
-import { IHeroLayoutProps } from '../IHeroProps';
-import { HeroItem } from '../HeroItem';
-import { useHeroStyles } from '../useHeroStyles';
-import { useHeroLayout } from '../useHeroLayout';
-import { Carousel } from '../../Carousel';
-import { Stack } from '../../stack';
+import { IHeroLayoutProps } from "../IHeroProps";
+import { HeroItem } from "../HeroItem";
+import { useHeroStyles } from "../useHeroStyles";
+import { useHeroLayout } from "../useHeroLayout";
+import { Carousel } from "../../Carousel";
+import { Stack } from "../../Stack";
 
-export const HeroCarousel: React.FC<IHeroLayoutProps> = ({ items, height, heroProps, containerWidth }) => {
+export const HeroCarousel: React.FC<IHeroLayoutProps> = ({
+  items,
+  height,
+  heroProps,
+  containerWidth,
+}) => {
   const { carouselWrapper } = useHeroStyles(heroProps, containerWidth);
   const { numericHeight } = useHeroLayout(height);
   const slideHeight = numericHeight - 50;
@@ -28,5 +33,3 @@ export const HeroCarousel: React.FC<IHeroLayoutProps> = ({ items, height, heroPr
     </Stack>
   );
 };
-
- 

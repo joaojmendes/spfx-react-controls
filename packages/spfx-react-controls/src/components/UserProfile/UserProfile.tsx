@@ -1,5 +1,5 @@
-import * as React from 'react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import * as React from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Accordion,
   AccordionHeader,
@@ -15,8 +15,8 @@ import {
   Skeleton,
   SkeletonItem,
   tokens,
-} from '@fluentui/react-components';
-import { InputField } from '../inputField/InputField';
+} from "@fluentui/react-components";
+import { InputField } from "../InputField/InputField";
 import {
   Add20Regular,
   ArrowReset24Regular,
@@ -36,12 +36,16 @@ import {
   Save24Regular,
   Settings20Regular,
   Settings24Regular,
-} from '@fluentui/react-icons';
-import { RenderLabel } from '../RenderLabel';
-import { Stack as Stack } from '../stack';
-import { IUserProfileData, IUserProfileProps, UserProfileMode } from './IUserProfileProps';
-import { useUserProfileStyles } from './useUserProfileStyles';
-import { useUserProfileStrings } from '../../hooks/useLocalizationStrings';
+} from "@fluentui/react-icons";
+import { RenderLabel } from "../RenderLabel";
+import { Stack as Stack } from "../Stack";
+import {
+  IUserProfileData,
+  IUserProfileProps,
+  UserProfileMode,
+} from "./IUserProfileProps";
+import { useUserProfileStyles } from "./useUserProfileStyles";
+import { useUserProfileStrings } from "../../hooks/useLocalizationStrings";
 
 // ---------------------------------------------------------------------------
 // Skeleton loader — mirrors the Accordion layout so the shift on load is minimal
@@ -51,10 +55,10 @@ const UserProfileSkeleton: React.FC = () => {
   const renderFieldSkeleton = () => (
     <Stack gap="5px" padding="s">
       <Skeleton>
-        <SkeletonItem style={{ width: '120px' }} size={16} />
+        <SkeletonItem style={{ width: "120px" }} size={16} />
       </Skeleton>
       <Skeleton>
-        <SkeletonItem style={{ width: '100%', height: '32px' }} />
+        <SkeletonItem style={{ width: "100%", height: "32px" }} />
       </Skeleton>
     </Stack>
   );
@@ -63,13 +67,13 @@ const UserProfileSkeleton: React.FC = () => {
     icon: React.ReactElement,
     fieldCount: number,
   ) => (
-    <Stack gap="5px" padding="s" style={{ marginBottom: '8px' }}>
+    <Stack gap="5px" padding="s" style={{ marginBottom: "8px" }}>
       <Stack direction="horizontal" alignItems="center" gap="8px" padding="s">
         {icon}
         <Skeleton>
-          <SkeletonItem style={{ width: '150px' }} size={20} />
+          <SkeletonItem style={{ width: "150px" }} size={20} />
         </Skeleton>
-        <div style={{ marginLeft: 'auto' }}>
+        <div style={{ marginLeft: "auto" }}>
           <Skeleton>
             <SkeletonItem shape="circle" size={24} />
           </Skeleton>
@@ -99,29 +103,29 @@ const UserProfileSkeleton: React.FC = () => {
 // ---------------------------------------------------------------------------
 
 const EMPTY_DATA: IUserProfileData = {
-  displayName: '',
-  givenName: '',
-  surname: '',
-  jobTitle: '',
-  department: '',
-  companyName: '',
-  employeeId: '',
-  employeeType: '',
-  officeLocation: '',
-  city: '',
-  state: '',
-  country: '',
-  postalCode: '',
-  streetAddress: '',
-  usageLocation: '',
-  mobilePhone: '',
+  displayName: "",
+  givenName: "",
+  surname: "",
+  jobTitle: "",
+  department: "",
+  companyName: "",
+  employeeId: "",
+  employeeType: "",
+  officeLocation: "",
+  city: "",
+  state: "",
+  country: "",
+  postalCode: "",
+  streetAddress: "",
+  usageLocation: "",
+  mobilePhone: "",
   businessPhones: [],
-  mail: '',
+  mail: "",
   otherMails: [],
   accountEnabled: true,
-  userType: '',
-  preferredLanguage: '',
-  mailNickname: '',
+  userType: "",
+  preferredLanguage: "",
+  mailNickname: "",
 };
 
 // ---------------------------------------------------------------------------
@@ -157,7 +161,9 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
     );
 
     // Tracks which async operation is currently in-flight (null = idle)
-    const [pendingOp, setPendingOp] = useState<'create' | 'update' | 'delete' | null>(null);
+    const [pendingOp, setPendingOp] = useState<
+      "create" | "update" | "delete" | null
+    >(null);
     const isSaving = pendingOp !== null;
 
     // Error message from the last failed callback (null = no error)
@@ -186,11 +192,13 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
       });
     }, [formData, originalData]);
 
-
-    const checkIfFieldIsInFieldsList = useCallback((fieldName: keyof IUserProfileData): boolean => {
-      if (!fields) return true;
-      return fields.includes(fieldName);
-    }, [fields]);
+    const checkIfFieldIsInFieldsList = useCallback(
+      (fieldName: keyof IUserProfileData): boolean => {
+        if (!fields) return true;
+        return fields.includes(fieldName);
+      },
+      [fields],
+    );
 
     const isDisabled = isSaving || isLoadingData;
     const isCreateMode = mode === UserProfileMode.New;
@@ -199,11 +207,13 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
     // Form validation (required fields apply in both create and update modes)
     // -----------------------------------------------------------------------
 
-    const isFormValid = useMemo<boolean>(() => (
-      !!formData.givenName?.trim() &&
-      !!formData.surname?.trim() &&
-      !!formData.mail?.trim()
-    ), [formData.givenName, formData.surname, formData.mail]);
+    const isFormValid = useMemo<boolean>(
+      () =>
+        !!formData.givenName?.trim() &&
+        !!formData.surname?.trim() &&
+        !!formData.mail?.trim(),
+      [formData.givenName, formData.surname, formData.mail],
+    );
 
     // -----------------------------------------------------------------------
     // Form handlers
@@ -223,7 +233,9 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
         setFormData((prev) => ({
           ...prev,
           givenName: given,
-          ...(isCreateMode && { displayName: `${given} ${prev.surname ?? ''}`.trim() }),
+          ...(isCreateMode && {
+            displayName: `${given} ${prev.surname ?? ""}`.trim(),
+          }),
         }));
       },
       [isCreateMode],
@@ -235,7 +247,9 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
         setFormData((prev) => ({
           ...prev,
           surname: sur,
-          ...(isCreateMode && { displayName: `${prev.givenName ?? ''} ${sur}`.trim() }),
+          ...(isCreateMode && {
+            displayName: `${prev.givenName ?? ""} ${sur}`.trim(),
+          }),
         }));
       },
       [isCreateMode],
@@ -252,14 +266,15 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
     const addBusinessPhone = useCallback(() => {
       setFormData((prev) => ({
         ...prev,
-        businessPhones: [...(prev.businessPhones ?? []), ''],
+        businessPhones: [...(prev.businessPhones ?? []), ""],
       }));
     }, []);
 
     const removeBusinessPhone = useCallback((index: number) => {
       setFormData((prev) => ({
         ...prev,
-        businessPhones: prev.businessPhones?.filter((_, i) => i !== index) ?? [],
+        businessPhones:
+          prev.businessPhones?.filter((_, i) => i !== index) ?? [],
       }));
     }, []);
 
@@ -275,7 +290,7 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
     const addOtherMail = useCallback(() => {
       setFormData((prev) => ({
         ...prev,
-        otherMails: [...(prev.otherMails ?? []), ''],
+        otherMails: [...(prev.otherMails ?? []), ""],
       }));
     }, []);
 
@@ -301,7 +316,7 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
     const handleCreate = useCallback(async () => {
       if (pendingOp) return;
       setErrorMessage(null);
-      setPendingOp('create');
+      setPendingOp("create");
       try {
         await onCreate?.(formData);
         setOriginalData(formData);
@@ -315,7 +330,7 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
     const handleUpdate = useCallback(async () => {
       if (!hasChanges || pendingOp) return;
       setErrorMessage(null);
-      setPendingOp('update');
+      setPendingOp("update");
       try {
         await onUpdate?.(formData);
         setOriginalData(formData);
@@ -329,7 +344,7 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
     const handleDelete = useCallback(async () => {
       if (pendingOp) return;
       setErrorMessage(null);
-      setPendingOp('delete');
+      setPendingOp("delete");
       try {
         await onDelete?.();
       } catch (e) {
@@ -368,16 +383,19 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
 
         {/* Scrollable form area */}
         <div
-          className={`${styles.container} ${className ?? ''}`}
-          style={{ height: 'calc(100% - 150px)', overflow: 'auto' }}
+          className={`${styles.container} ${className ?? ""}`}
+          style={{ height: "calc(100% - 150px)", overflow: "auto" }}
         >
-          <Stack gap={tokens.spacingVerticalL} padding={tokens.spacingVerticalL}>
+          <Stack
+            gap={tokens.spacingVerticalL}
+            padding={tokens.spacingVerticalL}
+          >
             {/* Skeleton while data loads */}
             {isLoadingData && <UserProfileSkeleton />}
 
             {!isLoadingData && (
               <>
-                <Accordion collapsible defaultOpenItems={['basic-info']}>
+                <Accordion collapsible defaultOpenItems={["basic-info"]}>
                   <AccordionItem value="basic-info">
                     <AccordionHeader
                       icon={<Person24Regular />}
@@ -390,35 +408,76 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
                       <Stack gap="5px">
                         <Stack padding="s">
                           <InputField
-                            label={<RenderLabel label={strings.firstName} icon={<Person20Regular className={styles.headerIcon} />} isRequired />}
-                            value={formData.givenName ?? ''}
+                            label={
+                              <RenderLabel
+                                label={strings.firstName}
+                                icon={
+                                  <Person20Regular
+                                    className={styles.headerIcon}
+                                  />
+                                }
+                                isRequired
+                              />
+                            }
+                            value={formData.givenName ?? ""}
                             onChange={handleGivenNameChange}
                             placeholder={strings.enterFirstName}
-                            disabled={isDisabled || checkIfFieldIsInFieldsList('givenName') === false}
-                            
+                            disabled={
+                              isDisabled ||
+                              checkIfFieldIsInFieldsList("givenName") === false
+                            }
                           />
                         </Stack>
 
                         <Stack padding="s">
                           <InputField
-                            label={<RenderLabel label={strings.lastName} icon={<Person20Regular className={styles.headerIcon} />} isRequired />}
-                            value={formData.surname ?? ''}
+                            label={
+                              <RenderLabel
+                                label={strings.lastName}
+                                icon={
+                                  <Person20Regular
+                                    className={styles.headerIcon}
+                                  />
+                                }
+                                isRequired
+                              />
+                            }
+                            value={formData.surname ?? ""}
                             onChange={handleSurnameChange}
                             placeholder={strings.enterLastName}
-                            disabled={isDisabled || checkIfFieldIsInFieldsList('surname') === false}
-                         
+                            disabled={
+                              isDisabled ||
+                              checkIfFieldIsInFieldsList("surname") === false
+                            }
                           />
                         </Stack>
 
                         <Stack padding="s">
                           <InputField
-                            label={<RenderLabel label={strings.displayName} icon={<Person20Regular className={styles.headerIcon} />} />}
-                            value={formData.displayName ?? ''}
-                            onChange={handleChange('displayName')}
+                            label={
+                              <RenderLabel
+                                label={strings.displayName}
+                                icon={
+                                  <Person20Regular
+                                    className={styles.headerIcon}
+                                  />
+                                }
+                              />
+                            }
+                            value={formData.displayName ?? ""}
+                            onChange={handleChange("displayName")}
                             placeholder={strings.enterDisplayName}
-                            disabled={isDisabled || checkIfFieldIsInFieldsList('displayName') === false}
+                            disabled={
+                              isDisabled ||
+                              checkIfFieldIsInFieldsList("displayName") ===
+                                false
+                            }
                             readOnly={isCreateMode}
-                            hint={isCreateMode ? strings.displayNameHintCreate : undefined}
+                            hint={
+                              isCreateMode
+                                ? strings.displayNameHintCreate
+                                : undefined
+                            }
                           />
                         </Stack>
                       </Stack>
@@ -439,51 +498,113 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
                       <Stack gap="5px">
                         <Stack padding="s">
                           <InputField
-                            label={<RenderLabel label={strings.jobTitle} icon={<Briefcase20Regular className={styles.headerIcon} />} />}
-                            value={formData.jobTitle ?? ''}
-                            onChange={handleChange('jobTitle')}
+                            label={
+                              <RenderLabel
+                                label={strings.jobTitle}
+                                icon={
+                                  <Briefcase20Regular
+                                    className={styles.headerIcon}
+                                  />
+                                }
+                              />
+                            }
+                            value={formData.jobTitle ?? ""}
+                            onChange={handleChange("jobTitle")}
                             placeholder={strings.enterJobTitle}
-                            disabled={isDisabled || checkIfFieldIsInFieldsList('jobTitle') === false}
+                            disabled={
+                              isDisabled ||
+                              checkIfFieldIsInFieldsList("jobTitle") === false
+                            }
                           />
                         </Stack>
 
                         <Stack padding="s">
                           <InputField
-                            label={<RenderLabel label={strings.department} icon={<Building20Regular className={styles.headerIcon} />} />}
-                            value={formData.department ?? ''}
-                            onChange={handleChange('department')}
+                            label={
+                              <RenderLabel
+                                label={strings.department}
+                                icon={
+                                  <Building20Regular
+                                    className={styles.headerIcon}
+                                  />
+                                }
+                              />
+                            }
+                            value={formData.department ?? ""}
+                            onChange={handleChange("department")}
                             placeholder={strings.enterDepartment}
-                            disabled={isDisabled || checkIfFieldIsInFieldsList('department') === false}
+                            disabled={
+                              isDisabled ||
+                              checkIfFieldIsInFieldsList("department") === false
+                            }
                           />
                         </Stack>
 
                         <Stack padding="s">
                           <InputField
-                            label={<RenderLabel label={strings.companyName} icon={<Building20Regular className={styles.headerIcon} />} />}
-                            value={formData.companyName ?? ''}
-                            onChange={handleChange('companyName')}
+                            label={
+                              <RenderLabel
+                                label={strings.companyName}
+                                icon={
+                                  <Building20Regular
+                                    className={styles.headerIcon}
+                                  />
+                                }
+                              />
+                            }
+                            value={formData.companyName ?? ""}
+                            onChange={handleChange("companyName")}
                             placeholder={strings.enterCompanyName}
-                            disabled={isDisabled || checkIfFieldIsInFieldsList('companyName') === false}
+                            disabled={
+                              isDisabled ||
+                              checkIfFieldIsInFieldsList("companyName") ===
+                                false
+                            }
                           />
                         </Stack>
 
                         <Stack padding="s">
                           <InputField
-                            label={<RenderLabel label={strings.employeeId} icon={<Person20Regular className={styles.headerIcon} />} />}
-                            value={formData.employeeId ?? ''}
-                            onChange={handleChange('employeeId')}
+                            label={
+                              <RenderLabel
+                                label={strings.employeeId}
+                                icon={
+                                  <Person20Regular
+                                    className={styles.headerIcon}
+                                  />
+                                }
+                              />
+                            }
+                            value={formData.employeeId ?? ""}
+                            onChange={handleChange("employeeId")}
                             placeholder={strings.enterEmployeeId}
-                            disabled={isDisabled || checkIfFieldIsInFieldsList('employeeId') === false}
+                            disabled={
+                              isDisabled ||
+                              checkIfFieldIsInFieldsList("employeeId") === false
+                            }
                           />
                         </Stack>
 
                         <Stack padding="s">
                           <InputField
-                            label={<RenderLabel label={strings.employeeType} icon={<Person20Regular className={styles.headerIcon} />} />}
-                            value={formData.employeeType ?? ''}
-                            onChange={handleChange('employeeType')}
+                            label={
+                              <RenderLabel
+                                label={strings.employeeType}
+                                icon={
+                                  <Person20Regular
+                                    className={styles.headerIcon}
+                                  />
+                                }
+                              />
+                            }
+                            value={formData.employeeType ?? ""}
+                            onChange={handleChange("employeeType")}
                             placeholder={strings.employeeTypePlaceholder}
-                            disabled={isDisabled || checkIfFieldIsInFieldsList('employeeType') === false}
+                            disabled={
+                              isDisabled ||
+                              checkIfFieldIsInFieldsList("employeeType") ===
+                                false
+                            }
                           />
                         </Stack>
                       </Stack>
@@ -504,71 +625,158 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
                       <Stack gap="5px">
                         <Stack padding="s">
                           <InputField
-                            label={<RenderLabel label={strings.officeLocation} icon={<Location20Regular className={styles.headerIcon} />} />}
-                            value={formData.officeLocation ?? ''}
-                            onChange={handleChange('officeLocation')}
+                            label={
+                              <RenderLabel
+                                label={strings.officeLocation}
+                                icon={
+                                  <Location20Regular
+                                    className={styles.headerIcon}
+                                  />
+                                }
+                              />
+                            }
+                            value={formData.officeLocation ?? ""}
+                            onChange={handleChange("officeLocation")}
                             placeholder={strings.enterOfficeLocation}
-                            disabled={isDisabled || checkIfFieldIsInFieldsList('officeLocation') === false}
+                            disabled={
+                              isDisabled ||
+                              checkIfFieldIsInFieldsList("officeLocation") ===
+                                false
+                            }
                           />
                         </Stack>
 
                         <Stack padding="s">
                           <InputField
-                            label={<RenderLabel label={strings.streetAddress} icon={<Location20Regular className={styles.headerIcon} />} />}
-                            value={formData.streetAddress ?? ''}
-                            onChange={handleChange('streetAddress')}
+                            label={
+                              <RenderLabel
+                                label={strings.streetAddress}
+                                icon={
+                                  <Location20Regular
+                                    className={styles.headerIcon}
+                                  />
+                                }
+                              />
+                            }
+                            value={formData.streetAddress ?? ""}
+                            onChange={handleChange("streetAddress")}
                             placeholder={strings.enterStreetAddress}
-                            disabled={isDisabled || checkIfFieldIsInFieldsList('streetAddress') === false}
+                            disabled={
+                              isDisabled ||
+                              checkIfFieldIsInFieldsList("streetAddress") ===
+                                false
+                            }
                           />
                         </Stack>
 
                         <Stack padding="s">
                           <InputField
-                            label={<RenderLabel label={strings.city} icon={<Location20Regular className={styles.headerIcon} />} />}
-                            value={formData.city ?? ''}
-                            onChange={handleChange('city')}
+                            label={
+                              <RenderLabel
+                                label={strings.city}
+                                icon={
+                                  <Location20Regular
+                                    className={styles.headerIcon}
+                                  />
+                                }
+                              />
+                            }
+                            value={formData.city ?? ""}
+                            onChange={handleChange("city")}
                             placeholder={strings.enterCity}
-                            disabled={isDisabled || checkIfFieldIsInFieldsList('city') === false}
+                            disabled={
+                              isDisabled ||
+                              checkIfFieldIsInFieldsList("city") === false
+                            }
                           />
                         </Stack>
 
                         <Stack padding="s">
                           <InputField
-                            label={<RenderLabel label={strings.stateOrProvince} icon={<Location20Regular className={styles.headerIcon} />} />}
-                            value={formData.state ?? ''}
-                            onChange={handleChange('state')}
+                            label={
+                              <RenderLabel
+                                label={strings.stateOrProvince}
+                                icon={
+                                  <Location20Regular
+                                    className={styles.headerIcon}
+                                  />
+                                }
+                              />
+                            }
+                            value={formData.state ?? ""}
+                            onChange={handleChange("state")}
                             placeholder={strings.enterStateOrProvince}
-                            disabled={isDisabled || checkIfFieldIsInFieldsList('state') === false}
+                            disabled={
+                              isDisabled ||
+                              checkIfFieldIsInFieldsList("state") === false
+                            }
                           />
                         </Stack>
 
                         <Stack padding="s">
                           <InputField
-                            label={<RenderLabel label={strings.postalCode} icon={<Location20Regular className={styles.headerIcon} />} />}
-                            value={formData.postalCode ?? ''}
-                            onChange={handleChange('postalCode')}
+                            label={
+                              <RenderLabel
+                                label={strings.postalCode}
+                                icon={
+                                  <Location20Regular
+                                    className={styles.headerIcon}
+                                  />
+                                }
+                              />
+                            }
+                            value={formData.postalCode ?? ""}
+                            onChange={handleChange("postalCode")}
                             placeholder={strings.enterPostalCode}
-                            disabled={isDisabled || checkIfFieldIsInFieldsList('postalCode') === false}
+                            disabled={
+                              isDisabled ||
+                              checkIfFieldIsInFieldsList("postalCode") === false
+                            }
                           />
                         </Stack>
 
                         <Stack padding="s">
                           <InputField
-                            label={<RenderLabel label={strings.country} icon={<Globe20Regular className={styles.headerIcon} />} />}
-                            value={formData.country ?? ''}
-                            onChange={handleChange('country')}
+                            label={
+                              <RenderLabel
+                                label={strings.country}
+                                icon={
+                                  <Globe20Regular
+                                    className={styles.headerIcon}
+                                  />
+                                }
+                              />
+                            }
+                            value={formData.country ?? ""}
+                            onChange={handleChange("country")}
                             placeholder={strings.enterCountry}
-                            disabled={isDisabled || checkIfFieldIsInFieldsList('country') === false}
+                            disabled={
+                              isDisabled ||
+                              checkIfFieldIsInFieldsList("country") === false
+                            }
                           />
                         </Stack>
 
                         <Stack padding="s">
                           <InputField
-                            label={<RenderLabel label={strings.usageLocation} icon={<Globe20Regular className={styles.headerIcon} />} />}
-                            value={formData.usageLocation ?? ''}
-                            onChange={handleChange('usageLocation')}
+                            label={
+                              <RenderLabel
+                                label={strings.usageLocation}
+                                icon={
+                                  <Globe20Regular
+                                    className={styles.headerIcon}
+                                  />
+                                }
+                              />
+                            }
+                            value={formData.usageLocation ?? ""}
+                            onChange={handleChange("usageLocation")}
                             placeholder={strings.usageLocationPlaceholder}
-                            disabled={isDisabled || checkIfFieldIsInFieldsList('usageLocation') === false}
+                            disabled={
+                              isDisabled ||
+                              checkIfFieldIsInFieldsList("usageLocation") ===
+                                false
+                            }
                             hint={strings.usageLocationHint}
                           />
                         </Stack>
@@ -590,26 +798,56 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
                       <Stack gap="5px">
                         <Stack padding="s">
                           <InputField
-                            label={<RenderLabel label={strings.mobilePhone} icon={<Call20Regular className={styles.headerIcon} />} />}
-                            value={formData.mobilePhone ?? ''}
-                            onChange={handleChange('mobilePhone')}
+                            label={
+                              <RenderLabel
+                                label={strings.mobilePhone}
+                                icon={
+                                  <Call20Regular
+                                    className={styles.headerIcon}
+                                  />
+                                }
+                              />
+                            }
+                            value={formData.mobilePhone ?? ""}
+                            onChange={handleChange("mobilePhone")}
                             placeholder={strings.enterMobilePhone}
-                            disabled={isDisabled || checkIfFieldIsInFieldsList('mobilePhone') === false}
+                            disabled={
+                              isDisabled ||
+                              checkIfFieldIsInFieldsList("mobilePhone") ===
+                                false
+                            }
                           />
                         </Stack>
 
                         <Stack padding="s">
                           <InputField
-                            label={<RenderLabel label={strings.email} icon={<Mail20Regular className={styles.headerIcon} />} isRequired />}
-                            value={formData.mail ?? ''}
-                            onChange={handleChange('mail')}
+                            label={
+                              <RenderLabel
+                                label={strings.email}
+                                icon={
+                                  <Mail20Regular
+                                    className={styles.headerIcon}
+                                  />
+                                }
+                                isRequired
+                              />
+                            }
+                            value={formData.mail ?? ""}
+                            onChange={handleChange("mail")}
                             placeholder={strings.enterEmailAddress}
-                            disabled={isDisabled || checkIfFieldIsInFieldsList('mail') === false}
+                            disabled={
+                              isDisabled ||
+                              checkIfFieldIsInFieldsList("mail") === false
+                            }
                             required
                             validate={(value) => {
                               const str = String(value);
-                              if (str && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str)) return strings.invalidEmail;
-                              return '';
+                              if (
+                                str &&
+                                !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str)
+                              )
+                                return strings.invalidEmail;
+                              return "";
                             }}
                           />
                         </Stack>
@@ -622,7 +860,12 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
                             justifyContent="space-between"
                             alignItems="center"
                           >
-                            <RenderLabel label={strings.businessPhones} icon={<Call20Regular className={styles.headerIcon} />} />
+                            <RenderLabel
+                              label={strings.businessPhones}
+                              icon={
+                                <Call20Regular className={styles.headerIcon} />
+                              }
+                            />
                             <Button
                               appearance="subtle"
                               icon={<Add20Regular />}
@@ -647,7 +890,12 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
                                     updateBusinessPhone(index, String(value))
                                   }
                                   placeholder={strings.enterBusinessPhone}
-                                  disabled={isDisabled || checkIfFieldIsInFieldsList('businessPhones') === false}
+                                  disabled={
+                                    isDisabled ||
+                                    checkIfFieldIsInFieldsList(
+                                      "businessPhones",
+                                    ) === false
+                                  }
                                   contentBefore={<Call20Regular />}
                                 />
                               </Stack>
@@ -670,7 +918,12 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
                             justifyContent="space-between"
                             alignItems="center"
                           >
-                            <RenderLabel label={strings.otherEmailAddresses} icon={<Mail20Regular className={styles.headerIcon} />} />
+                            <RenderLabel
+                              label={strings.otherEmailAddresses}
+                              icon={
+                                <Mail20Regular className={styles.headerIcon} />
+                              }
+                            />
                             <Button
                               appearance="subtle"
                               icon={<Add20Regular />}
@@ -695,7 +948,11 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
                                     updateOtherMail(index, String(value))
                                   }
                                   placeholder={strings.enterEmailAddress}
-                                  disabled={isDisabled || checkIfFieldIsInFieldsList('otherMails') === false}
+                                  disabled={
+                                    isDisabled ||
+                                    checkIfFieldIsInFieldsList("otherMails") ===
+                                      false
+                                  }
                                   contentBefore={<Mail20Regular />}
                                 />
                               </Stack>
@@ -703,7 +960,11 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
                                 appearance="subtle"
                                 icon={<Delete20Regular />}
                                 onClick={() => removeOtherMail(index)}
-                                disabled={isDisabled || checkIfFieldIsInFieldsList('otherMails') === false}
+                                disabled={
+                                  isDisabled ||
+                                  checkIfFieldIsInFieldsList("otherMails") ===
+                                    false
+                                }
                                 aria-label={strings.removeEmail}
                               />
                             </Stack>
@@ -727,32 +988,71 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
                       <Stack gap="5px">
                         <Stack padding="s">
                           <InputField
-                            label={<RenderLabel label={strings.preferredLanguage} icon={<Settings20Regular className={styles.headerIcon} />} />}
-                            value={formData.preferredLanguage ?? ''}
-                            onChange={handleChange('preferredLanguage')}
+                            label={
+                              <RenderLabel
+                                label={strings.preferredLanguage}
+                                icon={
+                                  <Settings20Regular
+                                    className={styles.headerIcon}
+                                  />
+                                }
+                              />
+                            }
+                            value={formData.preferredLanguage ?? ""}
+                            onChange={handleChange("preferredLanguage")}
                             placeholder={strings.preferredLanguagePlaceholder}
-                            disabled={isDisabled || checkIfFieldIsInFieldsList('preferredLanguage') === false}
+                            disabled={
+                              isDisabled ||
+                              checkIfFieldIsInFieldsList(
+                                "preferredLanguage",
+                              ) === false
+                            }
                             hint={strings.preferredLanguageHint}
                           />
                         </Stack>
 
                         <Stack padding="s">
                           <InputField
-                            label={<RenderLabel label={strings.mailNickname} icon={<Mail20Regular className={styles.headerIcon} />} />}
-                            value={formData.mailNickname ?? ''}
-                            onChange={handleChange('mailNickname')}
+                            label={
+                              <RenderLabel
+                                label={strings.mailNickname}
+                                icon={
+                                  <Mail20Regular
+                                    className={styles.headerIcon}
+                                  />
+                                }
+                              />
+                            }
+                            value={formData.mailNickname ?? ""}
+                            onChange={handleChange("mailNickname")}
                             placeholder={strings.enterMailAlias}
-                            disabled={isDisabled || checkIfFieldIsInFieldsList('mailNickname') === false}
+                            disabled={
+                              isDisabled ||
+                              checkIfFieldIsInFieldsList("mailNickname") ===
+                                false
+                            }
                           />
                         </Stack>
 
                         <Stack padding="s">
                           <InputField
-                            label={<RenderLabel label={strings.userType} icon={<Person20Regular className={styles.headerIcon} />} />}
-                            value={formData.userType ?? ''}
-                            onChange={handleChange('userType')}
+                            label={
+                              <RenderLabel
+                                label={strings.userType}
+                                icon={
+                                  <Person20Regular
+                                    className={styles.headerIcon}
+                                  />
+                                }
+                              />
+                            }
+                            value={formData.userType ?? ""}
+                            onChange={handleChange("userType")}
                             placeholder={strings.userTypePlaceholder}
-                            disabled={isDisabled || checkIfFieldIsInFieldsList('userType') === false}
+                            disabled={
+                              isDisabled ||
+                              checkIfFieldIsInFieldsList("userType") === false
+                            }
                           />
                         </Stack>
 
@@ -762,11 +1062,15 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
                             checked={formData.accountEnabled ?? false}
                             onChange={(_, data) =>
                               handleCheckboxChange(
-                                'accountEnabled',
+                                "accountEnabled",
                                 !!data.checked,
                               )
                             }
-                            disabled={isDisabled || checkIfFieldIsInFieldsList('accountEnabled') === false}
+                            disabled={
+                              isDisabled ||
+                              checkIfFieldIsInFieldsList("accountEnabled") ===
+                                false
+                            }
                           />
                         </Stack>
                       </Stack>
@@ -824,9 +1128,9 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
               appearance="secondary"
               icon={<Delete20Regular />}
               onClick={handleDelete}
-              disabled={isDisabled }
+              disabled={isDisabled}
             >
-              {pendingOp === 'delete' ? strings.deleting : strings.delete}
+              {pendingOp === "delete" ? strings.deleting : strings.delete}
             </Button>
           )}
 
@@ -838,7 +1142,7 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
               onClick={handleCreate}
               disabled={isDisabled || !isFormValid}
             >
-              {pendingOp === 'create' ? strings.creating : strings.create}
+              {pendingOp === "create" ? strings.creating : strings.create}
             </Button>
           )}
 
@@ -850,7 +1154,7 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
               onClick={handleUpdate}
               disabled={isDisabled || !hasChanges || !isFormValid}
             >
-              {pendingOp === 'update' ? strings.updating : strings.update}
+              {pendingOp === "update" ? strings.updating : strings.update}
             </Button>
           )}
         </Stack>
@@ -859,4 +1163,4 @@ export const UserProfile: React.FC<IUserProfileProps> = React.memo(
   },
 );
 
-UserProfile.displayName = 'UserProfile';
+UserProfile.displayName = "UserProfile";

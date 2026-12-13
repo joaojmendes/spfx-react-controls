@@ -1,1 +1,1 @@
-export * from './components/trendingInsights';
+export * from './components/TrendingInsights';

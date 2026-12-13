@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Stack } from "../../stack";
+import { Stack } from "../../Stack";
 import { NewsCard } from "../../NewsCard";
 import { NewsCardCompact } from "../../NewsCardCompact";
 import { INewsFeedLayoutProps } from "../INewsFeedProps";
@@ -67,7 +67,12 @@ export const NewsFeedMasonry: React.FC<INewsFeedLayoutProps> = ({
   return (
     <div className={masonryRoot}>
       {items.map((item, index) => (
-        <DraggableFeedCard key={item.id} id={item.id} draggable={draggable} wrapperClassName={masonryItem}>
+        <DraggableFeedCard
+          key={item.id}
+          id={item.id}
+          draggable={draggable}
+          wrapperClassName={masonryItem}
+        >
           {index % 4 === 0 ? (
             <NewsBigCard
               item={item}
@@ -85,13 +90,13 @@ export const NewsFeedMasonry: React.FC<INewsFeedLayoutProps> = ({
               showShare={showShare}
               onShare={onShare}
               onClick={onClick}
-              height={'500px'}
+              height={"500px"}
             />
           ) : (
             <NewsCard
               item={item}
               linkUrl={item.linkUrl}
-              variant={index % 6 === 0 ? 'overlay' : 'default'}
+              variant={index % 6 === 0 ? "overlay" : "default"}
               locale={locale}
               timeZone={timeZone}
               maxWidth="100%"

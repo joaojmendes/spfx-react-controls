@@ -1,1 +1,1 @@
-export * from './components/myLicenses';
+export * from "./components/MyLicenses";

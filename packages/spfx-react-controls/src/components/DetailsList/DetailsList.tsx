@@ -1,41 +1,41 @@
-import * as React from 'react';
-import { Spinner, mergeClasses } from '@fluentui/react-components';
+import * as React from "react";
+import { Spinner, mergeClasses } from "@fluentui/react-components";
 
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import type {
   DetailsListKey,
   DetailsListScrollToMode,
   IDetailsList,
   IDetailsListProps,
-} from './DetailsList.types';
+} from "./DetailsList.types";
 import {
   CheckboxVisibility,
   DetailsListLayoutMode,
   SelectionMode,
-} from './DetailsList.types';
+} from "./DetailsList.types";
 import {
   buildDetailsListEntries,
   calculateEntryOffsets,
   findEntryIndexAtOffset,
-} from './DetailsList.utils';
+} from "./DetailsList.utils";
 import {
   DETAILS_LIST_COMPACT_ROW_HEIGHT,
   DETAILS_LIST_DEFAULT_HEIGHT,
   DETAILS_LIST_DEFAULT_ROW_HEIGHT,
   DETAILS_LIST_SELECTION_COLUMN_WIDTH,
   useDetailsListStyles,
-} from './useDetailsListStyles';
-import { renderDetailsListContent } from './DetailsListContent';
-import { DetailsListGroupHeader } from './DetailsListGroupHeader';
-import { DetailsListHeader } from './DetailsListHeader';
-import { DetailsListRow } from './DetailsListRow';
-import { DetailsListShimmerRows } from './DetailsListShimmerRows';
-import { useDetailsListColumns } from './useDetailsListColumns';
-import { useDetailsListGroups } from './useDetailsListGroups';
-import { useDetailsListSelection } from './useDetailsListSelection';
-import { useDetailsListViewport } from './useDetailsListViewport';
-import { useDetailsListStrings } from '../../hooks/useLocalizationStrings';
+} from "./useDetailsListStyles";
+import { renderDetailsListContent } from "./DetailsListContent";
+import { DetailsListGroupHeader } from "./DetailsListGroupHeader";
+import { DetailsListHeader } from "./DetailsListHeader";
+import { DetailsListRow } from "./DetailsListRow";
+import { DetailsListShimmerRows } from "./DetailsListShimmerRows";
+import { useDetailsListColumns } from "./useDetailsListColumns";
+import { useDetailsListGroups } from "./useDetailsListGroups";
+import { useDetailsListSelection } from "./useDetailsListSelection";
+import { useDetailsListViewport } from "./useDetailsListViewport";
+import { useDetailsListStrings } from "../../hooks/useLocalizationStrings";
 
 const DEFAULT_GROUP_HEADER_HEIGHT = 36;
 const DEFAULT_OVERSCAN_COUNT = 5;
@@ -111,9 +111,12 @@ function DetailsListInner<T>(
 
   const strings = useDetailsListStrings();
   const resolvedAriaLabelForGrid = ariaLabelForGrid ?? strings.list;
-  const resolvedAriaLabelForListHeader = ariaLabelForListHeader ?? strings.listHeader;
-  const resolvedAriaLabelForSelectAllCheckbox = ariaLabelForSelectAllCheckbox ?? strings.selectAllRows;
-  const resolvedAriaLabelForSelectionColumn = ariaLabelForSelectionColumn ?? strings.selection;
+  const resolvedAriaLabelForListHeader =
+    ariaLabelForListHeader ?? strings.listHeader;
+  const resolvedAriaLabelForSelectAllCheckbox =
+    ariaLabelForSelectAllCheckbox ?? strings.selectAllRows;
+  const resolvedAriaLabelForSelectionColumn =
+    ariaLabelForSelectionColumn ?? strings.selection;
 
   const classes = useDetailsListStyles();
   const selectionControlName = React.useId();
@@ -122,8 +125,11 @@ function DetailsListInner<T>(
   const initialFocusAppliedRef = React.useRef(false);
 
   const [, forceRender] = React.useReducer((version: number) => version + 1, 0);
-  const [activeItemIndex, setActiveItemIndex] = React.useState(initialFocusedIndex ?? 0);
-  const [dropTargetKey, setDropTargetKey] = React.useState<DetailsListKey | null>(null);
+  const [activeItemIndex, setActiveItemIndex] = React.useState(
+    initialFocusedIndex ?? 0,
+  );
+  const [dropTargetKey, setDropTargetKey] =
+    React.useState<DetailsListKey | null>(null);
 
   const {
     viewportRef,
@@ -143,14 +149,26 @@ function DetailsListInner<T>(
     isLoadingMore,
   });
 
-  const effectiveRowHeight = rowHeight ?? (compact ? DETAILS_LIST_COMPACT_ROW_HEIGHT : DETAILS_LIST_DEFAULT_ROW_HEIGHT);
+  const effectiveRowHeight =
+    rowHeight ??
+    (compact
+      ? DETAILS_LIST_COMPACT_ROW_HEIGHT
+      : DETAILS_LIST_DEFAULT_ROW_HEIGHT);
   const shouldVirtualize =
-    onShouldVirtualize?.(items.length) ?? enableVirtualization ?? items.length > 100;
+    onShouldVirtualize?.(items.length) ??
+    enableVirtualization ??
+    items.length > 100;
   const effectiveHeight =
-    height ?? (shouldVirtualize || enableInfiniteScroll ? DETAILS_LIST_DEFAULT_HEIGHT : undefined);
+    height ??
+    (shouldVirtualize || enableInfiniteScroll
+      ? DETAILS_LIST_DEFAULT_HEIGHT
+      : undefined);
   const showSelectionColumn =
-    selectionMode !== SelectionMode.none && checkboxVisibility !== CheckboxVisibility.hidden;
-  const selectionColumnWidth = showSelectionColumn ? DETAILS_LIST_SELECTION_COLUMN_WIDTH : 0;
+    selectionMode !== SelectionMode.none &&
+    checkboxVisibility !== CheckboxVisibility.hidden;
+  const selectionColumnWidth = showSelectionColumn
+    ? DETAILS_LIST_SELECTION_COLUMN_WIDTH
+    : 0;
   const {
     getItemKey,
     selectedKeySet,
@@ -196,7 +214,9 @@ function DetailsListInner<T>(
     columnReorderOptions,
   });
 
-  const { isGroupCollapsed, toggleGroup } = useDetailsListGroups({ onToggleGroup });
+  const { isGroupCollapsed, toggleGroup } = useDetailsListGroups({
+    onToggleGroup,
+  });
 
   const entries = React.useMemo(
     () =>
@@ -208,9 +228,19 @@ function DetailsListInner<T>(
         getItemKey,
         isGroupCollapsed,
       ),
-    [effectiveRowHeight, getItemKey, groupHeaderHeight, groups, isGroupCollapsed, items],
+    [
+      effectiveRowHeight,
+      getItemKey,
+      groupHeaderHeight,
+      groups,
+      isGroupCollapsed,
+      items,
+    ],
   );
-  const entryOffsets = React.useMemo(() => calculateEntryOffsets(entries), [entries]);
+  const entryOffsets = React.useMemo(
+    () => calculateEntryOffsets(entries),
+    [entries],
+  );
   const totalBodyHeight = entryOffsets[entryOffsets.length - 1] ?? 0;
   const firstVisibleEntry = findEntryIndexAtOffset(entryOffsets, scrollTop);
   const lastVisibleEntry = findEntryIndexAtOffset(
@@ -225,15 +255,18 @@ function DetailsListInner<T>(
     : entries.length;
   const renderedEntries = entries.slice(renderStartIndex, renderEndIndex);
   const visibleItemIndexes = React.useMemo(
-    () => entries.filter((entry) => entry.type === 'item').map((entry) => entry.itemIndex),
+    () =>
+      entries
+        .filter((entry) => entry.type === "item")
+        .map((entry) => entry.itemIndex),
     [entries],
   );
 
   const scrollToIndex = React.useCallback(
-    (itemIndex: number, mode: DetailsListScrollToMode = 'auto'): void => {
+    (itemIndex: number, mode: DetailsListScrollToMode = "auto"): void => {
       const viewport = viewportRef.current;
       const entryIndex = entries.findIndex(
-        (entry) => entry.type === 'item' && entry.itemIndex === itemIndex,
+        (entry) => entry.type === "item" && entry.itemIndex === itemIndex,
       );
       if (!viewport || entryIndex < 0) {
         return;
@@ -244,12 +277,13 @@ function DetailsListInner<T>(
       const visibleTop = viewport.scrollTop;
       const visibleBottom = viewport.scrollTop + viewport.clientHeight;
 
-      if (mode === 'top') {
+      if (mode === "top") {
         viewport.scrollTop = entryTop;
-      } else if (mode === 'bottom') {
+      } else if (mode === "bottom") {
         viewport.scrollTop = entryBottom - viewport.clientHeight;
-      } else if (mode === 'center') {
-        viewport.scrollTop = entryTop - (viewport.clientHeight - effectiveRowHeight) / 2;
+      } else if (mode === "center") {
+        viewport.scrollTop =
+          entryTop - (viewport.clientHeight - effectiveRowHeight) / 2;
       } else if (entryTop < visibleTop) {
         viewport.scrollTop = entryTop;
       } else if (entryBottom > visibleBottom) {
@@ -261,12 +295,14 @@ function DetailsListInner<T>(
   );
 
   const focusIndex = React.useCallback(
-    (itemIndex: number, mode: DetailsListScrollToMode = 'auto'): void => {
+    (itemIndex: number, mode: DetailsListScrollToMode = "auto"): void => {
       setActiveItemIndex(itemIndex);
       scrollToIndex(itemIndex, mode);
       window.requestAnimationFrame(() => {
         viewportRef.current
-          ?.querySelector<HTMLElement>(`[data-details-row-index="${itemIndex}"]`)
+          ?.querySelector<HTMLElement>(
+            `[data-details-row-index="${itemIndex}"]`,
+          )
           ?.focus();
       });
     },
@@ -290,16 +326,22 @@ function DetailsListInner<T>(
       focusIndex,
       scrollToIndex,
       getStartItemIndexInView: () => {
-        for (let entryIndex = firstVisibleEntry; entryIndex < entries.length; entryIndex += 1) {
+        for (
+          let entryIndex = firstVisibleEntry;
+          entryIndex < entries.length;
+          entryIndex += 1
+        ) {
           const entry = entries[entryIndex];
-          if (entry.type === 'item') {
+          if (entry.type === "item") {
             return entry.itemIndex;
           }
         }
         return 0;
       },
       updateColumn: (column, options) => {
-        const currentIndex = orderedColumns.findIndex((candidate) => candidate.key === column.key);
+        const currentIndex = orderedColumns.findIndex(
+          (candidate) => candidate.key === column.key,
+        );
         if (options.width !== undefined && currentIndex >= 0) {
           resizeColumn(column, currentIndex, options.width);
         }
@@ -323,8 +365,12 @@ function DetailsListInner<T>(
     ],
   );
 
-  React.useImperativeHandle(forwardedRef, () => imperativeHandle, [imperativeHandle]);
-  React.useImperativeHandle(componentRef, () => imperativeHandle, [imperativeHandle]);
+  React.useImperativeHandle(forwardedRef, () => imperativeHandle, [
+    imperativeHandle,
+  ]);
+  React.useImperativeHandle(componentRef, () => imperativeHandle, [
+    imperativeHandle,
+  ]);
 
   const focusAdjacentItem = React.useCallback(
     (itemIndex: number, offset: number): void => {
@@ -342,36 +388,43 @@ function DetailsListInner<T>(
   );
 
   const handleRowKeyDown = React.useCallback(
-    (event: React.KeyboardEvent<HTMLDivElement>, item: T, itemIndex: number): void => {
-      const pageSize = Math.max(1, Math.floor(viewportHeight / effectiveRowHeight));
-      if (event.key === 'ArrowDown') {
+    (
+      event: React.KeyboardEvent<HTMLDivElement>,
+      item: T,
+      itemIndex: number,
+    ): void => {
+      const pageSize = Math.max(
+        1,
+        Math.floor(viewportHeight / effectiveRowHeight),
+      );
+      if (event.key === "ArrowDown") {
         event.preventDefault();
         focusAdjacentItem(itemIndex, 1);
-      } else if (event.key === 'ArrowUp') {
+      } else if (event.key === "ArrowUp") {
         event.preventDefault();
         focusAdjacentItem(itemIndex, -1);
-      } else if (event.key === 'PageDown') {
+      } else if (event.key === "PageDown") {
         event.preventDefault();
         focusAdjacentItem(itemIndex, pageSize);
-      } else if (event.key === 'PageUp') {
+      } else if (event.key === "PageUp") {
         event.preventDefault();
         focusAdjacentItem(itemIndex, -pageSize);
-      } else if (event.key === 'Home') {
+      } else if (event.key === "Home") {
         event.preventDefault();
         const firstIndex = visibleItemIndexes[0];
         if (firstIndex !== undefined) {
-          focusIndex(firstIndex, 'top');
+          focusIndex(firstIndex, "top");
         }
-      } else if (event.key === 'End') {
+      } else if (event.key === "End") {
         event.preventDefault();
         const lastIndex = visibleItemIndexes[visibleItemIndexes.length - 1];
         if (lastIndex !== undefined) {
-          focusIndex(lastIndex, 'bottom');
+          focusIndex(lastIndex, "bottom");
         }
-      } else if (event.key === ' ') {
+      } else if (event.key === " ") {
         event.preventDefault();
         selectItem(item, itemIndex, event, true);
-      } else if (event.key === 'Enter') {
+      } else if (event.key === "Enter") {
         event.preventDefault();
         onItemInvoked?.(item, itemIndex, event);
       }
@@ -397,9 +450,16 @@ function DetailsListInner<T>(
     >
       <div
         role="grid"
-        aria-label={enableShimmer && ariaLabelForShimmer ? ariaLabelForShimmer : resolvedAriaLabelForGrid}
+        aria-label={
+          enableShimmer && ariaLabelForShimmer
+            ? ariaLabelForShimmer
+            : resolvedAriaLabelForGrid
+        }
         aria-busy={enableShimmer || isLoading || showLoadingMore || undefined}
-        aria-rowcount={(enableShimmer ? shimmerLines : entries.length) + (isHeaderVisible ? 1 : 0)}
+        aria-rowcount={
+          (enableShimmer ? shimmerLines : entries.length) +
+          (isHeaderVisible ? 1 : 0)
+        }
         aria-colcount={orderedColumns.length + (showSelectionColumn ? 1 : 0)}
         className={classes.grid}
         style={{
@@ -424,8 +484,12 @@ function DetailsListInner<T>(
                 isPartiallySelected={isPartiallySelected}
                 onToggleSelectAll={toggleSelectAll}
                 showSelectionColumn={showSelectionColumn}
-                ariaLabelForSelectionColumn={resolvedAriaLabelForSelectionColumn}
-                ariaLabelForSelectAllCheckbox={resolvedAriaLabelForSelectAllCheckbox}
+                ariaLabelForSelectionColumn={
+                  resolvedAriaLabelForSelectionColumn
+                }
+                ariaLabelForSelectAllCheckbox={
+                  resolvedAriaLabelForSelectAllCheckbox
+                }
                 gridTemplateColumns={gridTemplateColumns}
                 style={styleOverrides?.header}
                 classes={classes}
@@ -452,7 +516,8 @@ function DetailsListInner<T>(
           onScroll={(event) => {
             handleScroll(event);
             if (headerViewportRef.current) {
-              headerViewportRef.current.scrollLeft = event.currentTarget.scrollLeft;
+              headerViewportRef.current.scrollLeft =
+                event.currentTarget.scrollLeft;
             }
           }}
           onWheel={(event) => {
@@ -479,7 +544,10 @@ function DetailsListInner<T>(
               className={classes.body}
               style={{
                 height:
-                  shouldVirtualize && entries.length > 0 && !isLoading && !enableShimmer
+                  shouldVirtualize &&
+                  entries.length > 0 &&
+                  !isLoading &&
+                  !enableShimmer
                     ? totalBodyHeight
                     : undefined,
               }}
@@ -503,7 +571,9 @@ function DetailsListInner<T>(
                   {loadingMessage !== undefined ? (
                     renderDetailsListContent(loadingMessage)
                   ) : (
-                    <TypographyControl color="inherit">{strings.loading}</TypographyControl>
+                    <TypographyControl color="inherit">
+                      {strings.loading}
+                    </TypographyControl>
                   )}
                 </Stack>
               ) : entries.length === 0 ? (
@@ -511,71 +581,79 @@ function DetailsListInner<T>(
                   {emptyState !== undefined ? (
                     renderDetailsListContent(emptyState)
                   ) : (
-                    <TypographyControl color="inherit">{strings.empty}</TypographyControl>
+                    <TypographyControl color="inherit">
+                      {strings.empty}
+                    </TypographyControl>
                   )}
                 </Stack>
               ) : (
                 renderedEntries.map((entry, renderedIndex) => {
                   const entryIndex = renderStartIndex + renderedIndex;
                   return (
-                    <React.Fragment key={entry.type === 'group' ? `group:${entry.key}` : `item:${entry.key}`}>
-                      {entry.type === 'group'
-                        ? (
-                            <DetailsListGroupHeader
-                              entry={entry}
-                              entryIndex={entryIndex}
-                              isCollapsed={isGroupCollapsed(entry.group)}
-                              onToggle={() => toggleGroup(entry.group)}
-                              isHeaderVisible={isHeaderVisible}
-                              shouldVirtualize={shouldVirtualize}
-                              entryTop={entryOffsets[entryIndex]}
-                              groupHeaderHeight={groupHeaderHeight}
-                              gridTemplateColumns={gridTemplateColumns}
-                              classes={classes}
-                              style={styleOverrides?.groupHeader}
-                              onRenderGroupHeader={onRenderGroupHeader}
-                            />
-                          )
-                        : (
-                            <DetailsListRow
-                              entry={entry}
-                              entryIndex={entryIndex}
-                              columns={orderedColumns}
-                              selectedKeySet={selectedKeySet}
-                              disabledKeySet={disabledKeySet}
-                              compact={compact}
-                              activeItemIndex={activeItemIndex}
-                              setActiveItemIndex={setActiveItemIndex}
-                              dropTargetKey={dropTargetKey}
-                              setDropTargetKey={setDropTargetKey}
-                              draggedItemRef={draggedItemRef}
-                              effectiveRowHeight={effectiveRowHeight}
-                              entryTop={entryOffsets[entryIndex]}
-                              gridTemplateColumns={gridTemplateColumns}
-                              isHeaderVisible={isHeaderVisible}
-                              shouldVirtualize={shouldVirtualize}
-                              showSelectionColumn={showSelectionColumn}
-                              selectionMode={selectionMode}
-                              selectionControlName={selectionControlName}
-                              checkboxVisibility={checkboxVisibility}
-                              ariaLabelForSelectionColumn={resolvedAriaLabelForSelectionColumn}
-                              isSelectedOnFocus={isSelectedOnFocus}
-                              classes={classes}
-                              rowStyle={styleOverrides?.row}
-                              cellStyle={styleOverrides?.cell}
-                              selectItem={selectItem}
-                              handleRowKeyDown={handleRowKeyDown}
-                              onActiveItemChanged={onActiveItemChanged}
-                              onItemInvoked={onItemInvoked}
-                              onItemContextMenu={onItemContextMenu}
-                              dragDropEvents={dragDropEvents}
-                              getRowAriaLabel={getRowAriaLabel}
-                              getRowAriaDescribedBy={getRowAriaDescribedBy}
-                              onRenderItemColumn={onRenderItemColumn}
-                              onRenderField={onRenderField}
-                              onRenderRow={onRenderRow}
-                            />
-                          )}
+                    <React.Fragment
+                      key={
+                        entry.type === "group"
+                          ? `group:${entry.key}`
+                          : `item:${entry.key}`
+                      }
+                    >
+                      {entry.type === "group" ? (
+                        <DetailsListGroupHeader
+                          entry={entry}
+                          entryIndex={entryIndex}
+                          isCollapsed={isGroupCollapsed(entry.group)}
+                          onToggle={() => toggleGroup(entry.group)}
+                          isHeaderVisible={isHeaderVisible}
+                          shouldVirtualize={shouldVirtualize}
+                          entryTop={entryOffsets[entryIndex]}
+                          groupHeaderHeight={groupHeaderHeight}
+                          gridTemplateColumns={gridTemplateColumns}
+                          classes={classes}
+                          style={styleOverrides?.groupHeader}
+                          onRenderGroupHeader={onRenderGroupHeader}
+                        />
+                      ) : (
+                        <DetailsListRow
+                          entry={entry}
+                          entryIndex={entryIndex}
+                          columns={orderedColumns}
+                          selectedKeySet={selectedKeySet}
+                          disabledKeySet={disabledKeySet}
+                          compact={compact}
+                          activeItemIndex={activeItemIndex}
+                          setActiveItemIndex={setActiveItemIndex}
+                          dropTargetKey={dropTargetKey}
+                          setDropTargetKey={setDropTargetKey}
+                          draggedItemRef={draggedItemRef}
+                          effectiveRowHeight={effectiveRowHeight}
+                          entryTop={entryOffsets[entryIndex]}
+                          gridTemplateColumns={gridTemplateColumns}
+                          isHeaderVisible={isHeaderVisible}
+                          shouldVirtualize={shouldVirtualize}
+                          showSelectionColumn={showSelectionColumn}
+                          selectionMode={selectionMode}
+                          selectionControlName={selectionControlName}
+                          checkboxVisibility={checkboxVisibility}
+                          ariaLabelForSelectionColumn={
+                            resolvedAriaLabelForSelectionColumn
+                          }
+                          isSelectedOnFocus={isSelectedOnFocus}
+                          classes={classes}
+                          rowStyle={styleOverrides?.row}
+                          cellStyle={styleOverrides?.cell}
+                          selectItem={selectItem}
+                          handleRowKeyDown={handleRowKeyDown}
+                          onActiveItemChanged={onActiveItemChanged}
+                          onItemInvoked={onItemInvoked}
+                          onItemContextMenu={onItemContextMenu}
+                          dragDropEvents={dragDropEvents}
+                          getRowAriaLabel={getRowAriaLabel}
+                          getRowAriaDescribedBy={getRowAriaDescribedBy}
+                          onRenderItemColumn={onRenderItemColumn}
+                          onRenderField={onRenderField}
+                          onRenderRow={onRenderRow}
+                        />
+                      )}
                     </React.Fragment>
                   );
                 })
@@ -587,11 +665,15 @@ function DetailsListInner<T>(
                 {loadingMoreMessage !== undefined ? (
                   renderDetailsListContent(loadingMoreMessage)
                 ) : (
-                  <TypographyControl color="inherit">{strings.loadingMore}</TypographyControl>
+                  <TypographyControl color="inherit">
+                    {strings.loadingMore}
+                  </TypographyControl>
                 )}
               </Stack>
             )}
-            {onRenderDetailsFooter ? renderDetailsListContent(onRenderDetailsFooter(items)) : null}
+            {onRenderDetailsFooter
+              ? renderDetailsListContent(onRenderDetailsFooter(items))
+              : null}
           </div>
         </div>
       </div>
@@ -603,4 +685,4 @@ export const DetailsList = React.forwardRef(DetailsListInner) as <T>(
   props: IDetailsListProps<T> & React.RefAttributes<IDetailsList<T>>,
 ) => React.ReactElement;
 
-(DetailsList as React.FC).displayName = 'DetailsList';
+(DetailsList as React.FC).displayName = "DetailsList";

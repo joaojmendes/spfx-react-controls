@@ -3,8 +3,8 @@ import { Avatar } from "@fluentui/react-components";
 import { usePeoplePickerStrings } from "../../hooks/useLocalizationStrings";
 import { ItemPicker } from "../ItemPicker/ItemPicker";
 import type { IItemPickerOption } from "../ItemPicker/IItemPickerOption";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import type { IPeoplePickerOption } from "./IPeoplePickerOption";
 import type { IPeoplePickerProps } from "./IPeoplePickerProps";
 import { usePeoplePickerData } from "./usePeoplePickerData";
@@ -111,7 +111,9 @@ export const PeoplePicker: React.FunctionComponent<IPeoplePickerProps> = ({
 
       const resolved = next
         .map((option) => byValue.get(option.value))
-        .filter((option): option is IPeoplePickerOption => option !== undefined);
+        .filter(
+          (option): option is IPeoplePickerOption => option !== undefined,
+        );
       onSelectionChange(resolved);
     },
     [onSelectionChange, options, selectedOptions],

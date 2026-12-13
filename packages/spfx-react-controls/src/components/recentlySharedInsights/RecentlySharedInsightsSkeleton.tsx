@@ -1,12 +1,12 @@
-import React from 'react';
+import React from "react";
 import {
   Card,
   CardHeader,
   Skeleton,
   SkeletonItem,
   tokens,
-} from '@fluentui/react-components';
-import { Stack } from '../stack';
+} from "@fluentui/react-components";
+import { Stack } from "../Stack";
 
 interface IRecentlySharedInsightsSkeletonProps {
   /** Number of skeleton cards to display. @default 6 */
@@ -37,7 +37,10 @@ export const RecentlySharedInsightsSkeleton: React.FC<IRecentlySharedInsightsSke
               header={
                 <Skeleton
                   appearance="opaque"
-                  style={{ width: `${TITLE_WIDTHS[index % TITLE_WIDTHS.length]}px`, height: '16px' }}
+                  style={{
+                    width: `${TITLE_WIDTHS[index % TITLE_WIDTHS.length]}px`,
+                    height: "16px",
+                  }}
                 >
                   <SkeletonItem shape="rectangle" />
                 </Skeleton>
@@ -45,7 +48,10 @@ export const RecentlySharedInsightsSkeleton: React.FC<IRecentlySharedInsightsSke
               description={
                 <Skeleton
                   appearance="opaque"
-                  style={{ width: `${SUB_WIDTHS[index % SUB_WIDTHS.length]}px`, height: '14px' }}
+                  style={{
+                    width: `${SUB_WIDTHS[index % SUB_WIDTHS.length]}px`,
+                    height: "14px",
+                  }}
                 >
                   <SkeletonItem shape="rectangle" />
                 </Skeleton>
@@ -57,4 +63,4 @@ export const RecentlySharedInsightsSkeleton: React.FC<IRecentlySharedInsightsSke
     );
   });
 
-RecentlySharedInsightsSkeleton.displayName = 'RecentlySharedInsightsSkeleton';
+RecentlySharedInsightsSkeleton.displayName = "RecentlySharedInsightsSkeleton";

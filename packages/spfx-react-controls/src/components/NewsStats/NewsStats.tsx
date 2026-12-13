@@ -6,8 +6,8 @@ import {
   ShareRegular,
 } from "@fluentui/react-icons";
 import { useNewsStatsStyles } from "./useNewsStatsStyles";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import { useFluentEmoji } from "../../hooks/useFluentEmoji";
 import { formatCount } from "../../utils/formatCount";
 import { useNewsStatsStrings } from "../../hooks/useLocalizationStrings";
@@ -60,15 +60,20 @@ export const NewsStats: React.FC<INewsStatsProps> = ({
   const chipStyle: React.CSSProperties = {
     backgroundColor: tokens.colorNeutralBackgroundAlpha,
     border: `1px solid ${tokens.colorNeutralStroke2}`,
-    backdropFilter: 'blur(6px)',
+    backdropFilter: "blur(6px)",
   };
 
-
-  const numberViewsFormated = React.useMemo(() => { 
+  const numberViewsFormated = React.useMemo(() => {
     return views !== undefined ? formatCount(views) : undefined;
   }, [views]);
-  const numberLikesFormated = React.useMemo(() => likes !== undefined ? formatCount(likes) : undefined, [likes]);
-  const numberCommentsFormated = React.useMemo(() => comments !== undefined ? formatCount(comments) : undefined , [comments]);
+  const numberLikesFormated = React.useMemo(
+    () => (likes !== undefined ? formatCount(likes) : undefined),
+    [likes],
+  );
+  const numberCommentsFormated = React.useMemo(
+    () => (comments !== undefined ? formatCount(comments) : undefined),
+    [comments],
+  );
   return (
     <Stack
       direction="horizontal"
@@ -78,7 +83,11 @@ export const NewsStats: React.FC<INewsStatsProps> = ({
     >
       {views !== undefined && (
         <Stack direction="vertical" alignItems="center" gap="0px">
-          <Tooltip content={`${numberViewsFormated} ${strings.views}`} relationship="label" withArrow>
+          <Tooltip
+            content={`${numberViewsFormated} ${strings.views}`}
+            relationship="label"
+            withArrow
+          >
             <div>
               <Button
                 appearance="subtle"
@@ -86,11 +95,16 @@ export const NewsStats: React.FC<INewsStatsProps> = ({
                 size="small"
                 icon={<EyeRegular className={styles.viewIcon} aria-hidden />}
                 aria-label={strings.views}
-                style={{ cursor: 'default', ...chipStyle }}
+                style={{ cursor: "default", ...chipStyle }}
               />
             </div>
           </Tooltip>
-          <TypographyControl fontSize="10px" color={viewsColor} fontWeight="semibold"  style={{ textAlign: 'center' }}>
+          <TypographyControl
+            fontSize="10px"
+            color={viewsColor}
+            fontWeight="semibold"
+            style={{ textAlign: "center" }}
+          >
             {numberViewsFormated}
           </TypographyControl>
         </Stack>
@@ -98,7 +112,11 @@ export const NewsStats: React.FC<INewsStatsProps> = ({
       {likes !== undefined && likes > 0 && (
         <Stack direction="vertical" alignItems="center" gap="0px">
           {heartUrl && (
-            <Tooltip content={`${numberLikesFormated} ${strings.likes}`} relationship="label" withArrow>
+            <Tooltip
+              content={`${numberLikesFormated} ${strings.likes}`}
+              relationship="label"
+              withArrow
+            >
               <div>
                 <Button
                   appearance="subtle"
@@ -114,19 +132,28 @@ export const NewsStats: React.FC<INewsStatsProps> = ({
                     />
                   }
                   aria-label={strings.likes}
-                  style={{ cursor: 'default', ...chipStyle }}
+                  style={{ cursor: "default", ...chipStyle }}
                 />
               </div>
             </Tooltip>
           )}
-          <TypographyControl fontSize="10px" color={color}  fontWeight="semibold" style={{ textAlign: 'center' }}>
+          <TypographyControl
+            fontSize="10px"
+            color={color}
+            fontWeight="semibold"
+            style={{ textAlign: "center" }}
+          >
             {numberLikesFormated}
           </TypographyControl>
         </Stack>
       )}
       {showComments && comments !== undefined && comments > 0 && (
         <Stack direction="vertical" alignItems="center" gap="0px">
-          <Tooltip content={`${numberCommentsFormated} ${strings.comments}`} relationship="label" withArrow>
+          <Tooltip
+            content={`${numberCommentsFormated} ${strings.comments}`}
+            relationship="label"
+            withArrow
+          >
             <div>
               <Button
                 appearance="subtle"
@@ -134,11 +161,16 @@ export const NewsStats: React.FC<INewsStatsProps> = ({
                 size="small"
                 icon={<CommentRegular className={styles.commentIcon} />}
                 aria-label={strings.comments}
-                style={{ cursor: 'default', ...chipStyle }}
+                style={{ cursor: "default", ...chipStyle }}
               />
             </div>
           </Tooltip>
-          <TypographyControl fontSize="10px" color={color} fontWeight="semibold" style={{ textAlign: 'center' }}>
+          <TypographyControl
+            fontSize="10px"
+            color={color}
+            fontWeight="semibold"
+            style={{ textAlign: "center" }}
+          >
             {numberCommentsFormated}
           </TypographyControl>
         </Stack>

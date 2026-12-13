@@ -4,7 +4,7 @@ import React, { useRef, useState } from "react";
 import { BaseComponentContext } from "@microsoft/sp-component-base";
 import { GraphUser } from "./IMensionsProps";
 import { Mensions } from "./Mensions";
-import { Stack as Stack } from "../stack";
+import { Stack as Stack } from "../Stack";
 import { useMensionsExampleStrings } from "../../hooks/useLocalizationStrings";
 
 interface MensionsExampleProps {

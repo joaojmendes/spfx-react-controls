@@ -1,20 +1,13 @@
 import * as React from "react";
 
-import {
-  Button,
-  Caption1,
-  Divider,
-  tokens,
- 
-} from "@fluentui/react-components";
+import { Button, Caption1, Divider, tokens } from "@fluentui/react-components";
 
 import { Dismiss24Regular } from "@fluentui/react-icons";
 import { IRenderHeaderProps } from "./IRenderHeaderProps";
 import { Icon } from "@iconify/react";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import { useCommonStrings } from "../../hooks/useLocalizationStrings";
- 
 
 export const RenderHeader: React.FunctionComponent<IRenderHeaderProps> = (
   props: React.PropsWithChildren<IRenderHeaderProps>,
@@ -31,25 +24,35 @@ export const RenderHeader: React.FunctionComponent<IRenderHeaderProps> = (
         justifyContent="space-between"
       >
         <Stack direction="horizontal" alignItems="center" width="100%" gap="m">
-
-          { icon ? React.isValidElement(icon) ? icon : <Icon icon={icon as string} /> : null  }
+          {icon ? (
+            React.isValidElement(icon) ? (
+              icon
+            ) : (
+              <Icon icon={icon as string} />
+            )
+          ) : null}
           <Stack
             direction="vertical"
             justifyContent="flex-start"
             alignItems="flex-start"
-            
             width="100%"
           >
             {React.isValidElement(title) ? (
               title
             ) : (
-              <Stack direction="horizontal" justifyContent="space-between" gap="l" width={'100%'} alignItems="center">
-                <TypographyControl  
-                   style={{ lineHeight: 2 }}
+              <Stack
+                direction="horizontal"
+                justifyContent="space-between"
+                gap="l"
+                width={"100%"}
+                alignItems="center"
+              >
+                <TypographyControl
+                  style={{ lineHeight: 2 }}
                   fontSize="l"
-                   block
-                   truncate
-                   numberOfLines={1}
+                  block
+                  truncate
+                  numberOfLines={1}
                 >
                   {title}
                 </TypographyControl>
@@ -61,7 +64,9 @@ export const RenderHeader: React.FunctionComponent<IRenderHeaderProps> = (
                       ev.preventDefault();
                       onDismiss(false);
                     }}
-                    icon={<Dismiss24Regular style={{width: 18, height: 18}} />}
+                    icon={
+                      <Dismiss24Regular style={{ width: 18, height: 18 }} />
+                    }
                     color={tokens.colorBrandBackground}
                     aria-label={commonStrings.close}
                   />

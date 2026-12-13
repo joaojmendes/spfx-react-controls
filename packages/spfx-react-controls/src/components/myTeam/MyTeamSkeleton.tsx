@@ -1,12 +1,12 @@
-import React from 'react';
+import React from "react";
 import {
   Card,
   Divider,
   Skeleton,
   SkeletonItem,
-} from '@fluentui/react-components';
-import { Stack } from '../stack';
-import { useMyTeamStyles } from './useMyTeamStyles';
+} from "@fluentui/react-components";
+import { Stack } from "../Stack";
+import { useMyTeamStyles } from "./useMyTeamStyles";
 
 interface IMyTeamSkeletonProps {
   /** Number of member-card skeletons in the direct-reports grid (default: 6) */
@@ -22,10 +22,20 @@ const renderSkeletonMemberCard = (
   <Card key={key}>
     <Skeleton>
       <Stack direction="horizontal" alignItems="center" gap="12px">
-        <SkeletonItem shape="circle" size={avatarSize} style={{ flexShrink: 0 }} />
+        <SkeletonItem
+          shape="circle"
+          size={avatarSize}
+          style={{ flexShrink: 0 }}
+        />
         <Stack gap="6px" style={{ flex: 1, minWidth: 0 }}>
-          <SkeletonItem shape="rectangle" style={{ width: nameWidth, height: 14 }} />
-          <SkeletonItem shape="rectangle" style={{ width: titleWidth, height: 12 }} />
+          <SkeletonItem
+            shape="rectangle"
+            style={{ width: nameWidth, height: 14 }}
+          />
+          <SkeletonItem
+            shape="rectangle"
+            style={{ width: titleWidth, height: 12 }}
+          />
         </Stack>
       </Stack>
     </Skeleton>
@@ -56,7 +66,7 @@ const MyTeamSkeletonComponent: React.FC<IMyTeamSkeletonProps> = ({
       {/* Peers grid */}
       <div className={styles.grid}>
         {Array.from({ length: 3 }).map((_, i) =>
-          renderSkeletonMemberCard(i, 40, 110, 140)
+          renderSkeletonMemberCard(i, 40, 110, 140),
         )}
       </div>
 
@@ -70,13 +80,12 @@ const MyTeamSkeletonComponent: React.FC<IMyTeamSkeletonProps> = ({
       {/* Direct reports grid */}
       <div className={styles.grid}>
         {Array.from({ length: count }).map((_, i) =>
-          renderSkeletonMemberCard(i + 100, 40, 110, 140)
+          renderSkeletonMemberCard(i + 100, 40, 110, 140),
         )}
       </div>
     </Stack>
   );
 };
 
-MyTeamSkeletonComponent.displayName = 'MyTeamSkeleton';
+MyTeamSkeletonComponent.displayName = "MyTeamSkeleton";
 export const MyTeamSkeleton = React.memo(MyTeamSkeletonComponent);
-

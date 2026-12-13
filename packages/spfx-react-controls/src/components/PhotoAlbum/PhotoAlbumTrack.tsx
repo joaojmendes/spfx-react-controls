@@ -1,9 +1,12 @@
-import * as React from 'react';
-import { mergeClasses } from '@fluentui/react-components';
-import { Stack } from '../stack';
-import { PhotoAlbumPhotoItem } from './PhotoAlbumPhotoItem';
-import { mergePhotoAlbumStyles, resolvePhotoAlbumContextProps } from './photoAlbumUtils';
-import { usePhotoAlbumStyles } from './usePhotoAlbumStyles';
+import * as React from "react";
+import { mergeClasses } from "@fluentui/react-components";
+import { Stack } from "../Stack";
+import { PhotoAlbumPhotoItem } from "./PhotoAlbumPhotoItem";
+import {
+  mergePhotoAlbumStyles,
+  resolvePhotoAlbumContextProps,
+} from "./photoAlbumUtils";
+import { usePhotoAlbumStyles } from "./usePhotoAlbumStyles";
 import type {
   PhotoAlbumComponentProps,
   PhotoAlbumLayoutModel,
@@ -12,9 +15,11 @@ import type {
   PhotoAlbumRenderers,
   PhotoAlbumResponsiveSizes,
   PhotoAlbumTrackContext,
-} from './PhotoAlbum.types';
+} from "./PhotoAlbum.types";
 
-export interface PhotoAlbumTrackProps<TPhoto extends PhotoAlbumPhoto = PhotoAlbumPhoto> {
+export interface PhotoAlbumTrackProps<
+  TPhoto extends PhotoAlbumPhoto = PhotoAlbumPhoto,
+> {
   track: PhotoAlbumLayoutTrack<TPhoto>;
   trackIndex: number;
   model: PhotoAlbumLayoutModel<TPhoto>;
@@ -34,27 +39,30 @@ export function PhotoAlbumTrack<TPhoto extends PhotoAlbumPhoto>({
   onPhotoClick,
 }: PhotoAlbumTrackProps<TPhoto>): React.ReactElement {
   const styles = usePhotoAlbumStyles();
-  const isRow = model.layout === 'rows';
+  const isRow = model.layout === "rows";
   const context: PhotoAlbumTrackContext<TPhoto> = {
     index: trackIndex,
     photos: track.photos,
     layout: model.layout,
   };
-  const configuredTrackProps = resolvePhotoAlbumContextProps(componentsProps.track, context);
+  const configuredTrackProps = resolvePhotoAlbumContextProps(
+    componentsProps.track,
+    context,
+  );
   const trackStyle: React.CSSProperties = isRow
-    ? { width: '100%', gap: model.spacing }
+    ? { width: "100%", gap: model.spacing }
     : {
         flex: `${Math.max(track.width ?? 1, 1)} 1 0px`,
         width: 0,
         gap: model.spacing,
       };
   const trackProps: React.HTMLAttributes<HTMLDivElement> & {
-    'data-photo-album-track'?: number;
+    "data-photo-album-track"?: number;
   } = {
     ...configuredTrackProps,
     className: mergeClasses(styles.track, configuredTrackProps?.className),
     style: mergePhotoAlbumStyles(trackStyle, configuredTrackProps?.style),
-    'data-photo-album-track': trackIndex,
+    "data-photo-album-track": trackIndex,
     children: track.photos.map((photo) => (
       <PhotoAlbumPhotoItem
         key={photo.photo.key ?? `${photo.photo.src}-${photo.index}`}
@@ -65,11 +73,13 @@ export function PhotoAlbumTrack<TPhoto extends PhotoAlbumPhoto>({
         renderers={renderers}
         componentsProps={componentsProps}
         onClick={
-          onPhotoClick
-            ? (event) => onPhotoClick(event, photo.index)
-            : undefined
+          onPhotoClick ? (event) => onPhotoClick(event, photo.index) : undefined
         }
-        wrapperStyle={isRow ? { flex: `${Math.max(photo.width, 1)} 1 0px` } : { width: '100%' }}
+        wrapperStyle={
+          isRow
+            ? { flex: `${Math.max(photo.width, 1)} 1 0px` }
+            : { width: "100%" }
+        }
       />
     )),
   };
@@ -77,6 +87,6 @@ export function PhotoAlbumTrack<TPhoto extends PhotoAlbumPhoto>({
   return renderers.track ? (
     <>{renderers.track(trackProps, context)}</>
   ) : (
-    <Stack direction={isRow ? 'horizontal' : 'vertical'} {...trackProps} />
+    <Stack direction={isRow ? "horizontal" : "vertical"} {...trackProps} />
   );
 }

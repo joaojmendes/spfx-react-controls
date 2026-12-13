@@ -1,12 +1,12 @@
-import React from 'react';
+import React from "react";
 import {
   Card,
   CardHeader,
   Skeleton,
   SkeletonItem,
   tokens,
-} from '@fluentui/react-components';
-import { Stack } from '../stack';
+} from "@fluentui/react-components";
+import { Stack } from "../Stack";
 
 interface ITrendingInsightsSkeletonProps {
   /** Number of skeleton cards to display. @default 6 */
@@ -16,8 +16,8 @@ interface ITrendingInsightsSkeletonProps {
 const TITLE_WIDTHS = [180, 220, 160, 200, 140, 190];
 const SUB_WIDTHS = [130, 150, 120, 160, 110, 145];
 
-export const TrendingInsightsSkeleton: React.FC<ITrendingInsightsSkeletonProps> = React.memo(
-  ({ count = 6 }) => {
+export const TrendingInsightsSkeleton: React.FC<ITrendingInsightsSkeletonProps> =
+  React.memo(({ count = 6 }) => {
     return (
       <>
         {/* Header skeleton */}
@@ -30,14 +30,17 @@ export const TrendingInsightsSkeleton: React.FC<ITrendingInsightsSkeletonProps> 
           paddingLeft="m"
           paddingBottom="m"
         >
-          <Skeleton appearance="opaque" style={{ width: '120px', height: '20px' }}>
+          <Skeleton
+            appearance="opaque"
+            style={{ width: "120px", height: "20px" }}
+          >
             <SkeletonItem shape="rectangle" />
           </Skeleton>
           <Skeleton
             appearance="opaque"
             style={{
-              width: '80px',
-              height: '32px',
+              width: "80px",
+              height: "32px",
               borderRadius: tokens.borderRadiusMedium,
             }}
           >
@@ -66,7 +69,7 @@ export const TrendingInsightsSkeleton: React.FC<ITrendingInsightsSkeletonProps> 
                     appearance="opaque"
                     style={{
                       width: `${TITLE_WIDTHS[index % TITLE_WIDTHS.length]}px`,
-                      height: '16px',
+                      height: "16px",
                     }}
                   >
                     <SkeletonItem shape="rectangle" />
@@ -78,7 +81,7 @@ export const TrendingInsightsSkeleton: React.FC<ITrendingInsightsSkeletonProps> 
                       appearance="opaque"
                       style={{
                         width: `${SUB_WIDTHS[index % SUB_WIDTHS.length]}px`,
-                        height: '14px',
+                        height: "14px",
                       }}
                     >
                       <SkeletonItem shape="rectangle" />
@@ -87,7 +90,7 @@ export const TrendingInsightsSkeleton: React.FC<ITrendingInsightsSkeletonProps> 
                       appearance="opaque"
                       style={{
                         width: `${SUB_WIDTHS[(index + 2) % SUB_WIDTHS.length]}px`,
-                        height: '14px',
+                        height: "14px",
                       }}
                     >
                       <SkeletonItem shape="rectangle" />
@@ -100,7 +103,6 @@ export const TrendingInsightsSkeleton: React.FC<ITrendingInsightsSkeletonProps> 
         </Stack>
       </>
     );
-  },
-);
+  });
 
-TrendingInsightsSkeleton.displayName = 'TrendingInsightsSkeleton';
+TrendingInsightsSkeleton.displayName = "TrendingInsightsSkeleton";

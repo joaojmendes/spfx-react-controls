@@ -1,12 +1,12 @@
-import * as React from 'react';
-import { Stack } from '../../stack';
-import { EventCard } from '../../EventCard';
-import { EventBigCard } from '../../EventBigCard';
-import { EventCardCompact } from '../../EventCardCompact';
-import { IEventFeedLayoutProps } from '../IEventFeedProps';
-import { useEventFeedStyles } from '../useEventFeedStyles';
-import { DraggableFeedCard } from '../../NewsFeed/DraggableFeedCard';
-import { useLocalization } from '../../..';
+import * as React from "react";
+import { Stack } from "../../Stack";
+import { EventCard } from "../../EventCard";
+import { EventBigCard } from "../../EventBigCard";
+import { EventCardCompact } from "../../EventCardCompact";
+import { IEventFeedLayoutProps } from "../IEventFeedProps";
+import { useEventFeedStyles } from "../useEventFeedStyles";
+import { DraggableFeedCard } from "../../NewsFeed/DraggableFeedCard";
+import { useLocalization } from "../../..";
 
 /**
  * Masonry layout — CSS-columns masonry grid where every card renders at its
@@ -37,11 +37,12 @@ export const EventFeedMasonry: React.FC<IEventFeedLayoutProps> = ({
   const isMobile = containerWidth > 0 && containerWidth < 480;
   const { masonryRoot, masonryItem } = useEventFeedStyles(containerWidth);
   const localizationContext = useLocalization();
-  const resolvedLocale =  locale ?? localizationContext?.locale ?? navigator.language;
+  const resolvedLocale =
+    locale ?? localizationContext?.locale ?? navigator.language;
   const sharedProps = {
     locale: resolvedLocale,
     timeZone,
-    maxWidth: '100%' as const,
+    maxWidth: "100%" as const,
     headlineLines,
     descriptionLines,
     showDescription,
@@ -75,7 +76,12 @@ export const EventFeedMasonry: React.FC<IEventFeedLayoutProps> = ({
   return (
     <div className={masonryRoot}>
       {items.map((item, index) => (
-        <DraggableFeedCard key={item.id} id={item.id} draggable={draggable} wrapperClassName={masonryItem}>
+        <DraggableFeedCard
+          key={item.id}
+          id={item.id}
+          draggable={draggable}
+          wrapperClassName={masonryItem}
+        >
           {index % 4 === 0 ? (
             <EventBigCard
               item={item}
@@ -84,11 +90,7 @@ export const EventFeedMasonry: React.FC<IEventFeedLayoutProps> = ({
               {...sharedProps}
             />
           ) : (
-            <EventCard
-              item={item}
-              linkUrl={item.linkUrl}
-              {...sharedProps}
-            />
+            <EventCard item={item} linkUrl={item.linkUrl} {...sharedProps} />
           )}
         </DraggableFeedCard>
       ))}

@@ -24,7 +24,13 @@ export interface IOrganizationChartProps
   showManagerChain?: boolean;
   /** Render the peers section. Defaults to `true`. */
   showPeers?: boolean;
-  /** Render the employee picker to change the focal person. Defaults to `true`. */
+  /**
+   * Render the employee picker to change the focal person. Defaults to
+   * `true`. Automatic mode searches the directory through Microsoft Graph
+   * (the picker is skipped when no SPFx context resolves); static mode
+   * searches the supplied `people` collection in memory; custom mode has
+   * no directory source, so the picker is not rendered.
+   */
   showPicker?: boolean;
   /** Maximum rendered height (CSS value); host webparts typically set this. */
   height?: string | number;

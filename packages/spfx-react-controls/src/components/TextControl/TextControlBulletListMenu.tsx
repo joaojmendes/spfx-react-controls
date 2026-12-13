@@ -1,5 +1,5 @@
-import * as React from 'react';
-import { cx } from '@emotion/css';
+import * as React from "react";
+import { cx } from "@emotion/css";
 import {
   Menu,
   MenuDivider,
@@ -11,20 +11,20 @@ import {
   MenuPopover,
   MenuTrigger,
   ToolbarButton,
-} from '@fluentui/react-components';
+} from "@fluentui/react-components";
 import {
   ChevronDownRegular,
   Circle20Filled,
   Circle20Regular,
   Square20Filled,
   TextBulletListLtr24Regular,
-} from '@fluentui/react-icons';
-import { TypographyControl } from '../typographyControl';
-import { applyBulletListStyle, removeBulletList } from './textControlHelpers';
-import type { TextControlBulletListStyle } from './TextControl.types';
-import type { TextControlBulletListMenuProps } from './TextControlToolbarMenu.types';
-import { useTextControlStyles } from './useTextControlStyles';
-import { useTextControlStrings } from '../../hooks/useLocalizationStrings';
+} from "@fluentui/react-icons";
+import { TypographyControl } from "../TypographyControl";
+import { applyBulletListStyle, removeBulletList } from "./textControlHelpers";
+import type { TextControlBulletListStyle } from "./TextControl.types";
+import type { TextControlBulletListMenuProps } from "./TextControlToolbarMenu.types";
+import { useTextControlStyles } from "./useTextControlStyles";
+import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
 interface BulletListOption {
   value: TextControlBulletListStyle;
@@ -32,18 +32,16 @@ interface BulletListOption {
   icon: React.ReactElement;
 }
 
-const BULLET_STYLE_GROUP_NAME = 'bullet-list-style';
+const BULLET_STYLE_GROUP_NAME = "bullet-list-style";
 const BULLET_LIST_OPTIONS: readonly BulletListOption[] = [
-  { value: 'disc', label: 'Bullet', icon: <Circle20Filled /> },
-  { value: 'circle', label: 'Circle', icon: <Circle20Regular /> },
-  { value: 'square', label: 'Square', icon: <Square20Filled /> },
+  { value: "disc", label: "Bullet", icon: <Circle20Filled /> },
+  { value: "circle", label: "Circle", icon: <Circle20Regular /> },
+  { value: "square", label: "Square", icon: <Square20Filled /> },
 ];
 
-export const TextControlBulletListMenu: React.FC<TextControlBulletListMenuProps> = ({
-  editor,
-  active,
-  selectedStyle,
-}) => {
+export const TextControlBulletListMenu: React.FC<
+  TextControlBulletListMenuProps
+> = ({ editor, active, selectedStyle }) => {
   const styles = useTextControlStyles();
   const strings = useTextControlStrings();
   const localizedLabels: Record<TextControlBulletListStyle, string> = {
@@ -55,7 +53,9 @@ export const TextControlBulletListMenu: React.FC<TextControlBulletListMenuProps>
   return (
     <Menu
       positioning="below-start"
-      checkedValues={{ [BULLET_STYLE_GROUP_NAME]: active ? [selectedStyle] : [] }}
+      checkedValues={{
+        [BULLET_STYLE_GROUP_NAME]: active ? [selectedStyle] : [],
+      }}
       hasCheckmarks
       hasIcons
     >
@@ -75,7 +75,9 @@ export const TextControlBulletListMenu: React.FC<TextControlBulletListMenuProps>
         <MenuList>
           <MenuGroup>
             <MenuGroupHeader className={styles.textMenuHeader}>
-              <TypographyControl fontSize="s" fontWeight="semibold">{strings.bulletLibrary}</TypographyControl>
+              <TypographyControl fontSize="s" fontWeight="semibold">
+                {strings.bulletLibrary}
+              </TypographyControl>
             </MenuGroupHeader>
             {BULLET_LIST_OPTIONS.map((option) => (
               <MenuItemRadio
@@ -86,13 +88,20 @@ export const TextControlBulletListMenu: React.FC<TextControlBulletListMenuProps>
                 className={styles.textMenuItem}
                 onClick={() => applyBulletListStyle(editor, option.value)}
               >
-                  <TypographyControl fontSize="s">{localizedLabels[option.value]}</TypographyControl>
+                <TypographyControl fontSize="s">
+                  {localizedLabels[option.value]}
+                </TypographyControl>
               </MenuItemRadio>
             ))}
           </MenuGroup>
           <MenuDivider />
-          <MenuItem className={styles.textMenuItem} onClick={() => removeBulletList(editor)}>
-            <TypographyControl fontSize="s">{strings.noneRemoveBullets}</TypographyControl>
+          <MenuItem
+            className={styles.textMenuItem}
+            onClick={() => removeBulletList(editor)}
+          >
+            <TypographyControl fontSize="s">
+              {strings.noneRemoveBullets}
+            </TypographyControl>
           </MenuItem>
         </MenuList>
       </MenuPopover>
@@ -100,4 +109,4 @@ export const TextControlBulletListMenu: React.FC<TextControlBulletListMenuProps>
   );
 };
 
-TextControlBulletListMenu.displayName = 'TextControlBulletListMenu';
+TextControlBulletListMenu.displayName = "TextControlBulletListMenu";

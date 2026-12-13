@@ -1,17 +1,17 @@
-import * as React from 'react';
-import { tokens, Button, Tooltip } from '@fluentui/react-components';
+import * as React from "react";
+import { tokens, Button, Tooltip } from "@fluentui/react-components";
 import {
   CalendarLtr16Regular,
   Location16Regular,
   People16Regular,
   VideoRegular,
-} from '@fluentui/react-icons';
+} from "@fluentui/react-icons";
 
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import { useEventCardMetaStyles } from './useEventCardMetaStyles';
-import { useTimeZoneHelper } from '../../hooks/useTimeZoneHelper';
-import { useEventCardStrings } from '../../hooks/useLocalizationStrings';
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import { useEventCardMetaStyles } from "./useEventCardMetaStyles";
+import { useTimeZoneHelper } from "../../hooks/useTimeZoneHelper";
+import { useEventCardStrings } from "../../hooks/useLocalizationStrings";
 
 export interface IEventCardMetaProps {
   startDate: string | Date;
@@ -23,7 +23,7 @@ export interface IEventCardMetaProps {
   organizer?: string;
   attendees?: number;
   maxAttendees?: number;
-  status?: 'upcoming' | 'ongoing' | 'past' | 'cancelled';
+  status?: "upcoming" | "ongoing" | "past" | "cancelled";
   showLocation?: boolean;
   showOrganizer?: boolean;
   showAttendees?: boolean;
@@ -56,19 +56,26 @@ export const EventCardMeta: React.FC<IEventCardMetaProps> = ({
   style,
 }) => {
   const metaClasses = useEventCardMetaStyles();
-  const { formatDate, convertToUserTimeZone } = useTimeZoneHelper(timeZone, locale);
+  const { formatDate, convertToUserTimeZone } = useTimeZoneHelper(
+    timeZone,
+    locale,
+  );
   const strings = useEventCardStrings();
-  const textColor = isOverlay ? 'white' : tokens.colorNeutralForeground3;
+  const textColor = isOverlay ? "white" : tokens.colorNeutralForeground3;
   const iconClass = isOverlay ? metaClasses.overlayIcon : metaClasses.icon;
 
-  const zonedStart = convertToUserTimeZone(startDate instanceof Date ? startDate : new Date(startDate));
-  const dateLabel = formatDate(zonedStart, 'EEE, MMM d');
+  const zonedStart = convertToUserTimeZone(
+    startDate instanceof Date ? startDate : new Date(startDate),
+  );
+  const dateLabel = formatDate(zonedStart, "EEE, MMM d");
   let timeLabel = strings.allDay;
   if (!isAllDay) {
-    const startTime = formatDate(zonedStart, 'p');
+    const startTime = formatDate(zonedStart, "p");
     if (endDate) {
-      const zonedEnd = convertToUserTimeZone(endDate instanceof Date ? endDate : new Date(endDate));
-      timeLabel = `${startTime} – ${formatDate(zonedEnd, 'p')}`;
+      const zonedEnd = convertToUserTimeZone(
+        endDate instanceof Date ? endDate : new Date(endDate),
+      );
+      timeLabel = `${startTime} – ${formatDate(zonedEnd, "p")}`;
     } else {
       timeLabel = startTime;
     }
@@ -76,12 +83,19 @@ export const EventCardMeta: React.FC<IEventCardMetaProps> = ({
 
   const attendeesLabel = React.useMemo(() => {
     if (attendees === undefined) return undefined;
-    return maxAttendees ? `${attendees.toLocaleString()} / ${maxAttendees.toLocaleString()}` : attendees.toLocaleString();
+    return maxAttendees
+      ? `${attendees.toLocaleString()} / ${maxAttendees.toLocaleString()}`
+      : attendees.toLocaleString();
   }, [attendees, maxAttendees]);
 
   return (
-    <Stack direction="vertical" gap="xxs" paddingTop="s" className={className} style={style}>
-
+    <Stack
+      direction="vertical"
+      gap="xxs"
+      paddingTop="s"
+      className={className}
+      style={style}
+    >
       {/* Date & time row */}
       <Stack direction="horizontal" gap="xs" alignItems="flex-start">
         <CalendarLtr16Regular className={iconClass} />
@@ -98,7 +112,12 @@ export const EventCardMeta: React.FC<IEventCardMetaProps> = ({
           ) : (
             <Location16Regular className={iconClass} />
           )}
-          <Stack direction="horizontal" gap="s" alignItems="center" className={metaClasses.locationRow}>
+          <Stack
+            direction="horizontal"
+            gap="s"
+            alignItems="center"
+            className={metaClasses.locationRow}
+          >
             <TypographyControl fontSize="xxs" color={textColor}>
               {isVirtual ? (location ?? strings.online) : location}
             </TypographyControl>
@@ -108,7 +127,7 @@ export const EventCardMeta: React.FC<IEventCardMetaProps> = ({
                 size="small"
                 onClick={(e) => {
                   e.stopPropagation();
-                  window.open(joinUrl, '_blank', 'noopener,noreferrer');
+                  window.open(joinUrl, "_blank", "noopener,noreferrer");
                 }}
                 className={metaClasses.joinButton}
               >
@@ -125,31 +144,51 @@ export const EventCardMeta: React.FC<IEventCardMetaProps> = ({
           <People16Regular className={iconClass} />
           <Stack direction="horizontal" gap="xxs" alignItems="center">
             {showOrganizer && organizer && (
-              <Tooltip content={`${strings.organizedBy} ${organizer}`} relationship="description" withArrow>
+              <Tooltip
+                content={`${strings.organizedBy} ${organizer}`}
+                relationship="description"
+                withArrow
+              >
                 <span>
-                  <TypographyControl fontSize="xxs" color={textColor} block truncate numberOfLines={1}>
+                  <TypographyControl
+                    fontSize="xxs"
+                    color={textColor}
+                    block
+                    truncate
+                    numberOfLines={1}
+                  >
                     {organizer}
                   </TypographyControl>
                 </span>
               </Tooltip>
             )}
             {showOrganizer && organizer && showAttendees && attendeesLabel && (
-              <TypographyControl fontSize="xxs" color={textColor}>&nbsp;·&nbsp;</TypographyControl>
+              <TypographyControl fontSize="xxs" color={textColor}>
+                &nbsp;·&nbsp;
+              </TypographyControl>
             )}
             {showAttendees && attendeesLabel && (
-                <Tooltip content={`${attendeesLabel} ${strings.attending}`} relationship="description" withArrow>
-                  <span>
-                    <TypographyControl fontSize="xxs" color={textColor} block truncate numberOfLines={1}>
-                      {attendeesLabel} {strings.attending}
-                    </TypographyControl>
-                  </span>
-                </Tooltip>
+              <Tooltip
+                content={`${attendeesLabel} ${strings.attending}`}
+                relationship="description"
+                withArrow
+              >
+                <span>
+                  <TypographyControl
+                    fontSize="xxs"
+                    color={textColor}
+                    block
+                    truncate
+                    numberOfLines={1}
+                  >
+                    {attendeesLabel} {strings.attending}
+                  </TypographyControl>
+                </span>
+              </Tooltip>
             )}
-           
           </Stack>
         </Stack>
       ) : null}
-
     </Stack>
   );
 };

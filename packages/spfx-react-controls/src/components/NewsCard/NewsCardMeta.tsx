@@ -1,10 +1,10 @@
-import * as React from 'react';
-import { tokens } from '@fluentui/react-components';
+import * as React from "react";
+import { tokens } from "@fluentui/react-components";
 
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import { NewsStats } from '../NewsStats';
-import { OVERDUE_COLOR } from './useNewsCardStyles';
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import { NewsStats } from "../NewsStats";
+import { OVERDUE_COLOR } from "./useNewsCardStyles";
 
 export interface INewsCardMetaProps {
   author?: string;
@@ -59,32 +59,43 @@ export const NewsCardMeta: React.FC<INewsCardMetaProps> = ({
 
   if (!hasAuthor && !hasDate && !hasStats) return null;
 
-  const authorColor = isOverlay
-    ? 'white'
-    : tokens.colorNeutralForeground2;
+  const authorColor = isOverlay ? "white" : tokens.colorNeutralForeground2;
 
   const dateColor = isOverDue
     ? OVERDUE_COLOR
     : isOverlay
-    ? 'white'
-    : tokens.colorNeutralForeground3;
+      ? "white"
+      : tokens.colorNeutralForeground3;
 
-  const statsColor = isOverlay
-    ? 'white'
-    : tokens.colorNeutralForeground3;
+  const statsColor = isOverlay ? "white" : tokens.colorNeutralForeground3;
 
   return (
-    <Stack direction="vertical" gap="0px" className={className} style={{ ...style }} paddingTop='s'>
+    <Stack
+      direction="vertical"
+      gap="0px"
+      className={className}
+      style={{ ...style }}
+      paddingTop="s"
+    >
       <Stack direction="horizontal" gap="0px" justifyContent="space-between">
         {/* Left column: author pinned to top, date pinned to bottom */}
-        <Stack direction="vertical" gap="0px" justifyContent="end"  >
+        <Stack direction="vertical" gap="0px" justifyContent="end">
           {hasAuthor && (
-            <TypographyControl fontWeight='semibold' fontSize="12px" color={authorColor} style={{ lineHeight: '1.3' }}>
+            <TypographyControl
+              fontWeight="semibold"
+              fontSize="12px"
+              color={authorColor}
+              style={{ lineHeight: "1.3" }}
+            >
               {author}
             </TypographyControl>
           )}
           {hasDate && (
-            <TypographyControl fontSize="11px" color={dateColor} style={{ lineHeight: '1.2' }}>
+            <TypographyControl
+              fontSize="11px"
+              color={dateColor}
+              style={{ lineHeight: "1.2" }}
+            >
               {dateText}
             </TypographyControl>
           )}

@@ -1,1 +1,1 @@
-export * from './components/email';
+export * from "./components/Email";

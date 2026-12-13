@@ -1,22 +1,18 @@
 import React, { useCallback, useMemo } from "react";
 import {
- 
   CardHeader,
   Button,
   tokens,
   Tooltip,
-   
- 
- 
 } from "@fluentui/react-components";
 import {
   DocumentRegular,
   ArrowCounterclockwiseRegular,
 } from "@fluentui/react-icons";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import { InlineSVG } from "../InlineSVG";
-import { ShowMessage } from "../showMessage";
+import { ShowMessage } from "../ShowMessage";
 import { EMessageType } from "../../constants/EMessageTypes";
 import type { IRecentlyUsedInsightsProps } from "./IRecentlyUsedInsightsProps";
 import type { IRecentlyUsedItem } from "./IRecentlyUsedItem";
@@ -128,18 +124,12 @@ export const RecentlyUsedInsights: React.FC<IRecentlyUsedInsightsProps> =
                     insight.subtitle || insight.lastAccessedDateTime ? (
                       <Stack gap="4px">
                         {insight.subtitle && (
-                          <TypographyControl
-                            fontSize="xs"
-                            
-                          >
+                          <TypographyControl fontSize="xs">
                             {insight.subtitle}
                           </TypographyControl>
                         )}
                         {insight.lastAccessedDateTime && (
-                          <TypographyControl
-                            fontSize="xs"
-                            
-                          >
+                          <TypographyControl fontSize="xs">
                             {localizationString.accessed}{" "}
                             {formatDate(insight.lastAccessedDateTime, "P")}
                           </TypographyControl>
@@ -311,10 +301,7 @@ export const RecentlyUsedInsights: React.FC<IRecentlyUsedInsightsProps> =
       }
 
       return (
-        <Stack
-          className={` ${className ? ` ${className}` : ""}`}
-          style={style}
-        >
+        <Stack className={` ${className ? ` ${className}` : ""}`} style={style}>
           {/* Header */}
           {title && (
             <Stack
@@ -338,7 +325,7 @@ export const RecentlyUsedInsights: React.FC<IRecentlyUsedInsightsProps> =
           )}
 
           {/* List */}
-          <div  >
+          <div>
             {items.length > 0 ? (
               <Stack gap="s">
                 <DetailsList<IRecentlyUsedItem>

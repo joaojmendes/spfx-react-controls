@@ -5,19 +5,19 @@ import Map, {
 } from "react-map-gl/maplibre";
 import type { MapLayerMouseEvent } from "react-map-gl/maplibre";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Spinner } from '@fluentui/react-components';
+import { Spinner } from "@fluentui/react-components";
 
 import { ensureMaplibreStyles } from "./ensureMaplibreStyles";
 import MapNavigation from "./MapNavigation";
 import { Marker as FlagMarker } from "./marker";
 import { MaplibreWorldMapProps } from "./MaplibreWorldMapProps";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import { useCleanMapStyle } from "./useCleanMapStyle";
 import useContentTooltipStyles from "./useContentToolTipStyles";
-import { useWorldMapStrings } from '../../localization';
-import { SearchControl } from '../searchControl';
-import { useWorldMapControlStyles } from './useWorldMapControlStyles';
+import { useWorldMapStrings } from "../../localization";
+import { SearchControl } from "../SearchControl";
+import { useWorldMapControlStyles } from "./useWorldMapControlStyles";
 
 const KEY = "fYK99t1qjkKbINH0saMD"; // MapTiler API key
 const MAP_STYLE_URL = `https://api.maptiler.com/maps/topo-v2/style.json?key=${KEY}`;
@@ -49,7 +49,7 @@ export const MaplibreWorldMap: React.FC<MaplibreWorldMapProps> = ({
 
   const mapRef = useRef<MapRef>(null);
   const searchAbortControllerRef = useRef<AbortController>();
-  const [searchValue, setSearchValue] = useState('');
+  const [searchValue, setSearchValue] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const cleanStyle = useCleanMapStyle(mapStyleUrl);
   const { searchOverlay } = useWorldMapControlStyles(
@@ -99,7 +99,7 @@ export const MaplibreWorldMap: React.FC<MaplibreWorldMapProps> = ({
         [Math.min(...lons), Math.min(...lats)],
         [Math.max(...lons), Math.max(...lats)],
       ],
-      { padding: fitPadding, maxZoom: MARKER_FIT_MAX_ZOOM }
+      { padding: fitPadding, maxZoom: MARKER_FIT_MAX_ZOOM },
     );
   }, [camera.bearing, camera.pitch, fitPadding, loadedCountries]);
 
@@ -107,37 +107,43 @@ export const MaplibreWorldMap: React.FC<MaplibreWorldMapProps> = ({
 
   useEffect(() => (): void => searchAbortControllerRef.current?.abort(), []);
 
-  const handleLocationSearch = useCallback(async (query: string): Promise<void> => {
-    if (!locationSearch || !query.trim()) return;
+  const handleLocationSearch = useCallback(
+    async (query: string): Promise<void> => {
+      if (!locationSearch || !query.trim()) return;
 
-    searchAbortControllerRef.current?.abort();
-    const abortController = new AbortController();
-    searchAbortControllerRef.current = abortController;
-    setIsSearching(true);
+      searchAbortControllerRef.current?.abort();
+      const abortController = new AbortController();
+      searchAbortControllerRef.current = abortController;
+      setIsSearching(true);
 
-    try {
-      const result = await locationSearch.search(query, abortController.signal);
-      if (!result || abortController.signal.aborted) return;
+      try {
+        const result = await locationSearch.search(
+          query,
+          abortController.signal,
+        );
+        if (!result || abortController.signal.aborted) return;
 
-      const searchCamera = locationSearch.camera ?? camera;
+        const searchCamera = locationSearch.camera ?? camera;
 
-      mapRef.current?.getMap().flyTo({
-        center: result.coordinates,
-        zoom: result.zoom ?? locationSearch.zoom ?? LOCATION_SEARCH_ZOOM,
-        pitch: searchCamera.pitch ?? DEFAULT_CAMERA.pitch,
-        bearing: searchCamera.bearing ?? DEFAULT_CAMERA.bearing,
-        essential: true,
-      });
-    } catch (error) {
-      if (!abortController.signal.aborted) console.error(error);
-    } finally {
-      if (!abortController.signal.aborted) setIsSearching(false);
-    }
-  }, [camera.bearing, camera.pitch, locationSearch]);
+        mapRef.current?.getMap().flyTo({
+          center: result.coordinates,
+          zoom: result.zoom ?? locationSearch.zoom ?? LOCATION_SEARCH_ZOOM,
+          pitch: searchCamera.pitch ?? DEFAULT_CAMERA.pitch,
+          bearing: searchCamera.bearing ?? DEFAULT_CAMERA.bearing,
+          essential: true,
+        });
+      } catch (error) {
+        if (!abortController.signal.aborted) console.error(error);
+      } finally {
+        if (!abortController.signal.aborted) setIsSearching(false);
+      }
+    },
+    [camera.bearing, camera.pitch, locationSearch],
+  );
 
   const handleLocationSearchClear = useCallback((): void => {
     searchAbortControllerRef.current?.abort();
-    setSearchValue('');
+    setSearchValue("");
     setIsSearching(false);
     resetMapView();
   }, [resetMapView]);
@@ -166,7 +172,13 @@ export const MaplibreWorldMap: React.FC<MaplibreWorldMapProps> = ({
   }
 
   return (
-    <Stack direction="vertical" gap="s" width="100%" height="100%" className={className}>
+    <Stack
+      direction="vertical"
+      gap="s"
+      width="100%"
+      height="100%"
+      className={className}
+    >
       {typeof title === "string" ? (
         <TypographyControl fontSize="m" fontWeight="semibold">
           {title}
@@ -175,9 +187,7 @@ export const MaplibreWorldMap: React.FC<MaplibreWorldMapProps> = ({
         title
       )}
       {typeof description === "string" ? (
-        <TypographyControl fontSize="s">
-          {description}
-        </TypographyControl>
+        <TypographyControl fontSize="s">{description}</TypographyControl>
       ) : (
         description
       )}

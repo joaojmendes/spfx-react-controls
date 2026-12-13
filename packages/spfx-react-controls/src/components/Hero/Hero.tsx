@@ -1,27 +1,26 @@
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
-import * as React from 'react';
-import { ResizeObserver } from '@juggle/resize-observer';
-import { mergeClasses } from '@fluentui/react-components';
+import * as React from "react";
+import { ResizeObserver } from "@juggle/resize-observer";
+import { mergeClasses } from "@fluentui/react-components";
 
-import { Stack } from '../stack';
-import { IHeroProps } from './IHeroProps';
-import { useHeroStyles } from './useHeroStyles';
-import { HeroFullscreen } from './layouts/HeroFullscreen';
-import { HeroSplit } from './layouts/HeroSplit';
-import { HeroFeatured } from './layouts/HeroFeatured';
-import { HeroMosaic } from './layouts/HeroMosaic';
-import { HeroGrid } from './layouts/HeroGrid';
-import { HeroFilmstrip } from './layouts/HeroFilmstrip';
-import { HeroCarousel } from './layouts/HeroCarousel';
-import { useCommonStrings } from '../../hooks/useLocalizationStrings';
+import { Stack } from "../Stack";
+import { IHeroProps } from "./IHeroProps";
+import { useHeroStyles } from "./useHeroStyles";
+import { HeroFullscreen } from "./layouts/HeroFullscreen";
+import { HeroSplit } from "./layouts/HeroSplit";
+import { HeroFeatured } from "./layouts/HeroFeatured";
+import { HeroMosaic } from "./layouts/HeroMosaic";
+import { HeroGrid } from "./layouts/HeroGrid";
+import { HeroFilmstrip } from "./layouts/HeroFilmstrip";
+import { HeroCarousel } from "./layouts/HeroCarousel";
+import { useCommonStrings } from "../../hooks/useLocalizationStrings";
 
-
-const DEFAULT_HEIGHT = '480px';
+const DEFAULT_HEIGHT = "480px";
 
 export const Hero = (props: React.PropsWithChildren<IHeroProps>) => {
   const {
     items,
-    layout = 'fullscreen',
+    layout = "fullscreen",
     height = DEFAULT_HEIGHT,
     className,
   } = props;
@@ -65,31 +64,29 @@ export const Hero = (props: React.PropsWithChildren<IHeroProps>) => {
     if (w > 0) setContainerWidth(w);
   }, [height]);
 
-
-
   const layoutProps = {
     items,
     height,
     heroProps: props,
     containerWidth,
-    mosaicOverflowMode: props.mosaicOverflowMode ?? 'marquee',
+    mosaicOverflowMode: props.mosaicOverflowMode ?? "marquee",
   };
 
   const renderLayout = () => {
     switch (layout) {
-      case 'fullscreen':
+      case "fullscreen":
         return <HeroFullscreen {...layoutProps} />;
-      case 'split':
+      case "split":
         return <HeroSplit {...layoutProps} />;
-      case 'featured':
+      case "featured":
         return <HeroFeatured {...layoutProps} />;
-      case 'mosaic':
+      case "mosaic":
         return <HeroMosaic {...layoutProps} />;
-      case 'grid':
+      case "grid":
         return <HeroGrid {...layoutProps} />;
-      case 'filmstrip':
+      case "filmstrip":
         return <HeroFilmstrip {...layoutProps} />;
-      case 'carousel':
+      case "carousel":
         return <HeroCarousel {...layoutProps} />;
       default:
         return <HeroFullscreen {...layoutProps} />;
@@ -100,8 +97,9 @@ export const Hero = (props: React.PropsWithChildren<IHeroProps>) => {
   // The `height` prop still controls each cell's height via HeroGrid / mosaic item.
   const rootStyle = React.useMemo(() => {
     const base = heroRootStyles(containerWidth, containerHeight);
-    const isMosaicMobile = layout === 'mosaic' && containerWidth > 0 && containerWidth < 576;
-    if (layout === 'grid' || isMosaicMobile) {
+    const isMosaicMobile =
+      layout === "mosaic" && containerWidth > 0 && containerWidth < 576;
+    if (layout === "grid" || isMosaicMobile) {
       const { height: _height, ...rest } = base; // eslint-disable-line @typescript-eslint/no-unused-vars
       return rest;
     }
@@ -122,5 +120,3 @@ export const Hero = (props: React.PropsWithChildren<IHeroProps>) => {
     </Stack>
   );
 };
-
- 

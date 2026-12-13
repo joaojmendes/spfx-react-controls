@@ -1,11 +1,11 @@
-import * as React from 'react';
-import { Stack } from '../../stack';
-import { EventCard } from '../../EventCard';
-import { EventCardCompact } from '../../EventCardCompact';
-import { Grid } from '../../Grid';
-import { IEventFeedLayoutProps } from '../IEventFeedProps';
-import { DraggableFeedCard } from '../../NewsFeed/DraggableFeedCard';
-import { useLocalization } from '../../..';
+import * as React from "react";
+import { Stack } from "../../Stack";
+import { EventCard } from "../../EventCard";
+import { EventCardCompact } from "../../EventCardCompact";
+import { Grid } from "../../Grid";
+import { IEventFeedLayoutProps } from "../IEventFeedProps";
+import { DraggableFeedCard } from "../../NewsFeed/DraggableFeedCard";
+import { useLocalization } from "../../..";
 
 /**
  * Grid layout — a responsive CSS grid of event cards.
@@ -32,7 +32,8 @@ export const EventFeedGrid: React.FC<IEventFeedLayoutProps> = ({
 }) => {
   const isMobile = containerWidth > 0 && containerWidth < 480;
   const localizationContext = useLocalization();
-  const resolvedLocale =  locale ?? localizationContext?.locale ?? navigator.language;
+  const resolvedLocale =
+    locale ?? localizationContext?.locale ?? navigator.language;
   if (isMobile) {
     return (
       <Stack direction="vertical" gap="s" width="100%">
@@ -64,14 +65,20 @@ export const EventFeedGrid: React.FC<IEventFeedLayoutProps> = ({
   }
 
   return (
-    <Grid paddingBottom="m" minItemWidth={280} horizontalSpacing="m" verticalSpacing="m" styles={{ gridAutoRows: 'minmax(360px, auto)' }}>
+    <Grid
+      paddingBottom="m"
+      minItemWidth={280}
+      horizontalSpacing="m"
+      verticalSpacing="m"
+      styles={{ gridAutoRows: "minmax(360px, auto)" }}
+    >
       {items.map((item, i) => (
         <DraggableFeedCard key={item.id} id={item.id} draggable={draggable}>
           <EventCard
             item={item}
             linkUrl={item.linkUrl}
             locale={resolvedLocale}
-            variant={i % 4 === 0 ? 'overlay' : 'default'}
+            variant={i % 4 === 0 ? "overlay" : "default"}
             timeZone={timeZone}
             maxWidth="100%"
             headlineLines={headlineLines}

@@ -1,1 +1,1 @@
-export * from './components/userGroups';
+export * from "./components/UserGroups";

@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo } from "react";
 import {
   Accordion,
   AccordionHeader,
@@ -8,30 +8,33 @@ import {
   Button,
   Card,
   tokens,
-} from '@fluentui/react-components';
-import { DoughnutChart } from '@spteck/fluentui-react-charts';
+} from "@fluentui/react-components";
+import { DoughnutChart } from "@spteck/fluentui-react-charts";
 import {
   ChartMultiple24Regular,
   Cloud24Regular,
   Folder24Regular,
   Info24Regular,
-} from '@fluentui/react-icons';
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import { ShowMessage } from '../showMessage';
-import { EMessageType } from '../../constants/EMessageTypes';
-import { CloudDriveSkeleton } from './CloudDriveSkeleton';
-import { useCloudDriveStyles } from './useCloudDriveStyles';
-import type { ICloudDriveProps } from './ICloudDriveProps';
-import { useCloudDriveStrings, useCommonStrings } from '../../hooks/useLocalizationStrings';
+} from "@fluentui/react-icons";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import { ShowMessage } from "../ShowMessage";
+import { EMessageType } from "../../constants/EMessageTypes";
+import { CloudDriveSkeleton } from "./CloudDriveSkeleton";
+import { useCloudDriveStyles } from "./useCloudDriveStyles";
+import type { ICloudDriveProps } from "./ICloudDriveProps";
+import {
+  useCloudDriveStrings,
+  useCommonStrings,
+} from "../../hooks/useLocalizationStrings";
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
 function formatBytes(bytes: number): string {
-  if (!bytes || bytes === 0) return '0 B';
-  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  if (!bytes || bytes === 0) return "0 B";
+  const units = ["B", "KB", "MB", "GB", "TB"];
   const i = Math.floor(Math.log(bytes) / Math.log(1024));
   return `${(bytes / Math.pow(1024, i)).toFixed(1)} ${units[i]}`;
 }
@@ -83,24 +86,28 @@ export const CloudDrive: React.FC<ICloudDriveProps> = React.memo((props) => {
 
   type StoragePoint = { category: string; valueGB: number };
 
-  const donutChartData = useMemo<{ label: string; data: StoragePoint[] }[] | null>(() => {
+  const donutChartData = useMemo<
+    { label: string; data: StoragePoint[] }[] | null
+  >(() => {
     if (!driveInfo?.quota) return null;
-    const usedGB = Math.round(driveInfo.quota.used / (1024 ** 3));
-    const remainingGB = Math.round(driveInfo.quota.remaining / (1024 ** 3));
-    return [{
-      label: strings.storageGB,
-      data: [
-        { category: strings.used, valueGB: usedGB },
-        { category: strings.available, valueGB: remainingGB },
-      ],
-    }];
+    const usedGB = Math.round(driveInfo.quota.used / 1024 ** 3);
+    const remainingGB = Math.round(driveInfo.quota.remaining / 1024 ** 3);
+    return [
+      {
+        label: strings.storageGB,
+        data: [
+          { category: strings.used, valueGB: usedGB },
+          { category: strings.available, valueGB: remainingGB },
+        ],
+      },
+    ];
   }, [driveInfo, strings.available, strings.storageGB, strings.used]);
 
   const handleOpen = useCallback(() => {
     if (onOpen) {
       onOpen();
     } else if (driveInfo?.webUrl) {
-      window.open(driveInfo.webUrl, '_blank', 'noopener,noreferrer');
+      window.open(driveInfo.webUrl, "_blank", "noopener,noreferrer");
     }
   }, [onOpen, driveInfo]);
 
@@ -134,12 +141,7 @@ export const CloudDrive: React.FC<ICloudDriveProps> = React.memo((props) => {
   // --- Empty state ---
   if (!driveInfo) {
     return (
-      <Stack
-        className={className}
-        height="100%"
-        overflow="hidden"
-        padding="l"
-      >
+      <Stack className={className} height="100%" overflow="hidden" padding="l">
         <ShowMessage
           message={strings.noDriveInformation}
           messageType={EMessageType.INFO}
@@ -152,19 +154,25 @@ export const CloudDrive: React.FC<ICloudDriveProps> = React.memo((props) => {
   return (
     <Stack className={className} height="100%" overflow="hidden">
       <Stack className={styles.scroll} gap="l">
-
         {/* Header card */}
         <Card style={{ padding: tokens.spacingVerticalL }}>
           <Stack gap="m">
             <Stack direction="horizontal" alignItems="center" gap="m">
               <Cloud24Regular
-                style={{ width: 48, height: 48, color: tokens.colorBrandForeground2 }}
+                style={{
+                  width: 48,
+                  height: 48,
+                  color: tokens.colorBrandForeground2,
+                }}
               />
               <Stack gap="xxs">
                 <TypographyControl fontSize="l" fontWeight="semibold">
                   {driveInfo.name}
                 </TypographyControl>
-                <TypographyControl fontSize="xs" color={tokens.colorNeutralForeground3}>
+                <TypographyControl
+                  fontSize="xs"
+                  color={tokens.colorNeutralForeground3}
+                >
                   {driveInfo.owner?.user?.displayName ?? strings.personalDrive}
                 </TypographyControl>
               </Stack>
@@ -199,9 +207,9 @@ export const CloudDrive: React.FC<ICloudDriveProps> = React.memo((props) => {
                   <div
                     style={{
                       width: `${percentUsed}%`,
-                      height: '100%',
+                      height: "100%",
                       backgroundColor: barColor,
-                      transition: 'width 0.3s ease',
+                      transition: "width 0.3s ease",
                     }}
                   />
                 </div>
@@ -210,7 +218,8 @@ export const CloudDrive: React.FC<ICloudDriveProps> = React.memo((props) => {
                     {percentUsed}% {strings.percentUsed}
                   </TypographyControl>
                   <TypographyControl fontSize="xs">
-                    {formatBytes(driveInfo.quota.used)} {strings.of} {formatBytes(driveInfo.quota.total)}
+                    {formatBytes(driveInfo.quota.used)} {strings.of}{" "}
+                    {formatBytes(driveInfo.quota.total)}
                   </TypographyControl>
                 </Stack>
               </Stack>
@@ -218,30 +227,40 @@ export const CloudDrive: React.FC<ICloudDriveProps> = React.memo((props) => {
               {/* Detail rows */}
               <Stack gap="s">
                 <Stack direction="horizontal" justifyContent="space-between">
-                  <TypographyControl fontSize="s">{strings.used}:</TypographyControl>
+                  <TypographyControl fontSize="s">
+                    {strings.used}:
+                  </TypographyControl>
                   <Badge appearance="tint" color="brand">
                     {formatBytes(driveInfo.quota.used)}
                   </Badge>
                 </Stack>
                 <Stack direction="horizontal" justifyContent="space-between">
-                  <TypographyControl fontSize="s">{strings.available}:</TypographyControl>
+                  <TypographyControl fontSize="s">
+                    {strings.available}:
+                  </TypographyControl>
                   <Badge appearance="tint" color="success">
                     {formatBytes(driveInfo.quota.remaining)}
                   </Badge>
                 </Stack>
                 <Stack direction="horizontal" justifyContent="space-between">
-                  <TypographyControl fontSize="s">{strings.deleted}:</TypographyControl>
+                  <TypographyControl fontSize="s">
+                    {strings.deleted}:
+                  </TypographyControl>
                   <Badge appearance="tint" color="warning">
                     {formatBytes(driveInfo.quota.deleted)}
                   </Badge>
                 </Stack>
                 <Stack direction="horizontal" justifyContent="space-between">
-                  <TypographyControl fontSize="s">{strings.state}:</TypographyControl>
+                  <TypographyControl fontSize="s">
+                    {strings.state}:
+                  </TypographyControl>
                   <Badge
                     appearance="outline"
-                    color={driveInfo.quota.state === 'normal' ? 'success' : 'warning'}
+                    color={
+                      driveInfo.quota.state === "normal" ? "success" : "warning"
+                    }
                   >
-                    {driveInfo.quota.state ?? 'normal'}
+                    {driveInfo.quota.state ?? "normal"}
                   </Badge>
                 </Stack>
               </Stack>
@@ -259,7 +278,7 @@ export const CloudDrive: React.FC<ICloudDriveProps> = React.memo((props) => {
                   {strings.storageDistributionGB}
                 </TypographyControl>
               </Stack>
-              <div style={{ height: 300, width: '100%' }}>
+              <div style={{ height: 300, width: "100%" }}>
                 <DoughnutChart
                   data={donutChartData}
                   getLabel={(d) => d.category}
@@ -277,7 +296,11 @@ export const CloudDrive: React.FC<ICloudDriveProps> = React.memo((props) => {
         {/* Drive details accordion */}
         <Accordion collapsible>
           <AccordionItem value="details">
-            <AccordionHeader icon={<Info24Regular />} expandIconPosition="end" size="large">
+            <AccordionHeader
+              icon={<Info24Regular />}
+              expandIconPosition="end"
+              size="large"
+            >
               <TypographyControl fontSize="s" fontWeight="semibold">
                 {strings.driveDetails}
               </TypographyControl>
@@ -286,40 +309,66 @@ export const CloudDrive: React.FC<ICloudDriveProps> = React.memo((props) => {
               <Card style={{ padding: tokens.spacingVerticalM }}>
                 <Stack gap="s">
                   {driveInfo.provider && (
-                    <Stack direction="horizontal" justifyContent="space-between">
-                      <TypographyControl fontSize="s">{strings.provider}:</TypographyControl>
+                    <Stack
+                      direction="horizontal"
+                      justifyContent="space-between"
+                    >
+                      <TypographyControl fontSize="s">
+                        {strings.provider}:
+                      </TypographyControl>
                       <Badge appearance="outline" color="brand">
                         {driveInfo.provider}
                       </Badge>
                     </Stack>
                   )}
                   <Stack direction="horizontal" justifyContent="space-between">
-                    <TypographyControl fontSize="s">{strings.driveType}:</TypographyControl>
+                    <TypographyControl fontSize="s">
+                      {strings.driveType}:
+                    </TypographyControl>
                     <Badge appearance="outline" color="informative">
                       {driveInfo.driveType}
                     </Badge>
                   </Stack>
                   {driveInfo.owner?.user?.email && (
-                    <Stack direction="horizontal" justifyContent="space-between">
-                      <TypographyControl fontSize="s">{strings.owner}:</TypographyControl>
+                    <Stack
+                      direction="horizontal"
+                      justifyContent="space-between"
+                    >
+                      <TypographyControl fontSize="s">
+                        {strings.owner}:
+                      </TypographyControl>
                       <TypographyControl fontSize="xs">
                         {driveInfo.owner.user.email}
                       </TypographyControl>
                     </Stack>
                   )}
                   {driveInfo.createdDateTime && (
-                    <Stack direction="horizontal" justifyContent="space-between">
-                      <TypographyControl fontSize="s">{strings.created}:</TypographyControl>
+                    <Stack
+                      direction="horizontal"
+                      justifyContent="space-between"
+                    >
+                      <TypographyControl fontSize="s">
+                        {strings.created}:
+                      </TypographyControl>
                       <TypographyControl fontSize="xs">
-                        {new Date(driveInfo.createdDateTime).toLocaleDateString()}
+                        {new Date(
+                          driveInfo.createdDateTime,
+                        ).toLocaleDateString()}
                       </TypographyControl>
                     </Stack>
                   )}
                   {driveInfo.lastModifiedDateTime && (
-                    <Stack direction="horizontal" justifyContent="space-between">
-                      <TypographyControl fontSize="s">{strings.lastModified}:</TypographyControl>
+                    <Stack
+                      direction="horizontal"
+                      justifyContent="space-between"
+                    >
+                      <TypographyControl fontSize="s">
+                        {strings.lastModified}:
+                      </TypographyControl>
                       <TypographyControl fontSize="xs">
-                        {new Date(driveInfo.lastModifiedDateTime).toLocaleDateString()}
+                        {new Date(
+                          driveInfo.lastModifiedDateTime,
+                        ).toLocaleDateString()}
                       </TypographyControl>
                     </Stack>
                   )}
@@ -328,10 +377,9 @@ export const CloudDrive: React.FC<ICloudDriveProps> = React.memo((props) => {
             </AccordionPanel>
           </AccordionItem>
         </Accordion>
-
       </Stack>
     </Stack>
   );
 });
 
-CloudDrive.displayName = 'CloudDrive';
+CloudDrive.displayName = "CloudDrive";

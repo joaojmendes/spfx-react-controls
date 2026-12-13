@@ -1,16 +1,19 @@
-import * as React from 'react';
-import { mergeClasses } from '@fluentui/react-components';
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import { PhotoAlbumTrack } from './PhotoAlbumTrack';
+import * as React from "react";
+import { mergeClasses } from "@fluentui/react-components";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import { PhotoAlbumTrack } from "./PhotoAlbumTrack";
 import {
   mergePhotoAlbumStyles,
   resolvePhotoAlbumComponentProps,
   resolvePhotoAlbumRenderers,
-} from './photoAlbumUtils';
-import { usePhotoAlbumStyles } from './usePhotoAlbumStyles';
-import { usePhotoAlbumStrings } from '../../hooks/useLocalizationStrings';
-import type { PhotoAlbumPhoto, PhotoAlbumStaticContentProps } from './PhotoAlbum.types';
+} from "./photoAlbumUtils";
+import { usePhotoAlbumStyles } from "./usePhotoAlbumStyles";
+import { usePhotoAlbumStrings } from "../../hooks/useLocalizationStrings";
+import type {
+  PhotoAlbumPhoto,
+  PhotoAlbumStaticContentProps,
+} from "./PhotoAlbum.types";
 
 export function PhotoAlbumContent<TPhoto extends PhotoAlbumPhoto>({
   model,
@@ -37,64 +40,66 @@ export function PhotoAlbumContent<TPhoto extends PhotoAlbumPhoto>({
     containerWidth,
   );
   const configuredContainerProps = resolvedComponentsProps.container ?? {};
-  const direction = model?.layout === 'rows' ? 'vertical' : 'horizontal';
+  const direction = model?.layout === "rows" ? "vertical" : "horizontal";
 
   let content: React.ReactNode = skeleton ?? null;
   if (model) {
-    content = model.tracks.length ? (
-      model.tracks.map((track, trackIndex) => (
-        <PhotoAlbumTrack
-          key={trackIndex}
-          track={track}
-          trackIndex={trackIndex}
-          model={model}
-          sizes={sizes}
-          renderers={resolvedRenderers}
-          componentsProps={resolvedComponentsProps}
-          onPhotoClick={
-            onClick
-              ? (event, index) => {
-                  const photo = model.tracks
-                    .flatMap((item) => item.photos)
-                    .find((item) => item.index === index);
-                  if (photo) {
-                    onClick({ event, ...photo });
+    content = model.tracks.length
+      ? model.tracks.map((track, trackIndex) => (
+          <PhotoAlbumTrack
+            key={trackIndex}
+            track={track}
+            trackIndex={trackIndex}
+            model={model}
+            sizes={sizes}
+            renderers={resolvedRenderers}
+            componentsProps={resolvedComponentsProps}
+            onPhotoClick={
+              onClick
+                ? (event, index) => {
+                    const photo = model.tracks
+                      .flatMap((item) => item.photos)
+                      .find((item) => item.index === index);
+                    if (photo) {
+                      onClick({ event, ...photo });
+                    }
                   }
-                }
-              : undefined
-          }
-        />
-      ))
-    ) : (
-      emptyContent ?? (
-        <Stack className={styles.state} role="status">
-          <TypographyControl>{strings.empty}</TypographyControl>
-        </Stack>
-      )
-    );
+                : undefined
+            }
+          />
+        ))
+      : (emptyContent ?? (
+          <Stack className={styles.state} role="status">
+            <TypographyControl>{strings.empty}</TypographyControl>
+          </Stack>
+        ));
   }
 
   const containerProps: React.HTMLAttributes<HTMLDivElement> & {
     ref?: React.Ref<HTMLDivElement>;
-    'data-photo-album-layout'?: string;
-    'data-photo-album-width'?: number;
+    "data-photo-album-layout"?: string;
+    "data-photo-album-width"?: number;
   } = {
     ...configuredContainerProps,
     ref: containerRef,
     id: id ?? configuredContainerProps.id,
-    role: configuredContainerProps.role ?? 'group',
-    'aria-label': configuredContainerProps['aria-label'] ?? resolvedAriaLabel,
-    className: mergeClasses(styles.root, configuredContainerProps.className, className),
+    role: configuredContainerProps.role ?? "group",
+    "aria-label": configuredContainerProps["aria-label"] ?? resolvedAriaLabel,
+    className: mergeClasses(
+      styles.root,
+      configuredContainerProps.className,
+      className,
+    ),
     style: mergePhotoAlbumStyles(
       {
         gap: model?.spacing,
-        flexDirection: direction === 'vertical' ? 'column' : 'row',
+        flexDirection: direction === "vertical" ? "column" : "row",
         ...style,
       },
       configuredContainerProps.style,
     ),
-    'data-photo-album-layout': model?.layout,
-    'data-photo-album-width': model?.containerWidth,
+    "data-photo-album-layout": model?.layout,
+    "data-photo-album-width": model?.containerWidth,
     children: content,
   };
 

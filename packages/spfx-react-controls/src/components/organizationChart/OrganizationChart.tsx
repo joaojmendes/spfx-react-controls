@@ -1,26 +1,48 @@
 // Copyright (c) 2026 João Mendes. Licensed under the MIT License.
 // See LICENSE in the repository root.
 
-import * as React from 'react';
+import * as React from "react";
 
-import { Divider, Spinner } from '@fluentui/react-components';
-import { mergeClasses } from '@fluentui/react-components';
+import { Divider, Spinner } from "@fluentui/react-components";
+import { mergeClasses } from "@fluentui/react-components";
 
-import { ShowError } from '../showError';
-import { StackV2 as Stack } from '../stack';
-import { RenderDirectReports } from './RenderDirectReports';
-import { RenderManagers } from './RenderManagers';
-import { RenderPeers } from './RenderPeers';
-import { RenderSelectedUser } from './RenderSelectedUser';
-import { UserPicker } from './UserPicker';
-import { useOrganizationChartStyles } from './useOrganizationChartStyles';
-import { useOrganizationChartData } from '../../hooks/useOrganizationChartData';
-import { useOrganizationChartGraphAPI } from '../../hooks/useOrganizationChartGraphAPI';
-import { useOrganizationChartStrings } from '../../hooks/useLocalizationStrings';
-import { resolvePeopleDataMode } from '../../utils/peopleDataMode';
-import type { IPerson } from '../../models/IPerson';
-import type { IOrganizationChartProps } from '../../models/IOrganizationChartProps';
-import type { IOrganizationChartStrings } from '../../models/IOrganizationChartStrings';
+import { ShowError } from "../ShowError";
+import { StackV2 as Stack } from "../Stack";
+import { PeoplePicker } from "../../people-picker";
+import { RenderDirectReports } from "./RenderDirectReports";
+import { RenderManagers } from "./RenderManagers";
+import { RenderPeers } from "./RenderPeers";
+import { RenderSelectedUser } from "./RenderSelectedUser";
+import { useOrganizationChartStyles } from "./useOrganizationChartStyles";
+import { useOrganizationChartData } from "../../hooks/useOrganizationChartData";
+import { useOrganizationChartGraphAPI } from "../../hooks/useOrganizationChartGraphAPI";
+import { useOrganizationChartStrings } from "../../hooks/useLocalizationStrings";
+import { useSPFxContext } from "../../spfx/useSPFxContext";
+import { resolvePeopleDataMode } from "../../utils/peopleDataMode";
+import type { IPerson } from "../../models/IPerson";
+import type { IOrganizationChartProps } from "../../models/IOrganizationChartProps";
+import type { IOrganizationChartStrings } from "../../models/IOrganizationChartStrings";
+import type { IPeoplePickerOption } from "../PeoplePicker/IPeoplePickerOption";
+import type {
+  IPeopleSearchPage,
+  IPeopleSearchPageItem,
+} from "../PeoplePicker/IPeopleSearchPage";
+
+/** Directory search page size (source widget `UserPicker`). */
+const PICKER_PAGE_SIZE = 20;
+
+/** Projects a chart person onto the PeoplePicker option shape. */
+function toPeoplePickerItem(person: IPerson): IPeopleSearchPageItem {
+  return {
+    id: person.id,
+    displayName: person.displayName,
+    mail: person.mail,
+    userPrincipalName: person.userPrincipalName,
+    jobTitle: person.jobTitle,
+    department: person.department,
+    imageUrl: person.photoUrl,
+  };
+}
 
 /**
  * OrganizationChart control (source widget `OrganizationChart`): focal
@@ -28,8 +50,11 @@ import type { IOrganizationChartStrings } from '../../models/IOrganizationChartS
  * peers below, plus an employee picker to change the focal person.
  *
  * Data comes from `useOrganizationChartData` (automatic Graph, static or
- * custom modes); the picker searches the directory through
- * `useOrganizationChartGraphAPI` and is only rendered in automatic mode.
+ * custom modes). The picker is the shared `PeoplePicker` control and
+ * follows the data mode: automatic mode searches the directory through
+ * `useOrganizationChartGraphAPI` (and requires a resolvable SPFx context),
+ * static mode searches the supplied `people` collection in memory, and
+ * custom mode has no directory source so the picker is not rendered.
  */
 export const OrganizationChart: React.FunctionComponent<
   React.PropsWithChildren<IOrganizationChartProps>
@@ -68,17 +93,71 @@ export const OrganizationChart: React.FunctionComponent<
   } = data;
 
   const mode = resolvePeopleDataMode(props);
+  const providerContext = useSPFxContext();
   const graph = useOrganizationChartGraphAPI({ context: props.context });
 
-  const [selectedPickerUsers, setSelectedPickerUsers] = React.useState<
-    IPerson[]
+  // The automatic-mode picker needs a resolvable SPFx context (prop or
+  // provider); without one every Graph operation fails with the typed
+  // `contextUnavailable` error, so the picker is not rendered.
+  const hasGraphContext = Boolean(props.context ?? providerContext);
+
+  const [selectedPickerOptions, setSelectedPickerOptions] = React.useState<
+    IPeoplePickerOption[]
   >([]);
+
+  // Static-mode picker source: in-memory search/paging over `people`
+  // (no Graph dependency).
+  const staticPeople = React.useMemo(() => props.people ?? [], [props.people]);
+
+  const staticSearchPeople = React.useCallback(
+    async (
+      query: string,
+      from: number,
+      size: number,
+    ): Promise<IPeopleSearchPage> => {
+      const term = query.trim().toLowerCase();
+      const matches = term
+        ? staticPeople.filter((candidate) =>
+            [candidate.displayName, candidate.userPrincipalName, candidate.mail]
+              .filter(Boolean)
+              .some((value) => String(value).toLowerCase().startsWith(term)),
+          )
+        : staticPeople;
+      const people = matches.slice(from, from + size).map(toPeoplePickerItem);
+      return {
+        people,
+        hasMore: from + size < matches.length,
+        consumedHits: people.length,
+        total: matches.length,
+      };
+    },
+    [staticPeople],
+  );
+
+  // Automatic-mode picker source: directory search through the chart's
+  // Graph hook, adapted to the PeoplePicker paging contract.
+  const graphSearchPeople = React.useCallback(
+    async (
+      query: string,
+      from: number,
+      size: number,
+    ): Promise<IPeopleSearchPage> => {
+      const people = await graph.searchUsers(query, from + size);
+      const page = people.slice(from, from + size).map(toPeoplePickerItem);
+      return {
+        people: page,
+        hasMore: people.length > from + size,
+        consumedHits: page.length,
+      };
+    },
+    [graph.searchUsers],
+  );
 
   // Signed-in user id for "current user" highlighting (source: global state
   // `aadUserId` from `pageContext.aadInfo.userId._guid`).
   const currentUserId = React.useMemo(() => {
     const aadUserId = props.context?.pageContext?.aadInfo?.userId;
-    return typeof aadUserId === 'string' ? aadUserId : aadUserId?._guid;
+    return typeof aadUserId === "string" ? aadUserId : aadUserId?._guid;
   }, [props.context]);
 
   // Initial focus (source: `fetchUserData(aadUserId)` on mount).
@@ -106,21 +185,27 @@ export const OrganizationChart: React.FunctionComponent<
 
   // Keep the picker in sync when the focal person changes elsewhere
   // (source: clears the picker when the selected user differs).
-  const selectedPickerUsersRef = React.useRef(selectedPickerUsers);
-  selectedPickerUsersRef.current = selectedPickerUsers;
+  const selectedPickerOptionsRef = React.useRef(selectedPickerOptions);
+  selectedPickerOptionsRef.current = selectedPickerOptions;
   React.useEffect(() => {
-    if (person && person.id !== selectedPickerUsersRef.current[0]?.id) {
-      setSelectedPickerUsers([person]);
+    if (person && person.id !== selectedPickerOptionsRef.current[0]?.id) {
+      setSelectedPickerOptions([
+        {
+          ...toPeoplePickerItem(person),
+          value: person.id,
+          text: person.displayName,
+        },
+      ]);
     }
   }, [person]);
 
   const handleSelectionChange = React.useCallback(
-    (users: IPerson[]) => {
-      setSelectedPickerUsers(users);
+    (options: IPeoplePickerOption[]) => {
+      setSelectedPickerOptions(options);
 
-      if (users.length > 0) {
+      if (options.length > 0) {
         // Most recently selected user becomes the focal person.
-        const selected = users[users.length - 1];
+        const selected = options[options.length - 1];
         selectUser(selected.id).catch(() => {
           // Errors surface through the `error` state / `onError`.
         });
@@ -149,7 +234,7 @@ export const OrganizationChart: React.FunctionComponent<
         justifyContent="center"
         alignItems="center"
         className={styles.loadingContainer}
-        style={{ minHeight: '700px' }}
+        style={{ minHeight: "700px" }}
       >
         <Spinner />
       </Stack>
@@ -169,7 +254,7 @@ export const OrganizationChart: React.FunctionComponent<
       style={{ height }}
       className={mergeClasses(styles.organizationCHartContainer, className)}
     >
-      {showPicker && mode === 'automatic' && (
+      {showPicker && mode === "automatic" && hasGraphContext && (
         <Stack
           direction="horizontal"
           justifyContent="center"
@@ -178,20 +263,44 @@ export const OrganizationChart: React.FunctionComponent<
           paddingLeft="15px"
           paddingRight="15px"
         >
-          <UserPicker
+          <PeoplePicker
             width="400px"
-            context={props.context}
-            selectedUsers={selectedPickerUsers}
+            context={props.context ?? providerContext}
+            selectedOptions={selectedPickerOptions}
             onSelectionChange={handleSelectionChange}
             placeholder={strings.searchEmployeePlaceholder}
             maxSelectedOptions={1}
-            strings={strings}
-            searchUsers={graph.searchUsers}
-            getUsers={graph.getUsers}
+            pageSize={PICKER_PAGE_SIZE}
+            searchPeople={graphSearchPeople}
           />
         </Stack>
       )}
-      <Stack padding="medium" justifyContent="center" alignItems="center" width="100%">
+      {showPicker && mode === "static" && (
+        <Stack
+          direction="horizontal"
+          justifyContent="center"
+          paddingTop="20px"
+          paddingBottom="35px"
+          paddingLeft="15px"
+          paddingRight="15px"
+        >
+          <PeoplePicker
+            width="400px"
+            selectedOptions={selectedPickerOptions}
+            onSelectionChange={handleSelectionChange}
+            placeholder={strings.searchEmployeePlaceholder}
+            maxSelectedOptions={1}
+            pageSize={PICKER_PAGE_SIZE}
+            searchPeople={staticSearchPeople}
+          />
+        </Stack>
+      )}
+      <Stack
+        padding="medium"
+        justifyContent="center"
+        alignItems="center"
+        width="100%"
+      >
         {showManagerChain && (
           <RenderManagers
             managers={data.managers}
@@ -220,7 +329,7 @@ export const OrganizationChart: React.FunctionComponent<
         pageSize={defaultPageSize}
         loadMoreDirectReports={loadMoreDirectReports}
         getTotalDirectReports={
-          mode === 'automatic' ? graph.getTotalDirectReports : undefined
+          mode === "automatic" ? graph.getTotalDirectReports : undefined
         }
         currentUserId={currentUserId}
         onSelect={handlePersonSelect}

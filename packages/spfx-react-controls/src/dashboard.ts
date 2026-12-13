@@ -1,1 +1,1 @@
-export * from './components/dashboard';
+export * from "./components/Dashboard";

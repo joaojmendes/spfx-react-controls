@@ -1,19 +1,25 @@
-import * as React from 'react';
+import * as React from "react";
 import {
   ThemeProvider,
   type BaseComponentContext,
   type ThemeChangedEventArgs,
-} from '@microsoft/sp-component-base';
-import type { ISPEventObserver } from '@microsoft/sp-core-library';
-import type { Theme } from '@fluentui/react-components';
-import { FluentUIProvider } from '../components/fluentUIProvider/FluentUIProvider';
-import type { ILibraryStrings } from '../localization/ILibraryStrings';
-import { SPFxContext } from './SPFxContext';
-import { SPFxThemeContext, type ISPFxThemeContextValue } from './SPFxThemeContext';
-import { SPFxCultureContext, type ISPFxCultureContextValue } from './SPFxCultureContext';
-import { resolveSharePointTheme } from './resolveSharePointTheme';
-import { resolveSPFxCulture } from './resolveSPFxCulture';
-import { LocalizationProvider } from '../localization/LocalizationProvider';
+} from "@microsoft/sp-component-base";
+import type { ISPEventObserver } from "@microsoft/sp-core-library";
+import type { Theme } from "@fluentui/react-components";
+import { FluentUIProvider } from "../components/FluentUIProvider/FluentUIProvider";
+import type { ILibraryStrings } from "../localization/ILibraryStrings";
+import { SPFxContext } from "./SPFxContext";
+import {
+  SPFxThemeContext,
+  type ISPFxThemeContextValue,
+} from "./SPFxThemeContext";
+import {
+  SPFxCultureContext,
+  type ISPFxCultureContextValue,
+} from "./SPFxCultureContext";
+import { resolveSharePointTheme } from "./resolveSharePointTheme";
+import { resolveSPFxCulture } from "./resolveSPFxCulture";
+import { LocalizationProvider } from "../localization/LocalizationProvider";
 
 export interface ISPFxControlsProviderProps {
   /**
@@ -62,7 +68,7 @@ interface ISPFxContextWithTeamsSdk extends BaseComponentContext {
 
 function readTheme(
   themeProvider: ThemeProvider,
-): Pick<ISPFxThemeContextValue, 'theme' | 'isDarkTheme'> {
+): Pick<ISPFxThemeContextValue, "theme" | "isDarkTheme"> {
   const legacyTheme = themeProvider.tryGetTheme();
   return {
     theme: resolveSharePointTheme(themeProvider.tryGetThemeV2(), legacyTheme),
@@ -125,7 +131,7 @@ export const SPFxControlsProvider: React.FunctionComponent<
     [context],
   );
   const [detectedTheme, setDetectedTheme] = React.useState<
-    Pick<ISPFxThemeContextValue, 'theme' | 'isDarkTheme'>
+    Pick<ISPFxThemeContextValue, "theme" | "isDarkTheme">
   >(() => readTheme(themeProvider));
 
   React.useEffect(() => {

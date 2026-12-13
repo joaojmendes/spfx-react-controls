@@ -1,8 +1,8 @@
-import * as React from 'react';
-import { EditorContent } from '@tiptap/react';
-import { Stack } from '../stack';
-import { useTextControlStyles } from './useTextControlStyles';
-import type { TextControlContentProps } from './TextControl.types';
+import * as React from "react";
+import { EditorContent } from "@tiptap/react";
+import { Stack } from "../Stack";
+import { useTextControlStyles } from "./useTextControlStyles";
+import type { TextControlContentProps } from "./TextControl.types";
 
 export const TextControlContent: React.FC<TextControlContentProps> = ({
   editor,
@@ -18,8 +18,8 @@ export const TextControlContent: React.FC<TextControlContentProps> = ({
 
   return (
     <Stack
-      className={`${styles.content} ${className ?? ''}`}
-      role={editable ? 'textbox' : 'document'}
+      className={`${styles.content} ${className ?? ""}`}
+      role={editable ? "textbox" : "document"}
       aria-multiline={editable ? true : undefined}
       data-editable={editable}
       data-text-control-scroll-container=""
@@ -36,4 +36,4 @@ export const TextControlContent: React.FC<TextControlContentProps> = ({
   );
 };
 
-TextControlContent.displayName = 'TextControlContent';
+TextControlContent.displayName = "TextControlContent";

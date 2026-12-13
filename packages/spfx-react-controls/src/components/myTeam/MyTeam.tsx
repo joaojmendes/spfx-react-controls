@@ -8,8 +8,8 @@ import {
   tokens,
 } from "@fluentui/react-components";
 import { PeopleRegular, PersonArrowRightRegular } from "@fluentui/react-icons";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import type { IMyTeamProps } from "./IMyTeamProps";
 import type { ITeamMember } from "./ITeamMember";
 import { useMyTeamStyles } from "./useMyTeamStyles";
@@ -179,7 +179,7 @@ export const MyTeam: React.FC<IMyTeamProps> = ({
       padding="m"
     >
       {/* ── Manager + Current user hierarchy ── */}
-      <Stack alignItems="center"  >
+      <Stack alignItems="center">
         {manager && (
           <>
             <div className={styles.hierarchyCardWrapper}>

@@ -1,1 +1,1 @@
-export * from './components/teams';
+export * from "./components/Teams";

@@ -1,29 +1,29 @@
-import * as React from 'react';
-import { Checkbox, mergeClasses } from '@fluentui/react-components';
+import * as React from "react";
+import { Checkbox, mergeClasses } from "@fluentui/react-components";
 import {
   ArrowSortDown16Regular,
   ArrowSortUp16Regular,
   ChevronDown16Regular,
   Filter16Regular,
   ReOrderDotsVertical16Regular,
-} from '@fluentui/react-icons';
+} from "@fluentui/react-icons";
 
-import { Stack } from '../stack';
+import { Stack } from "../Stack";
 import type {
   IColumn,
   IColumnReorderOptions,
   IDetailsHeaderProps,
   IDetailsListProps,
-} from './DetailsList.types';
+} from "./DetailsList.types";
 import {
   CheckboxVisibility,
   ColumnActionsMode,
   ColumnDragEndLocation,
   SelectionMode,
-} from './DetailsList.types';
-import { renderDetailsListContent } from './DetailsListContent';
-import type { useDetailsListStyles } from './useDetailsListStyles';
-import { useDetailsListStrings } from '../../hooks/useLocalizationStrings';
+} from "./DetailsList.types";
+import { renderDetailsListContent } from "./DetailsListContent";
+import type { useDetailsListStyles } from "./useDetailsListStyles";
+import { useDetailsListStrings } from "../../hooks/useLocalizationStrings";
 
 const COLUMN_RESIZE_KEYBOARD_STEP = 10;
 
@@ -46,16 +46,20 @@ interface DetailsListHeaderProps<T> {
   columnDropLocationRef: React.MutableRefObject<ColumnDragEndLocation>;
   isColumnDraggable: (columnIndex: number) => boolean;
   handleColumnDrop: (targetIndex: number) => void;
-  resizeColumn: (column: IColumn<T>, columnIndex: number, width: number) => void;
+  resizeColumn: (
+    column: IColumn<T>,
+    columnIndex: number,
+    width: number,
+  ) => void;
   autoFitColumn: (column: IColumn<T>, columnIndex: number) => void;
   beginColumnResize: (
     event: React.PointerEvent<HTMLButtonElement>,
     column: IColumn<T>,
     columnIndex: number,
   ) => void;
-  onColumnHeaderClick: IDetailsListProps<T>['onColumnHeaderClick'];
-  onColumnHeaderContextMenu: IDetailsListProps<T>['onColumnHeaderContextMenu'];
-  onRenderDetailsHeader: IDetailsListProps<T>['onRenderDetailsHeader'];
+  onColumnHeaderClick: IDetailsListProps<T>["onColumnHeaderClick"];
+  onColumnHeaderContextMenu: IDetailsListProps<T>["onColumnHeaderContextMenu"];
+  onRenderDetailsHeader: IDetailsListProps<T>["onRenderDetailsHeader"];
 }
 
 export const DetailsListHeader = <T,>({
@@ -94,7 +98,9 @@ export const DetailsListHeader = <T,>({
     onToggleSelectAll,
   };
 
-  const defaultRender = (renderProps: IDetailsHeaderProps<T>): React.ReactElement => (
+  const defaultRender = (
+    renderProps: IDetailsHeaderProps<T>,
+  ): React.ReactElement => (
     <div
       role="row"
       className={classes.headerRow}
@@ -109,7 +115,11 @@ export const DetailsListHeader = <T,>({
         >
           {renderProps.selectionMode === SelectionMode.multiple && (
             <Checkbox
-              checked={renderProps.isPartiallySelected ? 'mixed' : renderProps.isAllSelected}
+              checked={
+                renderProps.isPartiallySelected
+                  ? "mixed"
+                  : renderProps.isAllSelected
+              }
               aria-label={ariaLabelForSelectAllCheckbox}
               onChange={(event) => renderProps.onToggleSelectAll(event)}
             />
@@ -117,13 +127,14 @@ export const DetailsListHeader = <T,>({
         </div>
       )}
       {renderProps.columns.map((column, columnIndex) => {
-        const isActionable = column.columnActionsMode !== ColumnActionsMode.disabled;
+        const isActionable =
+          column.columnActionsMode !== ColumnActionsMode.disabled;
         const isDraggable = isColumnDraggable(columnIndex);
         const ariaSort = column.isSorted
           ? column.isSortedDescending
-            ? 'descending'
-            : 'ascending'
-          : 'none';
+            ? "descending"
+            : "ascending"
+          : "none";
         const headerContent = column.onRenderHeader
           ? column.onRenderHeader(column)
           : column.name;
@@ -145,14 +156,17 @@ export const DetailsListHeader = <T,>({
             onDragStart={(event) => {
               draggedColumnIndexRef.current = columnIndex;
               columnDropLocationRef.current = ColumnDragEndLocation.outside;
-              event.dataTransfer.effectAllowed = 'move';
-              event.dataTransfer.setData('text/plain', column.key);
+              event.dataTransfer.effectAllowed = "move";
+              event.dataTransfer.setData("text/plain", column.key);
               columnReorderOptions?.onColumnDragStart?.(true);
             }}
             onDragOver={(event) => {
-              if (draggedColumnIndexRef.current !== null && isColumnDraggable(columnIndex)) {
+              if (
+                draggedColumnIndexRef.current !== null &&
+                isColumnDraggable(columnIndex)
+              ) {
                 event.preventDefault();
-                event.dataTransfer.dropEffect = 'move';
+                event.dataTransfer.dropEffect = "move";
               }
             }}
             onDrop={(event) => {
@@ -178,7 +192,10 @@ export const DetailsListHeader = <T,>({
               onKeyDown={(event) => column.onColumnKeyDown?.(event, column)}
             >
               {isDraggable && (
-                <ReOrderDotsVertical16Regular aria-hidden className={classes.headerIcon} />
+                <ReOrderDotsVertical16Regular
+                  aria-hidden
+                  className={classes.headerIcon}
+                />
               )}
               {column.icon}
               {!column.isIconOnly && (
@@ -194,12 +211,19 @@ export const DetailsListHeader = <T,>({
                   />
                 ) : (
                   <ArrowSortUp16Regular
-                    aria-label={column.isSorted ? column.sortAscendingAriaLabel : column.sortableAriaLabel}
+                    aria-label={
+                      column.isSorted
+                        ? column.sortAscendingAriaLabel
+                        : column.sortableAriaLabel
+                    }
                     className={classes.headerIcon}
                   />
                 ))}
               {column.isFiltered && (
-                <Filter16Regular aria-label={column.filterAriaLabel} className={classes.headerIcon} />
+                <Filter16Regular
+                  aria-label={column.filterAriaLabel}
+                  className={classes.headerIcon}
+                />
               )}
               {column.columnActionsMode === ColumnActionsMode.hasDropdown && (
                 <ChevronDown16Regular className={classes.headerIcon} />
@@ -208,30 +232,35 @@ export const DetailsListHeader = <T,>({
             {column.isResizable && (
               <button
                 type="button"
-                aria-label={strings.resizeColumn.replace('{0}', column.name)}
+                aria-label={strings.resizeColumn.replace("{0}", column.name)}
                 className={classes.resizeHandle}
                 onClick={(event) => event.stopPropagation()}
                 onDoubleClick={() => autoFitColumn(column, columnIndex)}
-                onPointerDown={(event) => beginColumnResize(event, column, columnIndex)}
+                onPointerDown={(event) =>
+                  beginColumnResize(event, column, columnIndex)
+                }
                 onKeyDown={(event) => {
-                  if (event.key === 'ArrowLeft') {
+                  if (event.key === "ArrowLeft") {
                     event.preventDefault();
                     resizeColumn(
                       column,
                       columnIndex,
                       columnWidths[column.key] - COLUMN_RESIZE_KEYBOARD_STEP,
                     );
-                  } else if (event.key === 'ArrowRight') {
+                  } else if (event.key === "ArrowRight") {
                     event.preventDefault();
                     resizeColumn(
                       column,
                       columnIndex,
                       columnWidths[column.key] + COLUMN_RESIZE_KEYBOARD_STEP,
                     );
-                  } else if (event.key === 'Home') {
+                  } else if (event.key === "Home") {
                     event.preventDefault();
                     resizeColumn(column, columnIndex, column.minWidth);
-                  } else if (event.key === 'End' && column.maxWidth !== undefined) {
+                  } else if (
+                    event.key === "End" &&
+                    column.maxWidth !== undefined
+                  ) {
                     event.preventDefault();
                     resizeColumn(column, columnIndex, column.maxWidth);
                   }

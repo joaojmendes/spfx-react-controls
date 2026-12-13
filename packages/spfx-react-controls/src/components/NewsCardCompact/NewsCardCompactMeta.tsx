@@ -1,10 +1,10 @@
-import * as React from 'react';
-import { tokens } from '@fluentui/react-components';
+import * as React from "react";
+import { tokens } from "@fluentui/react-components";
 
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import { NewsStats } from '../NewsStats';
-import { OVERDUE_COLOR } from './useNewsCardCompactStyles';
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import { NewsStats } from "../NewsStats";
+import { OVERDUE_COLOR } from "./useNewsCardCompactStyles";
 
 export interface INewsCardCompactMetaProps {
   author?: string;
@@ -68,8 +68,8 @@ export const NewsCardCompactMeta: React.FC<INewsCardCompactMetaProps> = ({
         style={style}
       >
         {hasAuthorDate && (
-          <TypographyControl fontSize="xs" color={'white'}>
-            {[author, dateText].filter(Boolean).join(' · ')}
+          <TypographyControl fontSize="xs" color={"white"}>
+            {[author, dateText].filter(Boolean).join(" · ")}
           </TypographyControl>
         )}
         {hasStats && (
@@ -78,7 +78,7 @@ export const NewsCardCompactMeta: React.FC<INewsCardCompactMetaProps> = ({
             likes={showStats ? likes : undefined}
             comments={comments}
             showComments={showComments}
-            color={'white'}
+            color={"white"}
             iconSize={14}
             heartSize={11}
             showShare={showShare}
@@ -97,14 +97,21 @@ export const NewsCardCompactMeta: React.FC<INewsCardCompactMetaProps> = ({
       className={className}
       style={style}
     >
-      <Stack direction="horizontal" gap="0px" justifyContent="space-between" alignItems="center">
+      <Stack
+        direction="horizontal"
+        gap="0px"
+        justifyContent="space-between"
+        alignItems="center"
+      >
         {hasAuthorDate && (
-          <Stack direction="horizontal" gap="xs" wrap >
+          <Stack direction="horizontal" gap="xs" wrap>
             {author && (
               <TypographyControl
                 fontSize="12px"
-                fontWeight='semibold'
-                color={isOverDue ? OVERDUE_COLOR : tokens.colorNeutralForeground2}
+                fontWeight="semibold"
+                color={
+                  isOverDue ? OVERDUE_COLOR : tokens.colorNeutralForeground2
+                }
                 style={{ lineHeight: tokens.lineHeightBase200 }}
               >
                 {author}
@@ -113,7 +120,7 @@ export const NewsCardCompactMeta: React.FC<INewsCardCompactMetaProps> = ({
             {author && dateText && (
               <TypographyControl
                 fontSize="12px"
-                fontWeight='semibold'
+                fontWeight="semibold"
                 color={tokens.colorNeutralForeground3}
                 style={{ lineHeight: tokens.lineHeightBase200 }}
               >
@@ -123,7 +130,9 @@ export const NewsCardCompactMeta: React.FC<INewsCardCompactMetaProps> = ({
             {dateText && (
               <TypographyControl
                 fontSize="12px"
-                color={isOverDue ? OVERDUE_COLOR : tokens.colorNeutralForeground3}
+                color={
+                  isOverDue ? OVERDUE_COLOR : tokens.colorNeutralForeground3
+                }
                 style={{ lineHeight: tokens.lineHeightBase200 }}
               >
                 {dateText}

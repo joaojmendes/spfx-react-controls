@@ -1,12 +1,17 @@
-import * as React from 'react';
-import { Button, Divider, mergeClasses, Tooltip } from '@fluentui/react-components';
-import { ArrowRight16Regular } from '@fluentui/react-icons';
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import { AspectRatio } from '../AspectRatio';
-import { INewsTrendingFeedProps } from './INewsTrendingFeedProps';
-import { useNewsTrendingFeedStyles } from './useNewsTrendingFeedStyles';
-import { useNewsTrendingFeedStrings } from '../../hooks/useLocalizationStrings';
+import * as React from "react";
+import {
+  Button,
+  Divider,
+  mergeClasses,
+  Tooltip,
+} from "@fluentui/react-components";
+import { ArrowRight16Regular } from "@fluentui/react-icons";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import { AspectRatio } from "../AspectRatio";
+import { INewsTrendingFeedProps } from "./INewsTrendingFeedProps";
+import { useNewsTrendingFeedStyles } from "./useNewsTrendingFeedStyles";
+import { useNewsTrendingFeedStrings } from "../../hooks/useLocalizationStrings";
 
 /**
  * NewsTrendingFeed
@@ -71,10 +76,16 @@ export const NewsTrendingFeed: React.FC<INewsTrendingFeedProps> = ({
       <Divider className={classes.divider} />
 
       {/*   List   */}
-      <Stack direction="vertical" paddingTop="xs" paddingBottom="xs" className={classes.list}>
+      <Stack
+        direction="vertical"
+        paddingTop="xs"
+        paddingBottom="xs"
+        className={classes.list}
+      >
         {visibleItems.map((item, index) => {
           const handleClick = () => {
-            if (item.linkUrl) window.open(item.linkUrl, '_blank', 'noopener,noreferrer');
+            if (item.linkUrl)
+              window.open(item.linkUrl, "_blank", "noopener,noreferrer");
           };
           const isInteractive = Boolean(item.linkUrl);
 
@@ -88,22 +99,29 @@ export const NewsTrendingFeed: React.FC<INewsTrendingFeedProps> = ({
                 paddingRight="l"
                 paddingTop="s"
                 paddingBottom="s"
-                className={mergeClasses(classes.item, isInteractive ? classes.itemInteractive : undefined)}
+                className={mergeClasses(
+                  classes.item,
+                  isInteractive ? classes.itemInteractive : undefined,
+                )}
                 onClick={isInteractive ? handleClick : undefined}
                 onKeyDown={(e: React.KeyboardEvent) => {
-                  if (isInteractive && (e.key === 'Enter' || e.key === ' ')) {
+                  if (isInteractive && (e.key === "Enter" || e.key === " ")) {
                     e.preventDefault();
                     handleClick();
                   }
                 }}
-                role={isInteractive ? 'button' : undefined}
+                role={isInteractive ? "button" : undefined}
                 tabIndex={isInteractive ? 0 : undefined}
                 aria-label={isInteractive ? item.headline : undefined}
               >
                 {/* Thumbnail */}
                 <div className={classes.thumbnail}>
                   {item.imageUrl ? (
-                    <AspectRatio ratio={1} maxWidth={imageSize} maxHeight={imageSize}>
+                    <AspectRatio
+                      ratio={1}
+                      maxWidth={imageSize}
+                      maxHeight={imageSize}
+                    >
                       <img
                         src={item.imageUrl}
                         alt={item.headline}
@@ -117,7 +135,11 @@ export const NewsTrendingFeed: React.FC<INewsTrendingFeedProps> = ({
                 </div>
 
                 {/* Text */}
-                <Stack direction="vertical" gap="xs" className={classes.content}>
+                <Stack
+                  direction="vertical"
+                  gap="xs"
+                  className={classes.content}
+                >
                   {item.category && (
                     <TypographyControl
                       fontSize="xs"
@@ -127,7 +149,11 @@ export const NewsTrendingFeed: React.FC<INewsTrendingFeedProps> = ({
                       {item.category}
                     </TypographyControl>
                   )}
-                  <Tooltip content={item.headline} relationship="description" withArrow>
+                  <Tooltip
+                    content={item.headline}
+                    relationship="description"
+                    withArrow
+                  >
                     <TypographyControl
                       fontSize="s"
                       fontWeight="semibold"

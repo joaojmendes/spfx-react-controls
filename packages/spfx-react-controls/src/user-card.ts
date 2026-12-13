@@ -1,1 +1,1 @@
-export * from './components/userCard';
+export * from "./components/UserCard";

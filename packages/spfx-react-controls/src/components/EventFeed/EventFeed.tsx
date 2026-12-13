@@ -1,6 +1,6 @@
-import * as React from 'react';
-import { ResizeObserver } from '@juggle/resize-observer';
-import { mergeClasses } from '@fluentui/react-components';
+import * as React from "react";
+import { ResizeObserver } from "@juggle/resize-observer";
+import { mergeClasses } from "@fluentui/react-components";
 import {
   DndContext,
   closestCenter,
@@ -11,32 +11,32 @@ import {
   DragEndEvent,
   DragStartEvent,
   DragOverlay,
-} from '@dnd-kit/core';
+} from "@dnd-kit/core";
 import {
   SortableContext,
   sortableKeyboardCoordinates,
   rectSortingStrategy,
   arrayMove,
-} from '@dnd-kit/sortable';
+} from "@dnd-kit/sortable";
 
-import { Stack } from '../stack';
-import { EventCard } from '../EventCard';
-import { EventCardCompact } from '../EventCardCompact';
-import { IEventFeedProps, IEventFeedItem } from './IEventFeedProps';
-import { useEventFeedStyles } from './useEventFeedStyles';
-import { EventFeedGrid } from './layouts/EventFeedGrid';
-import { EventFeedList } from './layouts/EventFeedList';
-import { EventFeedFilmstrip } from './layouts/EventFeedFilmstrip';
-import { EventFeedMarquee } from './layouts/EventFeedMarquee';
-import { EventFeedCarousel } from './layouts/EventFeedCarousel';
-import { EventFeedFeature } from './layouts/EventFeedFeature';
-import { EventFeedMasonry } from './layouts/EventFeedMasonry';
-import { EventFeedAgenda } from './layouts/EventFeedAgenda';
-import { EventFeedMiniList } from './layouts/EventFeedMiniList';
-import { useEventFeedStrings, useLocalization } from '../..';
+import { Stack } from "../Stack";
+import { EventCard } from "../EventCard";
+import { EventCardCompact } from "../EventCardCompact";
+import { IEventFeedProps, IEventFeedItem } from "./IEventFeedProps";
+import { useEventFeedStyles } from "./useEventFeedStyles";
+import { EventFeedGrid } from "./layouts/EventFeedGrid";
+import { EventFeedList } from "./layouts/EventFeedList";
+import { EventFeedFilmstrip } from "./layouts/EventFeedFilmstrip";
+import { EventFeedMarquee } from "./layouts/EventFeedMarquee";
+import { EventFeedCarousel } from "./layouts/EventFeedCarousel";
+import { EventFeedFeature } from "./layouts/EventFeedFeature";
+import { EventFeedMasonry } from "./layouts/EventFeedMasonry";
+import { EventFeedAgenda } from "./layouts/EventFeedAgenda";
+import { EventFeedMiniList } from "./layouts/EventFeedMiniList";
+import { useEventFeedStrings, useLocalization } from "../..";
 
 /** Layouts that support drag-and-drop reordering. */
-const SORTABLE_LAYOUTS = new Set(['grid', 'list', 'masonry', 'feature']);
+const SORTABLE_LAYOUTS = new Set(["grid", "list", "masonry", "feature"]);
 
 /**
  * EventFeed
@@ -56,8 +56,8 @@ const SORTABLE_LAYOUTS = new Set(['grid', 'list', 'masonry', 'feature']);
 export const EventFeed = (props: IEventFeedProps) => {
   const {
     items,
-    layout = 'grid',
-    marqueeDirection = 'vertical',
+    layout = "grid",
+    marqueeDirection = "vertical",
     className,
     styles,
     locale = navigator.language,
@@ -78,8 +78,11 @@ export const EventFeed = (props: IEventFeedProps) => {
 
   const ref = React.useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = React.useState(0);
-  const [orderedItems, setOrderedItems] = React.useState<IEventFeedItem[]>(items);
-  const [activeItem, setActiveItem] = React.useState<IEventFeedItem | null>(null);
+  const [orderedItems, setOrderedItems] =
+    React.useState<IEventFeedItem[]>(items);
+  const [activeItem, setActiveItem] = React.useState<IEventFeedItem | null>(
+    null,
+  );
   const feedStyles = useEventFeedStyles(containerWidth);
   const eventFeedStrings = useEventFeedStrings();
   const localizationContext = useLocalization();
@@ -106,7 +109,9 @@ export const EventFeed = (props: IEventFeedProps) => {
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
 
   const handleDragStart = (event: DragStartEvent) => {
@@ -148,23 +153,23 @@ export const EventFeed = (props: IEventFeedProps) => {
 
   const renderLayout = () => {
     switch (layout) {
-      case 'grid':
+      case "grid":
         return <EventFeedGrid {...layoutProps} />;
-      case 'list':
+      case "list":
         return <EventFeedList {...layoutProps} />;
-      case 'filmstrip':
+      case "filmstrip":
         return <EventFeedFilmstrip {...layoutProps} />;
-      case 'marquee':
+      case "marquee":
         return <EventFeedMarquee {...layoutProps} />;
-      case 'carousel':
+      case "carousel":
         return <EventFeedCarousel {...layoutProps} />;
-      case 'feature':
+      case "feature":
         return <EventFeedFeature {...layoutProps} />;
-      case 'masonry':
+      case "masonry":
         return <EventFeedMasonry {...layoutProps} />;
-      case 'agenda':
+      case "agenda":
         return <EventFeedAgenda {...layoutProps} />;
-      case 'minilist':
+      case "minilist":
         return <EventFeedMiniList {...layoutProps} />;
       default:
         return <EventFeedGrid {...layoutProps} />;
@@ -180,7 +185,7 @@ export const EventFeed = (props: IEventFeedProps) => {
       className={mergeClasses(className, feedStyles.scrollableRoot)}
       style={{
         ...styles,
-        ...(height !== undefined ? { height } : { height: 'auto' }),
+        ...(height !== undefined ? { height } : { height: "auto" }),
       }}
     >
       {renderLayout()}
@@ -202,10 +207,16 @@ export const EventFeed = (props: IEventFeedProps) => {
       >
         {feedContent}
       </SortableContext>
-      <DragOverlay dropAnimation={{ duration: 200, easing: 'ease' }}>
+      <DragOverlay dropAnimation={{ duration: 200, easing: "ease" }}>
         {activeItem && (
-          <div style={{ opacity: 0.9, boxShadow: '0 8px 24px rgba(0,0,0,0.22)', pointerEvents: 'none' }}>
-            {layout === 'list' ? (
+          <div
+            style={{
+              opacity: 0.9,
+              boxShadow: "0 8px 24px rgba(0,0,0,0.22)",
+              pointerEvents: "none",
+            }}
+          >
+            {layout === "list" ? (
               <EventCardCompact
                 item={activeItem}
                 locale={resolvedLocale}

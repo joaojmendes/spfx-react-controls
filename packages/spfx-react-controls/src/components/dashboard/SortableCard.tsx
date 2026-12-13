@@ -3,8 +3,8 @@ import { Card, CardHeader, tokens } from "@fluentui/react-components";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { css } from "@emotion/css";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import { useDashboardStyles } from "./useDashboardStyles";
 import type { IDashboardCardSpan } from "./IDashboardCard";
 import type { IDashboardCardWrapperStyle } from "./useDashboardStyles";
@@ -13,7 +13,6 @@ import { Icon } from "@iconify/react/dist/iconify.js";
 import { useCommonStrings } from "../../hooks/useLocalizationStrings";
 import { CustomTooltip } from "../CustomTooltip";
 import { ISortableCardProps } from "./ISortableCardProps";
- 
 
 export const SortableCard: React.FC<ISortableCardProps> = ({
   card,
@@ -120,8 +119,10 @@ export const SortableCard: React.FC<ISortableCardProps> = ({
 
   const wrapperDynamic = React.useMemo<IDashboardCardWrapperStyle>(
     () => ({
-      transform: placement ? undefined : CSS.Transform.toString(transform) ?? undefined,
-      transition: placement ? undefined : transition ?? undefined,
+      transform: placement
+        ? undefined
+        : (CSS.Transform.toString(transform) ?? undefined),
+      transition: placement ? undefined : (transition ?? undefined),
       isDragging: !placement && isDragging,
       isPackedDragging: Boolean(placement && isDragging),
       spanCols: renderedSpanCols,
@@ -129,7 +130,14 @@ export const SortableCard: React.FC<ISortableCardProps> = ({
       rowStart: placement?.rowStart,
       colStart: placement?.colStart,
     }),
-    [transform, transition, isDragging, renderedSpanCols, renderedSpanRows, placement],
+    [
+      transform,
+      transition,
+      isDragging,
+      renderedSpanCols,
+      renderedSpanRows,
+      placement,
+    ],
   );
 
   const headerAction =
@@ -186,7 +194,9 @@ export const SortableCard: React.FC<ISortableCardProps> = ({
                   {...listeners}
                   title={commonStrings.dragToReorder}
                   aria-label={commonStrings.dragHandle}
-                  className={isDragging ? styles.dragHandleActive : styles.dragHandle}
+                  className={
+                    isDragging ? styles.dragHandleActive : styles.dragHandle
+                  }
                   onPointerDown={handleDragHandlePointerDown}
                   onMouseDown={handleDragHandleMouseDown}
                   onTouchStart={handleDragHandleTouchStart}
@@ -197,9 +207,12 @@ export const SortableCard: React.FC<ISortableCardProps> = ({
               )}
               <Stack gap="0px">
                 <Stack direction="horizontal" gap="4px" alignItems="center">
-                  
                   {card?.imageUrl ? (
-                    <img src={card.imageUrl} alt={card.cardTitle} className={styles.cardHeaderImage} />
+                    <img
+                      src={card.imageUrl}
+                      alt={card.cardTitle}
+                      className={styles.cardHeaderImage}
+                    />
                   ) : card?.cardIcon ? (
                     <Icon
                       icon={card.cardIcon}
@@ -208,32 +221,38 @@ export const SortableCard: React.FC<ISortableCardProps> = ({
                     />
                   ) : null}
                   <Stack gap="0px" alignItems="start">
-                    <CustomTooltip content={card.cardTitle} relationship="label">
-                      <div>
-                    <TypographyControl
-                      fontSize="m"
-                      fontWeight="semibold"
-                      numberOfLines={1}
-                      truncate
-                      block 
+                    <CustomTooltip
+                      content={card.cardTitle}
+                      relationship="label"
                     >
-                      {card.cardTitle}
-                    </TypographyControl>
-                    </div>
+                      <div>
+                        <TypographyControl
+                          fontSize="m"
+                          fontWeight="semibold"
+                          numberOfLines={1}
+                          truncate
+                          block
+                        >
+                          {card.cardTitle}
+                        </TypographyControl>
+                      </div>
                     </CustomTooltip>
                     {card.cardDescription && (
-                      <CustomTooltip content={card.cardDescription} relationship="label">
-                        <div>
-                      <TypographyControl
-                        fontSize="xs"
-                        color={tokens.colorNeutralForeground2}
-                        numberOfLines={1}
-                        truncate
-                        block
+                      <CustomTooltip
+                        content={card.cardDescription}
+                        relationship="label"
                       >
-                        {card.cardDescription}
-                      </TypographyControl>
-                      </div>
+                        <div>
+                          <TypographyControl
+                            fontSize="xs"
+                            color={tokens.colorNeutralForeground2}
+                            numberOfLines={1}
+                            truncate
+                            block
+                          >
+                            {card.cardDescription}
+                          </TypographyControl>
+                        </div>
                       </CustomTooltip>
                     )}
                   </Stack>

@@ -1,13 +1,19 @@
-import * as React from 'react';
+import * as React from "react";
 
-import { IHeroLayoutProps } from '../IHeroProps';
-import { HeroItem } from '../HeroItem';
-import { useHeroStyles } from '../useHeroStyles';
-import { useHeroLayout } from '../useHeroLayout';
-import { Marquee } from '../../Marquee';
-import { Stack } from '../../stack';
+import { IHeroLayoutProps } from "../IHeroProps";
+import { HeroItem } from "../HeroItem";
+import { useHeroStyles } from "../useHeroStyles";
+import { useHeroLayout } from "../useHeroLayout";
+import { Marquee } from "../../Marquee";
+import { Stack } from "../../Stack";
 
-export const HeroMosaic: React.FC<IHeroLayoutProps> = ({ items, height, heroProps, containerWidth, mosaicOverflowMode = 'marquee' }) => {
+export const HeroMosaic: React.FC<IHeroLayoutProps> = ({
+  items,
+  height,
+  heroProps,
+  containerWidth,
+  mosaicOverflowMode = "marquee",
+}) => {
   const {
     mosaicWrapper,
     mosaicPrimary,
@@ -32,7 +38,7 @@ export const HeroMosaic: React.FC<IHeroLayoutProps> = ({ items, height, heroProp
 
   return (
     <Stack
-      direction={isSmall ? 'vertical' : 'horizontal'}
+      direction={isSmall ? "vertical" : "horizontal"}
       className={mosaicWrapper}
       height={isSmall ? undefined : mosaicHeight}
     >
@@ -53,36 +59,58 @@ export const HeroMosaic: React.FC<IHeroLayoutProps> = ({ items, height, heroProp
               heroProps={heroProps}
               containerWidth={containerWidth}
               itemHeight={isSmall ? 180 : undefined}
-              className={rightItems.length === 3 && i === 2 && containerWidth >= 1100 ? mosaicSpanFull : undefined}
+              className={
+                rightItems.length === 3 && i === 2 && containerWidth >= 1100
+                  ? mosaicSpanFull
+                  : undefined
+              }
             />
           ))}
         </div>
       )}
 
-      {rightItems.length > 0 && hasOverflowItems && mosaicOverflowMode === 'marquee' && (
-        <div className={mosaicMarqueeLane}>
-          <Marquee orientation="vertical" duration={60000} pauseOnHover repeat={2} gap="3px" fadeEdgeSize="2%">
+      {rightItems.length > 0 &&
+        hasOverflowItems &&
+        mosaicOverflowMode === "marquee" && (
+          <div className={mosaicMarqueeLane}>
+            <Marquee
+              orientation="vertical"
+              duration={60000}
+              pauseOnHover
+              repeat={2}
+              gap="3px"
+              fadeEdgeSize="2%"
+            >
+              {rightItems.map((item) => (
+                <div key={item.id} className={mosaicMarqueeItem}>
+                  <HeroItem
+                    item={item}
+                    heroProps={heroProps}
+                    containerWidth={containerWidth}
+                    itemHeight={overflowItemHeight}
+                  />
+                </div>
+              ))}
+            </Marquee>
+          </div>
+        )}
+
+      {rightItems.length > 0 &&
+        hasOverflowItems &&
+        mosaicOverflowMode === "scroll" && (
+          <div className={mosaicScrollLane}>
             {rightItems.map((item) => (
               <div key={item.id} className={mosaicMarqueeItem}>
-                <HeroItem item={item} heroProps={heroProps} containerWidth={containerWidth} itemHeight={overflowItemHeight} />
+                <HeroItem
+                  item={item}
+                  heroProps={heroProps}
+                  containerWidth={containerWidth}
+                  itemHeight={overflowItemHeight}
+                />
               </div>
             ))}
-          </Marquee>
-        </div>
-      )}
-
-      {rightItems.length > 0 && hasOverflowItems && mosaicOverflowMode === 'scroll' && (
-        <div className={mosaicScrollLane}>
-          {rightItems.map((item) => (
-            <div key={item.id} className={mosaicMarqueeItem}>
-              <HeroItem item={item} heroProps={heroProps} containerWidth={containerWidth} itemHeight={overflowItemHeight} />
-            </div>
-          ))}
-        </div>
-      )}
+          </div>
+        )}
     </Stack>
   );
 };
-
- 
-

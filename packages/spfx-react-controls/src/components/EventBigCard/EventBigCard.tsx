@@ -2,8 +2,8 @@ import * as React from "react";
 import { mergeClasses, tokens, Link, Badge } from "@fluentui/react-components";
 
 import { BackgroundImage } from "../BackgroundImage";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import { EventDateBadge } from "../EventDateBadge";
 import { EventCalendarAction } from "../EventCalendarAction/EventCalendarAction";
 import { EventCardMeta } from "../EventCardMeta";
@@ -137,11 +137,7 @@ export const EventBigCard: React.FC<IEventBigCardProps> = (props) => {
             </TypographyControl>
           )}
           {showStatus && statusConfig && (
-            <Badge
-              appearance="filled"
-              color={statusConfig.color}
-              size="medium"
-            >
+            <Badge appearance="filled" color={statusConfig.color} size="medium">
               {statusConfig.label}
             </Badge>
           )}

@@ -1,8 +1,8 @@
 import * as React from "react";
 import { useDashboardStrings } from "../../hooks/useLocalizationStrings";
-import BusinessReportIcon from "../svgImages/BusinessReportIcon";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import BusinessReportIcon from "../SvgImages/BusinessReportIcon";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 
 export interface IDashboardEmptyStateProps {
   height?: React.CSSProperties["height"];

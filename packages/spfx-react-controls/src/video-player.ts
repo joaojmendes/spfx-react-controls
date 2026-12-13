@@ -1,1 +1,1 @@
-export * from './components/videoPlayer';
+export * from "./components/VideoPlayer";

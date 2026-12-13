@@ -3,7 +3,6 @@ import {
   AvatarGroup,
   AvatarGroupItem,
   AvatarGroupPopover,
- 
   CardHeader,
   Button,
   Tooltip,
@@ -13,10 +12,10 @@ import {
   ShareRegular,
   ArrowCounterclockwiseRegular,
 } from "@fluentui/react-icons";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import { InlineSVG } from "../InlineSVG";
-import { ShowMessage } from "../showMessage";
+import { ShowMessage } from "../ShowMessage";
 import { EMessageType } from "../../constants/EMessageTypes";
 import type { IRecentlySharedInsightsProps } from "./IRecentlySharedInsightsProps";
 import type { IRecentlySharedItem } from "./IRecentlySharedItem";
@@ -26,7 +25,7 @@ import { useRecentlySharedInsightsStrings } from "../../hooks/useLocalizationStr
 import { useTimeZoneHelper } from "../..";
 import { CheckboxVisibility, DetailsList, SelectionMode } from "../DetailsList";
 import type { IColumn } from "../DetailsList";
- 
+
 const EMPTY_SELECTED_KEYS: readonly React.Key[] = [];
 
 export const RecentlySharedInsights: React.FC<IRecentlySharedInsightsProps> =
@@ -112,18 +111,12 @@ export const RecentlySharedInsights: React.FC<IRecentlySharedInsightsProps> =
                     hasDescription ? (
                       <Stack gap="4px">
                         {item.subtitle && (
-                          <TypographyControl
-                            fontSize="xs"
-                            
-                          >
+                          <TypographyControl fontSize="xs">
                             {item.subtitle}
                           </TypographyControl>
                         )}
                         {sharedInfo && (
-                          <TypographyControl
-                            fontSize="xs"
-                            
-                          >
+                          <TypographyControl fontSize="xs">
                             {sharedInfo}
                           </TypographyControl>
                         )}
@@ -136,18 +129,16 @@ export const RecentlySharedInsights: React.FC<IRecentlySharedInsightsProps> =
             },
           },
         ],
-        [
-          localizationString.nameColumn,
-          styles.cardIcon,
-          styles.cardTitle,
-        ],
+        [localizationString.nameColumn, styles.cardIcon, styles.cardTitle],
       );
 
       const buildSharedInfo = useCallback(
         (item: IRecentlySharedItem): string | undefined => {
           const parts: string[] = [];
           if (item.lastSharedDateTime) {
-            parts.push(`${localizationString.shared} ${formatDate(item.lastSharedDateTime, "P")}`);
+            parts.push(
+              `${localizationString.shared} ${formatDate(item.lastSharedDateTime, "P")}`,
+            );
           }
           if (item.sharedBy) {
             parts.push(`${localizationString.by} ${item.sharedBy}`);
@@ -239,7 +230,7 @@ export const RecentlySharedInsights: React.FC<IRecentlySharedInsightsProps> =
                 </TypographyControl>
               </Stack>
             )}
-            <div >
+            <div>
               <RecentlySharedInsightsSkeleton count={skeletonCount} />
             </div>
           </Stack>
@@ -272,10 +263,7 @@ export const RecentlySharedInsights: React.FC<IRecentlySharedInsightsProps> =
       }
 
       return (
-        <Stack
-          className={` ${className ? ` ${className}` : ""}`}
-          style={style}
-        >
+        <Stack className={` ${className ? ` ${className}` : ""}`} style={style}>
           {/* Header */}
           {title && (
             <Stack
@@ -299,7 +287,7 @@ export const RecentlySharedInsights: React.FC<IRecentlySharedInsightsProps> =
           )}
 
           {/* List */}
-          <div  >
+          <div>
             {items.length > 0 ? (
               <Stack gap="s">
                 <DetailsList<IRecentlySharedItem>

@@ -16,6 +16,7 @@ import type { IGraphRequestClient } from '../models/IGraphRequestClient';
 import { PeopleServiceErrorCode } from '../models/PeopleServiceErrorCode';
 import { createPeopleServiceError } from '../utils/peopleErrors';
 import { isGraphNotFound, toPeopleServiceError } from '../utils/graphErrors';
+import { toTrustedGraphPath } from '../utils/graphNextLink';
 import { mapGraphUserToPerson } from '../utils/GraphPersonMapper';
 import type { IPersonMappingOptions } from '../models/IPersonMappingOptions';
 
@@ -337,8 +338,15 @@ export const useOrganizationChartGraphAPI = ({
         };
 
         if (nextPageToken) {
-          // Use next page token
-          response = (await client.api(nextPageToken).get()) as typeof response;
+          // Library security posture: continuation tokens are validated
+          // (host allow-list, /v1.0 root, directReports scope) before
+          // reuse — the source widget trusted them verbatim. The subject
+          // key stays unconstrained: the data hook validates subject
+          // match, and peers continuation legitimately targets the
+          // *manager's* collection while the subject is the peer.
+          response = (await client
+            .api(toTrustedGraphPath(nextPageToken))
+            .get()) as typeof response;
         } else {
           // Initial request
           const endpoint = userId ? `/users/${userId}/directReports` : '/me/directReports';
@@ -497,7 +505,12 @@ export const useOrganizationChartGraphAPI = ({
         };
 
         if (pageToken) {
-          response = (await client.api(pageToken).get()) as typeof response;
+          // Library security posture: directory continuation tokens are
+          // validated (host allow-list, /v1.0 root, users scope) before
+          // reuse — the source widget trusted them verbatim.
+          response = (await client
+            .api(toTrustedGraphPath(pageToken, { collection: 'users' }))
+            .get()) as typeof response;
         } else {
           let apiCall = client
             .api('/users')
@@ -587,41 +600,60 @@ export const useOrganizationChartGraphAPI = ({
     [getGraphClient, handleGraphError, logError, mappingOptions],
   );
 
+  // Stable operation sets: consumers (the data hook, the control) depend on
+  // these identities, so an unstable return would re-create every dependent
+  // callback on each render.
+  const operations = React.useMemo<IUseOrganizationChartGraphAPIReturn>(
+    () => ({
+      getUserProfile,
+      getUserManager,
+      getAllManagers,
+      getUserDirectReports,
+      getUserPeers,
+      getUserPhoto,
+      getTotalDirectReports,
+      searchUsers,
+      getUsers,
+    }),
+    [
+      getUserProfile,
+      getUserManager,
+      getAllManagers,
+      getUserDirectReports,
+      getUserPeers,
+      getUserPhoto,
+      getTotalDirectReports,
+      searchUsers,
+      getUsers,
+    ],
+  );
+
   // Early return with error functions if context is not available. The
   // source throws a plain Error; the library contract requires the typed
   // `contextUnavailable` classification, so the source's intent keeps its
   // library code.
-  if (!spfxContext) {
-    const errorFn = async (): Promise<never> => {
-      throw createPeopleServiceError(
-        PeopleServiceErrorCode.contextUnavailable,
-        'No SPFx context is available for the automatic Microsoft Graph data mode. Pass `context`, render inside SPFxControlsProvider, or use the static/custom data modes.',
-        { retryable: false },
-      );
-    };
+  const unavailableOperations =
+    React.useMemo<IUseOrganizationChartGraphAPIReturn>(() => {
+      const errorFn = async (): Promise<never> => {
+        throw createPeopleServiceError(
+          PeopleServiceErrorCode.contextUnavailable,
+          'No SPFx context is available for the automatic Microsoft Graph data mode. Pass `context`, render inside SPFxControlsProvider, or use the static/custom data modes.',
+          { retryable: false },
+        );
+      };
 
-    return {
-      getUserProfile: errorFn,
-      getUserManager: errorFn,
-      getAllManagers: errorFn,
-      getUserDirectReports: errorFn,
-      getUserPeers: errorFn,
-      getUserPhoto: errorFn,
-      getTotalDirectReports: errorFn,
-      searchUsers: errorFn,
-      getUsers: errorFn,
-    } as IUseOrganizationChartGraphAPIReturn;
-  }
+      return {
+        getUserProfile: errorFn,
+        getUserManager: errorFn,
+        getAllManagers: errorFn,
+        getUserDirectReports: errorFn,
+        getUserPeers: errorFn,
+        getUserPhoto: errorFn,
+        getTotalDirectReports: errorFn,
+        searchUsers: errorFn,
+        getUsers: errorFn,
+      };
+    }, []);
 
-  return {
-    getUserProfile,
-    getUserManager,
-    getAllManagers,
-    getUserDirectReports,
-    getUserPeers,
-    getUserPhoto,
-    getTotalDirectReports,
-    searchUsers,
-    getUsers,
-  };
+  return spfxContext ? operations : unavailableOperations;
 };

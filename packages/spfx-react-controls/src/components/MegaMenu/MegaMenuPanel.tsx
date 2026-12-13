@@ -1,7 +1,7 @@
 import * as React from "react";
 import { tokens } from "@fluentui/react-components";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import type {
   IMegaMenuItem,
   IMegaMenuLinkItem,
@@ -11,10 +11,7 @@ import type {
   IMegaMenuSectionRenderContext,
 } from "./IMegaMenuProps";
 import type { IMegaMenuStyleClasses } from "./useMegaMenuStyles";
-import {
-  hasMegaMenuPanel,
-  isMegaMenuLinkSelected,
-} from "./MegaMenu.helpers";
+import { hasMegaMenuPanel, isMegaMenuLinkSelected } from "./MegaMenu.helpers";
 import { MegaMenuLink } from "./MegaMenuLink";
 
 export interface IMegaMenuPanelProps {
@@ -173,9 +170,7 @@ export const MegaMenuPanel: React.FC<IMegaMenuPanelProps> = ({
     return (
       <Stack gap="l" className={styles.panelBody}>
         {item.featuredContent && (
-          <Stack className={styles.panelFeatured}>
-            {item.featuredContent}
-          </Stack>
+          <Stack className={styles.panelFeatured}>{item.featuredContent}</Stack>
         )}
 
         {item.sections && item.sections.length > 0 && (

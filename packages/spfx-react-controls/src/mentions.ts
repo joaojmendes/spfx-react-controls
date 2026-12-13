@@ -1,1 +1,1 @@
-export * from './components/mensions';
+export * from "./components/Mensions";

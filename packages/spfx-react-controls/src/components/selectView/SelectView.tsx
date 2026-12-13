@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { ButtonMenu } from "../buttonMenu/ButtonMenu";
 import { IButtonMenuOption } from "../buttonMenu/IButtonMenuOption";
 import { Label } from "@fluentui/react-components";
-import { Stack } from "../stack";
+import { Stack } from "../Stack";
 
 export interface SelectViewProps {
   onChange: (value: string) => void;
@@ -11,17 +11,15 @@ export interface SelectViewProps {
   label?: string;
   minWidth?: number | string;
   styles?: React.CSSProperties;
-  options: IButtonMenuOption[];  
+  options: IButtonMenuOption[];
 }
-
-
 
 export const SelectView: React.FC<SelectViewProps> = ({
   onChange,
   defaultKey,
   label,
   options: baseOptions = [],
-  minWidth   ,
+  minWidth,
   styles,
 }) => {
   const [options, setOptions] = useState<IButtonMenuOption[]>(() => {
@@ -38,19 +36,26 @@ export const SelectView: React.FC<SelectViewProps> = ({
     }
   }, []); // Run once on mount
 
-  const handleSelect = React.useCallback((selected: IButtonMenuOption) => {
-    const updatedOptions = options.map((option) => ({
-      ...option,
-      selected: option.key === selected.key,
-    }));
-    setOptions(updatedOptions);
-    onChange(selected.key);
-  }, [options, onChange]);
+  const handleSelect = React.useCallback(
+    (selected: IButtonMenuOption) => {
+      const updatedOptions = options.map((option) => ({
+        ...option,
+        selected: option.key === selected.key,
+      }));
+      setOptions(updatedOptions);
+      onChange(selected.key);
+    },
+    [options, onChange],
+  );
 
   return (
-    <Stack   gap="s"   >
+    <Stack gap="s">
       {label && <Label>{label}</Label>}
-      <ButtonMenu options={options} onSelected={handleSelect}  styles={ minWidth ? { minWidth } : styles ?? {}}    />
+      <ButtonMenu
+        options={options}
+        onSelected={handleSelect}
+        styles={minWidth ? { minWidth } : (styles ?? {})}
+      />
     </Stack>
   );
 };

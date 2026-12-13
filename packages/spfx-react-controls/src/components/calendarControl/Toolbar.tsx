@@ -14,10 +14,10 @@ import type { Day, Locale } from "date-fns";
 import { ECalendarViews } from "./models/ECalendarViews";
 import { IStrings, IToolbarStrings } from "./models/IStrings";
 import { SelectCalendarView } from "./SelectCalendarView";
-import { SelectDay } from "../selectDay/SelectDay";
-import { SelectMonth } from "../selectMonth/SelectMonth";
-import { SelectWeek } from "../selectWeek/SelectWeek";
-import { Stack as Stack } from '../stack';
+import { SelectDay } from "../SelectDay/SelectDay";
+import { SelectMonth } from "../SelectMonth/SelectMonth";
+import { SelectWeek } from "../SelectWeek/SelectWeek";
+import { Stack as Stack } from "../Stack";
 
 interface ToolbarProps {
   selectedView: ECalendarViews;
@@ -53,11 +53,11 @@ export const Toolbar: React.FC<ToolbarProps> = React.memo(
     const strings = propStrings ?? calendarStrings.toolbar;
     const ArrowDown = React.useMemo(
       () => bundleIcon(ArrowDownFilled, ArrowDownRegular),
-      []
+      [],
     );
     const ArrowUp = React.useMemo(
       () => bundleIcon(ArrowUpFilled, ArrowUpRegular),
-      []
+      [],
     );
 
     const onSelectWeek = React.useCallback(
@@ -65,7 +65,7 @@ export const Toolbar: React.FC<ToolbarProps> = React.memo(
         onWeekChange(week.startDate);
         setCurrentDate(week.startDate);
       },
-      [onWeekChange, setCurrentDate]
+      [onWeekChange, setCurrentDate],
     );
 
     const onSelectMonth = React.useCallback(
@@ -73,7 +73,7 @@ export const Toolbar: React.FC<ToolbarProps> = React.memo(
         onMonthChange(month);
         setCurrentDate(month);
       },
-      [onMonthChange, setCurrentDate]
+      [onMonthChange, setCurrentDate],
     );
 
     const onSelectDay = React.useCallback(
@@ -81,34 +81,75 @@ export const Toolbar: React.FC<ToolbarProps> = React.memo(
         onDayChange(day);
         setCurrentDate(day);
       },
-      [onDayChange, setCurrentDate]
+      [onDayChange, setCurrentDate],
     );
 
     const RenderSelectView = React.useCallback((): JSX.Element => {
       switch (selectedView) {
         case ECalendarViews.Month:
-          return <SelectMonth onSelected={onSelectMonth} value={currentDate} locale={locale} />;
+          return (
+            <SelectMonth
+              onSelected={onSelectMonth}
+              value={currentDate}
+              locale={locale}
+            />
+          );
         case ECalendarViews.Week:
-          return <SelectWeek onSelected={onSelectWeek} value={currentDate} strings={calendarStrings.selectWeek} locale={locale} timeZone={timeZone} firstDayOfWeek={firstDayOfWeek} />;
+          return (
+            <SelectWeek
+              onSelected={onSelectWeek}
+              value={currentDate}
+              strings={calendarStrings.selectWeek}
+              locale={locale}
+              timeZone={timeZone}
+              firstDayOfWeek={firstDayOfWeek}
+            />
+          );
         case ECalendarViews.Day:
-          return <SelectDay onSelected={onSelectDay} value={currentDate} locale={locale} timeZone={timeZone} />;
+          return (
+            <SelectDay
+              onSelected={onSelectDay}
+              value={currentDate}
+              locale={locale}
+              timeZone={timeZone}
+            />
+          );
         default:
-          return <SelectMonth onSelected={onSelectMonth} value={currentDate} locale={locale} />;
+          return (
+            <SelectMonth
+              onSelected={onSelectMonth}
+              value={currentDate}
+              locale={locale}
+            />
+          );
       }
-    }, [selectedView, onSelectMonth, onSelectWeek, onSelectDay, currentDate, calendarStrings.selectWeek, locale, timeZone, firstDayOfWeek]);
+    }, [
+      selectedView,
+      onSelectMonth,
+      onSelectWeek,
+      onSelectDay,
+      currentDate,
+      calendarStrings.selectWeek,
+      locale,
+      timeZone,
+      firstDayOfWeek,
+    ]);
 
-    const RenderToday = React.useCallback((): JSX.Element => (
-      <Tooltip content={strings.today} relationship="label">
-        <Button
-          shape="circular"
-          icon={<CalendarTodayRegular />}
-          size="medium"
-          onClick={() => onDayChange(new Date())}
-        >
-          {strings.today}
-        </Button>
-      </Tooltip>
-    ), [onDayChange, strings.today]);
+    const RenderToday = React.useCallback(
+      (): JSX.Element => (
+        <Tooltip content={strings.today} relationship="label">
+          <Button
+            shape="circular"
+            icon={<CalendarTodayRegular />}
+            size="medium"
+            onClick={() => onDayChange(new Date())}
+          >
+            {strings.today}
+          </Button>
+        </Tooltip>
+      ),
+      [onDayChange, strings.today],
+    );
 
     const handleNavigation = React.useCallback(
       (offset: number): void => {
@@ -131,7 +172,14 @@ export const Toolbar: React.FC<ToolbarProps> = React.memo(
         }
         setCurrentDate(newDate);
       },
-      [currentDate, selectedView, onMonthChange, onWeekChange, onDayChange, setCurrentDate]
+      [
+        currentDate,
+        selectedView,
+        onMonthChange,
+        onWeekChange,
+        onDayChange,
+        setCurrentDate,
+      ],
     );
 
     return (
@@ -185,7 +233,7 @@ export const Toolbar: React.FC<ToolbarProps> = React.memo(
         </Stack>
       </Stack>
     );
-  }
+  },
 );
 
 export default Toolbar;

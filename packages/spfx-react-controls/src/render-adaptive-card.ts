@@ -1,1 +1,1 @@
-export * from './components/renderAdaptiveCard';
+export * from "./components/RenderAdaptiveCard";

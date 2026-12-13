@@ -1,1 +1,1 @@
-export * from './components/typographyControl';
+export * from "./components/TypographyControl";

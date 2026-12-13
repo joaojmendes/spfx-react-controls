@@ -1,21 +1,17 @@
 // Copyright (c) 2026 João Mendes. Licensed under the MIT License.
 // See LICENSE in the repository root.
 
-import * as React from 'react';
+import * as React from "react";
 
-import {
-  Body1Strong,
-  Caption1,
-  tokens,
-} from '@fluentui/react-components';
-import type { AvatarSize } from '@fluentui/react-components';
-import type { BaseComponentContext } from '@microsoft/sp-component-base';
+import { Body1Strong, Caption1, tokens } from "@fluentui/react-components";
+import type { AvatarSize } from "@fluentui/react-components";
+import type { BaseComponentContext } from "@microsoft/sp-component-base";
 
-import { CustomTooltip } from '../CustomTooltip';
-import { UserCard } from '../userCard';
-import { StackV2 as Stack } from '../stack';
-import type { IPerson } from '../../models/IPerson';
-import { usePersonCardStyles } from './usePersonCardStyles';
+import { CustomTooltip } from "../CustomTooltip";
+import { UserCard } from "../UserCard";
+import { StackV2 as Stack } from "../Stack";
+import type { IPerson } from "../../models/IPerson";
+import { usePersonCardStyles } from "./usePersonCardStyles";
 
 export interface IPersonCardHeaderProps {
   person: IPerson;
@@ -50,16 +46,16 @@ export const PersonCardHeader: React.FunctionComponent<
       <Stack justifyContent="start">
         <Stack
           direction="horizontal"
-          gap={'10px'}
+          gap={"10px"}
           justifyContent="space-between"
           alignItems="center"
         >
           <CustomTooltip
-            content={`${displayName}${totalDirectReports ? `, Direct Reports (${totalDirectReports})` : ''}`}
+            content={`${displayName}${totalDirectReports ? `, Direct Reports (${totalDirectReports})` : ""}`}
             relationship="label"
           >
             <Body1Strong className={styles.textStyle}>
-              {displayName}{' '}
+              {displayName}{" "}
               {totalDirectReports ? (
                 <Caption1
                   style={{
@@ -75,11 +71,11 @@ export const PersonCardHeader: React.FunctionComponent<
         </Stack>
 
         <CustomTooltip
-          content={jobTitle ?? 'Job title not defined'}
+          content={jobTitle ?? "Job title not defined"}
           relationship="label"
         >
           <Caption1 className={styles.textStyle}>
-            {jobTitle ?? 'Job title not defined'}
+            {jobTitle ?? "Job title not defined"}
           </Caption1>
         </CustomTooltip>
       </Stack>

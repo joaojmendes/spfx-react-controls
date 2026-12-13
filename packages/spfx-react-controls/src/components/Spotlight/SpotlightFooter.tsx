@@ -2,7 +2,7 @@ import * as React from "react";
 
 import { useSpotlightStyles } from "./useSpotlightStyles";
 import type { ISpotlightFooterProps } from "./ISpotlightProps";
-import { Stack } from "../stack";
+import { Stack } from "../Stack";
 import { tokens } from "@fluentui/react-components";
 
 /** Optional footer section at the bottom of the Spotlight */

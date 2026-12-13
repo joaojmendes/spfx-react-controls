@@ -17,7 +17,7 @@ import { Card } from "../Card";
 import { IEvent } from "./models/IEvents";
 import { IEventDetailsPopoverStrings } from "./models/IStrings";
 import { RenderLabel } from "../RenderLabel";
-import { Stack as Stack } from "../stack";
+import { Stack as Stack } from "../Stack";
 import { css } from "@emotion/css";
 import { useCalendarStrings } from "../../hooks/useLocalizationStrings";
 import type { Locale } from "date-fns";
@@ -89,7 +89,12 @@ export const EventDetailsPopover: React.FunctionComponent<
   const strings = propStrings ?? calendarStrings.eventDetailsPopover;
   const { title, start, end, location, category, attendees, weblink } = event;
   const { styles } = useStyles(event);
-  const formatedStartDate = formatCalendarEventDate(start, timeZone, "PPp", locale);
+  const formatedStartDate = formatCalendarEventDate(
+    start,
+    timeZone,
+    "PPp",
+    locale,
+  );
   const formatedEndDate = formatCalendarEventDate(end, timeZone, "PPp", locale);
 
   const partitionedItems = partitionAvatarGroupItems({

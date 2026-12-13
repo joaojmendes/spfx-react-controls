@@ -1,20 +1,20 @@
 // Copyright (c) 2026 João Mendes. Licensed under the MIT License.
 // See LICENSE in the repository root.
 
-import * as React from 'react';
+import * as React from "react";
 
-import { Card, CardHeader, mergeClasses } from '@fluentui/react-components';
-import type { BaseComponentContext } from '@microsoft/sp-component-base';
+import { Card, CardHeader, mergeClasses } from "@fluentui/react-components";
+import type { BaseComponentContext } from "@microsoft/sp-component-base";
 
-import { StackV2 as Stack } from '../stack';
-import { PersonCardActions } from './PersonCardActions';
-import { PersonCardDetails } from './PersonCardDetails';
-import { PersonCardHeader } from './PersonCardHeader';
-import { useCardActions } from './useCardActions';
-import { usePersonCardStyles } from './usePersonCardStyles';
-import type { IPerson } from '../../models/IPerson';
-import type { IOrganizationChartStrings } from '../../models/IOrganizationChartStrings';
-import type { TPersonCardActions } from '../../models/TPersonCardActions';
+import { StackV2 as Stack } from "../Stack";
+import { PersonCardActions } from "./PersonCardActions";
+import { PersonCardDetails } from "./PersonCardDetails";
+import { PersonCardHeader } from "./PersonCardHeader";
+import { useCardActions } from "./useCardActions";
+import { usePersonCardStyles } from "./usePersonCardStyles";
+import type { IPerson } from "../../models/IPerson";
+import type { IOrganizationChartStrings } from "../../models/IOrganizationChartStrings";
+import type { TPersonCardActions } from "../../models/TPersonCardActions";
 
 export interface IPersonCardProps {
   person: IPerson;

@@ -1,13 +1,16 @@
 import * as React from "react";
 import { useCallback, useEffect, useRef } from "react";
 import Map, { MapRef, Marker as MapMarker } from "react-map-gl/maplibre";
-import type { MapLayerMouseEvent, MarkerDragEvent } from "react-map-gl/maplibre";
+import type {
+  MapLayerMouseEvent,
+  MarkerDragEvent,
+} from "react-map-gl/maplibre";
 import type { StyleSpecification } from "maplibre-gl";
 import { Spinner } from "@fluentui/react-components";
 
-import { ensureMaplibreStyles } from "../worldMap/ensureMaplibreStyles";
-import MapNavigation from "../worldMap/MapNavigation";
-import { useCleanMapStyle } from "../worldMap/useCleanMapStyle";
+import { ensureMaplibreStyles } from "../WorldMap/ensureMaplibreStyles";
+import MapNavigation from "../WorldMap/MapNavigation";
+import { useCleanMapStyle } from "../WorldMap/useCleanMapStyle";
 import { useLocationPickerStrings } from "../../hooks/useLocalizationStrings";
 import type {
   ILocationSuggestion,

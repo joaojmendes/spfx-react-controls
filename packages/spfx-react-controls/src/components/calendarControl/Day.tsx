@@ -1,15 +1,15 @@
-import * as React from 'react';
+import * as React from "react";
 
-import { Body2, mergeClasses, tokens } from '@fluentui/react-components';
+import { Body2, mergeClasses, tokens } from "@fluentui/react-components";
 
-import { Card } from '../Card';
-import { IEvent } from './models/IEvents';
-import { RenderEventToDayOfMonth } from './RenderEventToDayOfMonth';
-import { Stack as Stack } from '../stack';
-import { isSameDay } from 'date-fns';
-import { format } from 'date-fns';
-import type { Locale } from 'date-fns';
-import { useCalendarStyles } from './hooks/useCalendarStyles';
+import { Card } from "../Card";
+import { IEvent } from "./models/IEvents";
+import { RenderEventToDayOfMonth } from "./RenderEventToDayOfMonth";
+import { Stack as Stack } from "../Stack";
+import { isSameDay } from "date-fns";
+import { format } from "date-fns";
+import type { Locale } from "date-fns";
+import { useCalendarStyles } from "./hooks/useCalendarStyles";
 
 export interface IDayProps {
   day: number;
@@ -23,9 +23,18 @@ export interface IDayProps {
 }
 
 export const Day: React.FunctionComponent<IDayProps> = (
-  props: React.PropsWithChildren<IDayProps>
+  props: React.PropsWithChildren<IDayProps>,
 ) => {
-  const { day, currentMonth, events, date, columnHeight, onDayClick, locale, timeZone } = props;
+  const {
+    day,
+    currentMonth,
+    events,
+    date,
+    columnHeight,
+    onDayClick,
+    locale,
+    timeZone,
+  } = props;
   const { styles } = useCalendarStyles();
   const currentDate = new Date();
   const [isEventHovered, setIsEventHovered] = React.useState(false);
@@ -40,11 +49,18 @@ export const Day: React.FunctionComponent<IDayProps> = (
         direction="horizontal"
         justifyContent="flex-start"
         alignItems="center"
-        paddingLeft={'m'}
-        paddingRight={'m'}
+        paddingLeft={"m"}
+        paddingRight={"m"}
       >
-        <Body2 className={styles.currentDayLabel} style={{color: isWeekend ? `${tokens.colorPaletteRedForeground1} !important` : ''}}>
-          {day} {format(currentDate, 'MMM', { locale })}
+        <Body2
+          className={styles.currentDayLabel}
+          style={{
+            color: isWeekend
+              ? `${tokens.colorPaletteRedForeground1} !important`
+              : "",
+          }}
+        >
+          {day} {format(currentDate, "MMM", { locale })}
         </Body2>
       </Stack>
     );
@@ -54,7 +70,7 @@ export const Day: React.FunctionComponent<IDayProps> = (
     (isHovered: boolean): void => {
       setIsEventHovered(isHovered);
     },
-    []
+    [],
   );
 
   return (
@@ -63,16 +79,24 @@ export const Day: React.FunctionComponent<IDayProps> = (
         onClick={onDayClick ? () => onDayClick(date) : undefined}
         className={mergeClasses(
           styles.cardDay,
-          currentMonth ? '' : styles.otherMonthDay,
-          isCurrentDayAndMonth ? styles.currentDay : '',
-          !isEventHovered ? styles.cardDayOnHover : ''
+          currentMonth ? "" : styles.otherMonthDay,
+          isCurrentDayAndMonth ? styles.currentDay : "",
+          !isEventHovered ? styles.cardDayOnHover : "",
         )}
         cardHeader={
           isCurrentDayAndMonth ? (
             renderCurrentDayLabel
           ) : (
-            <Stack direction="horizontal" paddingLeft={'m'} paddingRight={'m'}>
-              <Body2 style={{color: isWeekend ? `${tokens.colorPaletteRedForeground1} !important` : ''}}>{day}</Body2>
+            <Stack direction="horizontal" paddingLeft={"m"} paddingRight={"m"}>
+              <Body2
+                style={{
+                  color: isWeekend
+                    ? `${tokens.colorPaletteRedForeground1} !important`
+                    : "",
+                }}
+              >
+                {day}
+              </Body2>
             </Stack>
           )
         }

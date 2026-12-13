@@ -730,3 +730,93 @@ describe('useOrganizationChartData — stale responses', () => {
     expect(hook.current.person?.id).toBe('fast');
   });
 });
+
+// ── Phase 2.1 regressions: stability and token validation ────────────────
+
+describe('useOrganizationChartData — callback stability', () => {
+  it('keeps operation identities stable across re-renders with unchanged props', async () => {
+    const { client } = createSpyClient(() => ({
+      value: [{ id: 'me-id', displayName: 'Me', userPrincipalName: 'me@contoso.com' }],
+    }));
+    const context = stubContext(client);
+
+    const holder: { current: IUseOrganizationChartDataReturn } = ({} as {
+      current: IUseOrganizationChartDataReturn;
+    });
+    const Harness: React.FC = () => {
+      holder.current = useOrganizationChartData({ context });
+      return null;
+    };
+    root = createRoot(document.body);
+    React.act(() => {
+      root?.render(React.createElement(Harness));
+    });
+    const first = holder.current;
+
+    // Force a re-render with identical props.
+    const rerender = () => {
+      React.act(() => {
+        root?.render(React.createElement(Harness));
+      });
+    };
+    rerender();
+
+    const second = holder.current;
+    expect(second.selectUser).toBe(first.selectUser);
+    expect(second.refresh).toBe(first.refresh);
+    expect(second.loadMoreDirectReports).toBe(first.loadMoreDirectReports);
+    expect(second.loadMorePeers).toBe(first.loadMorePeers);
+  });
+});
+
+describe('useOrganizationChartData — continuation token validation', () => {
+  it('rejects an untrusted direct-reports continuation token with a typed error', async () => {
+    const { client, requests } = createSpyClient(() => ({ value: [] }));
+    const hook = mountHook({ context: stubContext(client) });
+
+    // The hook's miss contract: an invalid token resolves `undefined` and
+    // commits the typed `badRequest` error — no Graph request is made.
+    let result: IPeoplePage<IPerson> | undefined;
+    await act(async () => {
+      result = await hook.current.loadMoreDirectReports(
+        'me-id',
+        'https://evil.example.com/v1.0/users/me-id/directReports?$skiptoken=x',
+      );
+    });
+    expect(result).toBeUndefined();
+    expect(hook.current.error).toMatchObject({
+      name: 'PeopleServiceError',
+      code: PeopleServiceErrorCode.badRequest,
+    });
+    expect(requests.some((path) => path.includes('evil.example.com'))).toBe(false);
+  });
+
+  it('rejects an untrusted peers continuation token with a typed error', async () => {
+    const { client, requests } = createSpyClient((path) => {
+      if (path.includes('$expand=manager')) {
+        return { id: 'me-id', displayName: 'Me', manager: { id: 'vp-id' } };
+      }
+      if (path.includes('/manager')) {
+        return { id: 'vp-id', displayName: 'VP' };
+      }
+      return { id: 'me-id', displayName: 'Me', userPrincipalName: 'me@contoso.com' };
+    });
+    const hook = mountHook({ context: stubContext(client) });
+
+    // The hook's miss contract: an invalid token resolves `undefined` and
+    // commits the typed `badRequest` error — no Graph request is made.
+    let result: IPeoplePage<IPerson> | undefined;
+    await act(async () => {
+      result = await hook.current.loadMorePeers(
+        'me-id',
+        'https://evil.example.com/v1.0/users/vp-id/directReports?$skiptoken=x',
+      );
+    });
+    expect(result).toBeUndefined();
+    expect(hook.current.error).toMatchObject({
+      name: 'PeopleServiceError',
+      code: PeopleServiceErrorCode.badRequest,
+    });
+    expect(requests.some((path) => path.includes('evil.example.com'))).toBe(false);
+  });
+});

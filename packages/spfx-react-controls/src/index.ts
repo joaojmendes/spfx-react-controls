@@ -1,15 +1,15 @@
 // Core types
-export * from './types';
-export * from './constants';
+export * from "./types";
+export * from "./constants";
 
 // SPFx-native context layer (this library's core API)
-export * from './spfx/index';
+export * from "./spfx/index";
 
 // Localization (types, defaults, utilities, provider & hooks)
-export * from './localization';
+export * from "./localization";
 
 // Export hooks individually to avoid conflicts
-export { 
+export {
   useGraphAPI,
   useLogging,
   useIndexedDBCache,
@@ -23,70 +23,74 @@ export {
   useExportData,
   useOrganizationChartData,
   useOrganizationChartGraphAPI,
-} from './hooks';
+} from "./hooks";
 
 // Utilities
-export * from './utils';
+export * from "./utils";
 
 // Layout Components
-export * from './components/Card';
-export * from './components/EventBigCard';
-export * from './components/EventCard';
-export * from './components/EventCardCompact';
-export * from './components/EventCardMeta';
-export * from './components/EventFeed';
-export * from './components/EventMiniCard';
-export * from './components/EventMiniList';
-export * from './components/EventDateBadge';
-export * from './components/NewsCard';
-export * from './components/NewsBigCard';
-export * from './components/NewsCardCompact';
-export * from './components/NewsStats';
-export * from './components/Grid';
- 
-export * from './components/Layout';
-export * from './components/Space';
- 
-export * from './components/AspectRatio';
-export * from './components/Center';
-export * from './components/Container';
-export * from './components/Carousel';
-export * from './components/SplitPane';
-export * from './components/Popup';
-export * from './components/stack';
+export * from "./components/Card";
+export * from "./components/EventBigCard";
+export * from "./components/EventCard";
+export * from "./components/EventCardCompact";
+export * from "./components/EventCardMeta";
+export * from "./components/EventFeed";
+export * from "./components/EventMiniCard";
+export * from "./components/EventMiniList";
+export * from "./components/EventDateBadge";
+export * from "./components/NewsCard";
+export * from "./components/NewsBigCard";
+export * from "./components/NewsCardCompact";
+export * from "./components/NewsStats";
+export * from "./components/Grid";
+
+export * from "./components/Layout";
+export * from "./components/Space";
+
+export * from "./components/AspectRatio";
+export * from "./components/Center";
+export * from "./components/Container";
+export * from "./components/Carousel";
+export * from "./components/SplitPane";
+export * from "./components/Popup";
+export * from "./components/Stack";
 
 // UI Components
-export * from './components/RenderLabel';
-export * from './components/RenderSpninner';
-export * from './components/typographyControl';
-export * from './components/buttonMenu';
-export * from './components/breadcrumb';
-export * from './components/Progress';
-export * from './components/Placeholder';
-export * from './components/iconButton';
+export * from "./components/RenderLabel";
+export * from "./components/RenderSpninner";
+export * from "./components/TypographyControl";
+export * from "./components/buttonMenu";
+export * from "./components/breadcrumb";
+export * from "./components/Progress";
+export * from "./components/Placeholder";
+export * from "./components/IconButton";
 
 // Form & Input Components
-export * from './components/calendarControl';
-export * from './components/CompactCalendar';
-export * from './mentions';
-export * from './components/Spotlight';
-export * from './components/Dropzone';
-export * from './components/RichTextEditor';
-export * from './components/dropDownField';
-export * from './components/inputField';
-export * from './components/searchControl';
-export * from './components/selectDay';
-export * from './components/selectMonth';
-export * from './components/selectView';
-export * from './components/selectWeek';
-export * from './components/SelectTime';
-export * from './components/FieldCollectionData';
-export * from './components/FileTypeIcon';
+export * from "./components/calendarControl";
+export * from "./components/CompactCalendar";
+export * from "./mentions";
+export * from "./components/Spotlight";
+export * from "./components/Dropzone";
+export * from "./components/RichTextEditor";
+export * from "./components/DropDownField";
+export * from "./components/InputField";
+export * from "./components/SearchControl";
+export * from "./components/SelectDay";
+export * from "./components/SelectMonth";
+export * from "./components/SelectView";
+export * from "./components/SelectWeek";
+export * from "./components/SelectTime";
+export * from "./components/FieldCollectionData";
+export * from "./components/FileTypeIcon";
 
 // Picker Components
-export { ItemPicker } from './components/ItemPicker';
-export type { IItemPickerProps, IItemPickerOption, IItemPickerPagingInfo } from './components/ItemPicker';
-export { SitePicker, useSitePickerData } from './components/SitePicker';
+export { ItemPicker } from "./components/ItemPicker";
+export type {
+  IItemPickerProps,
+  IItemPickerOption,
+  IItemPickerPagingInfo,
+} from "./components/ItemPicker";
+export { SitePicker, useSitePickerData } from "./components/SitePicker";
 export type {
   ISitePickerProps,
   ISitePickerOption,
@@ -94,8 +98,12 @@ export type {
   ISiteSearchPageItem,
   IUseSitePickerDataOptions,
   IUseSitePickerDataReturn,
-} from './components/SitePicker';
-export { ListPicker, useListPickerData, LibsOrderBy } from './components/ListPicker';
+} from "./components/SitePicker";
+export {
+  ListPicker,
+  useListPickerData,
+  LibsOrderBy,
+} from "./components/ListPicker";
 export type {
   IListPickerProps,
   IListPickerOption,
@@ -104,8 +112,12 @@ export type {
   IListPickerQueryOptions,
   IUseListPickerDataOptions,
   IUseListPickerDataReturn,
-} from './components/ListPicker';
-export { FieldPicker, useFieldPickerData, FieldsOrderBy } from './components/FieldPicker';
+} from "./components/ListPicker";
+export {
+  FieldPicker,
+  useFieldPickerData,
+  FieldsOrderBy,
+} from "./components/FieldPicker";
 export type {
   IFieldPickerProps,
   IFieldPickerOption,
@@ -115,14 +127,14 @@ export type {
   IFieldPickerQueryOptions,
   IUseFieldPickerDataOptions,
   IUseFieldPickerDataReturn,
-} from './components/FieldPicker';
-export * from './components/ContentTypePicker';
+} from "./components/FieldPicker";
+export * from "./components/ContentTypePicker";
 export {
   FolderPicker,
   useFolderPickerData,
   useFolderPickerTree,
   FOLDER_PICKER_PAGE_SIZE,
-} from './components/FolderPicker';
+} from "./components/FolderPicker";
 export type {
   IFolderPickerProps,
   IFolderPickerOption,
@@ -136,13 +148,13 @@ export type {
   IUseFolderPickerDataReturn,
   IUseFolderPickerTreeOptions,
   IUseFolderPickerTreeReturn,
-} from './components/FolderPicker';
+} from "./components/FolderPicker";
 export {
   TaxonomyPicker,
   useTaxonomyPickerTree,
   loadTermsWithRest,
   TAXONOMY_PICKER_PAGE_SIZE,
-} from './components/TaxonomyPicker';
+} from "./components/TaxonomyPicker";
 export type {
   ITaxonomyPickerProps,
   ITaxonomyPickerOption,
@@ -153,14 +165,14 @@ export type {
   ITaxonomyPickerTreeNode,
   IUseTaxonomyPickerTreeOptions,
   IUseTaxonomyPickerTreeReturn,
-} from './components/TaxonomyPicker';
-export { TermSetNavigation } from './components/TermSetNavigation';
+} from "./components/TaxonomyPicker";
+export { TermSetNavigation } from "./components/TermSetNavigation";
 export type {
   ITermSetNavigationAction,
   ITermSetNavigationActionIconProps,
   ITermSetNavigationProps,
   TermSetNavigationTerm,
-} from './components/TermSetNavigation';
+} from "./components/TermSetNavigation";
 export {
   TeamPicker,
   useTeamPickerData,
@@ -172,7 +184,7 @@ export {
   mapGraphTeamToPickerItem,
   mergeTeamPickerPages,
   parseJoinedTeamsResponse,
-} from './components/TeamPicker';
+} from "./components/TeamPicker";
 export type {
   ITeamPickerOption,
   ITeamPickerPage,
@@ -181,7 +193,7 @@ export type {
   ITeamPickerStyles,
   IUseTeamPickerDataOptions,
   IUseTeamPickerDataReturn,
-} from './components/TeamPicker';
+} from "./components/TeamPicker";
 export {
   PeoplePicker,
   usePeoplePickerData,
@@ -195,7 +207,7 @@ export {
   parsePeopleSearchResponse,
   mapGraphUserToPerson,
   mergePeoplePages,
-} from './components/PeoplePicker';
+} from "./components/PeoplePicker";
 export type {
   IPeoplePickerOption,
   IPeoplePickerProps,
@@ -205,7 +217,7 @@ export type {
   IGraphPeopleSearchRequestBody,
   IUsePeoplePickerDataOptions,
   IUsePeoplePickerDataReturn,
-} from './components/PeoplePicker';
+} from "./components/PeoplePicker";
 export {
   TeamChannelPicker,
   useTeamChannelPickerData,
@@ -217,7 +229,7 @@ export {
   mapGraphChannelToPickerItem,
   mergeTeamChannelPickerPages,
   parseTeamChannelsResponse,
-} from './components/TeamChannelPicker';
+} from "./components/TeamChannelPicker";
 export type {
   ITeamChannelPickerOption,
   ITeamChannelPickerPage,
@@ -226,7 +238,7 @@ export type {
   ITeamChannelPickerStyles,
   IUseTeamChannelPickerDataOptions,
   IUseTeamChannelPickerDataReturn,
-} from './components/TeamChannelPicker';
+} from "./components/TeamChannelPicker";
 export {
   PermissionLevel,
   SecurityTrimmedControl,
@@ -235,7 +247,7 @@ export {
   getSecurityTrimmedRequestKey,
   useSecurityTrimmedControl,
   useSecurityTrimmedControlStyles,
-} from './components/SecurityTrimmedControl';
+} from "./components/SecurityTrimmedControl";
 export type {
   ISecurityTrimmedControlProps,
   ISecurityTrimmedPermissionCheckOptions,
@@ -245,8 +257,12 @@ export type {
   SecurityTrimmedPermissionChecker,
   SecurityTrimmedPermission,
   SecurityTrimmedPermissionMatchMode,
-} from './components/SecurityTrimmedControl';
-export { TreeControl, useTreeControlData, useTreeControlStyles } from './components/TreeControl';
+} from "./components/SecurityTrimmedControl";
+export {
+  TreeControl,
+  useTreeControlData,
+  useTreeControlStyles,
+} from "./components/TreeControl";
 export type {
   ITreeControlNode,
   ITreeControlProps,
@@ -254,92 +270,92 @@ export type {
   ITreeControlNodeActionsContext,
   TreeControlSelectionIndicator,
   TreeControlSelectionMode,
-} from './components/TreeControl';
-export * from './components/ColorPicker';
-export * from './components/EmojiPicker';
-export * from './components/IconPicker';
-export * from './components/SPFilePicker';
+} from "./components/TreeControl";
+export * from "./components/ColorPicker";
+export * from "./components/EmojiPicker";
+export * from "./components/IconPicker";
+export * from "./components/SPFilePicker";
 
 // Data Components
- 
-export * from './components/DetailsList';
-export * from './components/cloudDrive';
-export * from './components/myLicenses';
-export * from './components/recentlyUsedInsights';
-export * from './components/recentlySharedInsights';
-export * from './components/trendingInsights';
-export * from './components/email';
-export * from './components/task';
-export * from './components/myTeam';
-export * from './components/teams';
-export * from './components/userGroups';
+
+export * from "./components/DetailsList";
+export * from "./components/cloudDrive";
+export * from "./components/MyLicenses";
+export * from "./components/RecentlyUsedInsights";
+export * from "./components/RecentlySharedInsights";
+export * from "./components/TrendingInsights";
+export * from "./components/Email";
+export * from "./components/Task";
+export * from "./components/MyTeam";
+export * from "./components/Teams";
+export * from "./components/UserGroups";
 
 // Dialog & Drawer Components
-export * from './components/renderDialog';
-export * from './components/renderDrawer';
-export * from './components/renderHeader';
-export * from './components/shareDialog';
-export * from './components/showError';
-export * from './components/showMessage';
+export * from "./components/RenderDialog";
+export * from "./components/RenderDrawer";
+export * from "./components/RenderHeader";
+export * from "./components/ShareDialog";
+export * from "./components/ShowError";
+export * from "./components/ShowMessage";
 
 // Menu & Navigation Components
-export * from './components/customControlBar';
-export { GenericOverFlowMenu } from './components/genericOverFlowMenu';
-export * from './components/MegaMenu';
-export * from './components/Navigation';
-export * from './components/Apps';
+export * from "./components/customControlBar";
+export { GenericOverFlowMenu } from "./components/GenericOverFlowMenu";
+export * from "./components/MegaMenu";
+export * from "./components/Navigation";
+export * from "./components/Apps";
 
 // Media Components
-export * from './components/BackgroundVideo';
-export * from './components/videoPlayer';
-export * from './components/worldMap';
-export * from './components/LocationPicker';
+export * from "./components/BackgroundVideo";
+export * from "./components/VideoPlayer";
+export * from "./components/WorldMap";
+export * from "./components/LocationPicker";
 
 // Adaptive Cards (re-export specific items to avoid conflicts)
-export { AdaptiveCardHost } from './components/adaptiveCardHost';
-export { type IAdaptiveCardHostProps } from './components/adaptiveCardHost';
-export { AdaptiveCardHostThemeType } from './components/adaptiveCardHost';
-export * from './components/renderAdaptiveCard';
+export { AdaptiveCardHost } from "./components/adaptiveCardHost";
+export { type IAdaptiveCardHostProps } from "./components/adaptiveCardHost";
+export { AdaptiveCardHostThemeType } from "./components/adaptiveCardHost";
+export * from "./components/RenderAdaptiveCard";
 
 // Content Rendering Components
-export * from './components/ActivityItem';
-export * from './components/ContentRenderer';
-export * from './components/MarkdownRenderer';
-export * from './components/MermaidDiagram';
-export * from './components/Blockquote';
-export * from './components/Marquee';
-export * from './components/Spoiler';
-export * from './components/Accordion';
-export * from './components/BackgroundImage';
-export * from './components/Timeline';
-export * from './components/Stepper';
-export * from './components/InlineSVG';
-export * from './components/OTPField';
+export * from "./components/ActivityItem";
+export * from "./components/ContentRenderer";
+export * from "./components/MarkdownRenderer";
+export * from "./components/MermaidDiagram";
+export * from "./components/Blockquote";
+export * from "./components/Marquee";
+export * from "./components/Spoiler";
+export * from "./components/Accordion";
+export * from "./components/BackgroundImage";
+export * from "./components/Timeline";
+export * from "./components/Stepper";
+export * from "./components/InlineSVG";
+export * from "./components/OTPField";
 
 // User Components (Note: These may require context configuration)
-export * from './components/LivePersona';
-export * from './components/ListToolbar';
-export * from './components/userCard';
-export * from './components/organizationChart';
-export * from './components/StackedUsers';
-export * from './components/ListItemActivityMessage';
-export * from './components/ListItemAttachments';
-export * from './components/ListItemComments';
-export * from './components/UserProfile';
+export * from "./components/LivePersona";
+export * from "./components/ListToolbar";
+export * from "./components/UserCard";
+export * from "./components/OrganizationChart";
+export * from "./components/StackedUsers";
+export * from "./components/ListItemActivityMessage";
+export * from "./components/ListItemAttachments";
+export * from "./components/ListItemComments";
+export * from "./components/UserProfile";
 
 // Dashboard Components
-export * from './components/dashboard';
+export * from "./components/Dashboard";
 
 // KPI Components
-export * from './components/KPIControl';
+export * from "./components/KPIControl";
 
 // Skeleton Loader
-export * from './components/Skeleton';
+export * from "./components/Skeleton";
 
 // Public model contracts (I-prefixed interfaces / T-prefixed type aliases).
 // Previously only IEventItem/INewsItem were exported and the models barrel
 // re-exported IPerson twice; the barrel now owns all model exports exactly once.
-export * from './models';
+export * from "./models";
 
 // People data contracts + pure Microsoft Graph utilities (organization
 // chart / company directory architecture phase). Exported by name so the
@@ -347,23 +363,18 @@ export * from './models';
 // `mapGraphUserToPerson` intentionally stays internal because the public
 // `mapGraphUserToPerson` (PeoplePicker) is the published PeoplePicker
 // helper with a different (picker-item) contract.
-export {
-  resolvePeopleDataMode,
-} from './utils/peopleDataMode';
+export { resolvePeopleDataMode } from "./utils/peopleDataMode";
 export {
   createPeopleServiceError,
   isPeopleServiceError,
-} from './utils/peopleErrors';
-export {
-  isGraphNotFound,
-  toPeopleServiceError,
-} from './utils/graphErrors';
+} from "./utils/peopleErrors";
+export { isGraphNotFound, toPeopleServiceError } from "./utils/graphErrors";
 export {
   GRAPH_USER_ODATA_TYPE,
   GRAPH_ORG_CONTACT_ODATA_TYPE,
   isGraphOrgContactPayload,
   mapGraphDirectoryObjectToPerson,
-} from './utils/GraphPersonMapper';
+} from "./utils/GraphPersonMapper";
 export {
   EVENTUAL_CONSISTENCY_HEADERS,
   GRAPH_SEARCH_HEADERS,
@@ -386,7 +397,7 @@ export {
   escapeGraphSearchLiteral,
   clampGraphSearchTop,
   clampGraphPageSize,
-} from './utils/graphPeople';
+} from "./utils/graphPeople";
 export {
   GRAPH_FILTER_STARTS_WITH_PROPERTIES,
   GRAPH_FILTER_ENDS_WITH_PROPERTIES,
@@ -394,10 +405,8 @@ export {
   GRAPH_FILTER_UNSUPPORTED_PROPERTIES,
   GRAPH_FILTER_MAX_CLAUSE_COUNT,
   buildGraphPeopleFilter,
-} from './utils/graphUserFilter';
-export {
-  buildPersonSearchFilter,
-} from './utils/personSearchFilter';
+} from "./utils/graphUserFilter";
+export { buildPersonSearchFilter } from "./utils/personSearchFilter";
 export {
   getPersonFields,
   toCollectionSafeFields,
@@ -407,35 +416,35 @@ export {
   PERSON_BASE_FIELDS,
   PERSON_DETAIL_FIELDS,
   PERSON_PROJECTION_EXTENDED,
-} from './utils/personFields';
-export { toTrustedGraphPath, toUserKey } from './utils/graphNextLink';
+} from "./utils/personFields";
+export { toTrustedGraphPath, toUserKey } from "./utils/graphNextLink";
 
 // Export the FluentUIProvider for theme management
-export { FluentUIProvider } from './components/fluentUIProvider';
-export type { IFluentUIProviderProps } from './components/fluentUIProvider';
- 
+export { FluentUIProvider } from "./components/FluentUIProvider";
+export type { IFluentUIProviderProps } from "./components/FluentUIProvider";
+
 // Hero Component
-export * from './components/Hero';
+export * from "./components/Hero";
 
 // NewsFeed Component
-export * from './components/NewsFeed';
+export * from "./components/NewsFeed";
 
 // NewsTrendingFeed Component
-export * from './components/NewsTrendingFeed';
+export * from "./components/NewsTrendingFeed";
 
 // ChoiceGroup Component
-export * from './components/ChoiceGroup';
-export * from './components/Poll';
+export * from "./components/ChoiceGroup";
+export * from "./components/Poll";
 
 // Anniversaries Component
-export * from './components/Aniversaries';
-export * from './components/CustomTooltip';
+export * from "./components/Aniversaries";
+export * from "./components/CustomTooltip";
 
 // PDF rendering and Fluent UI viewer
-export * from './components/PdfViewer';
+export * from "./components/PdfViewer";
 
 // SharePoint-style Text control
-export * from './components/TextControl';
-export * from './components/PhotoAlbum';
-export * from './components/QRCode';
-export * from './components/HeatMap';
+export * from "./components/TextControl";
+export * from "./components/PhotoAlbum";
+export * from "./components/QRCode";
+export * from "./components/HeatMap";

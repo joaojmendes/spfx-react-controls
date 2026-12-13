@@ -20,8 +20,6 @@ export { RenderPeers } from './RenderPeers';
 export type { IRenderPeersProps } from './RenderPeers';
 export { RenderAttribute } from './RenderAttribute';
 export type { IRenderAttributeProps } from './RenderAttribute';
-export { UserPicker } from './UserPicker';
-export type { IUserPickerProps } from './UserPicker';
 export { useCardActions } from './useCardActions';
 export type {
   IUseCardActionsProps,

@@ -11,18 +11,15 @@ import { TagRegular } from "@fluentui/react-icons";
 import { useSPFxContext } from "../../spfx/useSPFxContext";
 import { resolveSharePointTheme } from "../../spfx/resolveSharePointTheme";
 import { useTaxonomyPickerStrings } from "../../hooks/useLocalizationStrings";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import { TreeControl } from "../TreeControl";
 import type {
   ITreeControlChildrenPage,
   ITreeControlNode,
   ITreeControlNodeActionsContext,
 } from "../TreeControl";
-import {
-  normaliseTermSetId,
-  useTaxonomyPickerTree,
-} from "../TaxonomyPicker";
+import { normaliseTermSetId, useTaxonomyPickerTree } from "../TaxonomyPicker";
 import type {
   ITermSetNavigationProps,
   TermSetNavigationTerm,
@@ -189,7 +186,10 @@ export const TermSetNavigation: React.FC<ITermSetNavigationProps> = ({
           actions={contextMenuItems}
           term={term}
           ariaLabel={getTermSetNavigationActionLabel(
-            contextMenuAriaLabel ?? strings.termActions ?? strings.selectTerms ?? "",
+            contextMenuAriaLabel ??
+              strings.termActions ??
+              strings.selectTerms ??
+              "",
             term.name,
           )}
           disabled={disabled || actionContext.disabled}
@@ -211,47 +211,48 @@ export const TermSetNavigation: React.FC<ITermSetNavigationProps> = ({
     ],
   );
 
-  const treeContent = treeData.isLoading && nodes.length === 0 ? (
-    <Stack
-      alignItems="center"
-      justifyContent="center"
-      className={styles.status}
-      role="status"
-    >
-      <Spinner size="small" label={loadingMessage ?? strings.searching} />
-    </Stack>
-  ) : treeData.error ? (
-    <MessageBar intent="error">
-      <MessageBarBody>
-        <MessageBarTitle>{errorMessage ?? treeData.error}</MessageBarTitle>
-      </MessageBarBody>
-      <Button appearance="transparent" size="small" onClick={treeData.retry}>
-        {retryMessage ?? strings.retry}
-      </Button>
-    </MessageBar>
-  ) : (
-    <TreeControl
-      nodes={nodes}
-      loadChildren={loadChildren}
-      pageSize={pageSize}
-      selectionMode="single"
-      selectionIndicator="none"
-      selectedValues={selectedId ? [selectedId] : []}
-      onSelectionChange={handleSelectionChange}
-      expandedValues={expanded}
-      onExpandedChange={handleExpandedChange}
-      renderNodeActions={renderNodeActions}
-      disabled={disabled}
-      width={width}
-      maxHeight={maxHeight}
-      className={styles.tree}
-      loadingMessage={loadingMessage ?? strings.searching}
-      loadingMoreMessage={loadingMoreMessage ?? strings.loadingMore}
-      retryMessage={retryMessage ?? strings.retry}
-      emptyMessage={noResultsMessage ?? strings.noResultsFound}
-      ariaLabel={ariaLabel ?? label ?? strings.selectTerms}
-    />
-  );
+  const treeContent =
+    treeData.isLoading && nodes.length === 0 ? (
+      <Stack
+        alignItems="center"
+        justifyContent="center"
+        className={styles.status}
+        role="status"
+      >
+        <Spinner size="small" label={loadingMessage ?? strings.searching} />
+      </Stack>
+    ) : treeData.error ? (
+      <MessageBar intent="error">
+        <MessageBarBody>
+          <MessageBarTitle>{errorMessage ?? treeData.error}</MessageBarTitle>
+        </MessageBarBody>
+        <Button appearance="transparent" size="small" onClick={treeData.retry}>
+          {retryMessage ?? strings.retry}
+        </Button>
+      </MessageBar>
+    ) : (
+      <TreeControl
+        nodes={nodes}
+        loadChildren={loadChildren}
+        pageSize={pageSize}
+        selectionMode="single"
+        selectionIndicator="none"
+        selectedValues={selectedId ? [selectedId] : []}
+        onSelectionChange={handleSelectionChange}
+        expandedValues={expanded}
+        onExpandedChange={handleExpandedChange}
+        renderNodeActions={renderNodeActions}
+        disabled={disabled}
+        width={width}
+        maxHeight={maxHeight}
+        className={styles.tree}
+        loadingMessage={loadingMessage ?? strings.searching}
+        loadingMoreMessage={loadingMoreMessage ?? strings.loadingMore}
+        retryMessage={retryMessage ?? strings.retry}
+        emptyMessage={noResultsMessage ?? strings.noResultsFound}
+        ariaLabel={ariaLabel ?? label ?? strings.selectTerms}
+      />
+    );
 
   const rootContent = (
     <Stack

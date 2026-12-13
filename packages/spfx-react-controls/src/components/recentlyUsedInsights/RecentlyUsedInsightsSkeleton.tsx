@@ -6,7 +6,7 @@ import {
   SkeletonItem,
   tokens,
 } from '@fluentui/react-components';
-import { Stack } from '../stack';
+import { Stack } from '../Stack';
 
 interface IRecentlyUsedInsightsSkeletonProps {
   /** Number of skeleton cards to display. @default 6 */

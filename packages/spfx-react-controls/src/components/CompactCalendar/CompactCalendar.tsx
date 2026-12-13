@@ -9,11 +9,11 @@ import {
   getDay,
 } from "date-fns";
 
-import { mergeClasses,   } from "@fluentui/react-components";
+import { mergeClasses } from "@fluentui/react-components";
 
 import { IEvent } from "../calendarControl/models/IEvents";
 import { useUtils } from "../calendarControl/hooks/useUtils";
-import { Stack } from "../stack";
+import { Stack } from "../Stack";
 import { CalendarGrid } from "./CalendarGrid";
 import { CalendarHeader } from "./CalendarHeader";
 import { CompactCalendarToolbar } from "./CompactCalendarToolbar";
@@ -183,7 +183,6 @@ export const CompactCalendar: React.FunctionComponent<ICompactCalendarProps> = (
       direction="vertical"
       height={height ?? "100%"}
       className={mergeClasses(styles.root, className)}
-     
     >
       {showToolbar ? (
         <CompactCalendarToolbar
@@ -232,4 +231,3 @@ export const CompactCalendar: React.FunctionComponent<ICompactCalendarProps> = (
     </Stack>
   );
 };
-

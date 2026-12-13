@@ -1,8 +1,13 @@
 import React, { useCallback, useEffect, useRef } from "react";
-import { Divider, mergeClasses, Spinner, tokens } from "@fluentui/react-components";
+import {
+  Divider,
+  mergeClasses,
+  Spinner,
+  tokens,
+} from "@fluentui/react-components";
 import { MailRegular } from "@fluentui/react-icons";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import { EmailCard } from "./EmailCard";
 import { EmailCardSkeleton } from "./EmailCardSkeleton";
 import type { IEmailItem } from "./IEmailItem";
@@ -98,8 +103,8 @@ export const EmailList: React.FC<IEmailListProps> = React.memo(
 
     const handleClick = useCallback(
       (item: IEmailItem) => {
-        const value = onClick?.(item)  
-        
+        const value = onClick?.(item);
+
         return value ?? false;
       },
       [onClick],
@@ -168,7 +173,9 @@ export const EmailList: React.FC<IEmailListProps> = React.memo(
       >
         <Stack direction="vertical" gap="xs">
           {items.map((item) => (
-            <React.Fragment key={item.id ?? `${item.subject}-${item.receivedDateTime}`}>
+            <React.Fragment
+              key={item.id ?? `${item.subject}-${item.receivedDateTime}`}
+            >
               <EmailCard
                 item={item}
                 isSelected={item.id !== undefined && item.id === selectedId}
@@ -181,12 +188,11 @@ export const EmailList: React.FC<IEmailListProps> = React.memo(
                 timeZone={timeZone}
                 dateFormatter={dateFormatter}
                 onOpen={onOpen ? (item) => onOpen(item) : undefined}
-
               />
               <Divider />
             </React.Fragment>
           ))}
- 
+
           {/* Skeleton while loading next page */}
           {isLoadingMore && <EmailCardSkeleton count={skeletonCount} />}
         </Stack>

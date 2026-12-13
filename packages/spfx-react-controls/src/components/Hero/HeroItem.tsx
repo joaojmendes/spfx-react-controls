@@ -1,13 +1,13 @@
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
-import * as React from 'react';
-import { mergeClasses } from '@fluentui/react-components';
+import * as React from "react";
+import { mergeClasses } from "@fluentui/react-components";
 
-import { BackgroundImage } from '../BackgroundImage';
-import { VideoPlayer } from '../videoPlayer';
-import { Stack } from '../stack';
-import { IHeroItem, IHeroProps } from './IHeroProps';
-import { HeroOverlay } from './HeroOverlay';
-import { useHeroStyles } from './useHeroStyles';
+import { BackgroundImage } from "../BackgroundImage";
+import { VideoPlayer } from "../VideoPlayer";
+import { Stack } from "../Stack";
+import { IHeroItem, IHeroProps } from "./IHeroProps";
+import { HeroOverlay } from "./HeroOverlay";
+import { useHeroStyles } from "./useHeroStyles";
 
 export interface IHeroItemProps {
   item: IHeroItem;
@@ -50,7 +50,8 @@ const isDirectVideoUrl = (url?: string): boolean => {
   return directVideoUrlPattern.test(getUrlPathName(url));
 };
 
-const isProviderVideoUrl = (url?: string): boolean => Boolean(url && providerVideoUrlPattern.test(url));
+const isProviderVideoUrl = (url?: string): boolean =>
+  Boolean(url && providerVideoUrlPattern.test(url));
 
 const shouldUseNativeVideo = (url?: string): boolean => {
   if (!url) {
@@ -65,30 +66,41 @@ const shouldUseNativeVideo = (url?: string): boolean => {
 };
 
 const NativeHeroVideo: React.FC<INativeHeroVideoProps> = React.memo(
-  ({ src, title, poster, className, controls = false, autoPlay, loop = true }) => {
+  ({
+    src,
+    title,
+    poster,
+    className,
+    controls = false,
+    autoPlay,
+    loop = true,
+  }) => {
     const videoRef = React.useRef<HTMLVideoElement | null>(null);
     const shouldAutoPlay = autoPlay ?? !controls;
     const shouldMute = shouldAutoPlay;
 
-    const applyPlaybackAttributes = React.useCallback((video: HTMLVideoElement): void => {
-      video.muted = shouldMute;
-      video.defaultMuted = shouldMute;
-      video.playsInline = true;
+    const applyPlaybackAttributes = React.useCallback(
+      (video: HTMLVideoElement): void => {
+        video.muted = shouldMute;
+        video.defaultMuted = shouldMute;
+        video.playsInline = true;
 
-      if (shouldAutoPlay) {
-        video.setAttribute('autoplay', '');
-        video.setAttribute('muted', '');
-      } else {
-        video.removeAttribute('autoplay');
+        if (shouldAutoPlay) {
+          video.setAttribute("autoplay", "");
+          video.setAttribute("muted", "");
+        } else {
+          video.removeAttribute("autoplay");
 
-        if (!shouldMute) {
-          video.removeAttribute('muted');
+          if (!shouldMute) {
+            video.removeAttribute("muted");
+          }
         }
-      }
 
-      video.setAttribute('playsinline', '');
-      video.setAttribute('webkit-playsinline', '');
-    }, [shouldAutoPlay, shouldMute]);
+        video.setAttribute("playsinline", "");
+        video.setAttribute("webkit-playsinline", "");
+      },
+      [shouldAutoPlay, shouldMute],
+    );
 
     const tryPlay = React.useCallback((): void => {
       const video = videoRef.current;
@@ -101,22 +113,25 @@ const NativeHeroVideo: React.FC<INativeHeroVideoProps> = React.memo(
 
       const playPromise = video.play();
 
-      if (playPromise && typeof playPromise.catch === 'function') {
+      if (playPromise && typeof playPromise.catch === "function") {
         playPromise.catch(() => {
           // Browser autoplay policies can still block playback. Keep rendering the video.
         });
       }
     }, [applyPlaybackAttributes, shouldAutoPlay]);
 
-    const setVideoRef = React.useCallback((element: HTMLVideoElement | null): void => {
-      videoRef.current = element;
+    const setVideoRef = React.useCallback(
+      (element: HTMLVideoElement | null): void => {
+        videoRef.current = element;
 
-      if (!element) {
-        return;
-      }
+        if (!element) {
+          return;
+        }
 
-      applyPlaybackAttributes(element);
-    }, [applyPlaybackAttributes]);
+        applyPlaybackAttributes(element);
+      },
+      [applyPlaybackAttributes],
+    );
 
     React.useEffect(() => {
       const video = videoRef.current;
@@ -150,7 +165,7 @@ const NativeHeroVideo: React.FC<INativeHeroVideoProps> = React.memo(
         loop={loop}
         muted={shouldMute}
         playsInline
-        preload={shouldAutoPlay ? 'auto' : 'metadata'}
+        preload={shouldAutoPlay ? "auto" : "metadata"}
         poster={poster}
         onCanPlay={tryPlay}
         onLoadedData={tryPlay}
@@ -162,16 +177,19 @@ const NativeHeroVideo: React.FC<INativeHeroVideoProps> = React.memo(
 
 export const HeroItem: React.FC<IHeroItemProps> = React.memo(
   ({ item, heroProps, containerWidth, className, itemHeight }) => {
-    const { item: itemClass, nativeVideo } = useHeroStyles(heroProps, containerWidth);
+    const { item: itemClass, nativeVideo } = useHeroStyles(
+      heroProps,
+      containerWidth,
+    );
 
     const resolvedHeight =
       itemHeight !== undefined
-        ? typeof itemHeight === 'number'
+        ? typeof itemHeight === "number"
           ? `${itemHeight}px`
           : itemHeight
-        : '100%';
+        : "100%";
 
-    const isVideo = item.mediaType === 'video';
+    const isVideo = item.mediaType === "video";
     const useNativeVideo = isVideo && shouldUseNativeVideo(item.src);
     const showVideoControls = item.videoControls !== false;
     // Autoplay is now independent from control visibility: default to true
@@ -185,12 +203,13 @@ export const HeroItem: React.FC<IHeroItemProps> = React.memo(
         role="region"
         aria-label={item.alt ?? item.title ?? item.src}
       >
-        {item.mediaType === 'image' ? (
-          <BackgroundImage
-            src={item.src}
-            style={{ height: '100%' }}
-          >
-            <HeroOverlay item={item} heroProps={heroProps} containerWidth={containerWidth} />
+        {item.mediaType === "image" ? (
+          <BackgroundImage src={item.src} style={{ height: "100%" }}>
+            <HeroOverlay
+              item={item}
+              heroProps={heroProps}
+              containerWidth={containerWidth}
+            />
           </BackgroundImage>
         ) : useNativeVideo ? (
           <>
@@ -206,7 +225,7 @@ export const HeroItem: React.FC<IHeroItemProps> = React.memo(
               item={item}
               heroProps={heroProps}
               containerWidth={containerWidth}
-              mediaType={showVideoControls ? 'video' : 'image'}
+              mediaType={showVideoControls ? "video" : "image"}
             />
           </>
         ) : (
@@ -225,7 +244,7 @@ export const HeroItem: React.FC<IHeroItemProps> = React.memo(
               item={item}
               heroProps={heroProps}
               containerWidth={containerWidth}
-              mediaType={showVideoControls ? 'video' : 'image'}
+              mediaType={showVideoControls ? "video" : "image"}
             />
           </>
         )}
@@ -233,5 +252,3 @@ export const HeroItem: React.FC<IHeroItemProps> = React.memo(
     );
   },
 );
-
- 

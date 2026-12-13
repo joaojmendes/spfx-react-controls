@@ -1,13 +1,13 @@
 import React, { useCallback, useMemo } from "react";
-import {  CardHeader, Button, tokens } from "@fluentui/react-components";
+import { CardHeader, Button, tokens } from "@fluentui/react-components";
 import {
   DataTrendingRegular,
   ArrowCounterclockwiseRegular,
 } from "@fluentui/react-icons";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import { InlineSVG } from "../InlineSVG";
-import { ShowMessage } from "../showMessage";
+import { ShowMessage } from "../ShowMessage";
 import { EMessageType } from "../../constants/EMessageTypes";
 import type { ITrendingInsightsProps } from "./ITrendingInsightsProps";
 import type { ITrendingItem } from "./ITrendingItem";

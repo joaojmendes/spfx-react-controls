@@ -1,12 +1,12 @@
-import * as React from 'react';
-import { tokens } from '@fluentui/react-components';
-import { css } from '@emotion/css';
-import { Stack } from '../../stack';
-import { NewsCard } from '../../NewsCard';
-import { NewsBigCard } from '../../NewsBigCard';
-import { NewsCardCompact } from '../../NewsCardCompact';
-import { INewsFeedLayoutProps } from '../INewsFeedProps';
-import { DraggableFeedCard } from '../DraggableFeedCard';
+import * as React from "react";
+import { tokens } from "@fluentui/react-components";
+import { css } from "@emotion/css";
+import { Stack } from "../../Stack";
+import { NewsCard } from "../../NewsCard";
+import { NewsBigCard } from "../../NewsBigCard";
+import { NewsCardCompact } from "../../NewsCardCompact";
+import { INewsFeedLayoutProps } from "../INewsFeedProps";
+import { DraggableFeedCard } from "../DraggableFeedCard";
 
 /**
  * Feature layout — alternating rows on a 7-column CSS grid.
@@ -66,11 +66,11 @@ export const NewsFeedFeature: React.FC<INewsFeedLayoutProps> = ({
   }
 
   const chunkGrid = css({
-    display: 'grid',
-    gridTemplateColumns: 'repeat(7, 1fr)',
-    gridTemplateRows: 'auto auto',
+    display: "grid",
+    gridTemplateColumns: "repeat(7, 1fr)",
+    gridTemplateRows: "auto auto",
     gap: tokens.spacingHorizontalM,
-    width: '100%',
+    width: "100%",
   });
 
   // Chunk items into groups of 6 — each chunk maps to one pair of grid rows.
@@ -87,7 +87,15 @@ export const NewsFeedFeature: React.FC<INewsFeedLayoutProps> = ({
           <div key={chunkIdx} className={chunkGrid}>
             {/* Row A — BigCard on the left */}
             {i0 && (
-              <DraggableFeedCard id={i0.id} draggable={draggable} wrapperStyle={{ gridColumn: '1 / span 3', gridRow: 1, minWidth: 0 }}>
+              <DraggableFeedCard
+                id={i0.id}
+                draggable={draggable}
+                wrapperStyle={{
+                  gridColumn: "1 / span 3",
+                  gridRow: 1,
+                  minWidth: 0,
+                }}
+              >
                 <NewsBigCard
                   item={i0}
                   variant="overlay"
@@ -97,7 +105,7 @@ export const NewsFeedFeature: React.FC<INewsFeedLayoutProps> = ({
                   timeZone={timeZone}
                   maxWidth="100%"
                   height={height}
-                  styles={{ minHeight: '100%' }}
+                  styles={{ minHeight: "100%" }}
                   headlineLines={headlineLines}
                   bodyLines={bodyLines}
                   showBodyText={showBodyText}
@@ -110,7 +118,15 @@ export const NewsFeedFeature: React.FC<INewsFeedLayoutProps> = ({
               </DraggableFeedCard>
             )}
             {i1 && (
-              <DraggableFeedCard id={i1.id} draggable={draggable} wrapperStyle={{ gridColumn: '4 / span 2', gridRow: 1, minWidth: 0 }}>
+              <DraggableFeedCard
+                id={i1.id}
+                draggable={draggable}
+                wrapperStyle={{
+                  gridColumn: "4 / span 2",
+                  gridRow: 1,
+                  minWidth: 0,
+                }}
+              >
                 <NewsCard
                   item={i1}
                   linkUrl={i1.linkUrl}
@@ -130,7 +146,15 @@ export const NewsFeedFeature: React.FC<INewsFeedLayoutProps> = ({
               </DraggableFeedCard>
             )}
             {i2 && (
-              <DraggableFeedCard id={i2.id} draggable={draggable} wrapperStyle={{ gridColumn: '6 / span 2', gridRow: 1, minWidth: 0 }}>
+              <DraggableFeedCard
+                id={i2.id}
+                draggable={draggable}
+                wrapperStyle={{
+                  gridColumn: "6 / span 2",
+                  gridRow: 1,
+                  minWidth: 0,
+                }}
+              >
                 <NewsCard
                   item={i2}
                   linkUrl={i2.linkUrl}
@@ -152,7 +176,15 @@ export const NewsFeedFeature: React.FC<INewsFeedLayoutProps> = ({
 
             {/* Row B — BigCard on the right */}
             {i3 && (
-              <DraggableFeedCard id={i3.id} draggable={draggable} wrapperStyle={{ gridColumn: '1 / span 2', gridRow: 2, minWidth: 0 }}>
+              <DraggableFeedCard
+                id={i3.id}
+                draggable={draggable}
+                wrapperStyle={{
+                  gridColumn: "1 / span 2",
+                  gridRow: 2,
+                  minWidth: 0,
+                }}
+              >
                 <NewsCard
                   item={i3}
                   linkUrl={i3.linkUrl}
@@ -172,7 +204,15 @@ export const NewsFeedFeature: React.FC<INewsFeedLayoutProps> = ({
               </DraggableFeedCard>
             )}
             {i4 && (
-              <DraggableFeedCard id={i4.id} draggable={draggable} wrapperStyle={{ gridColumn: '3 / span 2', gridRow: 2, minWidth: 0 }}>
+              <DraggableFeedCard
+                id={i4.id}
+                draggable={draggable}
+                wrapperStyle={{
+                  gridColumn: "3 / span 2",
+                  gridRow: 2,
+                  minWidth: 0,
+                }}
+              >
                 <NewsCard
                   item={i4}
                   linkUrl={i4.linkUrl}
@@ -192,7 +232,15 @@ export const NewsFeedFeature: React.FC<INewsFeedLayoutProps> = ({
               </DraggableFeedCard>
             )}
             {i5 && (
-              <DraggableFeedCard id={i5.id} draggable={draggable} wrapperStyle={{ gridColumn: '5 / span 3', gridRow: 2, minWidth: 0 }}>
+              <DraggableFeedCard
+                id={i5.id}
+                draggable={draggable}
+                wrapperStyle={{
+                  gridColumn: "5 / span 3",
+                  gridRow: 2,
+                  minWidth: 0,
+                }}
+              >
                 <NewsBigCard
                   item={i5}
                   variant="overlay"
@@ -202,7 +250,7 @@ export const NewsFeedFeature: React.FC<INewsFeedLayoutProps> = ({
                   timeZone={timeZone}
                   maxWidth="100%"
                   height={height}
-                  styles={{ minHeight: '100%' }}
+                  styles={{ minHeight: "100%" }}
                   headlineLines={headlineLines}
                   bodyLines={bodyLines}
                   showBodyText={showBodyText}
@@ -220,4 +268,3 @@ export const NewsFeedFeature: React.FC<INewsFeedLayoutProps> = ({
     </Stack>
   );
 };
-

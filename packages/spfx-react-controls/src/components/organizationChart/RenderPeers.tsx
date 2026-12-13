@@ -1,21 +1,21 @@
 // Copyright (c) 2026 João Mendes. Licensed under the MIT License.
 // See LICENSE in the repository root.
 
-import * as React from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import * as React from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-import { Caption1, ProgressBar } from '@fluentui/react-components';
-import type { BaseComponentContext } from '@microsoft/sp-component-base';
+import { Caption1, ProgressBar } from "@fluentui/react-components";
+import type { BaseComponentContext } from "@microsoft/sp-component-base";
 
-import { EMessageType } from '../../constants/EMessageTypes';
-import { ShowMessage } from '../showMessage';
-import { StackV2 as Stack } from '../stack';
-import { PersonCard } from './PersonCard';
-import { useRenderPeersStyles } from './useRenderPeersStyles';
-import type { IPerson } from '../../models/IPerson';
-import type { IPeoplePage } from '../../models/IPeoplePage';
-import type { IOrganizationChartStrings } from '../../models/IOrganizationChartStrings';
-import type { TPersonCardActions } from '../../models/TPersonCardActions';
+import { EMessageType } from "../../constants/EMessageTypes";
+import { ShowMessage } from "../ShowMessage";
+import { StackV2 as Stack } from "../Stack";
+import { PersonCard } from "./PersonCard";
+import { useRenderPeersStyles } from "./useRenderPeersStyles";
+import type { IPerson } from "../../models/IPerson";
+import type { IPeoplePage } from "../../models/IPeoplePage";
+import type { IOrganizationChartStrings } from "../../models/IOrganizationChartStrings";
+import type { TPersonCardActions } from "../../models/TPersonCardActions";
 
 export interface IRenderPeersProps {
   /** Focal person whose peers (same manager) are listed. */
@@ -73,7 +73,11 @@ export const RenderPeers: React.FunctionComponent<
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const peersResults = await loadMorePeers(userId || '', undefined, pageSize);
+      const peersResults = await loadMorePeers(
+        userId || "",
+        undefined,
+        pageSize,
+      );
       if (cancelled) return;
       if (peersResults && peersResults.items.length > 0) {
         setAllPeers(peersResults.items);
@@ -119,7 +123,7 @@ export const RenderPeers: React.FunctionComponent<
       }
     } catch (err) {
       const errorMessage =
-        err instanceof Error ? err.message : 'Failed to load more peers';
+        err instanceof Error ? err.message : "Failed to load more peers";
       setError(errorMessage);
       setHasMore(false);
     } finally {
@@ -128,7 +132,15 @@ export const RenderPeers: React.FunctionComponent<
         isScrollLoadingRef.current = false;
       }, 300);
     }
-  }, [isLoading, hasMore, error, userId, loadMorePeers, nextPageToken, pageSize]);
+  }, [
+    isLoading,
+    hasMore,
+    error,
+    userId,
+    loadMorePeers,
+    nextPageToken,
+    pageSize,
+  ]);
 
   // Check if we need to load more data
   const checkShouldLoadMore = useCallback(() => {
@@ -169,10 +181,10 @@ export const RenderPeers: React.FunctionComponent<
       handleScroll();
     };
 
-    container.addEventListener('scroll', scrollHandler, { passive: true });
+    container.addEventListener("scroll", scrollHandler, { passive: true });
 
     return (): void => {
-      container.removeEventListener('scroll', scrollHandler);
+      container.removeEventListener("scroll", scrollHandler);
       if (scrollDebounceTimeoutRef.current) {
         clearTimeout(scrollDebounceTimeoutRef.current);
       }
@@ -192,7 +204,7 @@ export const RenderPeers: React.FunctionComponent<
           marginTop: 10,
           paddingLeft: 20,
           paddingRight: 20,
-          display: 'inline-flex',
+          display: "inline-flex",
         }}
       >
         {`${displayName} ${strings.alsoWorksWith} (${allPeers.length})`}

@@ -11,14 +11,17 @@ import { Icon } from "@iconify/react/dist/iconify.js";
 import * as React from "react";
 import { ColorPicker } from "../ColorPicker";
 import { IconPicker, getIconLabel } from "../IconPicker";
-import { InputField } from "../inputField";
-import { Stack } from "../stack";
+import { InputField } from "../InputField";
+import { Stack } from "../Stack";
 import { RenderLabel } from "../RenderLabel";
 import { IAppEditFormProps } from "./IAppEditFormProps";
 import { IAppItem } from "./IAppsProps";
 import { useAppsStrings } from "../../localization";
 
-function validateLinkUrl(value: string | number, strings: ReturnType<typeof useAppsStrings>): string {
+function validateLinkUrl(
+  value: string | number,
+  strings: ReturnType<typeof useAppsStrings>,
+): string {
   const trimmed = String(value).trim();
   if (!trimmed) return "";
   try {
@@ -32,7 +35,10 @@ function validateLinkUrl(value: string | number, strings: ReturnType<typeof useA
   }
 }
 
-function validateImageUrl(value: string | number, strings: ReturnType<typeof useAppsStrings>): string {
+function validateImageUrl(
+  value: string | number,
+  strings: ReturnType<typeof useAppsStrings>,
+): string {
   const trimmed = String(value).trim();
   if (!trimmed) return "";
   try {
@@ -112,7 +118,11 @@ export const AppEditForm: React.FC<IAppEditFormProps> = ({
       />
       <InputField
         label={
-          <RenderLabel label={strings.urlLabel} icon="fluent:link-20-regular" isRequired />
+          <RenderLabel
+            label={strings.urlLabel}
+            icon="fluent:link-20-regular"
+            isRequired
+          />
         }
         value={form.linkUrl}
         onChange={set("linkUrl")}
@@ -131,7 +141,12 @@ export const AppEditForm: React.FC<IAppEditFormProps> = ({
         placeholder={strings.descriptionPlaceholder}
       />
       <InputField
-        label={<RenderLabel label={strings.imageUrlLabel} icon="fluent:image-20-regular" />}
+        label={
+          <RenderLabel
+            label={strings.imageUrlLabel}
+            icon="fluent:image-20-regular"
+          />
+        }
         value={form.imageUrl ?? ""}
         onChange={set("imageUrl")}
         placeholder={strings.imageUrlPlaceholder}
@@ -141,7 +156,12 @@ export const AppEditForm: React.FC<IAppEditFormProps> = ({
       {/* Icon picker */}
       <Stack direction="horizontal" gap="l">
         <Field
-          label={<RenderLabel label={strings.iconLabel} icon="fluent:emoji-20-regular" />}
+          label={
+            <RenderLabel
+              label={strings.iconLabel}
+              icon="fluent:emoji-20-regular"
+            />
+          }
         >
           <Stack direction="horizontal" gap="s" alignItems="center">
             <IconPicker
@@ -221,7 +241,12 @@ export const AppEditForm: React.FC<IAppEditFormProps> = ({
         {/* Icon + colour preview — only shown when an icon is selected */}
         {(form.iconifyIcon || form.icon) && (
           <Field
-            label={<RenderLabel label={strings.previewLabel} icon="fluent:eye-20-regular" />}
+            label={
+              <RenderLabel
+                label={strings.previewLabel}
+                icon="fluent:eye-20-regular"
+              />
+            }
           >
             <Stack
               direction="horizontal"
@@ -259,7 +284,12 @@ export const AppEditForm: React.FC<IAppEditFormProps> = ({
       </Stack>
       {/* Color picker */}
       <Field
-        label={<RenderLabel label={strings.colorLabel} icon="fluent:color-20-regular" />}
+        label={
+          <RenderLabel
+            label={strings.colorLabel}
+            icon="fluent:color-20-regular"
+          />
+        }
       >
         <ColorPicker.Sketch
           color={pickerColor}

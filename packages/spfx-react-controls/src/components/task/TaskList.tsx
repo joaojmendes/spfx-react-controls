@@ -1,13 +1,13 @@
-import React, { useCallback, useEffect, useRef } from 'react';
-import { Spinner, tokens } from '@fluentui/react-components';
-import { TaskListAddRegular } from '@fluentui/react-icons';
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import { TaskCard } from './TaskCard';
-import { TaskCardSkeleton } from './TaskCardSkeleton';
-import type { ITaskItem } from './ITaskItem';
-import type { ITaskListProps } from './ITaskListProps';
-import { useTaskStrings } from '../../hooks/useLocalizationStrings';
+import React, { useCallback, useEffect, useRef } from "react";
+import { Spinner, tokens } from "@fluentui/react-components";
+import { TaskListAddRegular } from "@fluentui/react-icons";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import { TaskCard } from "./TaskCard";
+import { TaskCardSkeleton } from "./TaskCardSkeleton";
+import type { ITaskItem } from "./ITaskItem";
+import type { ITaskListProps } from "./ITaskListProps";
+import { useTaskStrings } from "../../hooks/useLocalizationStrings";
 
 /**
  * TaskList renders a scrollable, optionally infinite-scroll list of
@@ -43,7 +43,8 @@ export const TaskList: React.FC<ITaskListProps> = React.memo(
     const loadingRef = useRef(false);
     const strings = useTaskStrings();
     const resolvedNoItemsMessage = noItemsMessage ?? strings.noTasks;
-    const resolvedLoadingDataMessage = isLoadingDataMessage ?? strings.loadingTasks;
+    const resolvedLoadingDataMessage =
+      isLoadingDataMessage ?? strings.loadingTasks;
 
     const onLoadMoreRef = useRef(onLoadMore);
     onLoadMoreRef.current = onLoadMore;
@@ -54,12 +55,16 @@ export const TaskList: React.FC<ITaskListProps> = React.memo(
         !hasNextPage ||
         isLoadingMore ||
         loadingRef.current
-      ) return;
+      )
+        return;
 
       const container = scrollContainerRef.current;
       if (!container) return;
 
-      if (container.scrollTop + container.clientHeight >= container.scrollHeight * 0.8) {
+      if (
+        container.scrollTop + container.clientHeight >=
+        container.scrollHeight * 0.8
+      ) {
         loadingRef.current = true;
         onLoadMoreRef.current?.();
       }
@@ -72,8 +77,8 @@ export const TaskList: React.FC<ITaskListProps> = React.memo(
     useEffect(() => {
       const container = scrollContainerRef.current;
       if (!container || !enableInfiniteScroll) return;
-      container.addEventListener('scroll', handleScroll);
-      return () => container.removeEventListener('scroll', handleScroll);
+      container.addEventListener("scroll", handleScroll);
+      return () => container.removeEventListener("scroll", handleScroll);
     }, [handleScroll, enableInfiniteScroll]);
 
     const handleClick = useCallback(
@@ -93,7 +98,9 @@ export const TaskList: React.FC<ITaskListProps> = React.memo(
       return (
         <Stack justifyContent="center" alignItems="center" gap="m">
           <Spinner size="medium" />
-          <TypographyControl fontSize="m">{resolvedLoadingDataMessage}</TypographyControl>
+          <TypographyControl fontSize="m">
+            {resolvedLoadingDataMessage}
+          </TypographyControl>
         </Stack>
       );
     }
@@ -109,12 +116,19 @@ export const TaskList: React.FC<ITaskListProps> = React.memo(
           gap="s"
           padding="xxl"
         >
-          {typeof resolvedNoItemsMessage === 'string' ? (
+          {typeof resolvedNoItemsMessage === "string" ? (
             <>
               <TaskListAddRegular
-                style={{ width: 40, height: 40, color: tokens.colorNeutralForeground4 }}
+                style={{
+                  width: 40,
+                  height: 40,
+                  color: tokens.colorNeutralForeground4,
+                }}
               />
-              <TypographyControl fontSize="m" color={tokens.colorNeutralForeground3}>
+              <TypographyControl
+                fontSize="m"
+                color={tokens.colorNeutralForeground3}
+              >
                 {resolvedNoItemsMessage}
               </TypographyControl>
             </>
@@ -134,8 +148,8 @@ export const TaskList: React.FC<ITaskListProps> = React.memo(
         style={{
           paddingTop: tokens.spacingVerticalS,
           paddingBottom: tokens.spacingVerticalS,
-          overflowY: 'auto',
-          overflowX: 'hidden',
+          overflowY: "auto",
+          overflowX: "hidden",
           ...(virtualizedHeight ? { height: virtualizedHeight } : {}),
           ...style,
         }}
@@ -147,7 +161,9 @@ export const TaskList: React.FC<ITaskListProps> = React.memo(
               item={item}
               isSelected={item.id === selectedId}
               onClick={onClick ? handleClick : undefined}
-              onToggleComplete={onToggleComplete ? handleToggleComplete : undefined}
+              onToggleComplete={
+                onToggleComplete ? handleToggleComplete : undefined
+              }
               showNotes={showNotes}
               showCategories={showCategories}
               showAssignees={showAssignees}
@@ -165,4 +181,4 @@ export const TaskList: React.FC<ITaskListProps> = React.memo(
   },
 );
 
-TaskList.displayName = 'TaskList';
+TaskList.displayName = "TaskList";

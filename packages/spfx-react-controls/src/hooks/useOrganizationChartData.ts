@@ -271,17 +271,20 @@ export function useOrganizationChartData(
         return graph.getUserDirectReports(userId, pageSize);
       }
       // Library security posture: continuation tokens are validated (host
-      // allow-list, /v1.0 root, subject match) before reuse — the source
-      // widget trusted them verbatim. The subject key stays unconstrained
-      // because the source reports peers/direct reports without resolving
-      // concrete subject ids before the page fetch.
-      return graph.getUserDirectReports(
-        userId,
-        pageSize,
-        toTrustedGraphPath(page.pageToken, {
-          expectedUserKey: userId?.trim(),
-        }),
-      );
+      // allow-list, /v1.0 root, directReports scope) before reuse — the
+      // source widget trusted them verbatim. The subject key stays
+      // unconstrained: peers continuation legitimately targets the
+      // *manager's* collection while the subject is the peer, and the
+      // source reports direct reports without resolving concrete subject
+      // ids before the page fetch.
+      //
+      // An invalid token raises a typed `badRequest` error *before* any
+      // Graph request is made; the caller's catch commits it through
+      // `error` and resolves `undefined` (the hook's miss contract).
+      // The Graph hook validates the token again defensively; it accepts
+      // both the absolute `@odata.nextLink` and the already-validated
+      // relative path form.
+      return graph.getUserDirectReports(userId, pageSize, page.pageToken);
     },
     [graph],
   );
@@ -482,24 +485,26 @@ export function useOrganizationChartData(
         // *subject's* manager's direct reports minus the subject, with the
         // source's total = collection count minus the subject. When no
         // subject resolves, the source falls back to `/me` peers.
+        //
+        // Library security posture: an incoming continuation token is
+        // validated (host allow-list, /v1.0 root, directReports scope)
+        // *before* the Graph request — the source widget trusted tokens
+        // verbatim. Peers tokens are scoped to the *manager's* report
+        // collection, so the token subject is left unconstrained. An
+        // invalid token raises a typed `badRequest` error committed
+        // through `error`; the request is never made. The Graph hook
+        // validates the token again defensively; it accepts both the
+        // absolute `@odata.nextLink` and the already-validated relative
+        // path form.
         const subjectId = resolveSubjectId(userId);
-        const page = await graph.getUserPeers(
+        if (pageToken) {
+          toTrustedGraphPath(pageToken);
+        }
+        return await graph.getUserPeers(
           subjectId,
           pageSize ?? DEFAULT_PAGE_SIZE,
           pageToken,
         );
-        // Library security posture: continuation tokens are validated
-        // (host allow-list, /v1.0 root, subject match) before reuse — the
-        // source widget trusted them verbatim. Peers tokens are scoped to
-        // the *manager's* report collection, so the token subject is left
-        // unconstrained here.
-        if (page.nextPageToken) {
-          return {
-            ...page,
-            nextPageToken: toTrustedGraphPath(page.nextPageToken),
-          };
-        }
-        return page;
       } catch (caught) {
         setError(toPeopleServiceError(caught, "organizationChart.loadPeers"));
         return undefined;

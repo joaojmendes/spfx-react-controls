@@ -1,7 +1,6 @@
 import * as React from "react";
 import {
   Button,
- 
   Popover,
   PopoverSurface,
   PopoverTrigger,
@@ -9,8 +8,8 @@ import {
 } from "@fluentui/react-components";
 import type { PopoverProps } from "@fluentui/react-components";
 import { ChevronDownRegular } from "@fluentui/react-icons";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import type {
   IMegaMenuItem,
   IMegaMenuProps,
@@ -20,11 +19,7 @@ import type {
   MegaMenuTriggerSize,
 } from "./IMegaMenuProps";
 import type { IMegaMenuStyleClasses } from "./useMegaMenuStyles";
-import {
- 
-  getNodeText,
-  hasMegaMenuPanel,
-} from "./MegaMenu.helpers";
+import { getNodeText, hasMegaMenuPanel } from "./MegaMenu.helpers";
 import { MegaMenuPanel } from "./MegaMenuPanel";
 import { useDismissOnWindowResize } from "./useDismissOnWindowResize";
 
@@ -155,8 +150,6 @@ export const MegaMenuTrigger: React.FC<IMegaMenuTriggerProps> = ({
       isSelected && styles.triggerSelected,
     );
     const ariaLabel = item.ariaLabel ?? getNodeText(item.text);
-
-    
 
     return (
       <Button

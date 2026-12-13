@@ -1,10 +1,10 @@
-import * as React from 'react';
-import { Stack } from '../../stack';
-import { NewsCard } from '../../NewsCard';
-import { NewsCardCompact } from '../../NewsCardCompact';
-import { Grid } from '../../Grid';
-import { INewsFeedLayoutProps } from '../INewsFeedProps';
-import { DraggableFeedCard } from '../DraggableFeedCard';
+import * as React from "react";
+import { Stack } from "../../Stack";
+import { NewsCard } from "../../NewsCard";
+import { NewsCardCompact } from "../../NewsCardCompact";
+import { Grid } from "../../Grid";
+import { INewsFeedLayoutProps } from "../INewsFeedProps";
+import { DraggableFeedCard } from "../DraggableFeedCard";
 
 /**
  * Grid layout — a responsive CSS grid of news cards.
@@ -41,7 +41,7 @@ export const NewsFeedGrid: React.FC<INewsFeedLayoutProps> = ({
               linkUrl={item.linkUrl}
               locale={locale}
               timeZone={timeZone}
-              variant={i % 4 === 0 ? 'overlay' : 'flat'}
+              variant={i % 4 === 0 ? "overlay" : "flat"}
               maxWidth="100%"
               imageWidth={180}
               height={180}
@@ -62,14 +62,20 @@ export const NewsFeedGrid: React.FC<INewsFeedLayoutProps> = ({
   }
 
   return (
-    <Grid paddingBottom={'m'} minItemWidth={280} horizontalSpacing="m" verticalSpacing="m" styles={{ gridAutoRows: 'minmax(400px, auto)' }}>
+    <Grid
+      paddingBottom={"m"}
+      minItemWidth={280}
+      horizontalSpacing="m"
+      verticalSpacing="m"
+      styles={{ gridAutoRows: "minmax(400px, auto)" }}
+    >
       {items.map((item, i) => (
         <DraggableFeedCard key={item.id} id={item.id} draggable={draggable}>
           <NewsCard
             item={item}
             linkUrl={item.linkUrl}
             locale={locale}
-            variant={i % 4 === 0 ? 'overlay' : 'default'}
+            variant={i % 4 === 0 ? "overlay" : "default"}
             timeZone={timeZone}
             maxWidth="100%"
             headlineLines={headlineLines}

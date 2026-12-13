@@ -1,24 +1,26 @@
-import * as React from 'react';
-import type { Editor } from '@tiptap/core';
-import { Combobox, Option } from '@fluentui/react-components';
-import { TypographyControl } from '../typographyControl';
+import * as React from "react";
+import type { Editor } from "@tiptap/core";
+import { Combobox, Option } from "@fluentui/react-components";
+import { TypographyControl } from "../TypographyControl";
 import {
   applyFontSize,
   normalizeTextControlFontSize,
   TEXT_CONTROL_FONT_SIZES,
-} from './textControlHelpers';
-import { useTextControlStyles } from './useTextControlStyles';
-import { useTextControlStrings } from '../../localization';
+} from "./textControlHelpers";
+import { useTextControlStyles } from "./useTextControlStyles";
+import { useTextControlStrings } from "../../localization";
 
 export interface TextControlFontSizePickerProps {
   editor: Editor;
   value: string;
 }
 
-export const TextControlFontSizePicker: React.FC<TextControlFontSizePickerProps> = ({ editor, value }) => {
+export const TextControlFontSizePicker: React.FC<
+  TextControlFontSizePickerProps
+> = ({ editor, value }) => {
   const styles = useTextControlStyles();
   const strings = useTextControlStrings();
-  const displayValue = value.replace('px', '');
+  const displayValue = value.replace("px", "");
   const [draftValue, setDraftValue] = React.useState(displayValue);
 
   React.useEffect(() => {
@@ -39,32 +41,44 @@ export const TextControlFontSizePicker: React.FC<TextControlFontSizePickerProps>
       freeform
       value={draftValue}
       selectedOptions={value ? [value] : []}
-      positioning={{ position: 'below', align: 'start', pinned: true }}
+      positioning={{ position: "below", align: "start", pinned: true }}
       input={{
-        'aria-label': strings.fontSize,
+        "aria-label": strings.fontSize,
         onChange: (event) => setDraftValue(event.target.value),
         onKeyDown: (event) => {
-          if (event.key === 'Enter') {
+          if (event.key === "Enter") {
             event.preventDefault();
             commitDraftValue();
-          } else if (event.key === 'Escape') {
+          } else if (event.key === "Escape") {
             setDraftValue(displayValue);
           }
         },
       }}
       listbox={{ className: styles.fontSizeListbox }}
       onOptionSelect={(_event, data) => {
-        if (data.optionValue && TEXT_CONTROL_FONT_SIZES.includes(data.optionValue)) {
-          setDraftValue(data.optionValue.replace('px', ''));
+        if (
+          data.optionValue &&
+          TEXT_CONTROL_FONT_SIZES.includes(data.optionValue)
+        ) {
+          setDraftValue(data.optionValue.replace("px", ""));
           applyFontSize(editor, data.optionValue);
         }
       }}
     >
       {TEXT_CONTROL_FONT_SIZES.map((size) => {
-        const label = size.replace('px', '');
+        const label = size.replace("px", "");
         return (
-          <Option key={size} className={styles.fontSizeOption} text={label} value={size}>
-            <TypographyControl block className={styles.fontSizeOptionText} fontSize="s">
+          <Option
+            key={size}
+            className={styles.fontSizeOption}
+            text={label}
+            value={size}
+          >
+            <TypographyControl
+              block
+              className={styles.fontSizeOptionText}
+              fontSize="s"
+            >
               {label}
             </TypographyControl>
           </Option>
@@ -74,4 +88,4 @@ export const TextControlFontSizePicker: React.FC<TextControlFontSizePickerProps>
   );
 };
 
-TextControlFontSizePicker.displayName = 'TextControlFontSizePicker';
+TextControlFontSizePicker.displayName = "TextControlFontSizePicker";

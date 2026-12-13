@@ -1,14 +1,9 @@
-import * as React from 'react';
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import * as React from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-import { RenderDialog } from '../renderDialog';
-import { useLogging } from '../../hooks/useLogging';
-import { useShareDialogStrings } from '../../localization';
+import { RenderDialog } from "../RenderDialog";
+import { useLogging } from "../../hooks/useLogging";
+import { useShareDialogStrings } from "../../localization";
 
 interface IEventData {
   name: string;
@@ -30,11 +25,15 @@ interface ShareDialogProps {
   onClose: () => void;
 }
 
-export const ShareDialog: React.FC<ShareDialogProps> = ({ isOpen, options, onClose }) => {
+export const ShareDialog: React.FC<ShareDialogProps> = ({
+  isOpen,
+  options,
+  onClose,
+}) => {
   const { log } = useLogging();
   const strings = useShareDialogStrings();
   const [dialogUrl, setDialogUrl] = useState<string | undefined>(undefined);
-  log(dialogUrl || '');
+  log(dialogUrl || "");
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [iFrameHeight, setIFrameHeight] = useState<number>(400);
 
@@ -67,7 +66,7 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({ isOpen, options, onClo
           break;
       }
     },
-    [closeDialog]
+    [closeDialog],
   );
 
   useEffect(() => {
@@ -100,7 +99,7 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({ isOpen, options, onClo
         `&itemName= ${encodeName}` +
         `&channelId=` +
         `&origin=${origin}`;
-        log(url);
+      log(url);
       setDialogUrl(url);
     } else {
       setDialogUrl(undefined);
@@ -108,8 +107,11 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({ isOpen, options, onClo
   }, [isOpen, siteUrl, listId, itemId]);
 
   return (
-    <RenderDialog isOpen={isOpen} onDismiss={closeDialog} maxHeight={"fit-content"}>
-     
+    <RenderDialog
+      isOpen={isOpen}
+      onDismiss={closeDialog}
+      maxHeight={"fit-content"}
+    >
       <iframe
         ref={iframeRef}
         src={dialogUrl || ""}

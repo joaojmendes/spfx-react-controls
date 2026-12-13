@@ -1,18 +1,23 @@
-import * as React from 'react';
-import { cx } from '@emotion/css';
-import { Portal, Toolbar, ToolbarDivider, tokens } from '@fluentui/react-components';
-import { Stack } from '../stack';
-import { TextControlTableAlternativeTextDialog } from './TextControlTableAlternativeTextDialog';
+import * as React from "react";
+import { cx } from "@emotion/css";
+import {
+  Portal,
+  Toolbar,
+  ToolbarDivider,
+  tokens,
+} from "@fluentui/react-components";
+import { Stack } from "../Stack";
+import { TextControlTableAlternativeTextDialog } from "./TextControlTableAlternativeTextDialog";
 import {
   TextControlTableAccentPicker,
   TextControlTableCellFillPicker,
-} from './TextControlTableFormattingControls';
-import { TextControlTableBordersMenu } from './TextControlTableBordersMenu';
+} from "./TextControlTableFormattingControls";
+import { TextControlTableBordersMenu } from "./TextControlTableBordersMenu";
 import {
   TextControlTableAccessibilityMenu,
   TextControlTableAlignmentMenu,
   TextControlTableCellAlignmentPicker,
-} from './TextControlTableLayoutControls';
+} from "./TextControlTableLayoutControls";
 import {
   TextControlTableDeleteButton,
   TextControlTableDeleteMenu,
@@ -20,20 +25,17 @@ import {
   TextControlTableMergeButton,
   TextControlTableParagraphMenu,
   TextControlTableSplitMenu,
-} from './TextControlTableStructureControls';
-import { TextControlTableStylePicker } from './TextControlTableStylePicker';
-import type { TextControlTableToolbarProps } from './TextControlTableToolbar.types';
-import { useTextControlStyles } from './useTextControlStyles';
-import { useTextControlTableState } from './useTextControlTableState';
-import { useTextControlTableToolbarPositioning } from './useTextControlTableToolbarPositioning';
-import { useTextControlStrings } from '../../hooks/useLocalizationStrings';
+} from "./TextControlTableStructureControls";
+import { TextControlTableStylePicker } from "./TextControlTableStylePicker";
+import type { TextControlTableToolbarProps } from "./TextControlTableToolbar.types";
+import { useTextControlStyles } from "./useTextControlStyles";
+import { useTextControlTableState } from "./useTextControlTableState";
+import { useTextControlTableToolbarPositioning } from "./useTextControlTableToolbarPositioning";
+import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
-export const TextControlTableToolbar: React.FC<TextControlTableToolbarProps> = ({
-  editor,
-  className,
-  style,
-  toolbarContent,
-}) => {
+export const TextControlTableToolbar: React.FC<
+  TextControlTableToolbarProps
+> = ({ editor, className, style, toolbarContent }) => {
   const styles = useTextControlStyles();
   const strings = useTextControlStrings();
   const tableState = useTextControlTableState(editor);
@@ -49,7 +51,11 @@ export const TextControlTableToolbar: React.FC<TextControlTableToolbarProps> = (
           aria-label={strings.tableFormatting}
           aria-hidden={!positioning.visible}
           data-text-control-table-toolbar=""
-          className={cx(styles.toolbar, styles.contextualTableToolbar, className)}
+          className={cx(
+            styles.toolbar,
+            styles.contextualTableToolbar,
+            className,
+          )}
           style={{ ...style, ...positioning.style }}
         >
           <Stack
@@ -58,8 +64,14 @@ export const TextControlTableToolbar: React.FC<TextControlTableToolbarProps> = (
             gap={tokens.spacingHorizontalXXS}
             className={styles.toolbarViewport}
           >
-            <TextControlTableStylePicker editor={editor} value={tableState.style} />
-            <TextControlTableAccentPicker editor={editor} value={tableState.accent} />
+            <TextControlTableStylePicker
+              editor={editor}
+              value={tableState.style}
+            />
+            <TextControlTableAccentPicker
+              editor={editor}
+              value={tableState.accent}
+            />
             <TextControlTableBordersMenu
               editor={editor}
               value={tableState.borderStyle}
@@ -67,7 +79,10 @@ export const TextControlTableToolbar: React.FC<TextControlTableToolbarProps> = (
               lineStyle={tableState.borderLineStyle}
               color={tableState.borderColor}
             />
-            <TextControlTableCellFillPicker editor={editor} value={tableState.cellFill} />
+            <TextControlTableCellFillPicker
+              editor={editor}
+              value={tableState.cellFill}
+            />
             <ToolbarDivider />
             <TextControlTableInsertMenu editor={editor} />
             <TextControlTableDeleteMenu editor={editor} />
@@ -78,13 +93,19 @@ export const TextControlTableToolbar: React.FC<TextControlTableToolbarProps> = (
               horizontalDisabled={!tableState.canSplitCellHorizontally}
               verticalDisabled={!tableState.canSplitCellVertically}
             />
-            <TextControlTableMergeButton editor={editor} disabled={!tableState.canMergeCells} />
+            <TextControlTableMergeButton
+              editor={editor}
+              disabled={!tableState.canMergeCells}
+            />
             <TextControlTableCellAlignmentPicker
               editor={editor}
               horizontal={tableState.cellHorizontalAlignment}
               vertical={tableState.cellVerticalAlignment}
             />
-            <TextControlTableAlignmentMenu editor={editor} value={tableState.alignment} />
+            <TextControlTableAlignmentMenu
+              editor={editor}
+              value={tableState.alignment}
+            />
             <TextControlTableAccessibilityMenu
               editor={editor}
               firstRowHeader={tableState.firstRowHeader}
@@ -107,4 +128,4 @@ export const TextControlTableToolbar: React.FC<TextControlTableToolbarProps> = (
   );
 };
 
-TextControlTableToolbar.displayName = 'TextControlTableToolbar';
+TextControlTableToolbar.displayName = "TextControlTableToolbar";

@@ -1,41 +1,43 @@
-import * as React from 'react';
-import type { Editor } from '@tiptap/core';
-import { cx } from '@emotion/css';
+import * as React from "react";
+import type { Editor } from "@tiptap/core";
+import { cx } from "@emotion/css";
 import {
   Popover,
   PopoverSurface,
   PopoverTrigger,
   ToolbarButton,
   Tooltip,
-} from '@fluentui/react-components';
-import { ChevronDownRegular, Color24Regular } from '@fluentui/react-icons';
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import { TextControlTableColorSwatches } from './TextControlTableColorSwatches';
-import { TEXT_CONTROL_TABLE_ACCENT_COLORS } from './textControlTableColors';
-import type { TextControlTableAccent } from './TextControl.types';
+} from "@fluentui/react-components";
+import { ChevronDownRegular, Color24Regular } from "@fluentui/react-icons";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import { TextControlTableColorSwatches } from "./TextControlTableColorSwatches";
+import { TEXT_CONTROL_TABLE_ACCENT_COLORS } from "./textControlTableColors";
+import type { TextControlTableAccent } from "./TextControl.types";
 import {
   applyTextControlTableAccent,
   normalizeTextControlTableAccent,
-} from './textControlTableHelpers';
-import { useTextControlStyles } from './useTextControlStyles';
-import { useTextControlStrings } from '../../hooks/useLocalizationStrings';
+} from "./textControlTableHelpers";
+import { useTextControlStyles } from "./useTextControlStyles";
+import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
 export interface TextControlTableAccentPickerProps {
   editor: Editor;
   value: TextControlTableAccent;
 }
 
-export const TextControlTableAccentPicker: React.FC<TextControlTableAccentPickerProps> = ({
-  editor,
-  value,
-}) => {
+export const TextControlTableAccentPicker: React.FC<
+  TextControlTableAccentPickerProps
+> = ({ editor, value }) => {
   const styles = useTextControlStyles();
   const strings = useTextControlStrings();
   const [open, setOpen] = React.useState(false);
 
   const applyAccent = (selectedValue: string): void => {
-    applyTextControlTableAccent(editor, normalizeTextControlTableAccent(selectedValue));
+    applyTextControlTableAccent(
+      editor,
+      normalizeTextControlTableAccent(selectedValue),
+    );
     setOpen(false);
   };
 
@@ -63,7 +65,9 @@ export const TextControlTableAccentPicker: React.FC<TextControlTableAccentPicker
         data-text-control-table-color-menu="accent"
       >
         <Stack direction="vertical" gap="s">
-          <TypographyControl fontSize="s" fontWeight="semibold">{strings.themeColors}</TypographyControl>
+          <TypographyControl fontSize="s" fontWeight="semibold">
+            {strings.themeColors}
+          </TypographyControl>
           <TextControlTableColorSwatches
             ariaLabel={strings.tableThemeColors}
             colors={TEXT_CONTROL_TABLE_ACCENT_COLORS}
@@ -77,4 +81,4 @@ export const TextControlTableAccentPicker: React.FC<TextControlTableAccentPicker
   );
 };
 
-TextControlTableAccentPicker.displayName = 'TextControlTableAccentPicker';
+TextControlTableAccentPicker.displayName = "TextControlTableAccentPicker";

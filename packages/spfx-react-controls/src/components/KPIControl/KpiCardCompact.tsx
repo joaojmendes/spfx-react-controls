@@ -7,18 +7,15 @@ import {
   Text,
   Badge,
   InfoLabel,
-} from '@fluentui/react-components';
-import * as React from 'react';
-import { Stack as Stack } from '../stack';
+} from "@fluentui/react-components";
+import * as React from "react";
+import { Stack as Stack } from "../Stack";
 
-import { useKpiStyles } from './useKpiStyles';
-import {
-  AlertFilled,
-  CheckmarkCircleRegular,
-} from '@fluentui/react-icons';
-import { IKpiCardProps } from './IKpiCardProps';
-import { EGoalMetric } from './IKpiCardData';
-import { useKpiStrings } from '../../localization';
+import { useKpiStyles } from "./useKpiStyles";
+import { AlertFilled, CheckmarkCircleRegular } from "@fluentui/react-icons";
+import { IKpiCardProps } from "./IKpiCardProps";
+import { EGoalMetric } from "./IKpiCardData";
+import { useKpiStrings } from "../../localization";
 
 export const KPICardCompact: React.FunctionComponent<IKpiCardProps> = (
   props: React.PropsWithChildren<IKpiCardProps>,
@@ -45,7 +42,7 @@ export const KPICardCompact: React.FunctionComponent<IKpiCardProps> = (
   );
 
   const progressColor = React.useMemo(
-    () => (isOnTrack ? 'success' : 'error'),
+    () => (isOnTrack ? "success" : "error"),
     [isOnTrack],
   );
 
@@ -60,7 +57,11 @@ export const KPICardCompact: React.FunctionComponent<IKpiCardProps> = (
 
   return (
     <>
-      <Card className={styles.card} style={{ height: '168px' }} onMouseLeave={handleCardMouseLeave}>
+      <Card
+        className={styles.card}
+        style={{ height: "168px" }}
+        onMouseLeave={handleCardMouseLeave}
+      >
         {/* Glow blob effect - green for on track, red for exceeds goal */}
         <div
           className={isOnTrack ? styles.glowBlobSuccess : styles.glowBlobError}
@@ -74,7 +75,8 @@ export const KPICardCompact: React.FunctionComponent<IKpiCardProps> = (
                     infoButton={{
                       popover: {
                         open: isInfoLabelOpen,
-                        onOpenChange: (_e, data) => setIsInfoLabelOpen(data.open),
+                        onOpenChange: (_e, data) =>
+                          setIsInfoLabelOpen(data.open),
                       },
                     }}
                     info={
@@ -94,7 +96,7 @@ export const KPICardCompact: React.FunctionComponent<IKpiCardProps> = (
                   size={200}
                   style={{
                     color: tokens.colorNeutralForeground3,
-                    fontStyle: 'italic',
+                    fontStyle: "italic",
                   }}
                 >
                   {dataCard.goalMetric === EGoalMetric.LOWER_IS_BETTER
@@ -119,11 +121,11 @@ export const KPICardCompact: React.FunctionComponent<IKpiCardProps> = (
                   icon={
                     isOnTrack ? (
                       <CheckmarkCircleRegular
-                        style={{ color: accentFg, fontSize: '22px' }}
+                        style={{ color: accentFg, fontSize: "22px" }}
                       />
                     ) : (
                       <AlertFilled
-                        style={{ color: accentFg, fontSize: '22px' }}
+                        style={{ color: accentFg, fontSize: "22px" }}
                       />
                     )
                   }
@@ -151,7 +153,7 @@ export const KPICardCompact: React.FunctionComponent<IKpiCardProps> = (
             <ProgressBar
               value={dataCard.currentValue / dataCard.goal}
               color={progressColor}
-              style={{ height: '3px' }}
+              style={{ height: "3px" }}
               shape="rounded"
             />
           </Stack>

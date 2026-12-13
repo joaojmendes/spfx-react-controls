@@ -4,7 +4,7 @@ import {
   OverflowItem,
   mergeClasses,
 } from "@fluentui/react-components";
-import { Stack } from "../stack";
+import { Stack } from "../Stack";
 import { useMegaMenuStrings } from "../../hooks/useLocalizationStrings";
 import {
   DEFAULT_MEGA_MENU_MOBILE_BREAKPOINT,
@@ -27,12 +27,12 @@ const hasSlotStyles = (
 ): styles is IMegaMenuStyles =>
   Boolean(
     styles &&
-      typeof styles === "object" &&
-      ("root" in styles ||
-        "desktopNav" in styles ||
-        "mobileNav" in styles ||
-        "panel" in styles ||
-        "drawer" in styles),
+    typeof styles === "object" &&
+    ("root" in styles ||
+      "desktopNav" in styles ||
+      "mobileNav" in styles ||
+      "panel" in styles ||
+      "drawer" in styles),
   );
 
 export const MegaMenu: React.FC<IMegaMenuProps> = ({
@@ -102,7 +102,9 @@ export const MegaMenu: React.FC<IMegaMenuProps> = ({
     [onItemSelect, updateSelectedKey],
   );
 
-  const handleLinkSelect = React.useCallback<NonNullable<IMegaMenuProps["onLinkSelect"]>>(
+  const handleLinkSelect = React.useCallback<
+    NonNullable<IMegaMenuProps["onLinkSelect"]>
+  >(
     (item, parentItem, event) => {
       updateSelectedKey(item.key);
       onLinkSelect?.(item, parentItem, event);
@@ -111,10 +113,7 @@ export const MegaMenu: React.FC<IMegaMenuProps> = ({
   );
 
   return (
-    <Stack
-      className={mergeClasses(classes.root, className)}
-      style={rootStyles}
-    >
+    <Stack className={mergeClasses(classes.root, className)} style={rootStyles}>
       <Stack
         direction="horizontal"
         alignItems="center"

@@ -1,4 +1,4 @@
-import * as React from 'react';
+import * as React from "react";
 import {
   Menu,
   MenuButton,
@@ -9,15 +9,15 @@ import {
   Toolbar,
   ToolbarButton,
   Tooltip,
-} from '@fluentui/react-components';
-import { ArrowDownload20Regular, Copy20Regular } from '@fluentui/react-icons';
-import { TypographyControl } from '../typographyControl';
-import type { QRCodeActionsProps, QRCodeDownloadFormat } from './QRCode.types';
-import { useQRCodeStyles } from './useQRCodeStyles';
-import { useQRCodeStrings } from '../../hooks/useLocalizationStrings';
+} from "@fluentui/react-components";
+import { ArrowDownload20Regular, Copy20Regular } from "@fluentui/react-icons";
+import { TypographyControl } from "../TypographyControl";
+import type { QRCodeActionsProps, QRCodeDownloadFormat } from "./QRCode.types";
+import { useQRCodeStyles } from "./useQRCodeStyles";
+import { useQRCodeStrings } from "../../hooks/useLocalizationStrings";
 
 const getFormatLabel = (format: QRCodeDownloadFormat): string =>
-  format === 'jpeg' ? 'JPEG' : format.toUpperCase();
+  format === "jpeg" ? "JPEG" : format.toUpperCase();
 
 export const QRCodeActions: React.FC<QRCodeActionsProps> = ({
   context,
@@ -29,7 +29,11 @@ export const QRCodeActions: React.FC<QRCodeActionsProps> = ({
   const strings = useQRCodeStrings();
 
   return (
-    <Toolbar size="small" aria-label={strings.actions} className={styles.actions}>
+    <Toolbar
+      size="small"
+      aria-label={strings.actions}
+      className={styles.actions}
+    >
       {showCopyAction && (
         <Tooltip content={strings.copyEncodedValue} relationship="label">
           <ToolbarButton
@@ -39,7 +43,9 @@ export const QRCodeActions: React.FC<QRCodeActionsProps> = ({
               void context.copy().catch(() => undefined);
             }}
           >
-            <TypographyControl as="span" fontSize="xs">{strings.copy}</TypographyControl>
+            <TypographyControl as="span" fontSize="xs">
+              {strings.copy}
+            </TypographyControl>
           </ToolbarButton>
         </Tooltip>
       )}
@@ -47,8 +53,14 @@ export const QRCodeActions: React.FC<QRCodeActionsProps> = ({
       {formats.length > 0 && (
         <Menu positioning="below-start">
           <MenuTrigger disableButtonEnhancement>
-            <MenuButton appearance="subtle" size="small" icon={<ArrowDownload20Regular />}>
-              <TypographyControl as="span" fontSize="xs">{strings.download}</TypographyControl>
+            <MenuButton
+              appearance="subtle"
+              size="small"
+              icon={<ArrowDownload20Regular />}
+            >
+              <TypographyControl as="span" fontSize="xs">
+                {strings.download}
+              </TypographyControl>
             </MenuButton>
           </MenuTrigger>
           <MenuPopover>
@@ -56,7 +68,10 @@ export const QRCodeActions: React.FC<QRCodeActionsProps> = ({
               {formats.map((format) => (
                 <MenuItem key={format} onClick={() => context.download(format)}>
                   <TypographyControl as="span" fontSize="xs">
-                    {strings.downloadFormat.replace('{0}', getFormatLabel(format))}
+                    {strings.downloadFormat.replace(
+                      "{0}",
+                      getFormatLabel(format),
+                    )}
                   </TypographyControl>
                 </MenuItem>
               ))}

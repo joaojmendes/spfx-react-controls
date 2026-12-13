@@ -1,30 +1,30 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from "react";
 import {
   Avatar,
   Badge,
   Link,
   TableCellLayout,
   tokens,
-} from '@fluentui/react-components';
-import { Archive24Regular, PeopleTeam24Regular } from '@fluentui/react-icons';
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import { ShowMessage } from '../showMessage';
-import { EMessageType } from '../../constants/EMessageTypes';
+} from "@fluentui/react-components";
+import { Archive24Regular, PeopleTeam24Regular } from "@fluentui/react-icons";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import { ShowMessage } from "../ShowMessage";
+import { EMessageType } from "../../constants/EMessageTypes";
 import {
   CheckboxVisibility,
   ColumnActionsMode,
   DetailsList,
   SelectionMode,
-} from '../DetailsList';
-import type { IColumn } from '../DetailsList';
-import type { ITeam } from './ITeam';
-import type { ITeamsProps } from './ITeamsProps';
-import { TeamsSkeleton } from './TeamsSkeleton';
-import { useTeamsStyles } from './useTeamsStyles';
-import { useTeamsStrings } from '../../hooks/useLocalizationStrings';
+} from "../DetailsList";
+import type { IColumn } from "../DetailsList";
+import type { ITeam } from "./ITeam";
+import type { ITeamsProps } from "./ITeamsProps";
+import { TeamsSkeleton } from "./TeamsSkeleton";
+import { useTeamsStyles } from "./useTeamsStyles";
+import { useTeamsStrings } from "../../hooks/useLocalizationStrings";
 
-type TeamColumnKey = 'displayName' | 'visibility';
+type TeamColumnKey = "displayName" | "visibility";
 
 interface ITeamSortState {
   columnKey: TeamColumnKey;
@@ -36,9 +36,9 @@ const TEAM_COMPARATORS: Record<
   (left: ITeam, right: ITeam) => number
 > = {
   displayName: (left, right) =>
-    (left.displayName ?? '').localeCompare(right.displayName ?? ''),
+    (left.displayName ?? "").localeCompare(right.displayName ?? ""),
   visibility: (left, right) =>
-    (left.visibility ?? '').localeCompare(right.visibility ?? ''),
+    (left.visibility ?? "").localeCompare(right.visibility ?? ""),
 };
 
 const EMPTY_SELECTED_KEYS: readonly React.Key[] = [];
@@ -68,15 +68,14 @@ export const Teams: React.FC<ITeamsProps> = React.memo((props) => {
 
   const rowItemSize = useMemo(
     () => (teams.some((t) => t.description) ? 64 : 44),
-    [teams]
+    [teams],
   );
-
 
   const handleRowClick = useCallback(
     (item: ITeam) => {
       onRowClick?.(item);
     },
-    [onRowClick]
+    [onRowClick],
   );
 
   const handleSort = useCallback((columnKey: TeamColumnKey): void => {
@@ -92,17 +91,17 @@ export const Teams: React.FC<ITeamsProps> = React.memo((props) => {
   const columns: IColumn<ITeam>[] = useMemo(
     () => [
       {
-        key: 'displayName',
+        key: "displayName",
         name: strings.team,
         minWidth: 200,
         currentWidth: 250,
         isResizable: true,
         columnActionsMode: ColumnActionsMode.clickable,
         showSortIconWhenUnsorted: true,
-        isSorted: sortState?.columnKey === 'displayName',
+        isSorted: sortState?.columnKey === "displayName",
         isSortedDescending:
-          sortState?.columnKey === 'displayName' && sortState.isDescending,
-        onColumnClick: () => handleSort('displayName'),
+          sortState?.columnKey === "displayName" && sortState.isDescending,
+        onColumnClick: () => handleSort("displayName"),
         onRender: (item) => (
           <TableCellLayout
             media={
@@ -127,8 +126,8 @@ export const Teams: React.FC<ITeamsProps> = React.memo((props) => {
             <Stack
               direction="vertical"
               gap="2px"
-              paddingTop={item.description ? 's' : 'xs'}
-              paddingBottom={item.description ? 's' : 'xs'}
+              paddingTop={item.description ? "s" : "xs"}
+              paddingBottom={item.description ? "s" : "xs"}
             >
               <Stack direction="horizontal" alignItems="center" gap="xs">
                 <Link onClick={() => handleRowClick(item)}>
@@ -155,23 +154,23 @@ export const Teams: React.FC<ITeamsProps> = React.memo((props) => {
         ),
       },
       {
-        key: 'visibility',
+        key: "visibility",
         name: strings.visibility,
         minWidth: 100,
         currentWidth: 120,
         isResizable: true,
         columnActionsMode: ColumnActionsMode.clickable,
         showSortIconWhenUnsorted: true,
-        isSorted: sortState?.columnKey === 'visibility',
+        isSorted: sortState?.columnKey === "visibility",
         isSortedDescending:
-          sortState?.columnKey === 'visibility' && sortState.isDescending,
-        onColumnClick: () => handleSort('visibility'),
+          sortState?.columnKey === "visibility" && sortState.isDescending,
+        onColumnClick: () => handleSort("visibility"),
         onRender: (item) => (
           <TableCellLayout>
             <Badge
               appearance="outline"
               shape="circular"
-              color={item.visibility === 'Private' ? 'danger' : 'success'}
+              color={item.visibility === "Private" ? "danger" : "success"}
             >
               {item.visibility ?? strings.public}
             </Badge>
@@ -179,28 +178,35 @@ export const Teams: React.FC<ITeamsProps> = React.memo((props) => {
         ),
       },
     ],
-    [handleRowClick, handleSort, sortState, strings.archived, strings.public, strings.team, strings.visibility, styles.truncatedDescription]
+    [
+      handleRowClick,
+      handleSort,
+      sortState,
+      strings.archived,
+      strings.public,
+      strings.team,
+      strings.visibility,
+      styles.truncatedDescription,
+    ],
   );
 
-  const sortedTeams = useMemo(
-    () => {
-      if (!sortState) {
-        return teams;
-      }
-      const comparator = TEAM_COMPARATORS[sortState.columnKey];
-      return [...teams].sort((left, right) => {
-        const result = comparator(left, right);
-        return sortState.isDescending ? -result : result;
-      });
-    },
-    [sortState, teams],
-  );
-
+  const sortedTeams = useMemo(() => {
+    if (!sortState) {
+      return teams;
+    }
+    const comparator = TEAM_COMPARATORS[sortState.columnKey];
+    return [...teams].sort((left, right) => {
+      const result = comparator(left, right);
+      return sortState.isDescending ? -result : result;
+    });
+  }, [sortState, teams]);
 
   return (
-    <Stack width="100%" height="100%" className={className ?? ''}>
+    <Stack width="100%" height="100%" className={className ?? ""}>
       {/* Error state */}
-      {error && <ShowMessage message={error} messageType={EMessageType.ERROR} />}
+      {error && (
+        <ShowMessage message={error} messageType={EMessageType.ERROR} />
+      )}
 
       {/* Initial loading skeleton */}
       {!error && isLoading && teams.length === 0 && (
@@ -240,4 +246,4 @@ export const Teams: React.FC<ITeamsProps> = React.memo((props) => {
   );
 });
 
-Teams.displayName = 'Teams';
+Teams.displayName = "Teams";

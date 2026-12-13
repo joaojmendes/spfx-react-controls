@@ -6,7 +6,7 @@ import type {
   IDashboardCardActionState,
   IDashboardCardSpan,
 } from "./IDashboardCard";
-import { Stack } from "../stack";
+import { Stack } from "../Stack";
 import { SelectZoom } from "./SelectZoom";
 import { useDashboardStyles } from "./useDashboardStyles";
 import { useLogging } from "../../hooks";
@@ -27,7 +27,7 @@ const resolveActionIcon = (
   state?: IDashboardCardActionState,
 ): string =>
   state?.icon ??
-  (state?.isActive ? state.activeIcon ?? action.activeIcon : undefined) ??
+  (state?.isActive ? (state.activeIcon ?? action.activeIcon) : undefined) ??
   (action.isActive ? action.activeIcon : undefined) ??
   action.icon;
 
@@ -120,7 +120,10 @@ export const CardActions: React.FC<ICardActionsProps> = ({
           return null;
         }
 
-        const resolvedIcon = resolveActionIcon(action, actionState[action.type]);
+        const resolvedIcon = resolveActionIcon(
+          action,
+          actionState[action.type],
+        );
 
         return (
           <Tooltip

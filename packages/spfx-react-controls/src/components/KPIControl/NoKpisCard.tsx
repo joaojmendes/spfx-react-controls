@@ -5,7 +5,7 @@ import {
   SettingsRegular,
   SparkleRegular,
 } from "@fluentui/react-icons";
-import { Stack as Stack } from "../stack";
+import { Stack as Stack } from "../Stack";
 import { useKpiStyles } from "./useKpiStyles";
 import { useNoKpiStrings } from "../../localization";
 
@@ -53,9 +53,9 @@ export const NoKpisCard: React.FC = () => {
 
         {/* Subtitle */}
         <Text className={styles.noKpiSubtitle}>
-          {strings.subtitle.split('{highlight}')[0]}
+          {strings.subtitle.split("{highlight}")[0]}
           <span className={styles.noKpiHighlight}>{strings.highlightText}</span>
-          {strings.subtitle.split('{highlight}')[1]}
+          {strings.subtitle.split("{highlight}")[1]}
         </Text>
 
         {/* Action button - only show if list URL was fetched successfully */}

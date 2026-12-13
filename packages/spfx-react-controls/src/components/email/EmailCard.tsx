@@ -17,8 +17,8 @@ import {
   ErrorCircleRegular,
   ArrowDownRegular,
 } from "@fluentui/react-icons";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import { useTimeZoneHelper } from "../../hooks/useTimeZoneHelper";
 import { useEmailStrings } from "../../hooks/useLocalizationStrings";
 import type { IEmailCardProps } from "./IEmailCardProps";
@@ -385,26 +385,29 @@ export const EmailCard: React.FC<IEmailCardProps> = React.memo(
             content={strings.openEmailTooltip ?? strings.reply}
             relationship="label"
           >
-          <Link
-            onClick={onOpenClick}
-            style={{ textDecoration: "none", color: "inherit", width: "fit-content" }}
-          > 
-            <TypographyControl
-              fontWeight={isUnread ? "semibold" : undefined}
-              fontSize="s"
-              numberOfLines={1}
-            
-              block
-              truncate
-              color={
-                isUnread
-                  ? `${tokens.colorBrandBackground} !important`
-                  : undefined
-              }
+            <Link
+              onClick={onOpenClick}
+              style={{
+                textDecoration: "none",
+                color: "inherit",
+                width: "fit-content",
+              }}
             >
-              {item.subject?.trim() ?? "(no subject)"}
-            </TypographyControl>
-          </Link>
+              <TypographyControl
+                fontWeight={isUnread ? "semibold" : undefined}
+                fontSize="s"
+                numberOfLines={1}
+                block
+                truncate
+                color={
+                  isUnread
+                    ? `${tokens.colorBrandBackground} !important`
+                    : undefined
+                }
+              >
+                {item.subject?.trim() ?? "(no subject)"}
+              </TypographyControl>
+            </Link>
           </Tooltip>
 
           {showPreview && previewText && (

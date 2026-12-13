@@ -1,19 +1,25 @@
-import * as React from 'react';
-import { useRef, useState, useEffect } from 'react';
-import { useStore, useAtomValue } from 'jotai';
+import * as React from "react";
+import { useRef, useState, useEffect } from "react";
+import { useStore, useAtomValue } from "jotai";
 
-import { Stack } from '../stack';
-import { SearchControl } from '../searchControl';
+import { Stack } from "../Stack";
+import { SearchControl } from "../SearchControl";
 
-import { spotlightActions, queryAtom } from './useSpotlight';
-import { useSpotlightStyles } from './useSpotlightStyles';
-import { useSpotlightStrings } from '../../hooks/useLocalizationStrings';
-import type { ISpotlightSearchProps } from './ISpotlightProps';
-import { css } from '@emotion/css';
+import { spotlightActions, queryAtom } from "./useSpotlight";
+import { useSpotlightStyles } from "./useSpotlightStyles";
+import { useSpotlightStrings } from "../../hooks/useLocalizationStrings";
+import type { ISpotlightSearchProps } from "./ISpotlightProps";
+import { css } from "@emotion/css";
 
 /** Search input for the Spotlight command palette */
 export const SpotlightSearch = React.memo<ISpotlightSearchProps>(
-  function SpotlightSearch({ placeholder, size = 'large', onKeyDown, onChange, className }) {
+  function SpotlightSearch({
+    placeholder,
+    size = "large",
+    onKeyDown,
+    onChange,
+    className,
+  }) {
     const store = useStore();
     const query = useAtomValue(queryAtom);
     const styles = useSpotlightStyles();
@@ -29,7 +35,7 @@ export const SpotlightSearch = React.memo<ISpotlightSearchProps>(
         spotlightActions.setQuery(value, store);
         onChange?.(value);
       },
-      [store, onChange]
+      [store, onChange],
     );
 
     // Keep ref in sync for use in event listeners
@@ -44,17 +50,17 @@ export const SpotlightSearch = React.memo<ISpotlightSearchProps>(
         onKeyDown?.(event as unknown as React.KeyboardEvent<HTMLInputElement>);
         if (isComposingRef.current) return;
 
-        if (event.key === 'ArrowDown') {
+        if (event.key === "ArrowDown") {
           event.preventDefault();
           spotlightActions.selectNextAction(store);
         }
 
-        if (event.key === 'ArrowUp') {
+        if (event.key === "ArrowUp") {
           event.preventDefault();
           spotlightActions.selectPreviousAction(store);
         }
 
-        if (event.key === 'Enter') {
+        if (event.key === "Enter") {
           event.preventDefault();
           spotlightActions.triggerSelectedAction(store);
         }
@@ -63,21 +69,21 @@ export const SpotlightSearch = React.memo<ISpotlightSearchProps>(
       const handleCompositionStart = () => setIsComposing(true);
       const handleCompositionEnd = () => setIsComposing(false);
 
-      el.addEventListener('keydown', handleKeyDown);
-      el.addEventListener('compositionstart', handleCompositionStart);
-      el.addEventListener('compositionend', handleCompositionEnd);
+      el.addEventListener("keydown", handleKeyDown);
+      el.addEventListener("compositionstart", handleCompositionStart);
+      el.addEventListener("compositionend", handleCompositionEnd);
 
       return () => {
-        el.removeEventListener('keydown', handleKeyDown);
-        el.removeEventListener('compositionstart', handleCompositionStart);
-        el.removeEventListener('compositionend', handleCompositionEnd);
+        el.removeEventListener("keydown", handleKeyDown);
+        el.removeEventListener("compositionstart", handleCompositionStart);
+        el.removeEventListener("compositionend", handleCompositionEnd);
       };
     }, [onKeyDown, store]);
 
     return (
       <Stack
         ref={containerRef}
-        className={`${styles.search}${className ? ` ${className}` : ''}`}
+        className={`${styles.search}${className ? ` ${className}` : ""}`}
       >
         <SearchControl
           value={query}
@@ -85,9 +91,9 @@ export const SpotlightSearch = React.memo<ISpotlightSearchProps>(
           placeholder={resolvedPlaceholder}
           size={size}
           shape="circular"
-          className={css({ maxWidth: '100% !important' })}
+          className={css({ maxWidth: "100% !important" })}
         />
       </Stack>
     );
-  }
+  },
 );

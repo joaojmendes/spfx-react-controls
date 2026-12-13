@@ -1,1 +1,1 @@
-export * from './components/iconButton';
+export * from "./components/IconButton";
