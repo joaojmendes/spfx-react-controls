@@ -88,7 +88,7 @@ describe('package export smoke (run after npm run build)', () => {
     ['typographyControl/index', 'TypographyControl/index'],
     ['userCard/index', 'UserCard/index'],
     ['adaptiveCardHost/fluentUI/HostConfig', 'AdaptiveCardHost/FluentUI/HostConfig'],
-    ['WorldMap/marker', 'WorldMap/Marker'],
+    ['worldMap/marker', 'WorldMap/Marker'],
   ])('resolves the legacy component subpath %s to %s', (legacy, canonical) => {
     const resolveComponent = (path: string): string =>
       nodeRequire.resolve(`@spteck/spfx-react-controls/components/${path}`);

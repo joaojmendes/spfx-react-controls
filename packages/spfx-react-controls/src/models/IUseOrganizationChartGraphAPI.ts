@@ -41,7 +41,7 @@ export interface IUseOrganizationChartGraphAPIReturn {
     userId?: string,
     pageSize?: number,
     nextPageToken?: string,
-  ) => Promise<IPeoplePage<IPerson>>;
+  ) => Promise<IPeoplePage<IPerson> & { directReports: IPerson[] }>;
   /**
    * One page of peers: the *target person's* manager's direct reports
    * minus the target person; `totalCount` is the collection count minus
@@ -51,13 +51,15 @@ export interface IUseOrganizationChartGraphAPIReturn {
     userId?: string,
     pageSize?: number,
     nextPageToken?: string,
-  ) => Promise<IPeoplePage<IPerson>>;
+  ) => Promise<IPeoplePage<IPerson> & { peers: IPerson[] }>;
+  /** Whether Microsoft Graph returns at least one direct report. */
+  hasDirectReports: (userId: string) => Promise<boolean>;
   /** Profile photo as a base64 data URL (`undefined` when unavailable). */
   getUserPhoto: (userId?: string) => Promise<string | undefined>;
   /**
    * Directory user search (source `searchUsers`): an OData filter when the
    * term already is one, otherwise a `startswith` filter over display name,
-   * UPN and mail. Photo URLs are enriched like every other operation.
+   * UPN and mail. Search results carry the source widget photo URL.
    */
   searchUsers: (searchTerm: string, top?: number) => Promise<IPerson[]>;
   /**
@@ -71,5 +73,5 @@ export interface IUseOrganizationChartGraphAPIReturn {
     filter?: string,
     sortColumn?: string,
     sortDirection?: 'ascending' | 'descending',
-  ) => Promise<IPeoplePage<IPerson>>;
+  ) => Promise<IPeoplePage<IPerson> & { users: IPerson[] }>;
 }

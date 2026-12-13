@@ -134,24 +134,38 @@ export const OrganizationChart: React.FunctionComponent<
     [staticPeople],
   );
 
-  // Automatic-mode picker source: directory search through the chart's
-  // Graph hook, adapted to the PeoplePicker paging contract.
-  const graphSearchPeople = React.useCallback(
-    async (
-      query: string,
-      from: number,
-      size: number,
-    ): Promise<IPeopleSearchPage> => {
-      const people = await graph.searchUsers(query, from + size);
-      const page = people.slice(from, from + size).map(toPeoplePickerItem);
+  const { getUsers, searchUsers } = graph;
+  const graphSearchPeople = React.useMemo(() => {
+    let directory: { nextPageToken?: string } | undefined;
+
+    return async (query: string, from: number, size: number): Promise<IPeopleSearchPage> => {
+      if (query.trim()) {
+        directory = undefined;
+        const people = (await searchUsers(query.trim(), size)).map(toPeoplePickerItem);
+        return { people, hasMore: false, consumedHits: people.length };
+      }
+
+      // The shared picker signals a fresh browse with zero. Graph owns every
+      // subsequent page position through the opaque continuation URL.
+      if (from === 0) directory = {};
+      const session = directory;
+      if (!session || (from !== 0 && !session.nextPageToken)) {
+        return { people: [], hasMore: false, consumedHits: 0 };
+      }
+
+      const token = session.nextPageToken;
+      const page = await getUsers(token, size);
+      const hasMore = page.hasMore && Boolean(page.nextPageToken && page.nextPageToken !== token);
+      session.nextPageToken = hasMore ? page.nextPageToken : undefined;
       return {
-        people: page,
-        hasMore: people.length > from + size,
-        consumedHits: page.length,
+        people: page.users.map(toPeoplePickerItem),
+        hasMore,
+        // A page of removed entries can still advance via the continuation URL.
+        consumedHits: page.users.length || Number(hasMore),
+        total: page.totalCount,
       };
-    },
-    [graph.searchUsers],
-  );
+    };
+  }, [getUsers, searchUsers]);
 
   // Signed-in user id for "current user" highlighting (source: global state
   // `aadUserId` from `pageContext.aadInfo.userId._guid`).

@@ -75,20 +75,25 @@ function createSpyClient(
   const headers: Record<string, Record<string, string>> = {};
   const client: IGraphRequestClient = {
     api(path: string): IGraphRequestBuilder {
-      const builder: IGraphRequestBuilder = {
+      let requestPath = path;
+      const builder: IGraphRequestBuilder & { expand(value: string): IGraphRequestBuilder } = {
         select: () => builder,
+        expand(value) {
+          requestPath = `${path}?$expand=${value}`;
+          return builder;
+        },
         top: () => builder,
         count: () => builder,
         orderby: () => builder,
         filter: () => builder,
         search: () => builder,
         header(name: string, value: string) {
-          headers[path] = { ...(headers[path] ?? {}), [name]: value };
+          headers[requestPath] = { ...(headers[requestPath] ?? {}), [name]: value };
           return builder;
         },
         async get() {
-          requests.push(path);
-          return respond(path);
+          requests.push(requestPath);
+          return respond(requestPath);
         },
       };
       return builder;
