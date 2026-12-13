@@ -37,4 +37,12 @@ export interface IOrganizationChartStrings {
   sendEmail: string;
   makeCall: string;
   startVideoCall: string;
+  /** Shown when the control has no data to display. */
+  noData?: string;
+  /** Title of the properties pane. */
+  propertyTitle?: string;
+  /** Description of the properties pane. */
+  propertyDescription?: string;
+  /** Label of the title setting field. */
+  title?: string;
 }

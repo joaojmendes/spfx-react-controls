@@ -1249,6 +1249,10 @@ export const en: ILibraryStrings = {
     sendEmail: 'Send an email',
     makeCall: 'Make a call',
     startVideoCall: 'Start a video call',
+    noData: 'No data',
+    propertyTitle: 'Properties',
+    propertyDescription: 'Configure the organization chart.',
+    title: 'Title',
   },
 
   recentlyUsedInsights: {

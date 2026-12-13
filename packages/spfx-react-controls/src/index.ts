@@ -21,8 +21,6 @@ export {
   useProgressStrings,
   toasterId,
   useExportData,
-  useOrganizationChartData,
-  useOrganizationChartGraphAPI,
 } from "./hooks";
 
 // Utilities
