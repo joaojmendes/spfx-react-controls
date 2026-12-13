@@ -109,4 +109,4 @@ export function AddEmployeeDialog({ open, onClose }: { open: boolean; onClose: (
 - Built on Fluent UI 9 `Dialog` (`modalType="modal"`), `DialogSurface`, `DialogBody`, `DialogTitle`, `DialogContent`, and `DialogActions`.
 - Escape and clicks on the backdrop call `onDismiss`; the dialog stays open until the parent sets `isOpen` to `false`.
 - No close button is rendered. Add one in `dialogTitle` or `dialogActions` if needed.
-- For a side-panel experience instead of a modal, use [RenderDrawer](../renderDrawer/README.md).
+- For a side-panel experience instead of a modal, use [RenderDrawer](../RenderDrawer/README.md).

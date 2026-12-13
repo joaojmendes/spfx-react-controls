@@ -131,4 +131,4 @@ export function StyledPopup() {
 - Outside mouse downs anywhere except inside `excludeRefs` close the popup. The listener is attached on the next animation frame, so the click that opened the popup does not close it.
 - The Escape key also closes the popup.
 - The popup `Card` has `role="dialog"` and `aria-modal="true"`. Focus is not moved or trapped.
-- For a side panel or modal dialog, use [RenderDrawer](../renderDrawer/README.md) or [RenderDialog](../renderDialog/README.md) instead.
+- For a side panel or modal dialog, use [RenderDrawer](../RenderDrawer/README.md) or [RenderDialog](../RenderDialog/README.md) instead.

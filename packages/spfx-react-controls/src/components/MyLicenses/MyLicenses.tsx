@@ -46,8 +46,8 @@ import { InlineSVG } from "../InlineSVG";
 import { MyLicensesSkeleton } from "./MyLicensesSkeleton";
 import type { IMyLicensesProps } from "./IMyLicensesProps";
 import type { ILicense } from "./ILicenseInfo";
-import { ButtonMenu } from "../buttonMenu/ButtonMenu";
-import type { IButtonMenuOption } from "../buttonMenu/IButtonMenuOption";
+import { ButtonMenu } from "../ButtonMenu/ButtonMenu";
+import type { IButtonMenuOption } from "../ButtonMenu/IButtonMenuOption";
 import {
   CertificateRegular,
   ColumnTripleEditRegular,

@@ -1,10 +1,10 @@
 import { forwardRef, useImperativeHandle, useRef } from 'react'
 
-import { Background } from './components/background'
-import { DataModules } from './components/data-modules'
-import { FinderPatternsInner } from './components/finder-patterns-inner'
-import { FinderPatternsOuter } from './components/finder-patterns-outer'
-import { Gradient } from './components/gradient'
+import { Background } from './components/Background'
+import { DataModules } from './components/DataModules'
+import { FinderPatternsInner } from './components/FinderPatternsInner'
+import { FinderPatternsOuter } from './components/FinderPatternsOuter'
+import { Gradient } from './components/Gradient'
 import {
   DEFAULT_BGCOLOR,
   DEFAULT_FILENAME,

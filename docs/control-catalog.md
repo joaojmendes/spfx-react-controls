@@ -21,7 +21,7 @@ Most also have a focused entry point, for example
 
 | Control | Description |
 | --- | --- |
-| [`Stack`](../packages/spfx-react-controls/src/components/stack/README.md) | Flexbox stack layout with token-based spacing and full flex control. |
+| [`Stack`](../packages/spfx-react-controls/src/components/Stack/README.md) | Flexbox stack layout with token-based spacing and full flex control. |
 | [`Grid`](../packages/spfx-react-controls/src/components/Grid/README.md) | Responsive CSS Grid for card dashboards, people directories, and photo grids. |
 | [`Layout`](../packages/spfx-react-controls/src/components/Layout/README.md) | Named-area CSS Grid layout with `LayoutItem` placement. |
 | [`Container`](../packages/spfx-react-controls/src/components/Container/README.md) | Responsive flexbox container with alignment and max-width. |
@@ -35,7 +35,7 @@ Most also have a focused entry point, for example
 
 | Control | Description |
 | --- | --- |
-| [`TypographyControl`](../packages/spfx-react-controls/src/components/typographyControl/README.md) | Text with Fluent tokens for size, weight, color, and truncation. |
+| [`TypographyControl`](../packages/spfx-react-controls/src/components/TypographyControl/README.md) | Text with Fluent tokens for size, weight, color, and truncation. |
 | [`RenderLabel`](../packages/spfx-react-controls/src/components/RenderLabel/README.md) | Form field label with icon and required indicator. |
 | [`Blockquote`](../packages/spfx-react-controls/src/components/Blockquote/README.md) | Semantic blockquote with accent border and citation. |
 | [`MarkdownRenderer`](../packages/spfx-react-controls/src/components/MarkdownRenderer/README.md) | Renders Markdown as styled HTML. |
@@ -53,13 +53,13 @@ Most also have a focused entry point, for example
 
 | Control | Description |
 | --- | --- |
-| [`IconButton`](../packages/spfx-react-controls/src/components/iconButton/README.md) | Borderless icon-only button with hover state. |
-| [`ButtonMenu`](../packages/spfx-react-controls/src/components/buttonMenu/README.md) | Button that opens a dropdown of actions or selections. |
-| [`Breadcrumb`](../packages/spfx-react-controls/src/components/breadcrumb/README.md) | Breadcrumb with overflow menu. |
+| [`IconButton`](../packages/spfx-react-controls/src/components/IconButton/README.md) | Borderless icon-only button with hover state. |
+| [`ButtonMenu`](../packages/spfx-react-controls/src/components/ButtonMenu/README.md) | Button that opens a dropdown of actions or selections. |
+| [`Breadcrumb`](../packages/spfx-react-controls/src/components/Breadcrumb/README.md) | Breadcrumb with overflow menu. |
 | [`Navigation`](../packages/spfx-react-controls/src/components/Navigation/README.md) | Data-driven side navigation on the Fluent `NavDrawer`. |
 | [`MegaMenu`](../packages/spfx-react-controls/src/components/MegaMenu/README.md) | Responsive, composable mega menu. |
-| [`CustomControlBar`](../packages/spfx-react-controls/src/components/customControlBar/README.md) | Overflow-aware toolbar. |
-| [`GenericOverFlowMenu`](../packages/spfx-react-controls/src/components/genericOverFlowMenu/README.md) | "+N items" overflow menu for Fluent `Overflow`. |
+| [`CustomControlBar`](../packages/spfx-react-controls/src/components/CustomControlBar/README.md) | Overflow-aware toolbar. |
+| [`GenericOverFlowMenu`](../packages/spfx-react-controls/src/components/GenericOverFlowMenu/README.md) | "+N items" overflow menu for Fluent `Overflow`. |
 | [`ListToolbar`](../packages/spfx-react-controls/src/components/ListToolbar/README.md) | Command bar for lists and data grids. |
 | [`Spotlight`](../packages/spfx-react-controls/src/components/Spotlight/README.md) | Command palette with keyboard navigation. |
 | [`Apps`](../packages/spfx-react-controls/src/components/Apps/README.md) | App launcher with editable tiles and list rows. |
@@ -68,13 +68,13 @@ Most also have a focused entry point, for example
 
 | Control | Description |
 | --- | --- |
-| [`InputField`](../packages/spfx-react-controls/src/components/inputField/README.md) | Text input with label, hint, and validation. |
-| [`DropDownField`](../packages/spfx-react-controls/src/components/dropDownField/README.md) | Single-select dropdown with label and hint. |
+| [`InputField`](../packages/spfx-react-controls/src/components/InputField/README.md) | Text input with label, hint, and validation. |
+| [`DropDownField`](../packages/spfx-react-controls/src/components/DropDownField/README.md) | Single-select dropdown with label and hint. |
 | [`ChoiceGroup`](../packages/spfx-react-controls/src/components/ChoiceGroup/README.md) | Single-choice selector rendered as tiles. |
-| [`SearchControl`](../packages/spfx-react-controls/src/components/searchControl/README.md) | Rounded search box. |
+| [`SearchControl`](../packages/spfx-react-controls/src/components/SearchControl/README.md) | Rounded search box. |
 | [`OTPField`](../packages/spfx-react-controls/src/components/OTPField/README.md) | One-time password input with per-slot boxes. |
 | [`FieldCollectionData`](../packages/spfx-react-controls/src/components/FieldCollectionData/README.md) | Schema-driven collection editor. |
-| [`Mensions`](../packages/spfx-react-controls/src/components/mensions/README.md) | Mention autocomplete for inputs and textareas. |
+| [`Mensions`](../packages/spfx-react-controls/src/components/Mensions/README.md) | Mention autocomplete for inputs and textareas. |
 | [`RichTextEditor`](../packages/spfx-react-controls/src/components/RichTextEditor/README.md) | Composable Tiptap rich text editor. |
 | [`Dropzone`](../packages/spfx-react-controls/src/components/Dropzone/README.md) | Drag-and-drop file area. |
 | [`ColorPicker`](../packages/spfx-react-controls/src/components/ColorPicker/README.md) | Fluent UI 9 color pickers. |
@@ -85,13 +85,13 @@ Most also have a focused entry point, for example
 
 | Control | Description |
 | --- | --- |
-| [`CalendarControl`](../packages/spfx-react-controls/src/components/calendarControl/README.md) | Full calendar with month, week, and day views. |
+| [`CalendarControl`](../packages/spfx-react-controls/src/components/CalendarControl/README.md) | Full calendar with month, week, and day views. |
 | [`CompactCalendar`](../packages/spfx-react-controls/src/components/CompactCalendar/README.md) | Small month calendar with event dots. |
-| [`SelectDay`](../packages/spfx-react-controls/src/components/selectDay/README.md) | Menu button that opens a date picker. |
-| [`SelectMonth`](../packages/spfx-react-controls/src/components/selectMonth/README.md) | Menu button that opens a month picker. |
-| [`SelectWeek`](../packages/spfx-react-controls/src/components/selectWeek/README.md) | Menu button that selects a whole week. |
+| [`SelectDay`](../packages/spfx-react-controls/src/components/SelectDay/README.md) | Menu button that opens a date picker. |
+| [`SelectMonth`](../packages/spfx-react-controls/src/components/SelectMonth/README.md) | Menu button that opens a month picker. |
+| [`SelectWeek`](../packages/spfx-react-controls/src/components/SelectWeek/README.md) | Menu button that selects a whole week. |
 | [`SelectTime`](../packages/spfx-react-controls/src/components/SelectTime/README.md) | Menu button that opens a time list. |
-| [`SelectView`](../packages/spfx-react-controls/src/components/selectView/README.md) | Menu button for switching views. |
+| [`SelectView`](../packages/spfx-react-controls/src/components/SelectView/README.md) | Menu button for switching views. |
 
 ## SharePoint pickers
 
@@ -116,19 +116,19 @@ Most also have a focused entry point, for example
 | [`TeamPicker`](../packages/spfx-react-controls/src/components/TeamPicker/README.md) | Picker for Teams teams the user can access. |
 | [`TeamChannelPicker`](../packages/spfx-react-controls/src/components/TeamChannelPicker/README.md) | Picker for channels in a Teams team. |
 | [`PeoplePicker`](../packages/spfx-react-controls/src/components/PeoplePicker/README.md) | People picker backed by the Microsoft Graph user directory. |
-| [`UserCard`](../packages/spfx-react-controls/src/components/userCard/README.md) | Provider-free Graph user profile card. |
+| [`UserCard`](../packages/spfx-react-controls/src/components/UserCard/README.md) | Provider-free Graph user profile card. |
 | [`UserProfile`](../packages/spfx-react-controls/src/components/UserProfile/README.md) | User profile form in collapsible sections. |
 | [`LivePersona`](../packages/spfx-react-controls/src/components/LivePersona/README.md) | Persona with live presence hover card. |
 | [`StackedUsers`](../packages/spfx-react-controls/src/components/StackedUsers/README.md) | Overlapping avatar stack with overflow count. |
-| [`MyTeam`](../packages/spfx-react-controls/src/components/myTeam/README.md) | Org-chart view of the user's team. |
-| [`MyLicenses`](../packages/spfx-react-controls/src/components/myLicenses/README.md) | Sortable grid of software licenses. |
-| [`UserGroups`](../packages/spfx-react-controls/src/components/userGroups/README.md) | Sortable grid of group memberships. |
-| [`Teams`](../packages/spfx-react-controls/src/components/teams/README.md) | Sortable grid of Teams memberships. |
+| [`MyTeam`](../packages/spfx-react-controls/src/components/MyTeam/README.md) | Org-chart view of the user's team. |
+| [`MyLicenses`](../packages/spfx-react-controls/src/components/MyLicenses/README.md) | Sortable grid of software licenses. |
+| [`UserGroups`](../packages/spfx-react-controls/src/components/UserGroups/README.md) | Sortable grid of group memberships. |
+| [`Teams`](../packages/spfx-react-controls/src/components/Teams/README.md) | Sortable grid of Teams memberships. |
 | [`Aniversaries`](../packages/spfx-react-controls/src/components/Aniversaries/README.md) | Upcoming employee work anniversaries. |
-| [`CloudDrive`](../packages/spfx-react-controls/src/components/cloudDrive/README.md) | Cloud drive summary with storage chart. |
-| [`RecentlyUsedInsights`](../packages/spfx-react-controls/src/components/recentlyUsedInsights/README.md) | Virtualized list of recently used items. |
-| [`RecentlySharedInsights`](../packages/spfx-react-controls/src/components/recentlySharedInsights/README.md) | Virtualized list of recently shared items. |
-| [`TrendingInsights`](../packages/spfx-react-controls/src/components/trendingInsights/README.md) | Virtualized list of trending items. |
+| [`CloudDrive`](../packages/spfx-react-controls/src/components/CloudDrive/README.md) | Cloud drive summary with storage chart. |
+| [`RecentlyUsedInsights`](../packages/spfx-react-controls/src/components/RecentlyUsedInsights/README.md) | Virtualized list of recently used items. |
+| [`RecentlySharedInsights`](../packages/spfx-react-controls/src/components/RecentlySharedInsights/README.md) | Virtualized list of recently shared items. |
+| [`TrendingInsights`](../packages/spfx-react-controls/src/components/TrendingInsights/README.md) | Virtualized list of trending items. |
 
 ## Data and lists
 
@@ -136,7 +136,7 @@ Most also have a focused entry point, for example
 | --- | --- |
 | [`DetailsList`](../packages/spfx-react-controls/src/components/DetailsList/README.md) | Typed data grid with resizable columns and selection. |
 | [`KPIControl`](../packages/spfx-react-controls/src/components/KPIControl/README.md) | KPI cards with value, goal, and progress. |
-| [`Dashboard`](../packages/spfx-react-controls/src/components/dashboard/README.md) | Dashboard layout with KPI and content regions. |
+| [`Dashboard`](../packages/spfx-react-controls/src/components/Dashboard/README.md) | Dashboard layout with KPI and content regions. |
 | [`HeatMap`](../packages/spfx-react-controls/src/components/HeatMap/README.md) | Calendar heat map of daily activity. |
 | [`GanttChart`](../packages/spfx-react-controls/src/components/GanttChart/README.md) | Gantt chart built on `@svar-ui/react-gantt`. |
 | [`Poll`](../packages/spfx-react-controls/src/components/Poll/README.md) | Single-question poll card. |
@@ -167,8 +167,8 @@ Most also have a focused entry point, for example
 | [`NewsStats`](../packages/spfx-react-controls/src/components/NewsStats/README.md) | Engagement stats row. |
 | [`NewsFeed`](../packages/spfx-react-controls/src/components/NewsFeed/README.md) | News collection in several layouts. |
 | [`NewsTrendingFeed`](../packages/spfx-react-controls/src/components/NewsTrendingFeed/README.md) | Trending news widget. |
-| [`EmailCard`](../packages/spfx-react-controls/src/components/email/README.md) | Compact email message card. |
-| [`TaskCard`](../packages/spfx-react-controls/src/components/task/README.md) | Task card with completion toggle and metadata. |
+| [`EmailCard`](../packages/spfx-react-controls/src/components/Email/README.md) | Compact email message card. |
+| [`TaskCard`](../packages/spfx-react-controls/src/components/Task/README.md) | Task card with completion toggle and metadata. |
 
 ## Media
 
@@ -176,9 +176,9 @@ Most also have a focused entry point, for example
 | --- | --- |
 | [`BackgroundImage`](../packages/spfx-react-controls/src/components/BackgroundImage/README.md) | Cover image with layered content. |
 | [`BackgroundVideo`](../packages/spfx-react-controls/src/components/BackgroundVideo/README.md) | Muted autoplay cover video. |
-| [`VideoPlayer`](../packages/spfx-react-controls/src/components/videoPlayer/README.md) | Multi-source video player. |
+| [`VideoPlayer`](../packages/spfx-react-controls/src/components/VideoPlayer/README.md) | Multi-source video player. |
 | [`PdfViewer`](../packages/spfx-react-controls/src/components/PdfViewer/README.md) | PDF viewer built on react-pdf. |
-| [`WorldMap`](../packages/spfx-react-controls/src/components/worldMap/README.md) | Interactive world map with country markers. |
+| [`WorldMap`](../packages/spfx-react-controls/src/components/WorldMap/README.md) | Interactive world map with country markers. |
 | [`LocationPicker`](../packages/spfx-react-controls/src/components/LocationPicker/README.md) | Map-backed location picker. |
 | [`QRCode`](../packages/spfx-react-controls/src/components/QRCode/README.md) | QR code with copy and download actions. |
 | [`FileTypeIcon`](../packages/spfx-react-controls/src/components/FileTypeIcon/README.md) | Modern Microsoft 365 file type icon. |
@@ -187,12 +187,12 @@ Most also have a focused entry point, for example
 
 | Control | Description |
 | --- | --- |
-| [`RenderDialog`](../packages/spfx-react-controls/src/components/renderDialog/README.md) | Fluent UI 9 modal dialog. |
-| [`RenderDrawer`](../packages/spfx-react-controls/src/components/renderDrawer/README.md) | Side-panel drawer. |
-| [`RenderHeader`](../packages/spfx-react-controls/src/components/renderHeader/README.md) | Header for dialogs, drawers, and panels. |
-| [`ShareDialog`](../packages/spfx-react-controls/src/components/shareDialog/README.md) | SharePoint sharing dialog. |
-| [`ShowError`](../packages/spfx-react-controls/src/components/showError/README.md) | Centered error card. |
-| [`ShowMessage`](../packages/spfx-react-controls/src/components/showMessage/README.md) | Inline info, success, or error message. |
+| [`RenderDialog`](../packages/spfx-react-controls/src/components/RenderDialog/README.md) | Fluent UI 9 modal dialog. |
+| [`RenderDrawer`](../packages/spfx-react-controls/src/components/RenderDrawer/README.md) | Side-panel drawer. |
+| [`RenderHeader`](../packages/spfx-react-controls/src/components/RenderHeader/README.md) | Header for dialogs, drawers, and panels. |
+| [`ShareDialog`](../packages/spfx-react-controls/src/components/ShareDialog/README.md) | SharePoint sharing dialog. |
+| [`ShowError`](../packages/spfx-react-controls/src/components/ShowError/README.md) | Centered error card. |
+| [`ShowMessage`](../packages/spfx-react-controls/src/components/ShowMessage/README.md) | Inline info, success, or error message. |
 | [`Placeholder`](../packages/spfx-react-controls/src/components/Placeholder/README.md) | Modern Fluent UI 9 empty state for web parts that still need configuration, with PnP-compatible props, variants, sizes, badges and footer slots. |
 | [`RenderSpinner`](../packages/spfx-react-controls/src/components/RenderSpninner/README.md) | Centered loading spinner. |
 | [`Progress`](../packages/spfx-react-controls/src/components/Progress/README.md) | Progress of multiple sequentially executed actions. |
@@ -203,15 +203,15 @@ Most also have a focused entry point, for example
 
 | Control | Description |
 | --- | --- |
-| [`AdaptiveCardHost`](../packages/spfx-react-controls/src/components/adaptiveCardHost/README.md) | Renders Adaptive Cards with Fluent UI 9 styling. |
-| [`RenderAdaptiveCard`](../packages/spfx-react-controls/src/components/renderAdaptiveCard/README.md) | Renders an Adaptive Card template bound to data. |
+| [`AdaptiveCardHost`](../packages/spfx-react-controls/src/components/AdaptiveCardHost/README.md) | Renders Adaptive Cards with Fluent UI 9 styling. |
+| [`RenderAdaptiveCard`](../packages/spfx-react-controls/src/components/RenderAdaptiveCard/README.md) | Renders an Adaptive Card template bound to data. |
 
 ## Providers
 
 | Control | Description |
 | --- | --- |
 | [`SPFxControlsProvider`](../packages/spfx-react-controls/src/spfx/README.md) | Root provider: SPFx context and theme. |
-| [`FluentUIProvider`](../packages/spfx-react-controls/src/components/fluentUIProvider/README.md) | Fluent UI 9 provider wrapper for non-SPFx hosts. |
+| [`FluentUIProvider`](../packages/spfx-react-controls/src/components/FluentUIProvider/README.md) | Fluent UI 9 provider wrapper for non-SPFx hosts. |
 | [`LocalizationProvider`](../packages/spfx-react-controls/src/localization/LocalizationProvider.tsx) | Locale and string overrides. |
 
 ## Hooks

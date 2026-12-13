@@ -5,7 +5,7 @@ A hero banner that renders images and videos with optional overlay text and a ca
 ## Features
 
 - Seven layouts: `fullscreen`, `split`, `featured`, `mosaic`, `grid`, `filmstrip`, and `carousel`.
-- Image and video items. YouTube, Vimeo, Dailymotion, Twitch, SoundCloud, Facebook, Streamable, Wistia, and Mixcloud URLs play through [`VideoPlayer`](../videoPlayer/README.md); all other video URLs (for example `.mp4` files) play in a native `<video>` element.
+- Image and video items. YouTube, Vimeo, Dailymotion, Twitch, SoundCloud, Facebook, Streamable, Wistia, and Mixcloud URLs play through [`VideoPlayer`](../VideoPlayer/README.md); all other video URLs (for example `.mp4` files) play in a native `<video>` element.
 - Overlay with title, description, call-to-action button, nine text positions, and an adjustable gradient scrim.
 - Automatic or per-mount rotation of items in the `fullscreen`, `split`, and `featured` layouts.
 - Responsive: `split`, `featured`, and `mosaic` stack vertically on containers narrower than 576px.
@@ -103,7 +103,7 @@ Also available from the focused entry point `@spteck/spfx-react-controls/hero`.
 
 ## Requirements
 
-- Provider videos (YouTube, Vimeo, and others) load the provider's player SDK at runtime. See [`VideoPlayer`](../videoPlayer/README.md#requirements).
+- Provider videos (YouTube, Vimeo, and others) load the provider's player SDK at runtime. See [`VideoPlayer`](../VideoPlayer/README.md#requirements).
 
 ## Props
 
@@ -119,7 +119,7 @@ Also available from the focused entry point `@spteck/spfx-react-controls/hero`.
 | `mosaicOverflowMode` | `'marquee' \| 'scroll'` | `'marquee'` | `mosaic` only, with more than five items: `marquee` auto-scrolls the extra items vertically and pauses on hover; `scroll` shows them in a manually scrolled list. |
 | `className` | `string` | — | Additional CSS class for the root. |
 
-`IHeroProps` extends [`IBaseProps`](../baseComponentProps/README.md); its spacing, sizing, `background`, and `styles` props are applied to the root container.
+`IHeroProps` extends [`IBaseProps`](../BaseComponentProps/README.md); its spacing, sizing, `background`, and `styles` props are applied to the root container.
 
 ## Types
 

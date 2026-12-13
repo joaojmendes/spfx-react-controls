@@ -10,7 +10,7 @@ import {
   IWeekViewStrings,
   ICalendarMonthStrings,
   ISelectWeekStrings,
-} from '../components/calendarControl/models/IStrings';
+} from '../components/CalendarControl/models/IStrings';
 
 //  KPI Strings 
 

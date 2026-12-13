@@ -25,7 +25,7 @@ Also available from the focused entry point `@spteck/spfx-react-controls/grid`.
 | `onScroll` | `(event: React.UIEvent<HTMLDivElement>) => void` | — | Called on scroll events once the grid is scrolled to 95% or more of its content height. Use it to load the next page. |
 | `styles` | `React.CSSProperties` | — | Inline styles merged last. |
 
-All other [IBaseProps](../baseComponentProps/README.md) props are also inherited (`padding`, `margin`, `width`, `height`, `maxWidth`, `maxHeight`, `background`, `className`).
+All other [IBaseProps](../BaseComponentProps/README.md) props are also inherited (`padding`, `margin`, `width`, `height`, `maxWidth`, `maxHeight`, `background`, `className`).
 
 ## Examples
 

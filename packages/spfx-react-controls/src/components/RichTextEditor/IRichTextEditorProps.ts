@@ -1,4 +1,4 @@
-import { IBaseProps } from '../baseComponentProps/IBaseProps';
+import { IBaseProps } from '../BaseComponentProps/IBaseProps';
 import type { Editor } from '@tiptap/core';
 
 /**

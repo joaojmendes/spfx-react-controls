@@ -2,7 +2,7 @@
 
 Renders an Adaptive Card template bound to a data object, using the standard `adaptivecards` renderer
 and its default styling. Use it for simple, read-only cards; use
-[`AdaptiveCardHost`](../adaptiveCardHost/README.md) when you need Fluent UI styling, themes, or action
+[`AdaptiveCardHost`](../AdaptiveCardHost/README.md) when you need Fluent UI styling, themes, or action
 handling.
 
 ## Features

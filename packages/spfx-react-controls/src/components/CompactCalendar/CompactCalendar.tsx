@@ -11,8 +11,8 @@ import {
 
 import { mergeClasses } from "@fluentui/react-components";
 
-import { IEvent } from "../calendarControl/models/IEvents";
-import { useUtils } from "../calendarControl/hooks/useUtils";
+import { IEvent } from "../CalendarControl/models/IEvents";
+import { useUtils } from "../CalendarControl/hooks/useUtils";
 import { Stack } from "../Stack";
 import { CalendarGrid } from "./CalendarGrid";
 import { CalendarHeader } from "./CalendarHeader";

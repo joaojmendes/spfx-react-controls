@@ -65,7 +65,7 @@ import {
   ToggleHeaderRowControl,
   ToggleTableColumnLinesControl,
   ToggleTableRowLinesControl,
-} from "./controls";
+} from "./Controls";
 import type {
   IRichTextEditorProps,
   IRichTextEditorLabels,

@@ -21,7 +21,7 @@ Also available from the focused entry point `@spteck/spfx-react-controls/carouse
 | className | `string` | No | — | Additional CSS class |
 | numberItensToShow | `number` | No | — | Declared on the props interface but currently not used. The number of visible slides is derived from the container width |
 
-All [IBaseProps](../baseComponentProps/README.md) spacing and sizing props are also inherited (width, height, padding, margin, background, styles, etc.).
+All [IBaseProps](../BaseComponentProps/README.md) spacing and sizing props are also inherited (width, height, padding, margin, background, styles, etc.).
 
 ## Examples
 

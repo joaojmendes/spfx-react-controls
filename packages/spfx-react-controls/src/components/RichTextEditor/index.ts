@@ -19,7 +19,7 @@ export { RichTextEditorResizableImage } from './RichTextEditorResizableImage';
 export { Link, getTaskListExtension, TableKit } from './extensions';
 export { renderContentAsEmailHtml } from './renderContentAsEmailHtml';
 export type { IRenderContentAsEmailHtmlOptions } from './renderContentAsEmailHtml';
-export * from './controls';
+export * from './Controls';
 export type {
   IRichTextEditorProps,
   IRichTextEditorImageCropOptions,

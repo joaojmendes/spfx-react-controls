@@ -84,6 +84,17 @@ describe('package export smoke (run after npm run build)', () => {
     }
   });
 
+  it.each([
+    ['typographyControl/index', 'TypographyControl/index'],
+    ['userCard/index', 'UserCard/index'],
+    ['adaptiveCardHost/fluentUI/HostConfig', 'AdaptiveCardHost/FluentUI/HostConfig'],
+    ['WorldMap/marker', 'WorldMap/Marker'],
+  ])('resolves the legacy component subpath %s to %s', (legacy, canonical) => {
+    const resolveComponent = (path: string): string =>
+      nodeRequire.resolve(`@spteck/spfx-react-controls/components/${path}`);
+    expect(resolveComponent(legacy)).toBe(resolveComponent(canonical));
+  });
+
   it('the built CJS leaves load and expose their public surface', () => {
     for (const { subpath, exports } of FUNCTIONAL_SUBPATHS) {
       const loaded = nodeRequire(`@spteck/spfx-react-controls/${subpath.replace('./', '')}`);

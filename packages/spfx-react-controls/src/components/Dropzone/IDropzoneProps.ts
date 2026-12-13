@@ -1,6 +1,6 @@
 import type { Accept, DropEvent, FileError, FileRejection, FileWithPath } from 'react-dropzone';
 import type { SpinnerProps } from '@fluentui/react-components';
-import { IBaseProps } from '../baseComponentProps/IBaseProps';
+import { IBaseProps } from '../BaseComponentProps/IBaseProps';
 
 /**
  * Visual appearance of the Dropzone

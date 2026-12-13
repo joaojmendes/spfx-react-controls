@@ -2,7 +2,7 @@ import * as React from 'react';
 
 import { Calendar, DateRangeType } from "@fluentui/react-calendar-compat";
 
-import { ICalendarMonthStrings } from '../calendarControl/models/IStrings';
+import { ICalendarMonthStrings } from '../CalendarControl/models/IStrings';
 import { css } from '@emotion/css';
 import { useCalendarStrings } from '../../hooks/useLocalizationStrings';
 

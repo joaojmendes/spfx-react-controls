@@ -5,7 +5,7 @@ import { cx } from "@emotion/css";
 import { MessageBar, MessageBarBody } from "@fluentui/react-components";
 import { Stack } from "../Stack";
 import { TypographyControl } from "../TypographyControl";
-import { ReactQRCode } from "./engine/react-qr-code";
+import { ReactQRCode } from "./engine/ReactQRCode";
 import { QRCodeActions } from "./QRCodeActions";
 import { QRCodeErrorBoundary } from "./QRCodeErrorBoundary";
 import type { QRCodeHandle, QRCodeProps } from "./QRCode.types";

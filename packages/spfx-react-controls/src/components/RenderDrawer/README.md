@@ -124,6 +124,6 @@ export function EmployeeDetails({ employee }: { employee: IEmployee }) {
 
 - Built on Fluent UI 9 `OverlayDrawer` / `InlineDrawer` with `DrawerHeader`, `DrawerHeaderTitle`, `DrawerBody`, and `DrawerFooter`.
 - For overlay drawers, Escape and backdrop clicks call `onOpenChange(false)`; the drawer stays open until the parent sets `isOpen` to `false`.
-- No close button is rendered by default. Use `headerActions`, or render a [RenderHeader](../renderHeader/README.md) inside the drawer.
-- For a modal dialog in the center of the screen, use [RenderDialog](../renderDialog/README.md) instead.
+- No close button is rendered by default. Use `headerActions`, or render a [RenderHeader](../RenderHeader/README.md) inside the drawer.
+- For a modal dialog in the center of the screen, use [RenderDialog](../RenderDialog/README.md) instead.
 - Use `size="large"` or `size="full"` for complex forms or document editors.

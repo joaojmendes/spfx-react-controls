@@ -14,7 +14,7 @@ import { TypographyShowcase } from './pages/TypographyShowcase';
 import { OverlayShowcase } from './pages/OverlayShowcase';
 import { HooksShowcase } from './pages/HooksShowcase';
 import { KPIShowcase } from './pages/KPIShowcase';
-import { Installation } from './pages/instalation';
+import { Installation } from './pages/Installation';
 import { DropzoneShowcase } from './pages/DropzoneShowcase';
 import { SpotlightShowcase } from './pages/SpotlightShowcase';
 import { PlaceholderShowcase } from './pages/PlaceholderShowcase';

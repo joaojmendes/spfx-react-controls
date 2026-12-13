@@ -2,9 +2,9 @@ import { Theme, teamsDarkTheme, teamsHighContrastTheme, teamsLightTheme, } from 
 
 import { AdaptiveCardHostThemeType } from './models/AdaptiveCardHostThemeType';
 import { IAdaptiveCardHostConfigResult } from './models/IAdaptiveCardHostConfigResult';
-import {applyAdaptiveCardHostStyles} from './fluentUI/Styles';
-import { createHostConfig } from './fluentUI/HostConfig';
-import { setFluentUIThemeAsHostCapability } from './fluentUI/HostCapability';
+import {applyAdaptiveCardHostStyles} from './FluentUI/Styles';
+import { createHostConfig } from './FluentUI/HostConfig';
+import { setFluentUIThemeAsHostCapability } from './FluentUI/HostCapability';
 
 export const initializeAdaptiveCardHost = (themeType: AdaptiveCardHostThemeType, currentTheme: Theme): IAdaptiveCardHostConfigResult => {
 

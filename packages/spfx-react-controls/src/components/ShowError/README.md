@@ -64,4 +64,4 @@ function EmployeeList({ isLoading, error, employees }: {
 
 - ShowError renders a Fluent UI `Card` (max width 500px, minimum height 200px, centered with auto margins) containing a pulsing red error icon, a `Title3` title, and a `Body1` message.
 - The card has `role="alert"` and `aria-live="assertive"`, so screen readers announce the error.
-- For success and info messages, or a compact inline error banner, use [ShowMessage](../showMessage/README.md) instead.
+- For success and info messages, or a compact inline error banner, use [ShowMessage](../ShowMessage/README.md) instead.

@@ -9,7 +9,7 @@ import { Spinner } from "@fluentui/react-components";
 
 import { ensureMaplibreStyles } from "./ensureMaplibreStyles";
 import MapNavigation from "./MapNavigation";
-import { Marker as FlagMarker } from "./marker";
+import { Marker as FlagMarker } from "./Marker";
 import { MaplibreWorldMapProps } from "./MaplibreWorldMapProps";
 import { Stack } from "../Stack";
 import { TypographyControl } from "../TypographyControl";

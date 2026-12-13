@@ -22,7 +22,7 @@ import {
   initProcessMarkdown,
   injectContextProperty,
 } from "./AdaptiveCardHost.Utilities";
-import { registerFluentUIActions, registerFluentUIElements } from "./fluentUI";
+import { registerFluentUIActions, registerFluentUIElements } from "./FluentUI";
 import { useCallback, useEffect, useRef } from "react";
 import { useLogging } from "../../hooks/useLogging";
 import { useCommonStrings } from "../../hooks/useLocalizationStrings";

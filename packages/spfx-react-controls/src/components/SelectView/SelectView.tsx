@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 
-import { ButtonMenu } from "../buttonMenu/ButtonMenu";
-import { IButtonMenuOption } from "../buttonMenu/IButtonMenuOption";
+import { ButtonMenu } from "../ButtonMenu/ButtonMenu";
+import { IButtonMenuOption } from "../ButtonMenu/IButtonMenuOption";
 import { Label } from "@fluentui/react-components";
 import { Stack } from "../Stack";
 

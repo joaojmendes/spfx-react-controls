@@ -20,11 +20,11 @@ export * from "./RenderLabel";
 export * from "./RenderSpninner";
 export * from "./Space";
 
-export * from "./adaptiveCardHost";
-export * from "./breadcrumb";
-export * from "./buttonMenu";
-export * from "./calendarControl";
-export * from "./customControlBar";
+export * from "./AdaptiveCardHost";
+export * from "./Breadcrumb";
+export * from "./ButtonMenu";
+export * from "./CalendarControl";
+export * from "./CustomControlBar";
 export * from "./DropDownField";
 export * from "./GenericOverFlowMenu";
 export * from "./Mensions";

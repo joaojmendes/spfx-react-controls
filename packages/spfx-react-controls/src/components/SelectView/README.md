@@ -1,7 +1,7 @@
 # SelectView
 
 A labelled menu button for switching between views (for example grid, list or board). It wraps
-[`ButtonMenu`](../buttonMenu/README.md) in radio mode, so the button shows the selected option and
+[`ButtonMenu`](../ButtonMenu/README.md) in radio mode, so the button shows the selected option and
 the menu marks it with a radio indicator.
 
 ## Features
@@ -55,4 +55,4 @@ to these props are ignored.
 | `styles` | `React.CSSProperties` | — | Inline styles for the button root. Used only when `minWidth` is not set. |
 
 The props interface is exported as `SelectViewProps`. See
-[`ButtonMenu`](../buttonMenu/README.md) for the `IButtonMenuOption` fields.
+[`ButtonMenu`](../ButtonMenu/README.md) for the `IButtonMenuOption` fields.

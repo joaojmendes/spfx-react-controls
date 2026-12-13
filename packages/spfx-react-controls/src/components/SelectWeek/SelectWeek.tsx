@@ -21,7 +21,7 @@ import { format } from 'date-fns';
 import type { Day, Locale } from 'date-fns';
 import { toZonedTime } from 'date-fns-tz';
 
-import { ISelectWeekStrings } from '../calendarControl/models/IStrings';
+import { ISelectWeekStrings } from '../CalendarControl/models/IStrings';
 import { useCalendarStrings, useSelectControlsStrings } from '../../hooks/useLocalizationStrings';
 import { resolveLocale } from '../CompactCalendar/resolveLocale';
 

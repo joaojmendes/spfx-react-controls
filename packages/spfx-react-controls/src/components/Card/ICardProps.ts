@@ -1,6 +1,6 @@
 import { CardProps } from '@fluentui/react-components';
 
-import { IBaseProps } from '../baseComponentProps/IBaseProps';
+import { IBaseProps } from '../BaseComponentProps/IBaseProps';
 
 export interface ICardProps extends IBaseProps, CardProps {
     cardHeaderClassName?: string;

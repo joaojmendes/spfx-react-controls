@@ -77,4 +77,4 @@ import { Link } from '@fluentui/react-components';
 - Info and success messages render a centered row with a 32px icon and the message in `Body1Strong`, with `role="status"` and `aria-live="polite"`. The info icon uses the Fluent `colorStatusWarningForeground1` color; the success icon uses `colorStatusSuccessForeground1`.
 - Error messages render a start-aligned row on a `colorStatusDangerBackground1` background with the message in `Body1`, with `role="alert"` and `aria-live="assertive"`.
 - There is no title or dismiss button. To hide the message, stop rendering it.
-- For a larger, centered error state, use [ShowError](../showError/README.md).
+- For a larger, centered error state, use [ShowError](../ShowError/README.md).

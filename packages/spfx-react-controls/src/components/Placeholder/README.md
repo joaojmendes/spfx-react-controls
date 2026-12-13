@@ -6,8 +6,8 @@ flat neutral surface follows the active SharePoint theme. It
 supports the classic PnP [`Placeholder`](https://pnp.github.io/sp-dev-fx-controls-react/controls/Placeholder/)
 props and adds three layouts, three sizes, and optional badge and footer slots.
 
-Composed from [`StackV2`](../stack/README.md),
-[`TypographyControl`](../typographyControl/README.md) and
+Composed from [`StackV2`](../Stack/README.md),
+[`TypographyControl`](../TypographyControl/README.md) and
 [`CustomTooltip`](../CustomTooltip/README.md).
 
 ## Import

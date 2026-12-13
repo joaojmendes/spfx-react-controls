@@ -59,14 +59,14 @@ export * from "./components/Stack";
 export * from "./components/RenderLabel";
 export * from "./components/RenderSpninner";
 export * from "./components/TypographyControl";
-export * from "./components/buttonMenu";
-export * from "./components/breadcrumb";
+export * from "./components/ButtonMenu";
+export * from "./components/Breadcrumb";
 export * from "./components/Progress";
 export * from "./components/Placeholder";
 export * from "./components/IconButton";
 
 // Form & Input Components
-export * from "./components/calendarControl";
+export * from "./components/CalendarControl";
 export * from "./components/CompactCalendar";
 export * from "./mentions";
 export * from "./components/Spotlight";
@@ -279,7 +279,7 @@ export * from "./components/SPFilePicker";
 // Data Components
 
 export * from "./components/DetailsList";
-export * from "./components/cloudDrive";
+export * from "./components/CloudDrive";
 export * from "./components/MyLicenses";
 export * from "./components/RecentlyUsedInsights";
 export * from "./components/RecentlySharedInsights";
@@ -299,7 +299,7 @@ export * from "./components/ShowError";
 export * from "./components/ShowMessage";
 
 // Menu & Navigation Components
-export * from "./components/customControlBar";
+export * from "./components/CustomControlBar";
 export { GenericOverFlowMenu } from "./components/GenericOverFlowMenu";
 export * from "./components/MegaMenu";
 export * from "./components/Navigation";
@@ -312,9 +312,9 @@ export * from "./components/WorldMap";
 export * from "./components/LocationPicker";
 
 // Adaptive Cards (re-export specific items to avoid conflicts)
-export { AdaptiveCardHost } from "./components/adaptiveCardHost";
-export { type IAdaptiveCardHostProps } from "./components/adaptiveCardHost";
-export { AdaptiveCardHostThemeType } from "./components/adaptiveCardHost";
+export { AdaptiveCardHost } from "./components/AdaptiveCardHost";
+export { type IAdaptiveCardHostProps } from "./components/AdaptiveCardHost";
+export { AdaptiveCardHostThemeType } from "./components/AdaptiveCardHost";
 export * from "./components/RenderAdaptiveCard";
 
 // Content Rendering Components
