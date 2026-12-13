@@ -152,6 +152,7 @@ import type {
   ITaskChecklistItem,
   ITaskAttachment,
   IMyTeamProps,
+  IOrganizationChartProps,
   IChoiceGroupProps,
   IPollProps,
   IAniversariesProps,
@@ -2860,6 +2861,20 @@ const MEMBER_CARD_HEADER_DEF: IInterfaceDefinition = {
     { name: 'countLabel', type: 'string', description: 'Optional count label shown inline after the name, e.g. "(400)".' },
   ],
 };
+
+export const organizationChartProps = defineProps<IOrganizationChartProps>({
+  people: { type: 'IPerson[]', description: 'Local directory in static mode. Each person’s managerId links them to a manager in the directory.' },
+  startUserId: { type: 'string', description: 'Default person to focus when opening the chart or returning to its default view.' },
+  initialUserId: { type: 'string', description: 'Overrides the starting focus on the first load.' },
+  showManagerChain: { type: 'boolean', description: 'Show the manager chain above the selected person. Defaults to true.' },
+  showPeers: { type: 'boolean', description: 'Show colleagues who report to the same manager. Defaults to true.' },
+  showPicker: { type: 'boolean', description: 'Show the employee picker in static or Graph mode. Defaults to true.' },
+  defaultPageSize: { type: 'number', description: 'Page size for direct reports and peers. Defaults to 20.' },
+  onUserSelect: { type: '(person: IPerson | undefined) => void', description: 'Called when the chart’s focal person changes.' },
+  renderPersonCard: { type: '(person: IPerson) => React.ReactNode', description: 'Customize the person cards rendered for the focal person and manager chain.' },
+  context: { type: 'BaseComponentContext', description: 'SPFx context for loading the organization from Microsoft Graph.' },
+  loadData: { type: 'IOrganizationChartDataCallbacks', description: 'Supply custom loaders for people and reporting relationships.' },
+});
 
 export const myTeamProps = defineProps<IMyTeamProps>({
   currentUser: { type: 'ITeamMember', description: 'The currently signed-in user. Rendered as a large card at the top of the component.', interfaceDefinition: TEAM_MEMBER_DEF },

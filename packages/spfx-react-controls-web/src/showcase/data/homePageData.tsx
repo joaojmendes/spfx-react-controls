@@ -564,6 +564,16 @@ export const categories = [
   },
   {
     container: 'components',
+    path: '/organization-chart',
+    title: 'Organization Chart',
+    description:
+      'Navigate reporting relationships with an employee picker, manager chain, peers, and direct reports.',
+    icon: <PeopleTeam24Regular />,
+    count: 1,
+    color: tokens.colorPaletteTealBorderActive,
+  },
+  {
+    container: 'components',
     path: '/overlays',
     title: 'Overlays',
     description:
