@@ -1,12 +1,12 @@
-import React, { useState, useCallback, useEffect } from 'react';
-import { mergeClasses } from '@fluentui/react-components';
-import { IColorPickerColorfulProps } from './IColorPickerProps';
-import { color as colorUtil, HsvaColor, ColorResult } from './colorConvert';
-import { ColorPickerSaturation } from './ColorPickerSaturation';
-import { ColorPickerHue } from './ColorPickerHue';
-import { ColorPickerAlpha } from './ColorPickerAlpha';
-import { useColorPickerStyles } from './useColorPickerStyles';
-import { Stack } from '../stack';
+import React, { useState, useCallback, useEffect } from "react";
+import { mergeClasses } from "@fluentui/react-components";
+import { IColorPickerColorfulProps } from "./IColorPickerProps";
+import { color as colorUtil, HsvaColor, ColorResult } from "./colorConvert";
+import { ColorPickerSaturation } from "./ColorPickerSaturation";
+import { ColorPickerHue } from "./ColorPickerHue";
+import { ColorPickerAlpha } from "./ColorPickerAlpha";
+import { useColorPickerStyles } from "./useColorPickerStyles";
+import { Stack } from "../Stack";
 
 export const ColorPickerColorful: React.FC<IColorPickerColorfulProps> = ({
   color: colorProp,
@@ -19,7 +19,7 @@ export const ColorPickerColorful: React.FC<IColorPickerColorfulProps> = ({
 
   const resolveHsva = (c?: string | HsvaColor): HsvaColor => {
     if (!c) return { h: 0, s: 100, v: 100, a: 1 };
-    if (typeof c === 'string') return colorUtil(c).hsva;
+    if (typeof c === "string") return colorUtil(c).hsva;
     return c;
   };
 
@@ -46,7 +46,9 @@ export const ColorPickerColorful: React.FC<IColorPickerColorfulProps> = ({
     >
       <ColorPickerSaturation hsva={hsva} onChange={handleChange} />
       <ColorPickerHue hsva={hsva} onChange={handleChange} />
-      {!disableAlpha && <ColorPickerAlpha hsva={hsva} onChange={handleChange} />}
+      {!disableAlpha && (
+        <ColorPickerAlpha hsva={hsva} onChange={handleChange} />
+      )}
     </Stack>
   );
 };

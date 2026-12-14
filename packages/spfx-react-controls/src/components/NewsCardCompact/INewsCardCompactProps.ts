@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { IBaseProps } from '../baseComponentProps/IBaseProps';
+import { IBaseProps } from '../BaseComponentProps/IBaseProps';
 import { INewsItem } from '../../models/INewsItem';
 
 export interface INewsCardCompactProps extends IBaseProps {

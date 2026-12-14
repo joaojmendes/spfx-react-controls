@@ -6,7 +6,7 @@ import type {
   IActivityItemProps,
 } from './ActivityItem.types';
 import type { IActivityItemClassNames } from './useActivityItemStyles';
-import { TypographyControl } from '../typographyControl';
+import { TypographyControl } from '../TypographyControl';
 
 export interface IActivityItemDefaultRenderers {
   activityDescription: ActivityItemDefaultRenderFunction;

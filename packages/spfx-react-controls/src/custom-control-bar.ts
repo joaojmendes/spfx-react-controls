@@ -1,1 +1,1 @@
-export * from './components/customControlBar';
+export * from './components/CustomControlBar';

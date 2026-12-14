@@ -9,22 +9,21 @@ import {
   Text,
   Badge,
   InfoLabel,
-} from '@fluentui/react-components';
-import * as React from 'react';
+} from "@fluentui/react-components";
+import * as React from "react";
 
-
-import { useKpiStyles } from './useKpiStyles';
+import { useKpiStyles } from "./useKpiStyles";
 import {
   AlertFilled,
   CalculatorRegular,
   CheckmarkCircleRegular,
   DocumentRegular,
   TargetRegular,
-} from '@fluentui/react-icons';
-import { IKpiCardProps } from './IKpiCardProps';
-import { EGoalMetric } from './IKpiCardData';
-import { useKpiStrings } from '../../localization';
-import { Stack as Stack } from '../stack';
+} from "@fluentui/react-icons";
+import { IKpiCardProps } from "./IKpiCardProps";
+import { EGoalMetric } from "./IKpiCardData";
+import { useKpiStrings } from "../../localization";
+import { Stack as Stack } from "../Stack";
 
 export const KPICard: React.FunctionComponent<IKpiCardProps> = (
   props: React.PropsWithChildren<IKpiCardProps>,
@@ -51,7 +50,7 @@ export const KPICard: React.FunctionComponent<IKpiCardProps> = (
   );
 
   const progressColor = React.useMemo(
-    () => (isOnTrack ? 'success' : 'error'),
+    () => (isOnTrack ? "success" : "error"),
     [isOnTrack],
   );
   const goal = React.useMemo(
@@ -95,19 +94,23 @@ export const KPICard: React.FunctionComponent<IKpiCardProps> = (
       background: accentBg,
       border: `1px solid ${accentBorder}`,
       color: accentFg,
-      borderRadius: '20px',
-      padding: '12px 12px',
+      borderRadius: "20px",
+      padding: "12px 12px",
       fontSize: tokens.fontSizeBase200,
       fontWeight: tokens.fontWeightSemibold,
-      letterSpacing: '0.3px',
-      maxWidth: 'fit-content',
+      letterSpacing: "0.3px",
+      maxWidth: "fit-content",
     }),
     [accentBg, accentBorder, accentFg],
   );
 
   return (
     <>
-      <Card className={styles.card} onMouseLeave={handleCardMouseLeave} aria-label={`${dataCard.title || strings.defaultTitle}: ${dataCard.currentValue} of ${dataCard.goal} ${strings.goal}, ${isOnTrack ? strings.onTrack : strings.exceedGoal}`}>
+      <Card
+        className={styles.card}
+        onMouseLeave={handleCardMouseLeave}
+        aria-label={`${dataCard.title || strings.defaultTitle}: ${dataCard.currentValue} of ${dataCard.goal} ${strings.goal}, ${isOnTrack ? strings.onTrack : strings.exceedGoal}`}
+      >
         {/* Glow blob effect - green for on track, red for exceeds goal */}
         <div
           className={isOnTrack ? styles.glowBlobSuccess : styles.glowBlobError}
@@ -143,7 +146,7 @@ export const KPICard: React.FunctionComponent<IKpiCardProps> = (
                   size={200}
                   style={{
                     color: tokens.colorNeutralForeground3,
-                    fontStyle: 'italic',
+                    fontStyle: "italic",
                   }}
                 >
                   {dataCard.goalMetric === EGoalMetric.LOWER_IS_BETTER
@@ -168,11 +171,11 @@ export const KPICard: React.FunctionComponent<IKpiCardProps> = (
                   icon={
                     isOnTrack ? (
                       <CheckmarkCircleRegular
-                        style={{ color: accentFg, fontSize: '22px' }}
+                        style={{ color: accentFg, fontSize: "22px" }}
                       />
                     ) : (
                       <AlertFilled
-                        style={{ color: accentFg, fontSize: '22px' }}
+                        style={{ color: accentFg, fontSize: "22px" }}
                       />
                     )
                   }
@@ -205,7 +208,7 @@ export const KPICard: React.FunctionComponent<IKpiCardProps> = (
             <ProgressBar
               value={dataCard.currentValue / dataCard.goal}
               color={progressColor}
-              style={{ height: '8px' }}
+              style={{ height: "8px" }}
               shape="rounded"
             />
           </Stack>
@@ -230,9 +233,7 @@ export const KPICard: React.FunctionComponent<IKpiCardProps> = (
             >
               <Stack alignItems="center" gap={tokens.spacingVerticalXXS}>
                 <DocumentRegular className={styles.footerIcon} />
-                <Text className={styles.footerLabel}>
-                  {strings.totalItems}
-                </Text>
+                <Text className={styles.footerLabel}>{strings.totalItems}</Text>
                 <Text className={styles.footerValue}>
                   {dataCard.totalItems.toLocaleString()}
                 </Text>
@@ -264,9 +265,9 @@ export const KPICard: React.FunctionComponent<IKpiCardProps> = (
               style={badgeStyle}
               icon={
                 isOnTrack ? (
-                  <CheckmarkCircleRegular style={{ fontSize: '14px' }} />
+                  <CheckmarkCircleRegular style={{ fontSize: "14px" }} />
                 ) : (
-                  <AlertFilled style={{ fontSize: '14px' }} />
+                  <AlertFilled style={{ fontSize: "14px" }} />
                 )
               }
             >

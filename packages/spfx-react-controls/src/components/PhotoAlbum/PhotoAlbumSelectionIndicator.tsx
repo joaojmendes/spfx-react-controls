@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import { Checkbox, Radio } from '@fluentui/react-components';
-import { Stack } from '../stack';
-import { usePhotoAlbumSelectionStyles } from './usePhotoAlbumSelectionStyles';
-import type { PhotoAlbumPhoto } from './PhotoAlbum.types';
-import type { PhotoAlbumSelectionIndicatorProps } from './PhotoAlbumSelection.types';
+import * as React from "react";
+import { Checkbox, Radio } from "@fluentui/react-components";
+import { Stack } from "../Stack";
+import { usePhotoAlbumSelectionStyles } from "./usePhotoAlbumSelectionStyles";
+import type { PhotoAlbumPhoto } from "./PhotoAlbum.types";
+import type { PhotoAlbumSelectionIndicatorProps } from "./PhotoAlbumSelection.types";
 
 function getDefaultSelectionLabel<TPhoto extends PhotoAlbumPhoto>({
   mode,
@@ -13,13 +13,13 @@ function getDefaultSelectionLabel<TPhoto extends PhotoAlbumPhoto>({
   selected,
 }: Pick<
   PhotoAlbumSelectionIndicatorProps<TPhoto>,
-  'mode' | 'photo' | 'selected'
+  "mode" | "photo" | "selected"
 >): string {
-  const photoLabel = photo.alt ?? photo.title ?? 'photo';
-  if (mode === 'single' && selected) {
+  const photoLabel = photo.alt ?? photo.title ?? "photo";
+  if (mode === "single" && selected) {
     return `${photoLabel} selected`;
   }
-  return `${selected ? 'Deselect' : 'Select'} ${photoLabel}`;
+  return `${selected ? "Deselect" : "Select"} ${photoLabel}`;
 }
 
 export function PhotoAlbumSelectionIndicator<
@@ -37,20 +37,25 @@ export function PhotoAlbumSelectionIndicator<
   onToggle,
 }: PhotoAlbumSelectionIndicatorProps<TPhoto>): React.ReactElement {
   const styles = usePhotoAlbumSelectionStyles();
-  const ariaLabel = getAriaLabel?.({
-    mode,
-    photo,
-    photoId,
-    index,
-    selected,
-  }) ?? getDefaultSelectionLabel({ mode, photo, selected });
+  const ariaLabel =
+    getAriaLabel?.({
+      mode,
+      photo,
+      photoId,
+      index,
+      selected,
+    }) ?? getDefaultSelectionLabel({ mode, photo, selected });
   const stopPropagation = (event: React.SyntheticEvent): void => {
     event.stopPropagation();
   };
 
   return (
-    <Stack className={styles.indicator} onClick={stopPropagation} onPointerDown={stopPropagation}>
-      {mode === 'single' ? (
+    <Stack
+      className={styles.indicator}
+      onClick={stopPropagation}
+      onPointerDown={stopPropagation}
+    >
+      {mode === "single" ? (
         <Radio
           className={styles.control}
           name={radioGroupName}

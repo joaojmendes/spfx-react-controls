@@ -3,8 +3,8 @@ import { Badge, Divider, Tooltip, tokens } from "@fluentui/react-components";
 import { css } from "@emotion/css";
 import { SKIN_TONES, SKIN_TONE_COLORS } from "./emojiData";
 import type { SkinTone } from "./emojiData";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import { useEmojiPickerStrings } from "../../hooks/useLocalizationStrings";
 
 export interface ISkinToneSelectorProps {
@@ -57,19 +57,10 @@ export const SkinToneSelector = React.memo(function SkinToneSelector({
   return (
     <>
       <Divider style={{ marginTop: 15, marginBottom: 5 }} />
-      <TypographyControl
-        fontSize="small"
-        fontWeight="semibold"
-        
-      >
+      <TypographyControl fontSize="small" fontWeight="semibold">
         {strings.skinTone}
       </TypographyControl>
-      <Stack
-        direction="horizontal"
-        gap="m"
-        padding="m"
-        justifyContent="center"
-      >
+      <Stack direction="horizontal" gap="m" padding="m" justifyContent="center">
         {SKIN_TONES.map((tone) => (
           <Tooltip
             key={tone}
@@ -80,7 +71,9 @@ export const SkinToneSelector = React.memo(function SkinToneSelector({
               role="radio"
               aria-checked={value === tone}
               tabIndex={0}
-              className={value === tone ? selectedToneStyle : unselectedToneStyle}
+              className={
+                value === tone ? selectedToneStyle : unselectedToneStyle
+              }
             >
               <Badge
                 shape="circular"

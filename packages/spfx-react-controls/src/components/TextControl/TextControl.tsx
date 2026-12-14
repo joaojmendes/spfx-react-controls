@@ -1,24 +1,27 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import { cx } from '@emotion/css';
-import { Stack } from '../stack';
-import { TextControlContent } from './TextControlContent';
-import { TextControlTableToolbar } from './TextControlTableToolbar';
-import { TextControlToolbar } from './TextControlToolbar';
-import { useTextControlEditor } from './useTextControlEditor';
-import { useTextControlStyles } from './useTextControlStyles';
-import { useTextControlStrings } from '../../hooks/useLocalizationStrings';
-import type { TextControlHandle, TextControlProps } from './TextControl.types';
+import * as React from "react";
+import { cx } from "@emotion/css";
+import { Stack } from "../Stack";
+import { TextControlContent } from "./TextControlContent";
+import { TextControlTableToolbar } from "./TextControlTableToolbar";
+import { TextControlToolbar } from "./TextControlToolbar";
+import { useTextControlEditor } from "./useTextControlEditor";
+import { useTextControlStyles } from "./useTextControlStyles";
+import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
+import type { TextControlHandle, TextControlProps } from "./TextControl.types";
 
-export const TextControl = React.forwardRef<TextControlHandle, TextControlProps>(function TextControl(
+export const TextControl = React.forwardRef<
+  TextControlHandle,
+  TextControlProps
+>(function TextControl(
   {
     value,
     defaultValue,
     onChange,
     editable = true,
     placeholder,
-    toolbarVisibility = 'always',
+    toolbarVisibility = "always",
     toolbar,
     image,
     link,
@@ -50,16 +53,23 @@ export const TextControl = React.forwardRef<TextControlHandle, TextControlProps>
   const onBlurRef = React.useRef(onBlur);
   const previousValueRef = React.useRef(value);
 
-  React.useEffect(() => { onChangeRef.current = onChange; }, [onChange]);
-  React.useEffect(() => { onFocusRef.current = onFocus; }, [onFocus]);
-  React.useEffect(() => { onBlurRef.current = onBlur; }, [onBlur]);
+  React.useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+  React.useEffect(() => {
+    onFocusRef.current = onFocus;
+  }, [onFocus]);
+  React.useEffect(() => {
+    onBlurRef.current = onBlur;
+  }, [onBlur]);
 
   React.useEffect(() => {
     if (!editor || value === undefined || previousValueRef.current === value) {
       previousValueRef.current = value;
       return;
     }
-    if (editor.getHTML() !== value) editor.commands.setContent(value, { emitUpdate: false });
+    if (editor.getHTML() !== value)
+      editor.commands.setContent(value, { emitUpdate: false });
     previousValueRef.current = value;
   }, [editor, value]);
 
@@ -76,28 +86,39 @@ export const TextControl = React.forwardRef<TextControlHandle, TextControlProps>
         editor,
       });
     };
-    const handleFocus = ({ event }: { event: FocusEvent }): void => onFocusRef.current?.(event);
-    const handleBlur = ({ event }: { event: FocusEvent }): void => onBlurRef.current?.(event);
-    editor.on('update', handleUpdate);
-    editor.on('focus', handleFocus);
-    editor.on('blur', handleBlur);
+    const handleFocus = ({ event }: { event: FocusEvent }): void =>
+      onFocusRef.current?.(event);
+    const handleBlur = ({ event }: { event: FocusEvent }): void =>
+      onBlurRef.current?.(event);
+    editor.on("update", handleUpdate);
+    editor.on("focus", handleFocus);
+    editor.on("blur", handleBlur);
     return () => {
-      editor.off('update', handleUpdate);
-      editor.off('focus', handleFocus);
-      editor.off('blur', handleBlur);
+      editor.off("update", handleUpdate);
+      editor.off("focus", handleFocus);
+      editor.off("blur", handleBlur);
     };
   }, [editor]);
 
-  React.useImperativeHandle(ref, () => ({
-    focus: () => editor?.commands.focus(),
-    blur: () => editor?.commands.blur(),
-    undo: () => editor?.commands.undo(),
-    redo: () => editor?.commands.redo(),
-    getHtml: () => editor?.getHTML() ?? '',
-    getJson: () => (editor?.getJSON() as Record<string, unknown>) ?? {},
-  }), [editor]);
+  React.useImperativeHandle(
+    ref,
+    () => ({
+      focus: () => editor?.commands.focus(),
+      blur: () => editor?.commands.blur(),
+      undo: () => editor?.commands.undo(),
+      redo: () => editor?.commands.redo(),
+      getHtml: () => editor?.getHTML() ?? "",
+      getJson: () => (editor?.getJSON() as Record<string, unknown>) ?? {},
+    }),
+    [editor],
+  );
 
-  const showToolbar = Boolean(editor && editable && toolbar?.enabled !== false && toolbarVisibility !== 'never');
+  const showToolbar = Boolean(
+    editor &&
+    editable &&
+    toolbar?.enabled !== false &&
+    toolbarVisibility !== "never",
+  );
 
   return (
     <Stack
@@ -135,4 +156,4 @@ export const TextControl = React.forwardRef<TextControlHandle, TextControlProps>
   );
 });
 
-TextControl.displayName = 'TextControl';
+TextControl.displayName = "TextControl";

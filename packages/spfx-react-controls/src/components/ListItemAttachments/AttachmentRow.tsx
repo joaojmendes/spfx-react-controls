@@ -1,15 +1,15 @@
-import * as React from 'react';
-import { Badge } from '@fluentui/react-components';
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import type { IListItemAttachmentFile } from './IListItemAttachmentsProps';
-import { AttachmentActions } from './AttachmentActions';
+import * as React from "react";
+import { Badge } from "@fluentui/react-components";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import type { IListItemAttachmentFile } from "./IListItemAttachmentsProps";
+import { AttachmentActions } from "./AttachmentActions";
 import {
   formatDate,
   formatFileSize,
   getAttachmentKey,
-} from './listItemAttachmentsUtils';
-import type { ListItemAttachmentsStyles } from './useListItemAttachmentsStyles';
+} from "./listItemAttachmentsUtils";
+import type { ListItemAttachmentsStyles } from "./useListItemAttachmentsStyles";
 
 export interface IAttachmentRowProps {
   file: IListItemAttachmentFile;
@@ -49,9 +49,9 @@ export const AttachmentRow: React.FC<IAttachmentRowProps> = ({
     alignItems="center"
     gap="s"
     padding="s"
-    className={[styles.listRow, isCompact ? styles.listRowCompact : '']
+    className={[styles.listRow, isCompact ? styles.listRowCompact : ""]
       .filter(Boolean)
-      .join(' ')}
+      .join(" ")}
   >
     <Stack
       direction="horizontal"
@@ -59,7 +59,12 @@ export const AttachmentRow: React.FC<IAttachmentRowProps> = ({
       gap="s"
       className={styles.listCellIcon}
     >
-      <img className={styles.listIcon} src={iconUrl} alt="" aria-hidden="true" />
+      <img
+        className={styles.listIcon}
+        src={iconUrl}
+        alt=""
+        aria-hidden="true"
+      />
       <Stack title={file.FileName} className={styles.listCellName}>
         <TypographyControl truncate>{file.FileName}</TypographyControl>
       </Stack>
@@ -97,4 +102,4 @@ export const AttachmentRow: React.FC<IAttachmentRowProps> = ({
   </Stack>
 );
 
-AttachmentRow.displayName = 'AttachmentRow';
+AttachmentRow.displayName = "AttachmentRow";

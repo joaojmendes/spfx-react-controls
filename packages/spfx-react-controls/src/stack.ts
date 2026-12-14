@@ -1,1 +1,1 @@
-export * from './components/stack';
+export * from "./components/Stack";

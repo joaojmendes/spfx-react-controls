@@ -1,5 +1,5 @@
-import * as React from 'react';
-import type { Editor } from '@tiptap/core';
+import * as React from "react";
+import type { Editor } from "@tiptap/core";
 import {
   Button,
   Dialog,
@@ -10,13 +10,13 @@ import {
   DialogTitle,
   Field,
   Textarea,
-} from '@fluentui/react-components';
-import { DismissRegular, SaveRegular } from '@fluentui/react-icons';
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import { applyTextControlTableAlternativeText } from './textControlTableHelpers';
-import { useTextControlStyles } from './useTextControlStyles';
-import { useTextControlStrings } from '../../hooks/useLocalizationStrings';
+} from "@fluentui/react-components";
+import { DismissRegular, SaveRegular } from "@fluentui/react-icons";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import { applyTextControlTableAlternativeText } from "./textControlTableHelpers";
+import { useTextControlStyles } from "./useTextControlStyles";
+import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
 export interface TextControlTableAlternativeTextDialogProps {
   editor: Editor;
@@ -25,12 +25,9 @@ export interface TextControlTableAlternativeTextDialogProps {
   onClose: () => void;
 }
 
-export const TextControlTableAlternativeTextDialog: React.FC<TextControlTableAlternativeTextDialogProps> = ({
-  editor,
-  open,
-  value,
-  onClose,
-}) => {
+export const TextControlTableAlternativeTextDialog: React.FC<
+  TextControlTableAlternativeTextDialogProps
+> = ({ editor, open, value, onClose }) => {
   const styles = useTextControlStyles();
   const strings = useTextControlStrings();
   const [alternativeText, setAlternativeText] = React.useState(value);
@@ -45,7 +42,11 @@ export const TextControlTableAlternativeTextDialog: React.FC<TextControlTableAlt
   };
 
   return (
-    <Dialog open={open} modalType="modal" onOpenChange={(_, data) => !data.open && onClose()}>
+    <Dialog
+      open={open}
+      modalType="modal"
+      onOpenChange={(_, data) => !data.open && onClose()}
+    >
       <DialogSurface className={styles.tableAlternativeTextDialog}>
         <DialogBody>
           <DialogTitle>{strings.tableAlternativeText}</DialogTitle>
@@ -66,10 +67,18 @@ export const TextControlTableAlternativeTextDialog: React.FC<TextControlTableAlt
             </Stack>
           </DialogContent>
           <DialogActions>
-            <Button appearance="secondary" icon={<DismissRegular />} onClick={onClose}>
+            <Button
+              appearance="secondary"
+              icon={<DismissRegular />}
+              onClick={onClose}
+            >
               {strings.cancel}
             </Button>
-            <Button appearance="primary" icon={<SaveRegular />} onClick={saveAlternativeText}>
+            <Button
+              appearance="primary"
+              icon={<SaveRegular />}
+              onClick={saveAlternativeText}
+            >
               {strings.save}
             </Button>
           </DialogActions>
@@ -79,4 +88,5 @@ export const TextControlTableAlternativeTextDialog: React.FC<TextControlTableAlt
   );
 };
 
-TextControlTableAlternativeTextDialog.displayName = 'TextControlTableAlternativeTextDialog';
+TextControlTableAlternativeTextDialog.displayName =
+  "TextControlTableAlternativeTextDialog";

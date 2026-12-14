@@ -4,12 +4,27 @@ Monorepo for **`@spteck/spfx-react-controls`** — React controls built exclusiv
 
 ![SPFx React Controls showcase](./docs/images/showcase.png)
 
+## Changes in 1.2.0
+
+- `OrganizationChart` renders the reporting hierarchy from Microsoft Graph with grid/hierarchical views, person cards, contact actions, direct reports and peers panels, and search.
+- `CompanyDirectory` provides a people directory with card grid and list views, avatar photos, debounced Graph-backed search, AI-assisted filtering, per-person actions, and infinite scroll.
+
+See the [1.2.0 changelog](./packages/spfx-react-controls/CHANGELOG.md#120---2026-12-14) for the full list and the [control catalog](./docs/control-catalog.md) for examples.
+
 ## Changes in 1.1.0
 
 - `Dashboard` can opt in to smart packing to fill available grid gaps as the container width changes.
 - Dashboard layouts preserve configured card sizes during responsive reflows and support IndexedDB persistence with smart packing enabled.
 
 See the [1.1.0 changelog](./packages/spfx-react-controls/CHANGELOG.md#110---2026-12-10) for the full list and the [control catalog](./docs/control-catalog.md) for examples.
+## Changes in 1.0.2
+
+- `ContentTypePicker` browses site, list, and library content types.
+- `PeoplePicker` searches the Microsoft Graph directory and supports single and multiple selection.
+- `Placeholder` provides a Fluent 2 empty state for web parts that need setup.
+- `Progress` shows the status of sequential actions.
+
+See the [1.0.2 changelog](./packages/spfx-react-controls/CHANGELOG.md#102---2026-12-04) for the full list and the [control catalog](./docs/control-catalog.md) for examples.
 
 ## Packages
 

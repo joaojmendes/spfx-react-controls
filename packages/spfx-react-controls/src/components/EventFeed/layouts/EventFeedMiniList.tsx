@@ -1,8 +1,8 @@
-import * as React from 'react';
-import { Stack } from '../../stack';
-import { EventMiniCard } from '../../EventMiniCard';
-import { IEventFeedLayoutProps } from '../IEventFeedProps';
-import { useLocalization } from '../../..';
+import * as React from "react";
+import { Stack } from "../../Stack";
+import { EventMiniCard } from "../../EventMiniCard";
+import { IEventFeedLayoutProps } from "../IEventFeedProps";
+import { useLocalization } from "../../..";
 
 /**
  * MiniList layout — a compact vertical list of EventMiniCard items.
@@ -19,7 +19,8 @@ export const EventFeedMiniList: React.FC<IEventFeedLayoutProps> = ({
 }) => {
   if (!items.length) return null;
   const localizationContext = useLocalization();
-  const resolvedLocale =  locale ?? localizationContext?.locale ?? navigator.language;
+  const resolvedLocale =
+    locale ?? localizationContext?.locale ?? navigator.language;
   return (
     <Stack direction="vertical" gap="s" width="100%">
       {items.map((item) => (

@@ -30,7 +30,7 @@ Also available from the focused entry point `@spteck/spfx-react-controls/card`.
 | `cardFooterAction` | `JSX.Element` | — | Action in the footer. Shown only when `cardFooterContent` is set. |
 | `cardFooterClassName` | `string` | — | CSS class for the footer. |
 
-All [IBaseProps](../baseComponentProps/README.md) props are inherited: `width`, `height`, `maxWidth`, `maxHeight`, `padding`, `margin`, `background`, `className`, `styles`, and so on.
+All [IBaseProps](../BaseComponentProps/README.md) props are inherited: `width`, `height`, `maxWidth`, `maxHeight`, `padding`, `margin`, `background`, `className`, `styles`, and so on.
 All native Fluent UI `CardProps` are passed through (`orientation`, `appearance`, `size`, `onClick`, and so on).
 
 ## Examples

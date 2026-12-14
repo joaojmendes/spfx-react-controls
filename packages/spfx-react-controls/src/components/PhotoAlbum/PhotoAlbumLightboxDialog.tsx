@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import * as React from 'react';
+import * as React from "react";
 import {
   Button,
   Dialog,
@@ -14,7 +14,7 @@ import {
   ToolbarButton,
   ToolbarDivider,
   Tooltip,
-} from '@fluentui/react-components';
+} from "@fluentui/react-components";
 import {
   ArrowResetRegular,
   ChevronLeftRegular,
@@ -26,21 +26,23 @@ import {
   PlayRegular,
   ZoomInRegular,
   ZoomOutRegular,
-} from '@fluentui/react-icons';
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import { PhotoAlbumImage } from './PhotoAlbumImage';
-import { clampPhotoAlbumIndex } from './photoAlbumUtils';
-import { useCenteredPhotoAlbumThumbnails } from './useCenteredPhotoAlbumThumbnails';
-import { usePhotoAlbumStyles } from './usePhotoAlbumStyles';
-import { usePhotoAlbumStrings } from '../../hooks/useLocalizationStrings';
+} from "@fluentui/react-icons";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import { PhotoAlbumImage } from "./PhotoAlbumImage";
+import { clampPhotoAlbumIndex } from "./photoAlbumUtils";
+import { useCenteredPhotoAlbumThumbnails } from "./useCenteredPhotoAlbumThumbnails";
+import { usePhotoAlbumStyles } from "./usePhotoAlbumStyles";
+import { usePhotoAlbumStrings } from "../../hooks/useLocalizationStrings";
 import type {
   PhotoAlbumLightboxDialogProps,
   PhotoAlbumPhoto,
   PhotoAlbumPhotoContext,
-} from './PhotoAlbum.types';
+} from "./PhotoAlbum.types";
 
-export function PhotoAlbumLightboxDialog<TPhoto extends PhotoAlbumPhoto = PhotoAlbumPhoto>({
+export function PhotoAlbumLightboxDialog<
+  TPhoto extends PhotoAlbumPhoto = PhotoAlbumPhoto,
+>({
   photos,
   open,
   index,
@@ -75,7 +77,9 @@ export function PhotoAlbumLightboxDialog<TPhoto extends PhotoAlbumPhoto = PhotoA
 
   const move = React.useCallback(
     (increment: number): void => {
-      onIndexChange(clampPhotoAlbumIndex(normalizedIndex + increment, photos.length));
+      onIndexChange(
+        clampPhotoAlbumIndex(normalizedIndex + increment, photos.length),
+      );
     },
     [normalizedIndex, onIndexChange, photos.length],
   );
@@ -88,7 +92,10 @@ export function PhotoAlbumLightboxDialog<TPhoto extends PhotoAlbumPhoto = PhotoA
     if (!open || !playing || photos.length < 2) {
       return undefined;
     }
-    const timer = window.setInterval(() => move(1), Math.max(500, slideshowInterval));
+    const timer = window.setInterval(
+      () => move(1),
+      Math.max(500, slideshowInterval),
+    );
     return () => window.clearInterval(timer);
   }, [move, open, photos.length, playing, slideshowInterval]);
 
@@ -97,27 +104,29 @@ export function PhotoAlbumLightboxDialog<TPhoto extends PhotoAlbumPhoto = PhotoA
       return undefined;
     }
     const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'ArrowLeft') {
+      if (event.key === "ArrowLeft") {
         move(-1);
-      } else if (event.key === 'ArrowRight') {
+      } else if (event.key === "ArrowRight") {
         move(1);
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [move, open]);
 
   React.useEffect(() => {
-    if (typeof document === 'undefined') {
+    if (typeof document === "undefined") {
       return undefined;
     }
-    const handleFullscreenChange = (): void => setFullscreen(Boolean(document.fullscreenElement));
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
-    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    const handleFullscreenChange = (): void =>
+      setFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () =>
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
   }, []);
 
   const toggleFullscreen = React.useCallback(async (): Promise<void> => {
-    if (typeof document === 'undefined') {
+    if (typeof document === "undefined") {
       return;
     }
     if (document.fullscreenElement) {
@@ -129,7 +138,9 @@ export function PhotoAlbumLightboxDialog<TPhoto extends PhotoAlbumPhoto = PhotoA
 
   const updateZoom = React.useCallback(
     (increment: number): void => {
-      setZoom((current) => Math.min(maxZoom, Math.max(minZoom, current + increment)));
+      setZoom((current) =>
+        Math.min(maxZoom, Math.max(minZoom, current + increment)),
+      );
     },
     [maxZoom, minZoom],
   );
@@ -171,7 +182,9 @@ export function PhotoAlbumLightboxDialog<TPhoto extends PhotoAlbumPhoto = PhotoA
             }}
           >
             <TypographyControl fontWeight="semibold">
-              {photo?.title ?? photo?.alt ?? strings.photo.replace('{0}', String(normalizedIndex + 1))}
+              {photo?.title ??
+                photo?.alt ??
+                strings.photo.replace("{0}", String(normalizedIndex + 1))}
             </TypographyControl>
           </DialogTitle>
           <DialogContent className={styles.lightboxContent}>
@@ -230,7 +243,9 @@ export function PhotoAlbumLightboxDialog<TPhoto extends PhotoAlbumPhoto = PhotoA
                 ) : null}
                 {showSlideshow ? (
                   <Tooltip
-                    content={playing ? strings.stopSlideshow : strings.startSlideshow}
+                    content={
+                      playing ? strings.stopSlideshow : strings.startSlideshow
+                    }
                     relationship="label"
                   >
                     <ToolbarButton
@@ -245,11 +260,19 @@ export function PhotoAlbumLightboxDialog<TPhoto extends PhotoAlbumPhoto = PhotoA
                 ) : null}
                 {showFullscreen ? (
                   <Tooltip
-                    content={fullscreen ? strings.exitFullscreen : strings.fullscreen}
+                    content={
+                      fullscreen ? strings.exitFullscreen : strings.fullscreen
+                    }
                     relationship="label"
                   >
                     <ToolbarButton
-                      icon={fullscreen ? <FullScreenMinimizeRegular /> : <FullScreenMaximizeRegular />}
+                      icon={
+                        fullscreen ? (
+                          <FullScreenMinimizeRegular />
+                        ) : (
+                          <FullScreenMaximizeRegular />
+                        )
+                      }
                       aria-label={
                         fullscreen ? strings.exitFullscreen : strings.fullscreen
                       }
@@ -276,11 +299,11 @@ export function PhotoAlbumLightboxDialog<TPhoto extends PhotoAlbumPhoto = PhotoA
                     context={context}
                     imageProps={{
                       src: context.photo.src,
-                      alt: context.photo.alt ?? '',
+                      alt: context.photo.alt ?? "",
                       title: context.photo.title,
                       srcSet: context.photo.srcSet
                         ?.map((source) => `${source.src} ${source.width}w`)
-                        .join(', '),
+                        .join(", "),
                       className: styles.lightboxImage,
                       style: { transform: `scale(${zoom})` },
                     }}
@@ -301,14 +324,22 @@ export function PhotoAlbumLightboxDialog<TPhoto extends PhotoAlbumPhoto = PhotoA
                 >
                   {photos.map((thumbnail, thumbnailIndex) => (
                     <Button
-                      key={thumbnail.key ?? `${thumbnail.src}-${thumbnailIndex}`}
+                      key={
+                        thumbnail.key ?? `${thumbnail.src}-${thumbnailIndex}`
+                      }
                       appearance="transparent"
                       className={mergeClasses(
                         styles.lightboxThumbnail,
-                        thumbnailIndex === normalizedIndex && styles.lightboxThumbnailActive,
+                        thumbnailIndex === normalizedIndex &&
+                          styles.lightboxThumbnailActive,
                       )}
-                      aria-label={strings.viewPhoto.replace('{0}', String(thumbnailIndex + 1))}
-                      aria-current={thumbnailIndex === normalizedIndex ? 'true' : undefined}
+                      aria-label={strings.viewPhoto.replace(
+                        "{0}",
+                        String(thumbnailIndex + 1),
+                      )}
+                      aria-current={
+                        thumbnailIndex === normalizedIndex ? "true" : undefined
+                      }
                       data-photo-album-thumbnail-index={thumbnailIndex}
                       role="listitem"
                       onClick={() => onIndexChange(thumbnailIndex)}

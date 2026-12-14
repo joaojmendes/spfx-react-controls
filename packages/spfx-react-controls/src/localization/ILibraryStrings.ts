@@ -1,3 +1,5 @@
+import type { ICompanyDirectoryStrings } from '../models/ICompanyDirectoryStrings';
+import type { IOrganizationChartStrings } from '../models/IOrganizationChartStrings';
 import {
   IStrings as ICalendarStrings,
   ICalendarControlStrings,
@@ -9,7 +11,7 @@ import {
   IWeekViewStrings,
   ICalendarMonthStrings,
   ISelectWeekStrings,
-} from '../components/calendarControl/models/IStrings';
+} from '../components/CalendarControl/models/IStrings';
 
 //  KPI Strings 
 
@@ -1749,6 +1751,10 @@ export interface ILibraryStrings {
   recentlySharedInsights?: IRecentlySharedInsightsStrings;
   /** Trending Insights strings */
   trendingInsights?: ITrendingInsightsStrings;
+  /** OrganizationChart control strings */
+  organizationChart?: IOrganizationChartStrings;
+  /** CompanyDirectory control strings */
+  companyDirectory?: ICompanyDirectoryStrings;
 }
 
 // ─── Task Strings ─────────────────────────────────────────────────────────────

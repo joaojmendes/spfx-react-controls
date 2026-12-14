@@ -2,21 +2,21 @@ import {
   Button,
   Popover,
   PopoverSurface,
-  PopoverTrigger
-} from '@fluentui/react-components';
-import React, { useMemo } from 'react';
+  PopoverTrigger,
+} from "@fluentui/react-components";
+import React, { useMemo } from "react";
 
-import { IStackedUsersProps } from './IStackedUsersProps';
-import { Stack as Stack } from '../stack';
-import { UserCard } from '../userCard/UserCard';
-import { useStackedUsersStyles } from './useStackedUsersStyles';
-import { useLogging } from '../../hooks/useLogging';
-import { useCommonStrings } from '../../hooks/useLocalizationStrings';
-import { useSPFxContext } from '../../spfx/useSPFxContext';
+import { IStackedUsersProps } from "./IStackedUsersProps";
+import { Stack as Stack } from "../Stack";
+import { UserCard } from "../UserCard/UserCard";
+import { useStackedUsersStyles } from "./useStackedUsersStyles";
+import { useLogging } from "../../hooks/useLogging";
+import { useCommonStrings } from "../../hooks/useLocalizationStrings";
+import { useSPFxContext } from "../../spfx/useSPFxContext";
 
 /**
  * StackedUsers Component
- * 
+ *
  * A component that displays user  in a stacked layout similar to AvatarGroup (FUI 9),
  * with popover functionality for overflow users. Uses the existing UserCard component
  * for consistent styling and behavior.
@@ -45,7 +45,7 @@ export const StackedUsers: React.FC<IStackedUsersProps> = ({
 
     const visible = users.slice(0, maxVisible);
     const overflow = users.slice(maxVisible);
-    
+
     return {
       visibleUsers: visible,
       overflowUsers: overflow,
@@ -57,7 +57,7 @@ export const StackedUsers: React.FC<IStackedUsersProps> = ({
     if (overflowText) return overflowText;
     return `+${overflowUsers.length}`;
   }, [overflowText, overflowUsers.length]);
- 
+
   // Don't render if no users
   if (!users || users.length === 0) {
     return null;
@@ -69,21 +69,21 @@ export const StackedUsers: React.FC<IStackedUsersProps> = ({
    */
   const needsGraph = users.some((user) => !user.displayName);
   if (!context && needsGraph) {
-    warn('StackedUsers: context is required to display user cards');
+    warn("StackedUsers: context is required to display user cards");
     return null;
   }
 
   return (
-    <Stack 
+    <Stack
       direction="horizontal"
-      alignItems="start" 
+      alignItems="start"
       gap={layout === "stack" ? "4px" : "12px"}
-      className={`${layout === "stack" ? styles.stackLayout : styles.spreadLayout} ${className || ''}`}
+      className={`${layout === "stack" ? styles.stackLayout : styles.spreadLayout} ${className || ""}`}
     >
       {/* Render visible users */}
       {visibleUsers.map((user, index) => (
-        <div 
-          key={`user-${user.id || index}`} 
+        <div
+          key={`user-${user.id || index}`}
           className={styles.userCardWrapper}
         >
           <UserCard
@@ -101,9 +101,12 @@ export const StackedUsers: React.FC<IStackedUsersProps> = ({
       {overflowUsers.length > 0 && (
         <Popover withArrow>
           <PopoverTrigger disableButtonEnhancement>
-            <Button 
+            <Button
               className={styles.overflowButton}
-              aria-label={commonStrings.showMoreUsers.replace('{0}', String(overflowUsers.length))}
+              aria-label={commonStrings.showMoreUsers.replace(
+                "{0}",
+                String(overflowUsers.length),
+              )}
               style={{
                 width: `${avatarSize}px`,
                 height: `${avatarSize}px`,
@@ -114,11 +117,11 @@ export const StackedUsers: React.FC<IStackedUsersProps> = ({
               {displayOverflowText}
             </Button>
           </PopoverTrigger>
-          
+
           <PopoverSurface className={styles.popover}>
             <div className={styles.popoverUserList}>
               {overflowUsers.map((user, index) => (
-                <div 
+                <div
                   key={`overflow-user-${user.id || index}`}
                   className={styles.popoverUserCard}
                 >

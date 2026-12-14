@@ -28,7 +28,8 @@
     "test:run": "npm run test --workspace @spteck/spfx-react-controls -- --run",
     "lint": "npm run lint --workspaces --if-present && npm run lint --prefix packages/spfx-showcase-spa",
     "type-check": "npm run type-check --workspace @spteck/spfx-react-controls && npm run type-check --prefix packages/spfx-showcase-spa",
-    "verify": "npm run type-check --workspace @spteck/spfx-react-controls && npm run lint --workspace @spteck/spfx-react-controls && npm run test:run && npm run build:lib && npm run lint --workspace spfx-react-controls-web && npm run build:web"
+    "verify": "npm run type-check --workspace @spteck/spfx-react-controls && npm run lint --workspace @spteck/spfx-react-controls && npm run test:run && npm run build:lib && npm run verify:exports --workspace @spteck/spfx-react-controls && npm run lint --workspace spfx-react-controls-web && npm run build:web",
+    "verify:exports": "npm run verify:exports --workspace @spteck/spfx-react-controls"
   },
   "devDependencies": {
     "scheduler": "0.23.2"

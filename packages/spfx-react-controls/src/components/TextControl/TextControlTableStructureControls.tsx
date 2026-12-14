@@ -1,6 +1,6 @@
-import * as React from 'react';
-import type { Editor } from '@tiptap/core';
-import { cx } from '@emotion/css';
+import * as React from "react";
+import type { Editor } from "@tiptap/core";
+import { cx } from "@emotion/css";
 import {
   Menu,
   MenuDivider,
@@ -10,7 +10,7 @@ import {
   MenuTrigger,
   ToolbarButton,
   Tooltip,
-} from '@fluentui/react-components';
+} from "@fluentui/react-components";
 import {
   ArrowAutofitHeight24Regular,
   ChevronDownRegular,
@@ -27,8 +27,8 @@ import {
   TableInsertRow24Regular,
   TableMoveAbove24Regular,
   TableMoveBelow24Regular,
-} from '@fluentui/react-icons';
-import { TypographyControl } from '../typographyControl';
+} from "@fluentui/react-icons";
+import { TypographyControl } from "../TypographyControl";
 import {
   deleteTextControlTablePart,
   insertTextControlTableColumn,
@@ -36,9 +36,9 @@ import {
   insertTextControlTableRow,
   mergeTextControlTableCells,
   splitTextControlTableCell,
-} from './textControlTableHelpers';
-import { useTextControlStyles } from './useTextControlStyles';
-import { useTextControlStrings } from '../../hooks/useLocalizationStrings';
+} from "./textControlTableHelpers";
+import { useTextControlStyles } from "./useTextControlStyles";
+import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
 export interface TextControlTableCommandProps {
   editor: Editor;
@@ -69,45 +69,59 @@ const renderTableMenuTrigger = (
   </ToolbarButton>
 );
 
-export const TextControlTableInsertMenu: React.FC<TextControlTableCommandProps> = ({ editor }) => {
+export const TextControlTableInsertMenu: React.FC<
+  TextControlTableCommandProps
+> = ({ editor }) => {
   const styles = useTextControlStyles();
   const strings = useTextControlStrings();
 
   return (
     <Menu positioning="below-start" hasIcons>
       <MenuTrigger disableButtonEnhancement>
-        {renderTableMenuTrigger(styles, strings.insertTableRowsOrColumns, <TableAdd24Regular />)}
+        {renderTableMenuTrigger(
+          styles,
+          strings.insertTableRowsOrColumns,
+          <TableAdd24Regular />,
+        )}
       </MenuTrigger>
       <MenuPopover className={styles.textMenuPopover}>
         <MenuList>
           <MenuItem
             icon={<TableInsertRow24Regular />}
             className={styles.textMenuItem}
-            onClick={() => insertTextControlTableRow(editor, 'before')}
+            onClick={() => insertTextControlTableRow(editor, "before")}
           >
-            <TypographyControl fontSize="s">{strings.insertRowAbove}</TypographyControl>
+            <TypographyControl fontSize="s">
+              {strings.insertRowAbove}
+            </TypographyControl>
           </MenuItem>
           <MenuItem
             icon={<TableInsertRow24Regular />}
             className={styles.textMenuItem}
-            onClick={() => insertTextControlTableRow(editor, 'after')}
+            onClick={() => insertTextControlTableRow(editor, "after")}
           >
-            <TypographyControl fontSize="s">{strings.insertRowBelow}</TypographyControl>
+            <TypographyControl fontSize="s">
+              {strings.insertRowBelow}
+            </TypographyControl>
           </MenuItem>
           <MenuDivider />
           <MenuItem
             icon={<TableInsertColumn24Regular />}
             className={styles.textMenuItem}
-            onClick={() => insertTextControlTableColumn(editor, 'before')}
+            onClick={() => insertTextControlTableColumn(editor, "before")}
           >
-            <TypographyControl fontSize="s">{strings.insertColumnLeft}</TypographyControl>
+            <TypographyControl fontSize="s">
+              {strings.insertColumnLeft}
+            </TypographyControl>
           </MenuItem>
           <MenuItem
             icon={<TableInsertColumn24Regular />}
             className={styles.textMenuItem}
-            onClick={() => insertTextControlTableColumn(editor, 'after')}
+            onClick={() => insertTextControlTableColumn(editor, "after")}
           >
-            <TypographyControl fontSize="s">{strings.insertColumnRight}</TypographyControl>
+            <TypographyControl fontSize="s">
+              {strings.insertColumnRight}
+            </TypographyControl>
           </MenuItem>
         </MenuList>
       </MenuPopover>
@@ -115,40 +129,52 @@ export const TextControlTableInsertMenu: React.FC<TextControlTableCommandProps> 
   );
 };
 
-TextControlTableInsertMenu.displayName = 'TextControlTableInsertMenu';
+TextControlTableInsertMenu.displayName = "TextControlTableInsertMenu";
 
-export const TextControlTableDeleteMenu: React.FC<TextControlTableCommandProps> = ({ editor }) => {
+export const TextControlTableDeleteMenu: React.FC<
+  TextControlTableCommandProps
+> = ({ editor }) => {
   const styles = useTextControlStyles();
   const strings = useTextControlStrings();
 
   return (
     <Menu positioning="below-start" hasIcons>
       <MenuTrigger disableButtonEnhancement>
-        {renderTableMenuTrigger(styles, strings.deleteTableContent, <TableDismiss24Regular />)}
+        {renderTableMenuTrigger(
+          styles,
+          strings.deleteTableContent,
+          <TableDismiss24Regular />,
+        )}
       </MenuTrigger>
       <MenuPopover className={styles.textMenuPopover}>
         <MenuList>
           <MenuItem
             icon={<TableDeleteRow24Regular />}
             className={styles.textMenuItem}
-            onClick={() => deleteTextControlTablePart(editor, 'row')}
+            onClick={() => deleteTextControlTablePart(editor, "row")}
           >
-            <TypographyControl fontSize="s">{strings.deleteRow}</TypographyControl>
+            <TypographyControl fontSize="s">
+              {strings.deleteRow}
+            </TypographyControl>
           </MenuItem>
           <MenuItem
             icon={<TableDeleteColumn24Regular />}
             className={styles.textMenuItem}
-            onClick={() => deleteTextControlTablePart(editor, 'column')}
+            onClick={() => deleteTextControlTablePart(editor, "column")}
           >
-            <TypographyControl fontSize="s">{strings.deleteColumn}</TypographyControl>
+            <TypographyControl fontSize="s">
+              {strings.deleteColumn}
+            </TypographyControl>
           </MenuItem>
           <MenuDivider />
           <MenuItem
             icon={<TableDismiss24Regular />}
             className={styles.textMenuItem}
-            onClick={() => deleteTextControlTablePart(editor, 'table')}
+            onClick={() => deleteTextControlTablePart(editor, "table")}
           >
-            <TypographyControl fontSize="s">{strings.deleteTable}</TypographyControl>
+            <TypographyControl fontSize="s">
+              {strings.deleteTable}
+            </TypographyControl>
           </MenuItem>
         </MenuList>
       </MenuPopover>
@@ -156,9 +182,11 @@ export const TextControlTableDeleteMenu: React.FC<TextControlTableCommandProps> 
   );
 };
 
-TextControlTableDeleteMenu.displayName = 'TextControlTableDeleteMenu';
+TextControlTableDeleteMenu.displayName = "TextControlTableDeleteMenu";
 
-export const TextControlTableDeleteButton: React.FC<TextControlTableCommandProps> = ({ editor }) => {
+export const TextControlTableDeleteButton: React.FC<
+  TextControlTableCommandProps
+> = ({ editor }) => {
   const styles = useTextControlStyles();
   const strings = useTextControlStrings();
 
@@ -170,38 +198,52 @@ export const TextControlTableDeleteButton: React.FC<TextControlTableCommandProps
         icon={<Delete24Regular />}
         aria-label={strings.deleteTable}
         title={strings.deleteTable}
-        onClick={() => deleteTextControlTablePart(editor, 'table')}
+        onClick={() => deleteTextControlTablePart(editor, "table")}
       />
     </Tooltip>
   );
 };
 
-TextControlTableDeleteButton.displayName = 'TextControlTableDeleteButton';
+TextControlTableDeleteButton.displayName = "TextControlTableDeleteButton";
 
-export const TextControlTableParagraphMenu: React.FC<TextControlTableCommandProps> = ({ editor }) => {
+export const TextControlTableParagraphMenu: React.FC<
+  TextControlTableCommandProps
+> = ({ editor }) => {
   const styles = useTextControlStyles();
   const strings = useTextControlStrings();
 
   return (
     <Menu positioning="below-start" hasIcons>
       <MenuTrigger disableButtonEnhancement>
-        {renderTableMenuTrigger(styles, strings.addTextOutsideTable, <ArrowAutofitHeight24Regular />)}
+        {renderTableMenuTrigger(
+          styles,
+          strings.addTextOutsideTable,
+          <ArrowAutofitHeight24Regular />,
+        )}
       </MenuTrigger>
       <MenuPopover className={styles.textMenuPopover}>
         <MenuList>
           <MenuItem
             icon={<TableMoveAbove24Regular />}
             className={styles.textMenuItem}
-            onClick={() => insertTextControlParagraphNextToTable(editor, 'before')}
+            onClick={() =>
+              insertTextControlParagraphNextToTable(editor, "before")
+            }
           >
-            <TypographyControl fontSize="s">{strings.addEmptyLineBefore}</TypographyControl>
+            <TypographyControl fontSize="s">
+              {strings.addEmptyLineBefore}
+            </TypographyControl>
           </MenuItem>
           <MenuItem
             icon={<TableMoveBelow24Regular />}
             className={styles.textMenuItem}
-            onClick={() => insertTextControlParagraphNextToTable(editor, 'after')}
+            onClick={() =>
+              insertTextControlParagraphNextToTable(editor, "after")
+            }
           >
-            <TypographyControl fontSize="s">{strings.addEmptyLineAfter}</TypographyControl>
+            <TypographyControl fontSize="s">
+              {strings.addEmptyLineAfter}
+            </TypographyControl>
           </MenuItem>
         </MenuList>
       </MenuPopover>
@@ -209,20 +251,22 @@ export const TextControlTableParagraphMenu: React.FC<TextControlTableCommandProp
   );
 };
 
-TextControlTableParagraphMenu.displayName = 'TextControlTableParagraphMenu';
+TextControlTableParagraphMenu.displayName = "TextControlTableParagraphMenu";
 
-export const TextControlTableSplitMenu: React.FC<TextControlTableSplitMenuProps> = ({
-  editor,
-  horizontalDisabled,
-  verticalDisabled,
-}) => {
+export const TextControlTableSplitMenu: React.FC<
+  TextControlTableSplitMenuProps
+> = ({ editor, horizontalDisabled, verticalDisabled }) => {
   const styles = useTextControlStyles();
   const strings = useTextControlStrings();
 
   return (
     <Menu positioning="below-start" hasIcons>
       <MenuTrigger disableButtonEnhancement>
-        {renderTableMenuTrigger(styles, strings.splitMergedCell, <TableCellsSplit24Regular />)}
+        {renderTableMenuTrigger(
+          styles,
+          strings.splitMergedCell,
+          <TableCellsSplit24Regular />,
+        )}
       </MenuTrigger>
       <MenuPopover className={styles.textMenuPopover}>
         <MenuList>
@@ -230,17 +274,21 @@ export const TextControlTableSplitMenu: React.FC<TextControlTableSplitMenuProps>
             icon={<SplitHorizontal24Regular />}
             className={styles.textMenuItem}
             disabled={horizontalDisabled}
-            onClick={() => splitTextControlTableCell(editor, 'horizontal')}
+            onClick={() => splitTextControlTableCell(editor, "horizontal")}
           >
-            <TypographyControl fontSize="s">{strings.splitCellHorizontally}</TypographyControl>
+            <TypographyControl fontSize="s">
+              {strings.splitCellHorizontally}
+            </TypographyControl>
           </MenuItem>
           <MenuItem
             icon={<SplitVertical24Regular />}
             className={styles.textMenuItem}
             disabled={verticalDisabled}
-            onClick={() => splitTextControlTableCell(editor, 'vertical')}
+            onClick={() => splitTextControlTableCell(editor, "vertical")}
           >
-            <TypographyControl fontSize="s">{strings.splitCellVertically}</TypographyControl>
+            <TypographyControl fontSize="s">
+              {strings.splitCellVertically}
+            </TypographyControl>
           </MenuItem>
         </MenuList>
       </MenuPopover>
@@ -248,12 +296,11 @@ export const TextControlTableSplitMenu: React.FC<TextControlTableSplitMenuProps>
   );
 };
 
-TextControlTableSplitMenu.displayName = 'TextControlTableSplitMenu';
+TextControlTableSplitMenu.displayName = "TextControlTableSplitMenu";
 
-export const TextControlTableMergeButton: React.FC<TextControlTableMergeButtonProps> = ({
-  editor,
-  disabled,
-}) => {
+export const TextControlTableMergeButton: React.FC<
+  TextControlTableMergeButtonProps
+> = ({ editor, disabled }) => {
   const styles = useTextControlStyles();
   const strings = useTextControlStrings();
 
@@ -272,4 +319,4 @@ export const TextControlTableMergeButton: React.FC<TextControlTableMergeButtonPr
   );
 };
 
-TextControlTableMergeButton.displayName = 'TextControlTableMergeButton';
+TextControlTableMergeButton.displayName = "TextControlTableMergeButton";

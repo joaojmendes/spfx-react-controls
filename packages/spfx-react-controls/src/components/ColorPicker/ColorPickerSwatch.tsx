@@ -13,7 +13,7 @@ import {
   color as colorUtil,
 } from "./colorConvert";
 import { useColorPickerStyles } from "./useColorPickerStyles";
-import { Stack } from "../stack";
+import { Stack } from "../Stack";
 import { useColorPickerStrings } from "../../hooks/useLocalizationStrings";
 
 const resolveSwatchColor = (

@@ -3,11 +3,14 @@ import { tokens } from "@fluentui/react-components";
 import { css } from "@emotion/css";
 import { isToday, isTomorrow } from "date-fns";
 
-import { Stack } from "../../stack";
-import { TypographyControl } from "../../typographyControl";
+import { Stack } from "../../Stack";
+import { TypographyControl } from "../../TypographyControl";
 import { EventCardCompact } from "../../EventCardCompact";
 import { IEventFeedLayoutProps, IEventFeedItem } from "../IEventFeedProps";
-import { useEventFeedStrings, useLocalization } from "../../../hooks/useLocalizationStrings";
+import {
+  useEventFeedStrings,
+  useLocalization,
+} from "../../../hooks/useLocalizationStrings";
 import { useTimeZoneHelper } from "../../../hooks/useTimeZoneHelper";
 
 interface IAgendaGroup {
@@ -132,12 +135,7 @@ export const EventFeedAgenda: React.FC<IEventFeedLayoutProps> = ({
         const monthStr = formatDate(group.date, "LLL").toUpperCase();
 
         return (
-          <Stack
-            key={group.dateKey}
-            direction="vertical"
-            gap="s"
-            width="100%"
-          >
+          <Stack key={group.dateKey} direction="vertical" gap="s" width="100%">
             {/* Date header */}
             <Stack
               direction="horizontal"
@@ -187,7 +185,7 @@ export const EventFeedAgenda: React.FC<IEventFeedLayoutProps> = ({
                   <TypographyControl
                     fontSize={tokens.fontSizeBase400}
                     color={tokens.colorBrandForeground1}
-                     paddingLeft="s"
+                    paddingLeft="s"
                     style={{ lineHeight: 1 }}
                   >
                     ( {group.items.length} )

@@ -1,15 +1,15 @@
-import * as React from 'react';
-import { cx } from '@emotion/css';
-import { Button } from '@fluentui/react-components';
+import * as React from "react";
+import { cx } from "@emotion/css";
+import { Button } from "@fluentui/react-components";
 import {
   ArrowRightRegular,
   CheckmarkCircleFilled,
   PollRegular,
-} from '@fluentui/react-icons';
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import { IPollProps, IPollOption } from './IPollProps';
-import { usePollStyles } from './usePollStyles';
+} from "@fluentui/react-icons";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import { IPollProps, IPollOption } from "./IPollProps";
+import { usePollStyles } from "./usePollStyles";
 
 export const Poll: React.FC<IPollProps> = ({
   question,
@@ -25,8 +25,12 @@ export const Poll: React.FC<IPollProps> = ({
 }) => {
   const styles = usePollStyles();
 
-  const [pendingKey, setPendingKey] = React.useState<string | undefined>(selectedKey);
-  const [votedKey, setVotedKey] = React.useState<string | undefined>(selectedKey);
+  const [pendingKey, setPendingKey] = React.useState<string | undefined>(
+    selectedKey,
+  );
+  const [votedKey, setVotedKey] = React.useState<string | undefined>(
+    selectedKey,
+  );
   const [submitting, setSubmitting] = React.useState(false);
 
   const totalVotes = React.useMemo(
@@ -73,7 +77,12 @@ export const Poll: React.FC<IPollProps> = ({
       role="group"
       aria-label={question}
     >
-      <Stack direction="horizontal" alignItems="flex-start" gap="m" className={styles.header}>
+      <Stack
+        direction="horizontal"
+        alignItems="flex-start"
+        gap="m"
+        className={styles.header}
+      >
         <Stack
           direction="horizontal"
           alignItems="center"
@@ -85,11 +94,20 @@ export const Poll: React.FC<IPollProps> = ({
         </Stack>
 
         <Stack direction="vertical" gap="xs" className={styles.headerCopy}>
-          <TypographyControl fontSize="l" fontWeight="bold" className={styles.question} block>
+          <TypographyControl
+            fontSize="l"
+            fontWeight="bold"
+            className={styles.question}
+            block
+          >
             {question}
           </TypographyControl>
           {description && (
-            <TypographyControl fontSize="m" className={styles.description} block>
+            <TypographyControl
+              fontSize="m"
+              className={styles.description}
+              block
+            >
               {description}
             </TypographyControl>
           )}
@@ -97,7 +115,13 @@ export const Poll: React.FC<IPollProps> = ({
       </Stack>
 
       {!showResults && (
-        <Stack direction="vertical" gap="s" role="radiogroup" aria-label={question} className={styles.optionList}>
+        <Stack
+          direction="vertical"
+          gap="s"
+          role="radiogroup"
+          aria-label={question}
+          className={styles.optionList}
+        >
           {options.map((option) => {
             const isSelected = option.key === pendingKey;
             const isDisabled = disabled || option.disabled || submitting;
@@ -119,7 +143,7 @@ export const Poll: React.FC<IPollProps> = ({
                 )}
                 onClick={() => handleSelect(option)}
                 onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
+                  if (event.key === "Enter" || event.key === " ") {
                     event.preventDefault();
                     handleSelect(option);
                   }
@@ -129,16 +153,28 @@ export const Poll: React.FC<IPollProps> = ({
                   direction="horizontal"
                   alignItems="center"
                   justifyContent="center"
-                  className={cx(styles.radio, isSelected && styles.radioSelected)}
+                  className={cx(
+                    styles.radio,
+                    isSelected && styles.radioSelected,
+                  )}
                   aria-hidden="true"
                 >
-                  {isSelected && <Stack className={styles.radioDot} aria-hidden="true" />}
+                  {isSelected && (
+                    <Stack className={styles.radioDot} aria-hidden="true" />
+                  )}
                 </Stack>
-                <TypographyControl fontSize="m" className={styles.optionLabel} block>
+                <TypographyControl
+                  fontSize="m"
+                  className={styles.optionLabel}
+                  block
+                >
                   {option.text}
                 </TypographyControl>
                 {isSelected && (
-                  <CheckmarkCircleFilled className={styles.optionCheck} aria-hidden="true" />
+                  <CheckmarkCircleFilled
+                    className={styles.optionCheck}
+                    aria-hidden="true"
+                  />
                 )}
               </Stack>
             );
@@ -147,13 +183,23 @@ export const Poll: React.FC<IPollProps> = ({
       )}
 
       {showResults && (
-        <Stack direction="vertical" gap="l" className={styles.results} aria-live="polite">
+        <Stack
+          direction="vertical"
+          gap="l"
+          className={styles.results}
+          aria-live="polite"
+        >
           {options.map((option) => {
             const percentage = getPercentage(option.votes);
             const isMine = option.key === votedKey;
 
             return (
-              <Stack key={option.key} direction="vertical" gap="s" className={styles.resultRow}>
+              <Stack
+                key={option.key}
+                direction="vertical"
+                gap="s"
+                className={styles.resultRow}
+              >
                 <Stack
                   direction="horizontal"
                   justifyContent="space-between"
@@ -161,20 +207,32 @@ export const Poll: React.FC<IPollProps> = ({
                   gap="m"
                   className={styles.resultHeader}
                 >
-                  <Stack direction="horizontal" alignItems="center" gap="xs" className={styles.resultLabel}>
+                  <Stack
+                    direction="horizontal"
+                    alignItems="center"
+                    gap="xs"
+                    className={styles.resultLabel}
+                  >
                     <TypographyControl
                       fontSize="m"
-                      fontWeight={isMine ? 'semibold' : 'regular'}
+                      fontWeight={isMine ? "semibold" : "regular"}
                       className={styles.optionLabel}
                       block
                     >
                       {option.text}
                     </TypographyControl>
                     {isMine && (
-                      <CheckmarkCircleFilled className={styles.optionCheck} aria-hidden="true" />
+                      <CheckmarkCircleFilled
+                        className={styles.optionCheck}
+                        aria-hidden="true"
+                      />
                     )}
                   </Stack>
-                  <TypographyControl fontSize="m" fontWeight="semibold" className={styles.resultPercent}>
+                  <TypographyControl
+                    fontSize="m"
+                    fontWeight="semibold"
+                    className={styles.resultPercent}
+                  >
                     {percentage}%
                   </TypographyControl>
                 </Stack>
@@ -188,7 +246,10 @@ export const Poll: React.FC<IPollProps> = ({
                   aria-valuenow={percentage}
                 >
                   <Stack
-                    className={cx(styles.barFill, isMine && styles.barFillSelected)}
+                    className={cx(
+                      styles.barFill,
+                      isMine && styles.barFillSelected,
+                    )}
                     style={{ width: `${percentage}%` }}
                     aria-hidden="true"
                   />
@@ -208,7 +269,7 @@ export const Poll: React.FC<IPollProps> = ({
         className={styles.footer}
       >
         <TypographyControl fontSize="m" className={styles.totalVotes}>
-          {totalVotes} vote{totalVotes === 1 ? '' : 's'}
+          {totalVotes} vote{totalVotes === 1 ? "" : "s"}
         </TypographyControl>
 
         {!hasVoted && !showResultsBeforeVote && (
@@ -220,7 +281,7 @@ export const Poll: React.FC<IPollProps> = ({
             disabled={!pendingKey || disabled || submitting}
             onClick={handleSubmit}
           >
-            {submitting ? 'Submitting…' : 'Vote'}
+            {submitting ? "Submitting…" : "Vote"}
           </Button>
         )}
       </Stack>

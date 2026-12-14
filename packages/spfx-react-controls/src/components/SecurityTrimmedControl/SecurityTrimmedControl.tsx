@@ -8,15 +8,13 @@ import {
   Spinner,
 } from "@fluentui/react-components";
 import { useCommonStrings } from "../../hooks/useLocalizationStrings";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import type { ISecurityTrimmedControlProps } from "./ISecurityTrimmedControlProps";
 import { useSecurityTrimmedControl } from "./useSecurityTrimmedControl";
 import { useSecurityTrimmedControlStyles } from "./useSecurityTrimmedControlStyles";
 
-export const SecurityTrimmedControl: React.FC<
-  ISecurityTrimmedControlProps
-> = ({
+export const SecurityTrimmedControl: React.FC<ISecurityTrimmedControlProps> = ({
   children,
   showLoadingAnimation = false,
   loadingControl,
@@ -69,10 +67,7 @@ export const SecurityTrimmedControl: React.FC<
         aria-live="polite"
         aria-busy="true"
       >
-        <Spinner
-          size="small"
-          label={loadingMessage ?? commonStrings.loading}
-        />
+        <Spinner size="small" label={loadingMessage ?? commonStrings.loading} />
       </Stack>
     );
   }
@@ -81,7 +76,7 @@ export const SecurityTrimmedControl: React.FC<
     const content =
       typeof errorControl === "function"
         ? errorControl(error)
-        : errorControl ?? (
+        : (errorControl ?? (
             <MessageBar intent="error" layout="multiline">
               <MessageBarBody>
                 <MessageBarTitle>{commonStrings.error}</MessageBarTitle>
@@ -97,7 +92,7 @@ export const SecurityTrimmedControl: React.FC<
                 }
               />
             </MessageBar>
-          );
+          ));
 
     return (
       <Stack className={rootClassName} style={style} role="alert">
@@ -122,4 +117,3 @@ export const SecurityTrimmedControl: React.FC<
 };
 
 SecurityTrimmedControl.displayName = "SecurityTrimmedControl";
-

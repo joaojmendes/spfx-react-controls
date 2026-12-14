@@ -4,11 +4,9 @@ import { Open16Regular } from "@fluentui/react-icons";
 import { Icon } from "@iconify/react";
 import { AppsDensity, IAppItem } from "./IAppsProps";
 import { Card } from "../Card";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import { useAppsStyles } from "./useAppsStyles";
-
- 
 
 interface IconBadgeProps {
   item: IAppItem;
@@ -39,7 +37,12 @@ export const AppIconBadge: React.FC<IconBadgeProps> = ({
 
   // 2. Iconify icon (selected via IconPicker)
   if (item.iconifyIcon) {
-    const iconPx = size === "tile" ? 24 : size === "tileCompact" || size === "list" ? 20 : 18;
+    const iconPx =
+      size === "tile"
+        ? 24
+        : size === "tileCompact" || size === "list"
+          ? 20
+          : 18;
     return (
       <div className={badgeClassName} style={inlineStyle}>
         <Icon icon={item.iconifyIcon} width={iconPx} height={iconPx} />
@@ -54,8 +57,6 @@ export const AppIconBadge: React.FC<IconBadgeProps> = ({
     </div>
   );
 };
-
- 
 
 interface IAppTileProps {
   item: IAppItem;
@@ -120,7 +121,6 @@ export const AppTile: React.FC<IAppTileProps> = ({
           <Stack
             direction="vertical"
             alignItems="center"
-            
             justifyContent="center"
           >
             <TypographyControl
@@ -130,7 +130,6 @@ export const AppTile: React.FC<IAppTileProps> = ({
               numberOfLines={2}
               block
               truncate
-            
             >
               {item.title}
             </TypographyControl>

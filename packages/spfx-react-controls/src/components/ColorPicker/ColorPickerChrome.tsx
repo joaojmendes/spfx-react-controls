@@ -1,6 +1,6 @@
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
-import { mergeClasses, Button } from '@fluentui/react-components';
-import { IColorPickerChromeProps, ChromeInputType } from './IColorPickerProps';
+import React, { useState, useCallback, useEffect, useMemo } from "react";
+import { mergeClasses, Button } from "@fluentui/react-components";
+import { IColorPickerChromeProps, ChromeInputType } from "./IColorPickerProps";
 import {
   color as colorUtil,
   hsvaToHex,
@@ -9,22 +9,30 @@ import {
   hsvaToRgbaString,
   HsvaColor,
   ColorResult,
-} from './colorConvert';
-import { ColorPickerSaturation } from './ColorPickerSaturation';
-import { ColorPickerHue } from './ColorPickerHue';
-import { ColorPickerAlpha } from './ColorPickerAlpha';
-import { ColorPickerEditableInput } from './ColorPickerEditableInput';
-import { ColorPickerEditableInputRGBA } from './ColorPickerEditableInputRGBA';
-import { ColorPickerEditableInputHSLA } from './ColorPickerEditableInputHSLA';
-import { useColorPickerStyles } from './useColorPickerStyles';
-import { Stack } from '../stack';
-import { useColorPickerStrings } from '../../hooks/useLocalizationStrings';
+} from "./colorConvert";
+import { ColorPickerSaturation } from "./ColorPickerSaturation";
+import { ColorPickerHue } from "./ColorPickerHue";
+import { ColorPickerAlpha } from "./ColorPickerAlpha";
+import { ColorPickerEditableInput } from "./ColorPickerEditableInput";
+import { ColorPickerEditableInputRGBA } from "./ColorPickerEditableInputRGBA";
+import { ColorPickerEditableInputHSLA } from "./ColorPickerEditableInputHSLA";
+import { useColorPickerStyles } from "./useColorPickerStyles";
+import { Stack } from "../Stack";
+import { useColorPickerStrings } from "../../hooks/useLocalizationStrings";
 
 const flexOneStyle: React.CSSProperties = { flex: 1 };
-const flexNoneStyle: React.CSSProperties = { flex: 'none' };
-const iconButtonStyle: React.CSSProperties = { minWidth: 28, width: 28, padding: 0 };
+const flexNoneStyle: React.CSSProperties = { flex: "none" };
+const iconButtonStyle: React.CSSProperties = {
+  minWidth: 28,
+  width: 28,
+  padding: 0,
+};
 
-const INPUT_TYPES: ChromeInputType[] = [ChromeInputType.HEXA, ChromeInputType.RGBA, ChromeInputType.HSLA];
+const INPUT_TYPES: ChromeInputType[] = [
+  ChromeInputType.HEXA,
+  ChromeInputType.RGBA,
+  ChromeInputType.HSLA,
+];
 
 export const ColorPickerChrome: React.FC<IColorPickerChromeProps> = ({
   color: colorProp,
@@ -43,7 +51,7 @@ export const ColorPickerChrome: React.FC<IColorPickerChromeProps> = ({
 
   const resolveHsva = (c?: string | HsvaColor): HsvaColor => {
     if (!c) return { h: 0, s: 68, v: 100, a: 1 };
-    if (typeof c === 'string') return colorUtil(c).hsva;
+    if (typeof c === "string") return colorUtil(c).hsva;
     return c;
   };
 
@@ -64,7 +72,7 @@ export const ColorPickerChrome: React.FC<IColorPickerChromeProps> = ({
 
   const handleHexChange = useCallback(
     (val: string) => {
-      const hex = val.startsWith('#') ? val : `#${val}`;
+      const hex = val.startsWith("#") ? val : `#${val}`;
       if (validHex(hex)) {
         const result = colorUtil(hex);
         setHsva(result.hsva);
@@ -82,7 +90,7 @@ export const ColorPickerChrome: React.FC<IColorPickerChromeProps> = ({
   }, []);
 
   const handleEyeDropper = useCallback(async () => {
-    if (!('EyeDropper' in window)) return;
+    if (!("EyeDropper" in window)) return;
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const dropper = new (window as any).EyeDropper();
@@ -100,7 +108,10 @@ export const ColorPickerChrome: React.FC<IColorPickerChromeProps> = ({
   const hex = hsvaToHex(hsva);
   const hexa = hsvaToHexa(hsva);
 
-  const containerStyle = useMemo<React.CSSProperties>(() => ({ width, ...style }), [width, style]);
+  const containerStyle = useMemo<React.CSSProperties>(
+    () => ({ width, ...style }),
+    [width, style],
+  );
 
   return (
     <Stack
@@ -121,7 +132,9 @@ export const ColorPickerChrome: React.FC<IColorPickerChromeProps> = ({
         )}
         <Stack direction="vertical" gap="xs" style={flexOneStyle}>
           <ColorPickerHue hsva={hsva} onChange={handleChange} />
-          {showAlpha && <ColorPickerAlpha hsva={hsva} onChange={handleChange} />}
+          {showAlpha && (
+            <ColorPickerAlpha hsva={hsva} onChange={handleChange} />
+          )}
         </Stack>
       </Stack>
 
@@ -130,20 +143,42 @@ export const ColorPickerChrome: React.FC<IColorPickerChromeProps> = ({
           {inputType === ChromeInputType.HEXA && (
             <ColorPickerEditableInput
               label={strings.hex}
-              value={showAlpha ? hexa.replace('#', '') : hex.replace('#', '')}
+              value={showAlpha ? hexa.replace("#", "") : hex.replace("#", "")}
               onChange={handleHexChange}
             />
           )}
           {inputType === ChromeInputType.RGBA && (
-            <ColorPickerEditableInputRGBA hsva={hsva} onChange={handleChange} showAlpha={showAlpha} />
+            <ColorPickerEditableInputRGBA
+              hsva={hsva}
+              onChange={handleChange}
+              showAlpha={showAlpha}
+            />
           )}
           {inputType === ChromeInputType.HSLA && (
-            <ColorPickerEditableInputHSLA hsva={hsva} onChange={handleChange} showAlpha={showAlpha} />
+            <ColorPickerEditableInputHSLA
+              hsva={hsva}
+              onChange={handleChange}
+              showAlpha={showAlpha}
+            />
           )}
           <Stack direction="horizontal" gap="xs" style={flexNoneStyle}>
-            <Button appearance="subtle" size="small" icon={<span>⇅</span>} onClick={handleToggleInputType} aria-label={strings.toggleColorFormat} style={iconButtonStyle} />
-            {showEyeDropper && 'EyeDropper' in window && (
-              <Button appearance="subtle" size="small" icon={<span>💧</span>} onClick={handleEyeDropper} aria-label={strings.eyeDropper} style={iconButtonStyle} />
+            <Button
+              appearance="subtle"
+              size="small"
+              icon={<span>⇅</span>}
+              onClick={handleToggleInputType}
+              aria-label={strings.toggleColorFormat}
+              style={iconButtonStyle}
+            />
+            {showEyeDropper && "EyeDropper" in window && (
+              <Button
+                appearance="subtle"
+                size="small"
+                icon={<span>💧</span>}
+                onClick={handleEyeDropper}
+                aria-label={strings.eyeDropper}
+                style={iconButtonStyle}
+              />
             )}
           </Stack>
         </Stack>

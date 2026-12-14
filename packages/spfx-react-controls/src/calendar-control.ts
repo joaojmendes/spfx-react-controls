@@ -1,1 +1,1 @@
-export * from './components/calendarControl';
+export * from './components/CalendarControl';

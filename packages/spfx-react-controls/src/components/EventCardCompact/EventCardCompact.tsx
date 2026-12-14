@@ -1,24 +1,27 @@
-import * as React from 'react';
-import { mergeClasses, tokens, Link, Badge } from '@fluentui/react-components';
+import * as React from "react";
+import { mergeClasses, tokens, Link, Badge } from "@fluentui/react-components";
 
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import { BackgroundImage } from '../BackgroundImage';
-import { EventDateBadge } from '../EventDateBadge';
-import { EventCalendarAction } from '../EventCalendarAction/EventCalendarAction';
-import { EventCardMeta } from '../EventCardMeta';
-import { IEventCardCompactProps } from './IEventCardCompactProps';
-import { useEventCardCompactStyles, OVERDUE_COLOR } from './useEventCardCompactStyles';
-import { useEventCardStrings } from '../../hooks/useLocalizationStrings';
-import { useTimeZoneHelper } from '../../hooks/useTimeZoneHelper';
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import { BackgroundImage } from "../BackgroundImage";
+import { EventDateBadge } from "../EventDateBadge";
+import { EventCalendarAction } from "../EventCalendarAction/EventCalendarAction";
+import { EventCardMeta } from "../EventCardMeta";
+import { IEventCardCompactProps } from "./IEventCardCompactProps";
+import {
+  useEventCardCompactStyles,
+  OVERDUE_COLOR,
+} from "./useEventCardCompactStyles";
+import { useEventCardStrings } from "../../hooks/useLocalizationStrings";
+import { useTimeZoneHelper } from "../../hooks/useTimeZoneHelper";
 
 export const EventCardCompact: React.FC<IEventCardCompactProps> = (props) => {
   const {
     item,
     imageWidth = 120,
     height,
-    imagePosition = 'left',
-    variant = 'default',
+    imagePosition = "left",
+    variant = "default",
     linkUrl,
     onClick,
     isOverDue = false,
@@ -36,7 +39,7 @@ export const EventCardCompact: React.FC<IEventCardCompactProps> = (props) => {
     showAttendees = false,
     showStatus = true,
     showAddToCalendar = true,
-    leftPanelContent = 'date',
+    leftPanelContent = "date",
   } = props;
 
   const {
@@ -56,17 +59,21 @@ export const EventCardCompact: React.FC<IEventCardCompactProps> = (props) => {
     status,
   } = item;
 
-  const { timeZone: resolvedTimeZone, formatDate } = useTimeZoneHelper(timeZone, locale);
+  const { timeZone: resolvedTimeZone, formatDate } = useTimeZoneHelper(
+    timeZone,
+    locale,
+  );
   const parsedStartDate = React.useMemo(
-    () => (startDate instanceof Date ? startDate : new Date(startDate as string)),
+    () =>
+      startDate instanceof Date ? startDate : new Date(startDate as string),
     [startDate],
   );
   const formattedStartTime = React.useMemo(
-    () => formatDate(parsedStartDate, 'p'),
+    () => formatDate(parsedStartDate, "p"),
     [parsedStartDate, formatDate],
   );
   const formattedWeekday = React.useMemo(
-    () => formatDate(parsedStartDate, 'EEE').toUpperCase(),
+    () => formatDate(parsedStartDate, "EEE").toUpperCase(),
     [parsedStartDate, formatDate],
   );
 
@@ -74,18 +81,18 @@ export const EventCardCompact: React.FC<IEventCardCompactProps> = (props) => {
   const isInteractive = !!(linkUrl || onClick);
   const strings = useEventCardStrings();
   const statusConfig = React.useMemo(() => {
-    if (!status || status === 'upcoming') return undefined;
+    if (!status || status === "upcoming") return undefined;
     const config = {
-      ongoing: { label: strings.statusLive, color: 'success' as const },
-      cancelled: { label: strings.statusCancelled, color: 'danger' as const },
-      past: { label: strings.statusOverdue, color: 'warning' as const },
+      ongoing: { label: strings.statusLive, color: "success" as const },
+      cancelled: { label: strings.statusCancelled, color: "danger" as const },
+      past: { label: strings.statusOverdue, color: "warning" as const },
     };
     return config[status];
   }, [status, strings]);
   const handleClick = React.useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
       if (linkUrl) {
-        window.open(linkUrl, '_blank', 'noopener,noreferrer');
+        window.open(linkUrl, "_blank", "noopener,noreferrer");
       } else if (onClick) {
         onClick(e);
       }
@@ -93,27 +100,36 @@ export const EventCardCompact: React.FC<IEventCardCompactProps> = (props) => {
     [linkUrl, onClick],
   );
 
-  const timeBadge = leftPanelContent === 'time'
-    ? isAllDay
-      ? (
-        <Stack direction="vertical" alignItems="center" justifyContent="center" gap="0px">
+  const timeBadge =
+    leftPanelContent === "time" ? (
+      isAllDay ? (
+        <Stack
+          direction="vertical"
+          alignItems="center"
+          justifyContent="center"
+          gap="0px"
+        >
           <TypographyControl
             fontSize={tokens.fontSizeBase200}
             fontWeight="bold"
             color="white"
-            style={{ letterSpacing: '0.12em' }}
+            style={{ letterSpacing: "0.12em" }}
           >
             {strings.allDay}
           </TypographyControl>
         </Stack>
-      )
-      : (
-        <Stack direction="vertical" alignItems="center" justifyContent="center" gap="xs">
+      ) : (
+        <Stack
+          direction="vertical"
+          alignItems="center"
+          justifyContent="center"
+          gap="xs"
+        >
           <TypographyControl
             fontSize={tokens.fontSizeBase200}
             fontWeight="semibold"
             color="white"
-            style={{ letterSpacing: '0.12em' }}
+            style={{ letterSpacing: "0.12em" }}
           >
             {formattedWeekday}
           </TypographyControl>
@@ -121,23 +137,26 @@ export const EventCardCompact: React.FC<IEventCardCompactProps> = (props) => {
             fontSize={tokens.fontSizeBase600}
             fontWeight="bold"
             color="white"
-            style={{ fontVariantNumeric: 'tabular-nums', letterSpacing: '0.04em' }}
+            style={{
+              fontVariantNumeric: "tabular-nums",
+              letterSpacing: "0.04em",
+            }}
           >
             {formattedStartTime}
           </TypographyControl>
         </Stack>
       )
-    : null;
+    ) : null;
 
   const interactiveProps = React.useMemo(
     () =>
       isInteractive
         ? {
             onClick: handleClick,
-            role: 'button' as const,
+            role: "button" as const,
             tabIndex: 0,
             onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => {
-              if (e.key === 'Enter' || e.key === ' ') {
+              if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
                 handleClick(e as unknown as React.MouseEvent<HTMLDivElement>);
               }
@@ -174,16 +193,35 @@ export const EventCardCompact: React.FC<IEventCardCompactProps> = (props) => {
               <TypographyControl
                 fontSize="xs"
                 fontWeight="bold"
-                color={isOverlay ? 'white' : isOverDue ? OVERDUE_COLOR : tokens.colorBrandForeground1}
-                className={isOverlay ? classes.overlayCategoryLabel : classes.categoryLabel}
+                color={
+                  isOverlay
+                    ? "white"
+                    : isOverDue
+                      ? OVERDUE_COLOR
+                      : tokens.colorBrandForeground1
+                }
+                className={
+                  isOverlay
+                    ? classes.overlayCategoryLabel
+                    : classes.categoryLabel
+                }
               >
                 {category}
               </TypographyControl>
             )}
             {(showStatusBadge || showInlineCalendarAction) && (
-              <Stack direction="horizontal" alignItems="center" gap="s" marginLeft="auto">
+              <Stack
+                direction="horizontal"
+                alignItems="center"
+                gap="s"
+                marginLeft="auto"
+              >
                 {showStatusBadge && (
-                  <Badge appearance="filled" color={showStatusBadge.color} size="medium">
+                  <Badge
+                    appearance="filled"
+                    color={showStatusBadge.color}
+                    size="medium"
+                  >
                     {showStatusBadge.label}
                   </Badge>
                 )}
@@ -200,7 +238,7 @@ export const EventCardCompact: React.FC<IEventCardCompactProps> = (props) => {
               e.stopPropagation();
               e.preventDefault();
               if (linkUrl) {
-                window.open(linkUrl, '_blank', 'noopener,noreferrer');
+                window.open(linkUrl, "_blank", "noopener,noreferrer");
               } else if (onClick) {
                 onClick(e as unknown as React.MouseEvent<HTMLDivElement>);
               }
@@ -209,8 +247,12 @@ export const EventCardCompact: React.FC<IEventCardCompactProps> = (props) => {
             <TypographyControl
               fontSize="s"
               fontWeight="semibold"
-              color={isOverlay ? 'white' : tokens.colorNeutralForeground1}
-              className={isOverlay ? classes.overlayHeadline : mergeClasses(classes.headline, classes.headlineHover)}
+              color={isOverlay ? "white" : tokens.colorNeutralForeground1}
+              className={
+                isOverlay
+                  ? classes.overlayHeadline
+                  : mergeClasses(classes.headline, classes.headlineHover)
+              }
               numberOfLines={headlineLines}
               block
             >
@@ -221,7 +263,7 @@ export const EventCardCompact: React.FC<IEventCardCompactProps> = (props) => {
           <TypographyControl
             fontSize="s"
             fontWeight="semibold"
-            color={isOverlay ? 'white' : tokens.colorNeutralForeground1}
+            color={isOverlay ? "white" : tokens.colorNeutralForeground1}
             className={isOverlay ? classes.overlayHeadline : classes.headline}
             numberOfLines={headlineLines}
             block
@@ -234,7 +276,7 @@ export const EventCardCompact: React.FC<IEventCardCompactProps> = (props) => {
           <div className={classes.descriptionHideOnMobile}>
             <TypographyControl
               fontSize="xxs"
-              color={isOverlay ? 'white' : tokens.colorNeutralForeground2}
+              color={isOverlay ? "white" : tokens.colorNeutralForeground2}
               numberOfLines={descriptionLines}
               block
             >
@@ -244,7 +286,13 @@ export const EventCardCompact: React.FC<IEventCardCompactProps> = (props) => {
         )}
 
         {showMeta && (
-          <Stack direction="vertical" gap="xs" paddingRight="xs" justifyContent="end" marginTop="auto">
+          <Stack
+            direction="vertical"
+            gap="xs"
+            paddingRight="xs"
+            justifyContent="end"
+            marginTop="auto"
+          >
             <EventCardMeta
               startDate={startDate}
               endDate={endDate}
@@ -270,13 +318,17 @@ export const EventCardCompact: React.FC<IEventCardCompactProps> = (props) => {
     );
   };
 
-  if (variant === 'overlay') {
+  if (variant === "overlay") {
     return (
       <Stack
         direction="vertical"
-        className={mergeClasses(classes.overlayCard, isInteractive ? classes.interactive : undefined, className)}
+        className={mergeClasses(
+          classes.overlayCard,
+          isInteractive ? classes.interactive : undefined,
+          className,
+        )}
         style={{
-          maxWidth: maxWidth ?? '100%',
+          maxWidth: maxWidth ?? "100%",
           minHeight: height ?? 120,
           backgroundColor: !imageUrl ? tokens.colorBrandBackground : undefined,
           ...styles,
@@ -289,7 +341,7 @@ export const EventCardCompact: React.FC<IEventCardCompactProps> = (props) => {
             src={imageUrl}
             alt={title}
             loading="lazy"
-            style={{ position: 'absolute', inset: 0, zIndex: 0 }}
+            style={{ position: "absolute", inset: 0, zIndex: 0 }}
           />
         )}
         <div className={classes.overlayContent} />
@@ -300,7 +352,12 @@ export const EventCardCompact: React.FC<IEventCardCompactProps> = (props) => {
           paddingBottom="m"
           className={classes.overlayDateBadgeRow}
         >
-          <EventDateBadge date={startDate} size="small" isOverlay locale={locale} />
+          <EventDateBadge
+            date={startDate}
+            size="small"
+            isOverlay
+            locale={locale}
+          />
         </Stack>
         <Stack
           direction="vertical"
@@ -320,16 +377,23 @@ export const EventCardCompact: React.FC<IEventCardCompactProps> = (props) => {
     <Stack
       direction="horizontal"
       gap="m"
-      className={mergeClasses(classes.card, isInteractive ? classes.interactive : undefined, className)}
+      className={mergeClasses(
+        classes.card,
+        isInteractive ? classes.interactive : undefined,
+        className,
+      )}
       style={{
-        maxWidth: maxWidth ?? '100%',
+        maxWidth: maxWidth ?? "100%",
         minHeight: height ?? undefined,
         ...styles,
       }}
       {...interactiveProps}
     >
       <div
-        className={mergeClasses(classes.leftPanel, !imageUrl ? classes.leftPanelBrandBg : undefined)}
+        className={mergeClasses(
+          classes.leftPanel,
+          !imageUrl ? classes.leftPanelBrandBg : undefined,
+        )}
         style={{ width: imageWidth }}
       >
         {imageUrl ? (
@@ -348,12 +412,21 @@ export const EventCardCompact: React.FC<IEventCardCompactProps> = (props) => {
               justifyContent="center"
               className={classes.imageBadgeWrapper}
             >
-              {timeBadge ?? <EventDateBadge date={startDate} size="small" isOverlay locale={locale} />}
+              {timeBadge ?? (
+                <EventDateBadge
+                  date={startDate}
+                  size="small"
+                  isOverlay
+                  locale={locale}
+                />
+              )}
             </Stack>
           </>
         ) : (
           <div className={classes.badgeCenteredWrapper}>
-            {timeBadge ?? <EventDateBadge date={startDate} size="small" locale={locale} />}
+            {timeBadge ?? (
+              <EventDateBadge date={startDate} size="small" locale={locale} />
+            )}
           </div>
         )}
       </div>

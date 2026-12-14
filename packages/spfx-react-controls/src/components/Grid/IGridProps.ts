@@ -1,4 +1,4 @@
-import { IBaseProps } from '../baseComponentProps/IBaseProps';
+import { IBaseProps } from '../BaseComponentProps/IBaseProps';
 
 export interface IGridProps extends IBaseProps{ 
     cols?: number;

@@ -1,26 +1,25 @@
-import * as React from 'react';
-import type { Editor } from '@tiptap/core';
-import { Dropdown, Option } from '@fluentui/react-components';
-import { TypographyControl } from '../typographyControl';
+import * as React from "react";
+import type { Editor } from "@tiptap/core";
+import { Dropdown, Option } from "@fluentui/react-components";
+import { TypographyControl } from "../TypographyControl";
 import {
   applyBlockStyle,
   isTextControlBlockStyle,
   TEXT_CONTROL_BLOCK_STYLE_TYPOGRAPHY,
   TEXT_CONTROL_BLOCK_STYLES,
-} from './textControlHelpers';
-import type { TextControlBlockStyle } from './TextControl.types';
-import { useTextControlStyles } from './useTextControlStyles';
-import { useTextControlStrings } from '../../hooks/useLocalizationStrings';
+} from "./textControlHelpers";
+import type { TextControlBlockStyle } from "./TextControl.types";
+import { useTextControlStyles } from "./useTextControlStyles";
+import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
 export interface TextControlBlockStylePickerProps {
   editor: Editor;
   value: TextControlBlockStyle;
 }
 
-export const TextControlBlockStylePicker: React.FC<TextControlBlockStylePickerProps> = ({
-  editor,
-  value,
-}) => {
+export const TextControlBlockStylePicker: React.FC<
+  TextControlBlockStylePickerProps
+> = ({ editor, value }) => {
   const styles = useTextControlStyles();
   const strings = useTextControlStrings();
   const labels: Record<TextControlBlockStyle, string> = {
@@ -29,8 +28,8 @@ export const TextControlBlockStylePicker: React.FC<TextControlBlockStylePickerPr
     heading3: strings.heading3,
     heading4: strings.heading4,
     normal: strings.normal,
-    'no-spacing': strings.noSpacing,
-    'pull-quote': strings.pullQuote,
+    "no-spacing": strings.noSpacing,
+    "pull-quote": strings.pullQuote,
     monospaced: strings.monospaced,
   };
   const currentLabel = labels[value] ?? strings.normal;
@@ -42,17 +41,18 @@ export const TextControlBlockStylePicker: React.FC<TextControlBlockStylePickerPr
       size="small"
       value={currentLabel}
       selectedOptions={[value]}
-      positioning={{ position: 'below', align: 'start', pinned: true }}
-      button={{ 'aria-label': strings.textStyle }}
+      positioning={{ position: "below", align: "start", pinned: true }}
+      button={{ "aria-label": strings.textStyle }}
       listbox={{ className: styles.blockStyleListbox }}
       onOptionSelect={(_event, data) => {
-        if (isTextControlBlockStyle(data.optionValue)) applyBlockStyle(editor, data.optionValue);
+        if (isTextControlBlockStyle(data.optionValue))
+          applyBlockStyle(editor, data.optionValue);
       }}
     >
       {TEXT_CONTROL_BLOCK_STYLES.map((item) => {
         const typography = TEXT_CONTROL_BLOCK_STYLE_TYPOGRAPHY[item.value];
         return (
-            <Option
+          <Option
             key={item.value}
             className={styles.blockStyleOption}
             text={labels[item.value]}
@@ -75,4 +75,4 @@ export const TextControlBlockStylePicker: React.FC<TextControlBlockStylePickerPr
   );
 };
 
-TextControlBlockStylePicker.displayName = 'TextControlBlockStylePicker';
+TextControlBlockStylePicker.displayName = "TextControlBlockStylePicker";

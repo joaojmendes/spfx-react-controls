@@ -1,6 +1,10 @@
-import * as React from 'react';
-import { CircleStencil, Cropper, RectangleStencil } from 'react-advanced-cropper';
-import 'react-advanced-cropper/dist/style.css';
+import * as React from "react";
+import {
+  CircleStencil,
+  Cropper,
+  RectangleStencil,
+} from "react-advanced-cropper";
+import "react-advanced-cropper/dist/style.css";
 import {
   Button,
   Dialog,
@@ -12,51 +16,61 @@ import {
   MessageBar,
   MessageBarBody,
   Slider,
-} from '@fluentui/react-components';
+} from "@fluentui/react-components";
 import {
   ArrowCounterclockwiseRegular,
   CheckmarkRegular,
   DismissRegular,
-} from '@fluentui/react-icons';
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import { createCroppedImageFromCanvas } from './createCroppedImage';
-import { useRichTextEditorImageCrop } from './useRichTextEditorImageCrop';
-import { useRichTextEditorImageCropStyles } from './useRichTextEditorImageCropStyles';
-import type { IRichTextEditorImageCropDialogProps } from './RichTextEditorImageCropDialog.types';
-import type { IRichTextEditorImageCropOptions } from './IRichTextEditorProps';
-import { useRichTextEditorCropStrings } from '../../hooks/useLocalizationStrings';
+} from "@fluentui/react-icons";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import { createCroppedImageFromCanvas } from "./createCroppedImage";
+import { useRichTextEditorImageCrop } from "./useRichTextEditorImageCrop";
+import { useRichTextEditorImageCropStyles } from "./useRichTextEditorImageCropStyles";
+import type { IRichTextEditorImageCropDialogProps } from "./RichTextEditorImageCropDialog.types";
+import type { IRichTextEditorImageCropOptions } from "./IRichTextEditorProps";
+import { useRichTextEditorCropStrings } from "../../hooks/useLocalizationStrings";
 
-const DEFAULT_OPTIONS: Required<Pick<
-  IRichTextEditorImageCropOptions,
-  'aspect' | 'cropShape' | 'minZoom' | 'maxZoom' | 'initialRotation' | 'outputType' | 'outputQuality'
->> = {
+const DEFAULT_OPTIONS: Required<
+  Pick<
+    IRichTextEditorImageCropOptions,
+    | "aspect"
+    | "cropShape"
+    | "minZoom"
+    | "maxZoom"
+    | "initialRotation"
+    | "outputType"
+    | "outputQuality"
+  >
+> = {
   aspect: 4 / 3,
-  cropShape: 'rect',
+  cropShape: "rect",
   minZoom: 1,
   maxZoom: 3,
   initialRotation: 0,
-  outputType: 'image/png',
+  outputType: "image/png",
   outputQuality: 0.92,
 };
 
-export const RichTextEditorImageCropDialog: React.FC<IRichTextEditorImageCropDialogProps> = ({
-  open,
-  imageSrc,
-  options,
-  onCancel,
-  onApply,
-}) => {
+export const RichTextEditorImageCropDialog: React.FC<
+  IRichTextEditorImageCropDialogProps
+> = ({ open, imageSrc, options, onCancel, onApply }) => {
   const styles = useRichTextEditorImageCropStyles();
   const strings = useRichTextEditorCropStrings();
   const cropOptions = { ...DEFAULT_OPTIONS, ...options };
-  const cropState = useRichTextEditorImageCrop(open, imageSrc, cropOptions.initialRotation);
+  const cropState = useRichTextEditorImageCrop(
+    open,
+    imageSrc,
+    cropOptions.initialRotation,
+  );
   const [isProcessing, setIsProcessing] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const Stencil = cropOptions.cropShape === 'round' ? CircleStencil : RectangleStencil;
-  const stencilProps = cropOptions.cropShape === 'rect' && cropOptions.aspect
-    ? { aspectRatio: cropOptions.aspect }
-    : undefined;
+  const Stencil =
+    cropOptions.cropShape === "round" ? CircleStencil : RectangleStencil;
+  const stencilProps =
+    cropOptions.cropShape === "rect" && cropOptions.aspect
+      ? { aspectRatio: cropOptions.aspect }
+      : undefined;
 
   const handleApply = React.useCallback(async (): Promise<void> => {
     const croppedCanvas = cropState.getCroppedCanvas();
@@ -80,7 +94,13 @@ export const RichTextEditorImageCropDialog: React.FC<IRichTextEditorImageCropDia
     } finally {
       setIsProcessing(false);
     }
-  }, [cropOptions.cropShape, cropOptions.outputQuality, cropOptions.outputType, cropState, onApply]);
+  }, [
+    cropOptions.cropShape,
+    cropOptions.outputQuality,
+    cropOptions.outputType,
+    cropState,
+    onApply,
+  ]);
 
   const handleOpenChange = React.useCallback(
     (_event: unknown, data: { open: boolean }): void => {
@@ -136,7 +156,9 @@ export const RichTextEditorImageCropDialog: React.FC<IRichTextEditorImageCropDia
                     min={-180}
                     max={180}
                     step={1}
-                    onChange={(_event, data) => cropState.setRotation(data.value)}
+                    onChange={(_event, data) =>
+                      cropState.setRotation(data.value)
+                    }
                     aria-label={strings.rotation}
                   />
                   <Button
@@ -157,10 +179,20 @@ export const RichTextEditorImageCropDialog: React.FC<IRichTextEditorImageCropDia
             </Stack>
           </DialogContent>
           <DialogActions>
-            <Button appearance="secondary" icon={<DismissRegular />} onClick={onCancel} disabled={isProcessing}>
+            <Button
+              appearance="secondary"
+              icon={<DismissRegular />}
+              onClick={onCancel}
+              disabled={isProcessing}
+            >
               {strings.cancel}
             </Button>
-            <Button appearance="primary" icon={<CheckmarkRegular />} onClick={handleApply} disabled={!cropState.isReady || isProcessing}>
+            <Button
+              appearance="primary"
+              icon={<CheckmarkRegular />}
+              onClick={handleApply}
+              disabled={!cropState.isReady || isProcessing}
+            >
               {isProcessing ? strings.processing : strings.applyCrop}
             </Button>
           </DialogActions>
@@ -170,4 +202,4 @@ export const RichTextEditorImageCropDialog: React.FC<IRichTextEditorImageCropDia
   );
 };
 
-RichTextEditorImageCropDialog.displayName = 'RichTextEditorImageCropDialog';
+RichTextEditorImageCropDialog.displayName = "RichTextEditorImageCropDialog";

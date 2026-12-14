@@ -1,10 +1,10 @@
-import * as React from 'react';
+import * as React from "react";
 
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 
-import { useSpotlightStyles } from './useSpotlightStyles';
-import type { ISpotlightActionsGroupProps } from './ISpotlightProps';
+import { useSpotlightStyles } from "./useSpotlightStyles";
+import type { ISpotlightActionsGroupProps } from "./ISpotlightProps";
 
 /** A labeled group of spotlight actions */
 export const SpotlightActionsGroup = React.memo<ISpotlightActionsGroupProps>(
@@ -14,7 +14,7 @@ export const SpotlightActionsGroup = React.memo<ISpotlightActionsGroupProps>(
     return (
       <Stack
         direction="vertical"
-        className={`${styles.actionsGroup}${className ? ` ${className}` : ''}`}
+        className={`${styles.actionsGroup}${className ? ` ${className}` : ""}`}
       >
         {label && (
           <TypographyControl
@@ -30,5 +30,5 @@ export const SpotlightActionsGroup = React.memo<ISpotlightActionsGroupProps>(
         {children}
       </Stack>
     );
-  }
+  },
 );

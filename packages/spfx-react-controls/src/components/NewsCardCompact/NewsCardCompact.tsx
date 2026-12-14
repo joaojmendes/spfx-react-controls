@@ -1,8 +1,8 @@
 import * as React from "react";
 import { mergeClasses, tokens, Link } from "@fluentui/react-components";
 
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import { useDateUtils } from "../../utils/useDateUtils";
 import { useNewsCardInteraction } from "../../hooks/useNewsCardInteraction";
 import { INewsCardCompactProps } from "./INewsCardCompactProps";
@@ -10,8 +10,11 @@ import {
   useNewsCardCompactStyles,
   OVERDUE_COLOR,
 } from "./useNewsCardCompactStyles";
-import { NewsCardCompactMeta } from './NewsCardCompactMeta';
-import { getResponsiveImageUrl, getResponsiveSrcSet } from '../NewsCard/getResponsiveImageUrl';
+import { NewsCardCompactMeta } from "./NewsCardCompactMeta";
+import {
+  getResponsiveImageUrl,
+  getResponsiveSrcSet,
+} from "../NewsCard/getResponsiveImageUrl";
 
 /**
  * NewsCardCompact
@@ -24,8 +27,8 @@ export const NewsCardCompact: React.FC<INewsCardCompactProps> = (props) => {
     item,
     imageWidth = 120,
     height,
-    imagePosition = 'left',
-    variant = 'default',
+    imagePosition = "left",
+    variant = "default",
     linkUrl,
     onClick,
     isOverDue = false,
@@ -43,9 +46,24 @@ export const NewsCardCompact: React.FC<INewsCardCompactProps> = (props) => {
     onShare,
   } = props;
 
-  const { category, headline, bodyText, author, date, imageUrl, views, likes, comments } = item;
+  const {
+    category,
+    headline,
+    bodyText,
+    author,
+    date,
+    imageUrl,
+    views,
+    likes,
+    comments,
+  } = item;
 
-  const classes = useNewsCardCompactStyles(isOverDue, imagePosition, variant, imageUrl);
+  const classes = useNewsCardCompactStyles(
+    isOverDue,
+    imagePosition,
+    variant,
+    imageUrl,
+  );
   const { formatUtcDate } = useDateUtils(locale, timeZone);
 
   const { dateText, isInteractive, interactiveProps } = useNewsCardInteraction({
@@ -62,8 +80,16 @@ export const NewsCardCompact: React.FC<INewsCardCompactProps> = (props) => {
         <TypographyControl
           fontSize="xs"
           fontWeight="bold"
-          color={isOverlay ? tokens.colorBrandBackground : (isOverDue ? OVERDUE_COLOR : tokens.colorBrandForeground1)}
-          className={isOverlay ? classes.overlayCategoryLabel : classes.categoryLabel}
+          color={
+            isOverlay
+              ? tokens.colorBrandBackground
+              : isOverDue
+                ? OVERDUE_COLOR
+                : tokens.colorBrandForeground1
+          }
+          className={
+            isOverlay ? classes.overlayCategoryLabel : classes.categoryLabel
+          }
         >
           {category}
         </TypographyControl>
@@ -85,7 +111,7 @@ export const NewsCardCompact: React.FC<INewsCardCompactProps> = (props) => {
           <TypographyControl
             fontSize="m"
             fontWeight="semibold"
-            color={isOverlay ? 'white' : tokens.colorNeutralForeground1}
+            color={isOverlay ? "white" : tokens.colorNeutralForeground1}
             style={{ lineHeight: tokens.lineHeightBase400 }}
             numberOfLines={headlineLines}
             block
@@ -97,7 +123,7 @@ export const NewsCardCompact: React.FC<INewsCardCompactProps> = (props) => {
         <TypographyControl
           fontSize="m"
           fontWeight="semibold"
-          color={isOverlay ? 'white' : tokens.colorNeutralForeground1}
+          color={isOverlay ? "white" : tokens.colorNeutralForeground1}
           style={{ lineHeight: tokens.lineHeightBase400 }}
           numberOfLines={headlineLines}
         >
@@ -109,7 +135,7 @@ export const NewsCardCompact: React.FC<INewsCardCompactProps> = (props) => {
         <div className={classes.bodyTextHideOnMobile}>
           <TypographyControl
             fontSize="s"
-            color={isOverlay ? 'white' : tokens.colorNeutralForeground2}
+            color={isOverlay ? "white" : tokens.colorNeutralForeground2}
             numberOfLines={bodyLines ?? 1}
             block
           >
@@ -117,33 +143,39 @@ export const NewsCardCompact: React.FC<INewsCardCompactProps> = (props) => {
           </TypographyControl>
         </div>
       )}
-<Stack direction="vertical" gap="xs" paddingRight="xl" justifyContent="end" marginTop="auto">
-      <NewsCardCompactMeta
-        author={author}
-        dateText={dateText}
-        views={views}
-        likes={likes}
-        comments={comments}
-        isOverlay={isOverlay}
-        isOverDue={isOverDue}
-        showAuthorDate={showAuthorDate}
-        showStats={showStats}
-        showShare={showShare}
-        onShare={onShare ? () => onShare(item) : undefined}
-      />
+      <Stack
+        direction="vertical"
+        gap="xs"
+        paddingRight="xl"
+        justifyContent="end"
+        marginTop="auto"
+      >
+        <NewsCardCompactMeta
+          author={author}
+          dateText={dateText}
+          views={views}
+          likes={likes}
+          comments={comments}
+          isOverlay={isOverlay}
+          isOverDue={isOverDue}
+          showAuthorDate={showAuthorDate}
+          showStats={showStats}
+          showShare={showShare}
+          onShare={onShare ? () => onShare(item) : undefined}
+        />
       </Stack>
     </>
   );
 
-  if (variant === 'overlay') {
+  if (variant === "overlay") {
     return (
       <Stack
         direction="vertical"
         className={mergeClasses(classes.overlayCard, className)}
         style={{
-          maxWidth: maxWidth ?? '100%',
+          maxWidth: maxWidth ?? "100%",
           minHeight: height ?? 160,
-          cursor: isInteractive ? 'pointer' : undefined,
+          cursor: isInteractive ? "pointer" : undefined,
           ...styles,
         }}
         {...interactiveProps}
@@ -156,7 +188,7 @@ export const NewsCardCompact: React.FC<INewsCardCompactProps> = (props) => {
           paddingLeft="m"
           paddingRight="m"
           paddingBottom="s"
-          style={{ position: 'relative', zIndex: 1 }}
+          style={{ position: "relative", zIndex: 1 }}
         >
           {renderContent(true)}
         </Stack>
@@ -171,7 +203,7 @@ export const NewsCardCompact: React.FC<INewsCardCompactProps> = (props) => {
       style={{
         maxWidth: maxWidth ?? "100%",
         height: height ?? undefined,
-        flexDirection: imagePosition === 'right' ? 'row-reverse' : 'row',
+        flexDirection: imagePosition === "right" ? "row-reverse" : "row",
         cursor: isInteractive ? "pointer" : "default",
         ...styles,
       }}

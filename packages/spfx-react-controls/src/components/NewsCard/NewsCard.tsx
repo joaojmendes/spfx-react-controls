@@ -3,14 +3,17 @@ import { mergeClasses, tokens, Link } from "@fluentui/react-components";
 
 import { AspectRatio } from "../AspectRatio";
 import { BackgroundImage } from "../BackgroundImage";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import { useDateUtils } from "../../utils/useDateUtils";
 import { useNewsCardInteraction } from "../../hooks/useNewsCardInteraction";
 import { INewsCardProps } from "./INewsCardProps";
 import { useNewsCardStyles, OVERDUE_COLOR } from "./useNewsCardStyles";
 import { NewsCardMeta } from "./NewsCardMeta";
-import { getResponsiveImageUrl, getResponsiveSrcSet } from "./getResponsiveImageUrl";
+import {
+  getResponsiveImageUrl,
+  getResponsiveSrcSet,
+} from "./getResponsiveImageUrl";
 
 export const NewsCard: React.FC<INewsCardProps> = (props) => {
   const {
@@ -38,8 +41,17 @@ export const NewsCard: React.FC<INewsCardProps> = (props) => {
   const activeVariant = variant ?? "default";
   const resolvedMaxWidth = maxWidth ?? 280;
 
-  const { category, headline, bodyText, author, date, imageUrl, views, likes, comments } =
-    item;
+  const {
+    category,
+    headline,
+    bodyText,
+    author,
+    date,
+    imageUrl,
+    views,
+    likes,
+    comments,
+  } = item;
 
   const classes = useNewsCardStyles(isOverDue);
   const { formatUtcDate } = useDateUtils(locale, timeZone);
@@ -60,7 +72,7 @@ export const NewsCard: React.FC<INewsCardProps> = (props) => {
           fontWeight={isOverlay ? "bold" : "semibold"}
           color={
             isOverlay
-              ? 'white'
+              ? "white"
               : isOverDue
                 ? OVERDUE_COLOR
                 : tokens.colorBrandForeground1
@@ -89,11 +101,7 @@ export const NewsCard: React.FC<INewsCardProps> = (props) => {
           <TypographyControl
             fontSize="m"
             fontWeight="semibold"
-            color={
-              isOverlay
-                ? 'white'
-                : tokens.colorNeutralForeground1
-            }
+            color={isOverlay ? "white" : tokens.colorNeutralForeground1}
             className={isOverlay ? classes.overlayHeadline : classes.headline}
             style={{ lineHeight: tokens.lineHeightBase400 }}
             numberOfLines={headlineLines}
@@ -106,11 +114,7 @@ export const NewsCard: React.FC<INewsCardProps> = (props) => {
         <TypographyControl
           fontSize="m"
           fontWeight="semibold"
-          color={
-            isOverlay
-              ? 'white'
-              : tokens.colorNeutralForeground1
-          }
+          color={isOverlay ? "white" : tokens.colorNeutralForeground1}
           className={isOverlay ? classes.overlayHeadline : classes.headline}
           style={{ lineHeight: tokens.lineHeightBase400 }}
           numberOfLines={headlineLines}
@@ -124,11 +128,7 @@ export const NewsCard: React.FC<INewsCardProps> = (props) => {
         <div className={classes.bodyTextHideOnMobile}>
           <TypographyControl
             fontSize="xxs"
-            color={
-              isOverlay
-                ? 'white'
-                : tokens.colorNeutralForeground2
-            }
+            color={isOverlay ? "white" : tokens.colorNeutralForeground2}
             numberOfLines={bodyLines}
             block
             paddingTop="s"
@@ -165,13 +165,19 @@ export const NewsCard: React.FC<INewsCardProps> = (props) => {
         style={{
           maxWidth: maxWidth ?? 280,
           minHeight: 280,
-          backgroundColor: !imageUrl ? tokens.colorNeutralBackground3 : undefined,
+          backgroundColor: !imageUrl
+            ? tokens.colorNeutralBackground3
+            : undefined,
           ...styles,
         }}
       >
         {imageUrl && (
           <BackgroundImage
-            src={getResponsiveImageUrl(imageUrl, resolvedMaxWidth as number, 280)}
+            src={getResponsiveImageUrl(
+              imageUrl,
+              resolvedMaxWidth as number,
+              280,
+            )}
             alt={headline}
             loading="lazy"
             className={classes.overlayImage}
@@ -185,7 +191,7 @@ export const NewsCard: React.FC<INewsCardProps> = (props) => {
           paddingLeft="m"
           paddingRight="m"
           paddingBottom="m"
-          style={{ position: 'relative', zIndex: 1 }}
+          style={{ position: "relative", zIndex: 1 }}
         >
           {renderContent(true)}
         </Stack>
@@ -205,7 +211,11 @@ export const NewsCard: React.FC<INewsCardProps> = (props) => {
       {imageUrl && (
         <AspectRatio ratio={16 / 9}>
           <img
-            src={getResponsiveImageUrl(imageUrl, resolvedMaxWidth as number, imageHeight ?? 210)}
+            src={getResponsiveImageUrl(
+              imageUrl,
+              resolvedMaxWidth as number,
+              imageHeight ?? 210,
+            )}
             srcSet={getResponsiveSrcSet(imageUrl, resolvedMaxWidth as number)}
             sizes={`${resolvedMaxWidth}px`}
             alt={headline}

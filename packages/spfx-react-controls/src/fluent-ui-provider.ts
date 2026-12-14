@@ -1,1 +1,1 @@
-export * from './components/fluentUIProvider';
+export * from "./components/FluentUIProvider";

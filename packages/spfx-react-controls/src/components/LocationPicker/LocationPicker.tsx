@@ -13,7 +13,7 @@ import {
   LocationRegular,
 } from "@fluentui/react-icons";
 
-import { SearchControl } from "../searchControl";
+import { SearchControl } from "../SearchControl";
 import { useLocationPickerStrings } from "../../hooks/useLocalizationStrings";
 import type {
   ILocationAddress,
@@ -95,16 +95,16 @@ export const LocationPicker: React.FC<ILocationPickerProps> = ({
   const strings = useLocationPickerStrings();
   const styles = useLocationPickerStyles();
 
-  const [internalValue, setInternalValue] = useState<ILocationPickerValue | undefined>(
-    () => normalizeLocationValue(defaultValue),
-  );
-  const value = valueProp === undefined ? internalValue : normalizeLocationValue(valueProp);
+  const [internalValue, setInternalValue] = useState<
+    ILocationPickerValue | undefined
+  >(() => normalizeLocationValue(defaultValue));
+  const value =
+    valueProp === undefined ? internalValue : normalizeLocationValue(valueProp);
 
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<ILocationPickerValue | undefined>(value);
-  const [mapBounds, setMapBounds] = useState<
-    ILocationSuggestion["bbox"]
-  >(undefined);
+  const [mapBounds, setMapBounds] =
+    useState<ILocationSuggestion["bbox"]>(undefined);
   const [isResolving, setIsResolving] = useState(false);
   const [error, setError] = useState<string | undefined>(undefined);
 
@@ -119,7 +119,8 @@ export const LocationPicker: React.FC<ILocationPickerProps> = ({
 
   const reportError = useCallback(
     (cause: unknown): void => {
-      const resolved = cause instanceof Error ? cause : new Error(String(cause));
+      const resolved =
+        cause instanceof Error ? cause : new Error(String(cause));
       setError(strings.geocodeError);
       onError?.(resolved);
     },
@@ -165,7 +166,10 @@ export const LocationPicker: React.FC<ILocationPickerProps> = ({
       setIsResolving(true);
 
       try {
-        const address = await geocoder.reverseGeocode(coordinates, controller.signal);
+        const address = await geocoder.reverseGeocode(
+          coordinates,
+          controller.signal,
+        );
         if (controller.signal.aborted) return;
 
         const next = createLocationValue(coordinates, address, zoom);
@@ -271,7 +275,8 @@ export const LocationPicker: React.FC<ILocationPickerProps> = ({
 
   const triggerContent = useMemo(() => {
     if (renderValue) return renderValue(value);
-    if (!value) return <span className={styles.placeholder}>{resolvedPlaceholder}</span>;
+    if (!value)
+      return <span className={styles.placeholder}>{resolvedPlaceholder}</span>;
 
     return (
       <span className={styles.triggerContent}>
@@ -295,7 +300,9 @@ export const LocationPicker: React.FC<ILocationPickerProps> = ({
 
   return (
     <div className={`${styles.container} ${className ?? ""}`} style={style}>
-      {resolvedLabel ? <span className={styles.label}>{resolvedLabel}</span> : null}
+      {resolvedLabel ? (
+        <span className={styles.label}>{resolvedLabel}</span>
+      ) : null}
 
       <Popover
         open={open}
@@ -346,7 +353,9 @@ export const LocationPicker: React.FC<ILocationPickerProps> = ({
         <PopoverSurface
           data-location-picker-surface
           className={styles.surface}
-          style={popoverWidth === undefined ? undefined : { width: popoverWidth }}
+          style={
+            popoverWidth === undefined ? undefined : { width: popoverWidth }
+          }
           aria-label={label ?? strings.selectLocation}
         >
           {geocoder ? (
@@ -357,7 +366,9 @@ export const LocationPicker: React.FC<ILocationPickerProps> = ({
                 width="100%"
                 size="medium"
                 disabled={disabled}
-                contentBefore={isSearching ? <Spinner size="tiny" /> : undefined}
+                contentBefore={
+                  isSearching ? <Spinner size="tiny" /> : undefined
+                }
                 onChange={onQueryChange}
                 onSearch={searchLocations}
                 onClear={clearSearch}
@@ -392,7 +403,9 @@ export const LocationPicker: React.FC<ILocationPickerProps> = ({
             <div className={styles.readout}>
               {showCoordinates ? (
                 <div className={styles.readoutRow}>
-                  <span className={styles.readoutLabel}>{strings.coordinates}</span>
+                  <span className={styles.readoutLabel}>
+                    {strings.coordinates}
+                  </span>
                   <span className={styles.readoutValue}>
                     {draftCoordinates
                       ? formatLocationCoordinates(draftCoordinates)
@@ -406,7 +419,7 @@ export const LocationPicker: React.FC<ILocationPickerProps> = ({
                   <span className={styles.readoutValue}>
                     {isResolving
                       ? strings.searching
-                      : draftAddress?.formatted ?? strings.noAddress}
+                      : (draftAddress?.formatted ?? strings.noAddress)}
                   </span>
                 </div>
               ) : null}
@@ -422,7 +435,9 @@ export const LocationPicker: React.FC<ILocationPickerProps> = ({
             <Button
               appearance="primary"
               onClick={handleConfirm}
-              disabled={!draft || isSameLocation(draft.coordinates, value?.coordinates)}
+              disabled={
+                !draft || isSameLocation(draft.coordinates, value?.coordinates)
+              }
             >
               {strings.ok}
             </Button>

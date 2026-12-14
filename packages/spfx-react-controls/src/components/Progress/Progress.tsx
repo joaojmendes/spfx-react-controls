@@ -1,15 +1,15 @@
-import * as React from 'react';
-import { ProgressBar, mergeClasses } from '@fluentui/react-components';
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import { useProgressStrings } from '../../hooks/useLocalizationStrings';
+import * as React from "react";
+import { ProgressBar, mergeClasses } from "@fluentui/react-components";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import { useProgressStrings } from "../../hooks/useLocalizationStrings";
 import {
   IProgressAction,
   IProgressProps,
   ProgressActionState,
-} from './IProgressProps';
-import { useProgressStyles } from './useProgressStyles';
-import { ProgressActionItem } from './ProgressActionItem';
+} from "./IProgressProps";
+import { useProgressStyles } from "./useProgressStyles";
+import { ProgressActionItem } from "./ProgressActionItem";
 
 const MIN_ACTION_INDEX = 0;
 const COMPLETE_PERCENT = 100;
@@ -84,7 +84,7 @@ export const Progress: React.FC<IProgressProps> = React.memo(
         ? DEFAULT_PERCENT
         : Math.round((actionIndex / totalActions) * COMPLETE_PERCENT);
     const percentText = strings.percentComplete.replace(
-      '{0}',
+      "{0}",
       String(percentage),
     );
     const isIndeterminate = showIndeterminateOverallProgress && !isComplete;
@@ -92,7 +92,9 @@ export const Progress: React.FC<IProgressProps> = React.memo(
     const [showLongRunningText, setShowLongRunningText] =
       React.useState<boolean>(
         () =>
-          Boolean(longRunningText) && !longRunningTextDisplayDelay && !isComplete,
+          Boolean(longRunningText) &&
+          !longRunningTextDisplayDelay &&
+          !isComplete,
       );
 
     React.useEffect(() => {
@@ -127,7 +129,6 @@ export const Progress: React.FC<IProgressProps> = React.memo(
     const showHeader =
       Boolean(title) || showOverallProgress || showLongRunningText;
     const rootLabel = title ?? strings.actions;
-
 
     return (
       <Stack
@@ -223,4 +224,4 @@ export const Progress: React.FC<IProgressProps> = React.memo(
   },
 );
 
-Progress.displayName = 'Progress';
+Progress.displayName = "Progress";

@@ -1,11 +1,11 @@
-import * as React from 'react';
-import { cx } from '@emotion/css';
-import { Label, Radio } from '@fluentui/react-components';
-import { Icon } from '@iconify/react/dist/iconify.js';
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import { IChoiceGroupProps, IChoiceGroupOption } from './IChoiceGroupProps';
-import { useChoiceGroupStyles } from './useChoiceGroupStyles';
+import * as React from "react";
+import { cx } from "@emotion/css";
+import { Label, Radio } from "@fluentui/react-components";
+import { Icon } from "@iconify/react/dist/iconify.js";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import { IChoiceGroupProps, IChoiceGroupOption } from "./IChoiceGroupProps";
+import { useChoiceGroupStyles } from "./useChoiceGroupStyles";
 
 const ICON_SIZE = 48;
 const IMAGE_SIZE = 64;
@@ -30,7 +30,7 @@ export const ChoiceGroup: React.FC<IChoiceGroupProps> = ({
         onChange?.(option.key, option);
       }
     },
-    [disabled, selectedKey, onChange]
+    [disabled, selectedKey, onChange],
   );
 
   const renderMedia = (option: IChoiceGroupOption) => {
@@ -69,7 +69,11 @@ export const ChoiceGroup: React.FC<IChoiceGroupProps> = ({
           justifyContent="center"
           className={styles.iconArea}
         >
-          <Icon icon={option.icon as string} width={ICON_SIZE} height={ICON_SIZE} />
+          <Icon
+            icon={option.icon as string}
+            width={ICON_SIZE}
+            height={ICON_SIZE}
+          />
         </Stack>
       );
     }
@@ -77,8 +81,8 @@ export const ChoiceGroup: React.FC<IChoiceGroupProps> = ({
     return null;
   };
 
-  const tileW = typeof tileWidth === 'number' ? `${tileWidth}px` : tileWidth;
-  const tileH = typeof tileHeight === 'number' ? `${tileHeight}px` : tileHeight;
+  const tileW = typeof tileWidth === "number" ? `${tileWidth}px` : tileWidth;
+  const tileH = typeof tileHeight === "number" ? `${tileHeight}px` : tileHeight;
 
   return (
     <Stack
@@ -89,17 +93,9 @@ export const ChoiceGroup: React.FC<IChoiceGroupProps> = ({
       role="radiogroup"
       aria-label={label}
     >
-      {label && (
-        <Label weight="semibold">
-          {label}
-        </Label>
-      )}
+      {label && <Label weight="semibold">{label}</Label>}
 
-      <Stack
-        direction="horizontal"
-        wrap
-        gap="s"
-      >
+      <Stack direction="horizontal" wrap gap="s">
         {options.map((option) => {
           const isSelected = option.key === selectedKey;
           const isDisabled = disabled || option.disabled;
@@ -117,19 +113,22 @@ export const ChoiceGroup: React.FC<IChoiceGroupProps> = ({
               className={cx(
                 styles.tile,
                 isSelected && styles.tileSelected,
-                isDisabled && styles.tileDisabled
+                isDisabled && styles.tileDisabled,
               )}
               style={{ width: tileW, height: tileH }}
               onClick={() => handleSelect(option)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
+                if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
                   handleSelect(option);
                 }
               }}
             >
               <Stack className={styles.radioIndicator}>
-                <Radio checked={isSelected} onChange={() => handleSelect(option)} />
+                <Radio
+                  checked={isSelected}
+                  onChange={() => handleSelect(option)}
+                />
               </Stack>
 
               {renderMedia(option)}

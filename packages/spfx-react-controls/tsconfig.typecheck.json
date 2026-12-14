@@ -1,0 +1,7 @@
+{
+  // Type-only config that *includes* `*.test-d.ts` compile-time test files,
+  // which the main tsconfig.json excludes. Run via `npm run type-check`.
+  "extends": "./tsconfig.json",
+  "exclude": ["node_modules", "dist"],
+  "include": ["src/**/*typecheck.test-d.ts"]
+}

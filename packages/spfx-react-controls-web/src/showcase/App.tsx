@@ -14,7 +14,7 @@ import { TypographyShowcase } from './pages/TypographyShowcase';
 import { OverlayShowcase } from './pages/OverlayShowcase';
 import { HooksShowcase } from './pages/HooksShowcase';
 import { KPIShowcase } from './pages/KPIShowcase';
-import { Installation } from './pages/instalation';
+import { Installation } from './pages/Installation';
 import { DropzoneShowcase } from './pages/DropzoneShowcase';
 import { SpotlightShowcase } from './pages/SpotlightShowcase';
 import { PlaceholderShowcase } from './pages/PlaceholderShowcase';
@@ -49,6 +49,8 @@ import { TrendingInsightsShowcase } from "./pages/TrendingInsightsShowcase";
 import { EmailShowcase } from './pages/EmailShowcase';
 import { TaskShowcase } from "./pages/TaskShowcase";
 import { MyTeamShowcase } from './pages/MyTeamShowcase';
+import { OrganizationChartShowcase } from './pages/OrganizationChartShowcase';
+import { CompanyDirectoryShowcase } from './pages/CompanyDirectoryShowcase';
 import { AppsShowcase } from './pages/AppsShowcase';
 import { HeroShowcase } from './pages/HeroShowcase';
 import { EventCardShowcase } from './pages/EventCardShowcase';
@@ -169,6 +171,14 @@ export const App: React.FC<IAppProps> = ({
         <Route path="/email" element={<EmailShowcase />} />
         <Route path="/task" element={<TaskShowcase />} />
         <Route path="/my-team" element={<MyTeamShowcase />} />
+        <Route
+          path="/organization-chart"
+          element={<OrganizationChartShowcase useLiveTeams={useLiveTeams} />}
+        />
+        <Route
+          path="/company-directory"
+          element={<CompanyDirectoryShowcase useLiveTeams={useLiveTeams} />}
+        />
         <Route path="/apps" element={<AppsShowcase />} />
         <Route path="/hero" element={<HeroShowcase />} />
         <Route path="/eventcard" element={<EventCardShowcase />} />

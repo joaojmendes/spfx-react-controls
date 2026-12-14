@@ -1,1 +1,1 @@
-export * from './components/searchControl';
+export * from "./components/SearchControl";

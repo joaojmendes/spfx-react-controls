@@ -1,1 +1,1 @@
-export * from './components/genericOverFlowMenu';
+export * from "./components/GenericOverFlowMenu";

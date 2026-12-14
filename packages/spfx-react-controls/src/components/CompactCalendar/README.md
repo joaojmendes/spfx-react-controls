@@ -109,7 +109,7 @@ const [selectedDate, setSelectedDate] = React.useState<Date | null>(new Date(202
 | `consistentWeeks` | `boolean` | `true` | Always renders six weeks. |
 | `highlightToday` | `boolean` | `true` | Highlights today's date. |
 | `withOutsideDays` | `boolean` | `false` | Shows the days of adjacent months that fill the first and last weeks. |
-| `events` | `IEvent[]` | — | Events to display. See [`IEvent`](../calendarControl/README.md#ievent). Events with a duplicate `id` are skipped with a console warning. |
+| `events` | `IEvent[]` | — | Events to display. See [`IEvent`](../CalendarControl/README.md#ievent). Events with a duplicate `id` are skipped with a console warning. |
 | `onDayClick` | `(date: Date) => void` | — | Called when a day is clicked, after the selection changes. |
 | `onEventClick` | `(event: IEvent, e: React.MouseEvent<HTMLElement>) => void` | — | Called when an event in the list is clicked. |
 | `onYearClick` | `() => void` | — | Called by the year button in the default header. |

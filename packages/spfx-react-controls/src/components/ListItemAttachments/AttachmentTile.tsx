@@ -1,11 +1,11 @@
-import * as React from 'react';
-import { Badge } from '@fluentui/react-components';
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import type { IListItemAttachmentFile } from './IListItemAttachmentsProps';
-import { AttachmentActions } from './AttachmentActions';
-import { formatFileSize, getAttachmentKey } from './listItemAttachmentsUtils';
-import type { ListItemAttachmentsStyles } from './useListItemAttachmentsStyles';
+import * as React from "react";
+import { Badge } from "@fluentui/react-components";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import type { IListItemAttachmentFile } from "./IListItemAttachmentsProps";
+import { AttachmentActions } from "./AttachmentActions";
+import { formatFileSize, getAttachmentKey } from "./listItemAttachmentsUtils";
+import type { ListItemAttachmentsStyles } from "./useListItemAttachmentsStyles";
 
 export interface IAttachmentTileProps {
   file: IListItemAttachmentFile;
@@ -55,7 +55,12 @@ export const AttachmentTile: React.FC<IAttachmentTileProps> = ({
           loading="lazy"
         />
       ) : (
-        <img className={styles.tileIcon} src={iconUrl} alt="" aria-hidden="true" />
+        <img
+          className={styles.tileIcon}
+          src={iconUrl}
+          alt=""
+          aria-hidden="true"
+        />
       )}
       <Stack
         direction="horizontal"
@@ -95,4 +100,4 @@ export const AttachmentTile: React.FC<IAttachmentTileProps> = ({
   </Stack>
 );
 
-AttachmentTile.displayName = 'AttachmentTile';
+AttachmentTile.displayName = "AttachmentTile";

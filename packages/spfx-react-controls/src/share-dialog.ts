@@ -1,1 +1,1 @@
-export * from './components/shareDialog';
+export * from "./components/ShareDialog";

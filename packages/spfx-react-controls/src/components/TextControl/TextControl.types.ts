@@ -1,6 +1,6 @@
 import type * as React from 'react';
 import type { Editor } from '@tiptap/core';
-import type { IBaseProps } from '../baseComponentProps/IBaseProps';
+import type { IBaseProps } from '../BaseComponentProps/IBaseProps';
 import type { IRichTextEditorImageCropOptions } from '../RichTextEditor/IRichTextEditorProps';
 import type {
   TextControlImageUploadHandler,

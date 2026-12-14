@@ -1,1 +1,1 @@
-export * from './components/task';
+export * from "./components/Task";

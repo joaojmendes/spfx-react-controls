@@ -1,10 +1,10 @@
-import { cx } from '@emotion/css';
-import { Avatar } from '@fluentui/react-components';
-import type * as React from 'react';
+import { cx } from "@emotion/css";
+import { Avatar } from "@fluentui/react-components";
+import type * as React from "react";
 
-import type { IActivityItemPersona } from './ActivityItem.types';
-import type { IActivityItemClassNames } from './useActivityItemStyles';
-import { Stack } from '../stack';
+import type { IActivityItemPersona } from "./ActivityItem.types";
+import type { IActivityItemClassNames } from "./useActivityItemStyles";
+import { Stack } from "../Stack";
 
 const DEFAULT_PERSONA_LIMIT = 4;
 const COMPACT_PERSONA_LIMIT = 3;
@@ -18,11 +18,11 @@ interface IActivityItemPersonasProps {
 const hasPersonaContent = (persona: IActivityItemPersona): boolean =>
   Boolean(
     persona.imageUrl ||
-      persona.imageInitials ||
-      persona.image ||
-      persona.initials ||
-      persona.name ||
-      persona.text,
+    persona.imageInitials ||
+    persona.image ||
+    persona.initials ||
+    persona.name ||
+    persona.text,
   );
 
 export const ActivityItemPersonas = ({
@@ -35,7 +35,9 @@ export const ActivityItemPersonas = ({
   }
 
   const avatarSize = personas.length > 1 || isCompact ? 16 : 32;
-  const personaLimit = isCompact ? COMPACT_PERSONA_LIMIT : DEFAULT_PERSONA_LIMIT;
+  const personaLimit = isCompact
+    ? COMPACT_PERSONA_LIMIT
+    : DEFAULT_PERSONA_LIMIT;
 
   return (
     <Stack

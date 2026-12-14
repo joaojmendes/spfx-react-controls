@@ -1,29 +1,29 @@
-import * as React from 'react';
-import { tokens } from '@fluentui/react-components';
+import * as React from "react";
+import { tokens } from "@fluentui/react-components";
 
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import { useTimeZoneHelper } from '../../hooks/useTimeZoneHelper';
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import { useTimeZoneHelper } from "../../hooks/useTimeZoneHelper";
 
 export interface IEventDateBadgeProps {
   date: string | Date;
 
-  size?: 'small' | 'medium' | 'large';
+  size?: "small" | "medium" | "large";
 
   isOverlay?: boolean;
   locale?: string;
   timezone?: string;
 }
 
-const DAY_SIZE: Record<'small' | 'medium' | 'large', string> = {
-  small: '64px',
-  medium: '80px',
-  large: '96px',
+const DAY_SIZE: Record<"small" | "medium" | "large", string> = {
+  small: "64px",
+  medium: "80px",
+  large: "96px",
 };
 
 export const EventDateBadge: React.FC<IEventDateBadgeProps> = ({
   date,
-  size = 'medium',
+  size = "medium",
   locale = navigator.language,
   timezone = Intl.DateTimeFormat().resolvedOptions().timeZone,
 }) => {
@@ -36,9 +36,9 @@ export const EventDateBadge: React.FC<IEventDateBadgeProps> = ({
 
   const { weekday, day, month } = React.useMemo(
     () => ({
-      weekday: formatDate(parsedDate, 'EEE').toUpperCase(),
-      day: formatDate(parsedDate, 'd'),
-      month: formatDate(parsedDate, 'MMM').toUpperCase(),
+      weekday: formatDate(parsedDate, "EEE").toUpperCase(),
+      day: formatDate(parsedDate, "d"),
+      month: formatDate(parsedDate, "MMM").toUpperCase(),
     }),
     [parsedDate, formatDate],
   );
@@ -53,14 +53,13 @@ export const EventDateBadge: React.FC<IEventDateBadgeProps> = ({
       paddingBottom="l"
       paddingLeft="xl"
       paddingRight="xl"
-
       style={{ flexShrink: 0, borderRadius: tokens.borderRadiusLarge }}
     >
       <TypographyControl
         fontSize={tokens.fontSizeBase300}
         fontWeight="semibold"
         color="white"
-        style={{ letterSpacing: '0.1em' }}
+        style={{ letterSpacing: "0.1em" }}
       >
         {weekday}
       </TypographyControl>
@@ -68,7 +67,7 @@ export const EventDateBadge: React.FC<IEventDateBadgeProps> = ({
         fontSize={DAY_SIZE[size]}
         fontWeight="bold"
         color="white"
-        style={{ lineHeight: '1', fontVariantNumeric: 'tabular-nums' }}
+        style={{ lineHeight: "1", fontVariantNumeric: "tabular-nums" }}
       >
         {day}
       </TypographyControl>
@@ -76,8 +75,8 @@ export const EventDateBadge: React.FC<IEventDateBadgeProps> = ({
         fontSize={tokens.fontSizeBase300}
         fontWeight="semibold"
         color="white"
-        paddingTop='s'
-        style={{ letterSpacing: '0.1em' }}
+        paddingTop="s"
+        style={{ letterSpacing: "0.1em" }}
       >
         {month}
       </TypographyControl>

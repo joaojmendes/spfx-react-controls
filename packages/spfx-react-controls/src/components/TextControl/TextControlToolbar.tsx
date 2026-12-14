@@ -1,4 +1,4 @@
-import * as React from 'react';
+import * as React from "react";
 import {
   Menu,
   MenuDivider,
@@ -12,7 +12,7 @@ import {
   ToolbarDivider,
   Tooltip,
   tokens,
-} from '@fluentui/react-components';
+} from "@fluentui/react-components";
 import {
   ArrowDownRegular,
   ArrowResetRegular,
@@ -28,22 +28,22 @@ import {
   TextSubscript24Regular,
   TextSuperscript24Regular,
   TextUnderline24Regular,
-} from '@fluentui/react-icons';
-import { Stack } from '../stack';
-import { TextControlAlignmentMenu } from './TextControlAlignmentMenu';
-import { TextControlBlockStylePicker } from './TextControlBlockStylePicker';
-import { TextControlBulletListMenu } from './TextControlBulletListMenu';
-import { TextControlColorPicker } from './TextControlColorPicker';
-import { TextControlFontSizePicker } from './TextControlFontSizePicker';
-import { TextControlImageUpload } from './TextControlImageUpload';
-import { TextControlLinkDialog } from './TextControlLinkDialog';
-import { TextControlNumberListMenu } from './TextControlNumberListMenu';
-import { TextControlTablePicker } from './TextControlTablePicker';
-import { useTextControlStyles } from './useTextControlStyles';
-import { applyBlockStyle } from './textControlHelpers';
-import type { TextControlToolbarProps } from './TextControl.types';
-import { useTextControlToolbarState } from './useTextControlToolbarState';
-import { useTextControlStrings } from '../../hooks/useLocalizationStrings';
+} from "@fluentui/react-icons";
+import { Stack } from "../Stack";
+import { TextControlAlignmentMenu } from "./TextControlAlignmentMenu";
+import { TextControlBlockStylePicker } from "./TextControlBlockStylePicker";
+import { TextControlBulletListMenu } from "./TextControlBulletListMenu";
+import { TextControlColorPicker } from "./TextControlColorPicker";
+import { TextControlFontSizePicker } from "./TextControlFontSizePicker";
+import { TextControlImageUpload } from "./TextControlImageUpload";
+import { TextControlLinkDialog } from "./TextControlLinkDialog";
+import { TextControlNumberListMenu } from "./TextControlNumberListMenu";
+import { TextControlTablePicker } from "./TextControlTablePicker";
+import { useTextControlStyles } from "./useTextControlStyles";
+import { applyBlockStyle } from "./textControlHelpers";
+import type { TextControlToolbarProps } from "./TextControl.types";
+import { useTextControlToolbarState } from "./useTextControlToolbarState";
+import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
 interface FormatSnapshot {
   bold: boolean;
@@ -107,38 +107,46 @@ export const TextControlToolbar: React.FC<TextControlToolbarProps> = ({
   const toolbarState = useTextControlToolbarState(editor);
   const strings = useTextControlStrings();
   const [linkOpen, setLinkOpen] = React.useState(false);
-  const [formatSnapshot, setFormatSnapshot] = React.useState<FormatSnapshot | null>(null);
+  const [formatSnapshot, setFormatSnapshot] =
+    React.useState<FormatSnapshot | null>(null);
   const isDisabled = !editable;
 
   const copyFormatting = (): void => {
-    const textStyle = editor.getAttributes('textStyle');
-    const highlight = editor.getAttributes('highlight');
+    const textStyle = editor.getAttributes("textStyle");
+    const highlight = editor.getAttributes("highlight");
     setFormatSnapshot({
-      bold: editor.isActive('bold'),
-      italic: editor.isActive('italic'),
-      underline: editor.isActive('underline'),
-      strike: editor.isActive('strike'),
-      color: typeof textStyle.color === 'string' ? textStyle.color : null,
-      highlight: typeof highlight.color === 'string' ? highlight.color : null,
-      fontSize: typeof textStyle.fontSize === 'string' ? textStyle.fontSize : null,
+      bold: editor.isActive("bold"),
+      italic: editor.isActive("italic"),
+      underline: editor.isActive("underline"),
+      strike: editor.isActive("strike"),
+      color: typeof textStyle.color === "string" ? textStyle.color : null,
+      highlight: typeof highlight.color === "string" ? highlight.color : null,
+      fontSize:
+        typeof textStyle.fontSize === "string" ? textStyle.fontSize : null,
     });
   };
 
   const pasteFormatting = (): void => {
     if (!formatSnapshot) return;
     const chain = editor.chain().focus();
-    if (formatSnapshot.bold) chain.setMark('bold');
-    if (formatSnapshot.italic) chain.setMark('italic');
-    if (formatSnapshot.underline) chain.setMark('underline');
-    if (formatSnapshot.strike) chain.setMark('strike');
+    if (formatSnapshot.bold) chain.setMark("bold");
+    if (formatSnapshot.italic) chain.setMark("italic");
+    if (formatSnapshot.underline) chain.setMark("underline");
+    if (formatSnapshot.strike) chain.setMark("strike");
     if (formatSnapshot.color) chain.setColor(formatSnapshot.color);
-    if (formatSnapshot.highlight) chain.toggleHighlight({ color: formatSnapshot.highlight });
+    if (formatSnapshot.highlight)
+      chain.toggleHighlight({ color: formatSnapshot.highlight });
     if (formatSnapshot.fontSize) chain.setFontSize(formatSnapshot.fontSize);
     chain.run();
   };
 
   return (
-    <Toolbar size="small" aria-label={strings.toolbar} className={`${styles.toolbar} ${className ?? ''}`} style={style}>
+    <Toolbar
+      size="small"
+      aria-label={strings.toolbar}
+      className={`${styles.toolbar} ${className ?? ""}`}
+      style={style}
+    >
       <Stack
         direction="horizontal"
         alignItems="center"
@@ -147,36 +155,113 @@ export const TextControlToolbar: React.FC<TextControlToolbarProps> = ({
       >
         {toolbarOptions?.showFormatPainter !== false && (
           <>
-            <ToolbarIconButton label={strings.formatPainter} icon={<PaintBrush24Regular />} active={Boolean(formatSnapshot)} onClick={formatSnapshot ? pasteFormatting : copyFormatting} />
+            <ToolbarIconButton
+              label={strings.formatPainter}
+              icon={<PaintBrush24Regular />}
+              active={Boolean(formatSnapshot)}
+              onClick={formatSnapshot ? pasteFormatting : copyFormatting}
+            />
             <ToolbarDivider />
           </>
         )}
-        <TextControlBlockStylePicker editor={editor} value={toolbarState.blockStyle} />
-        <TextControlFontSizePicker editor={editor} value={toolbarState.fontSize} />
+        <TextControlBlockStylePicker
+          editor={editor}
+          value={toolbarState.blockStyle}
+        />
+        <TextControlFontSizePicker
+          editor={editor}
+          value={toolbarState.fontSize}
+        />
         <ToolbarDivider />
-        <ToolbarIconButton label={strings.bold} icon={<TextBold24Regular />} active={toolbarState.bold} disabled={isDisabled} onClick={() => editor.chain().focus().toggleBold().run()} />
-        <ToolbarIconButton label={strings.italic} icon={<TextItalic24Regular />} active={toolbarState.italic} disabled={isDisabled} onClick={() => editor.chain().focus().toggleItalic().run()} />
-        <ToolbarIconButton label={strings.underline} icon={<TextUnderline24Regular />} active={toolbarState.underline} disabled={isDisabled} onClick={() => editor.chain().focus().toggleUnderline().run()} />
-        <TextControlColorPicker editor={editor} mode="font" selectedColor={toolbarState.fontColor} />
-        <TextControlColorPicker editor={editor} mode="highlight" selectedColor={toolbarState.highlightColor} />
-        <ToolbarIconButton label={strings.link} icon={<Link24Regular />} active={toolbarState.link} disabled={isDisabled} onClick={() => setLinkOpen(true)} />
+        <ToolbarIconButton
+          label={strings.bold}
+          icon={<TextBold24Regular />}
+          active={toolbarState.bold}
+          disabled={isDisabled}
+          onClick={() => editor.chain().focus().toggleBold().run()}
+        />
+        <ToolbarIconButton
+          label={strings.italic}
+          icon={<TextItalic24Regular />}
+          active={toolbarState.italic}
+          disabled={isDisabled}
+          onClick={() => editor.chain().focus().toggleItalic().run()}
+        />
+        <ToolbarIconButton
+          label={strings.underline}
+          icon={<TextUnderline24Regular />}
+          active={toolbarState.underline}
+          disabled={isDisabled}
+          onClick={() => editor.chain().focus().toggleUnderline().run()}
+        />
+        <TextControlColorPicker
+          editor={editor}
+          mode="font"
+          selectedColor={toolbarState.fontColor}
+        />
+        <TextControlColorPicker
+          editor={editor}
+          mode="highlight"
+          selectedColor={toolbarState.highlightColor}
+        />
+        <ToolbarIconButton
+          label={strings.link}
+          icon={<Link24Regular />}
+          active={toolbarState.link}
+          disabled={isDisabled}
+          onClick={() => setLinkOpen(true)}
+        />
         <Menu positioning="below-end">
           <MenuTrigger disableButtonEnhancement>
-            <ToolbarButton appearance="transparent" className={styles.toolbarButton} icon={<MoreHorizontal24Regular />} aria-label={strings.moreFormatting} />
+            <ToolbarButton
+              appearance="transparent"
+              className={styles.toolbarButton}
+              icon={<MoreHorizontal24Regular />}
+              aria-label={strings.moreFormatting}
+            />
           </MenuTrigger>
           <MenuPopover>
             <MenuList>
-              <MenuItem icon={<TextStrikethrough24Regular />} onClick={() => editor.chain().focus().toggleStrike().run()}>{strings.strikethrough}</MenuItem>
-              <MenuItem icon={<Link24Regular />} disabled={!toolbarState.link} onClick={() => editor.chain().focus().unsetLink().run()}>{strings.removeLink}</MenuItem>
-              <MenuItem icon={<TextSuperscript24Regular />} onClick={() => editor.chain().focus().toggleSuperscript().run()}>{strings.superscript}</MenuItem>
-              <MenuItem icon={<TextSubscript24Regular />} onClick={() => editor.chain().focus().toggleSubscript().run()}>{strings.subscript}</MenuItem>
+              <MenuItem
+                icon={<TextStrikethrough24Regular />}
+                onClick={() => editor.chain().focus().toggleStrike().run()}
+              >
+                {strings.strikethrough}
+              </MenuItem>
+              <MenuItem
+                icon={<Link24Regular />}
+                disabled={!toolbarState.link}
+                onClick={() => editor.chain().focus().unsetLink().run()}
+              >
+                {strings.removeLink}
+              </MenuItem>
+              <MenuItem
+                icon={<TextSuperscript24Regular />}
+                onClick={() => editor.chain().focus().toggleSuperscript().run()}
+              >
+                {strings.superscript}
+              </MenuItem>
+              <MenuItem
+                icon={<TextSubscript24Regular />}
+                onClick={() => editor.chain().focus().toggleSubscript().run()}
+              >
+                {strings.subscript}
+              </MenuItem>
               <MenuDivider />
-              <MenuItem icon={<ArrowResetRegular />} onClick={() => editor.chain().focus().unsetAllMarks().run()}>{strings.clearFormatting}</MenuItem>
+              <MenuItem
+                icon={<ArrowResetRegular />}
+                onClick={() => editor.chain().focus().unsetAllMarks().run()}
+              >
+                {strings.clearFormatting}
+              </MenuItem>
             </MenuList>
           </MenuPopover>
         </Menu>
         <ToolbarDivider />
-        <TextControlAlignmentMenu editor={editor} alignment={toolbarState.alignment} />
+        <TextControlAlignmentMenu
+          editor={editor}
+          alignment={toolbarState.alignment}
+        />
         <TextControlBulletListMenu
           editor={editor}
           active={toolbarState.bulletList}
@@ -190,43 +275,79 @@ export const TextControlToolbar: React.FC<TextControlToolbarProps> = ({
         />
         <Menu positioning="below-end">
           <MenuTrigger disableButtonEnhancement>
-            <ToolbarButton appearance="transparent" className={styles.toolbarButton} icon={<MoreHorizontal24Regular />} aria-label={strings.listAndParagraphOptions} />
+            <ToolbarButton
+              appearance="transparent"
+              className={styles.toolbarButton}
+              icon={<MoreHorizontal24Regular />}
+              aria-label={strings.listAndParagraphOptions}
+            />
           </MenuTrigger>
           <MenuPopover>
             <MenuList>
-              <MenuItem icon={<TextIndentIncrease24Regular />} onClick={() => editor.chain().focus().sinkListItem('listItem').run()}>{strings.indent}</MenuItem>
-              <MenuItem icon={<TextIndentDecrease24Regular />} onClick={() => editor.chain().focus().liftListItem('listItem').run()}>{strings.outdent}</MenuItem>
+              <MenuItem
+                icon={<TextIndentIncrease24Regular />}
+                onClick={() =>
+                  editor.chain().focus().sinkListItem("listItem").run()
+                }
+              >
+                {strings.indent}
+              </MenuItem>
+              <MenuItem
+                icon={<TextIndentDecrease24Regular />}
+                onClick={() =>
+                  editor.chain().focus().liftListItem("listItem").run()
+                }
+              >
+                {strings.outdent}
+              </MenuItem>
               <MenuDivider />
-              <MenuItem icon={<ArrowUpRegular />} onClick={() => applyBlockStyle(editor, 'normal')}>{strings.normalSpacing}</MenuItem>
-              <MenuItem icon={<ArrowDownRegular />} onClick={() => applyBlockStyle(editor, 'no-spacing')}>{strings.noSpacing}</MenuItem>
+              <MenuItem
+                icon={<ArrowUpRegular />}
+                onClick={() => applyBlockStyle(editor, "normal")}
+              >
+                {strings.normalSpacing}
+              </MenuItem>
+              <MenuItem
+                icon={<ArrowDownRegular />}
+                onClick={() => applyBlockStyle(editor, "no-spacing")}
+              >
+                {strings.noSpacing}
+              </MenuItem>
             </MenuList>
           </MenuPopover>
         </Menu>
         <ToolbarDivider />
-        {toolbarOptions?.showInsertImage !== false && imageOptions?.enabled !== false && (
-          <TextControlImageUpload
-            editor={editor}
-            editable={editable}
-            options={imageOptions}
-            onImageUpload={onImageUpload}
-            renderImagePicker={renderImagePicker}
-          />
-        )}
-        {toolbarOptions?.showInsertTable !== false && tableOptions?.enabled !== false && (
-          <TextControlTablePicker
-            editor={editor}
-            disabled={toolbarState.tableActive}
-            maxRows={tableOptions?.maxRows}
-            maxColumns={tableOptions?.maxColumns}
-            defaultBorderStyle={tableOptions?.defaultBorderStyle}
-          />
-        )}
+        {toolbarOptions?.showInsertImage !== false &&
+          imageOptions?.enabled !== false && (
+            <TextControlImageUpload
+              editor={editor}
+              editable={editable}
+              options={imageOptions}
+              onImageUpload={onImageUpload}
+              renderImagePicker={renderImagePicker}
+            />
+          )}
+        {toolbarOptions?.showInsertTable !== false &&
+          tableOptions?.enabled !== false && (
+            <TextControlTablePicker
+              editor={editor}
+              disabled={toolbarState.tableActive}
+              maxRows={tableOptions?.maxRows}
+              maxColumns={tableOptions?.maxColumns}
+              defaultBorderStyle={tableOptions?.defaultBorderStyle}
+            />
+          )}
         {toolbarOptions?.showAiAction !== false && renderAiAction?.(editor)}
         {toolbarContent}
       </Stack>
-      <TextControlLinkDialog open={linkOpen} editor={editor} options={linkOptions} onClose={() => setLinkOpen(false)} />
+      <TextControlLinkDialog
+        open={linkOpen}
+        editor={editor}
+        options={linkOptions}
+        onClose={() => setLinkOpen(false)}
+      />
     </Toolbar>
   );
 };
 
-TextControlToolbar.displayName = 'TextControlToolbar';
+TextControlToolbar.displayName = "TextControlToolbar";

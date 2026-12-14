@@ -3,8 +3,8 @@ import { mergeClasses, tokens, Link, Badge } from "@fluentui/react-components";
 
 import { AspectRatio } from "../AspectRatio";
 import { BackgroundImage } from "../BackgroundImage";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import { IEventCardProps } from "./IEventCardProps";
 import { useEventCardStyles, OVERDUE_COLOR } from "./useEventCardStyles";
 import { EventDateBadge } from "../EventDateBadge";

@@ -4,8 +4,8 @@ import mermaid from "mermaid";
 import { IMermaidDiagramProps } from "./IMermaidDiagramProps";
 import { useMermaidDiagramStyles } from "./useMermaidDiagramStyles";
 import { useMermaidDiagramStrings } from "../../localization";
-import { ShowMessage } from "../showMessage";
-import { Stack as Stack } from "../stack";
+import { ShowMessage } from "../ShowMessage";
+import { Stack as Stack } from "../Stack";
 import { EMessageType, RenderSpinner } from "../..";
 import { useSPFxTheme } from "../../spfx/useSPFxTheme";
 
@@ -38,7 +38,7 @@ export const MermaidDiagram: React.FC<IMermaidDiagramProps> = (props) => {
   const svgContainerRef = React.useRef<HTMLDivElement>(null);
 
   const isDark = useSPFxTheme()?.isDarkTheme ?? false;
-  const resolvedTheme = theme ?? (isDark ? 'dark' : 'default');
+  const resolvedTheme = theme ?? (isDark ? "dark" : "default");
 
   const [svg, setSvg] = React.useState<string | null>(null);
   const [error, setError] = React.useState<Error | null>(null);
@@ -206,8 +206,8 @@ export const MermaidDiagram: React.FC<IMermaidDiagramProps> = (props) => {
     const el = svgContainerRef.current;
     if (!el) return;
     el.innerHTML = svg ?? "";
-    el.setAttribute('role', 'img');
-    el.setAttribute('aria-label', ariaLabel ?? errorTitle);
+    el.setAttribute("role", "img");
+    el.setAttribute("aria-label", ariaLabel ?? errorTitle);
   }, [ariaLabel, errorTitle, svg]);
 
   // Render

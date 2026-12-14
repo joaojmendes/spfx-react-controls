@@ -1,11 +1,7 @@
 import * as React from "react";
-import {
-  Checkbox,
-  Text,
-  useId,
-} from "@fluentui/react-components";
+import { Checkbox, Text, useId } from "@fluentui/react-components";
 import { ChevronRightRegular } from "@fluentui/react-icons";
-import { Stack } from "../stack";
+import { Stack } from "../Stack";
 import type { ITreeControlNode } from "./ITreeControlNode";
 import type { ITreeControlProps } from "./ITreeControlProps";
 import { useTreeControlData } from "./useTreeControlData";
@@ -193,8 +189,8 @@ const NodeFooter: React.FC<{ node: ITreeControlNode; level: number }> = ({
 };
 
 /** Renders one node and, when expanded, its children. */
-const TreeNode: React.FC<{ node: ITreeControlNode; level: number }> = React.memo(
-  ({ node, level }) => {
+const TreeNode: React.FC<{ node: ITreeControlNode; level: number }> =
+  React.memo(({ node, level }) => {
     const context = useTreeContext();
     const { styles, indentSize } = context;
 
@@ -278,7 +274,9 @@ const TreeNode: React.FC<{ node: ITreeControlNode; level: number }> = React.memo
             <button
               type="button"
               className={styles.toggle}
-              aria-label={isExpanded ? context.labels.collapse : context.labels.expand}
+              aria-label={
+                isExpanded ? context.labels.collapse : context.labels.expand
+              }
               aria-expanded={isExpanded}
               disabled={isDisabled}
               onClick={handleToggleExpanded}
@@ -349,8 +347,7 @@ const TreeNode: React.FC<{ node: ITreeControlNode; level: number }> = React.memo
         )}
       </div>
     );
-  },
-);
+  });
 TreeNode.displayName = "TreeNode";
 
 /**

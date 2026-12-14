@@ -45,7 +45,7 @@ You can also pass a whole-number pixel or percent value such as `"40px"` or
 
 A breakpoint map (`{ extraSmall?, small?, medium?, large?, extraLarge? }`)
 picks a token based on the measured width of the space element. See
-[IBaseProps](../baseComponentProps/README.md#responsive-spacing) for the
+[IBaseProps](../BaseComponentProps/README.md#responsive-spacing) for the
 breakpoint widths and current limitations.
 
 ## Examples
@@ -73,5 +73,5 @@ breakpoint widths and current limitations.
 ## Notes
 
 - Space renders an empty `div` and measures its own width with a `ResizeObserver`. No size is applied until that width is greater than 0.
-- Because of this, `horizontalSpacing` has no effect when the `div` starts with zero width, which is the case inside a horizontal flex row. For gaps between items in a row, use the `gap` or `columnGap` props of [Stack](../stack/README.md).
-- Prefer `gap` on [Stack](../stack/README.md) for uniform spacing between list items, and use Space for one-off spacers.
+- Because of this, `horizontalSpacing` has no effect when the `div` starts with zero width, which is the case inside a horizontal flex row. For gaps between items in a row, use the `gap` or `columnGap` props of [Stack](../Stack/README.md).
+- Prefer `gap` on [Stack](../Stack/README.md) for uniform spacing between list items, and use Space for one-off spacers.

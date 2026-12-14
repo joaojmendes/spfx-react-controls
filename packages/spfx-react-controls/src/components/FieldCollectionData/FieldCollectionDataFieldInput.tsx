@@ -8,8 +8,8 @@ import {
   type OptionOnSelectData,
   type SelectionEvents,
 } from "@fluentui/react-components";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import type {
   IFieldCollectionDataField,
   IFieldCollectionDataStrings,
@@ -58,7 +58,9 @@ export function FieldCollectionDataFieldInput<T extends object>({
   const value = getFieldValue(item, field);
   const fieldLabel = getFieldLabel(field);
   const fieldDisabled =
-    disabled || field.disabled === true || field.readOnly === true ||
+    disabled ||
+    field.disabled === true ||
+    field.readOnly === true ||
     field.disableEdit === true;
   const ariaLabel = `${fieldLabel}, row ${rowIndex + 1}`;
   const validationState = error ? "error" : "none";
@@ -98,10 +100,7 @@ export function FieldCollectionDataFieldInput<T extends object>({
       <Stack gap="xs">
         {customEditor}
         {error ? (
-          <TypographyControl
-            fontSize="xs"
-            className={styles.fieldError}
-          >
+          <TypographyControl fontSize="xs" className={styles.fieldError}>
             {error}
           </TypographyControl>
         ) : null}
@@ -117,10 +116,7 @@ export function FieldCollectionDataFieldInput<T extends object>({
 
   if (field.type === FieldCollectionDataFieldType.Boolean) {
     return (
-      <Field
-        validationState={validationState}
-        validationMessage={error}
-      >
+      <Field validationState={validationState} validationMessage={error}>
         <Checkbox
           checked={Boolean(value)}
           onChange={(_event, data) => onChange(Boolean(data.checked))}
@@ -228,7 +224,9 @@ export function FieldCollectionDataFieldInput<T extends object>({
             return;
           }
           if (field.type === FieldCollectionDataFieldType.Date) {
-            onChange(data.value ? new Date(`${data.value}T00:00:00`) : undefined);
+            onChange(
+              data.value ? new Date(`${data.value}T00:00:00`) : undefined,
+            );
             return;
           }
           onChange(data.value);

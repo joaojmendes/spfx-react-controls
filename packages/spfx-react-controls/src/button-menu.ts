@@ -1,1 +1,1 @@
-export * from './components/buttonMenu';
+export * from './components/ButtonMenu';

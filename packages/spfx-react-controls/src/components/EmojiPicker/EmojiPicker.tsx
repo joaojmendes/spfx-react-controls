@@ -7,7 +7,7 @@ import {
   ToggleButton,
   tokens,
 } from "@fluentui/react-components";
-import { SearchControl } from "../searchControl";
+import { SearchControl } from "../SearchControl";
 import {
   buildEmojiCategories,
   CATEGORY_TOOLTIPS,
@@ -18,7 +18,7 @@ import { useEmojiPickerStyles } from "./useEmojiPickerStyles";
 import type { IEmojiPickerProps } from "./IEmojiPickerProps";
 
 import { SkinToneSelector } from "./SkinToneSelector";
-import { Stack } from "../stack";
+import { Stack } from "../Stack";
 import { useEmojiPickerStrings } from "../../hooks/useLocalizationStrings";
 
 const DEFAULT_POPOVER_WIDTH = 300;
@@ -58,14 +58,17 @@ export const EmojiPicker = React.memo(function EmojiPicker({
   const visibleEmojis = React.useMemo<readonly string[]>(() => {
     const q = query.trim();
     if (q) {
-      return categories.flatMap((c) => c.emojis).filter((e) => matchesEmojiQuery(e, q));
+      return categories
+        .flatMap((c) => c.emojis)
+        .filter((e) => matchesEmojiQuery(e, q));
     }
     return categories[activeCategory]?.emojis ?? [];
   }, [activeCategory, query, categories]);
 
   const styles = useEmojiPickerStyles({ popoverWidth, maxGridHeight });
   const strings = useEmojiPickerStrings();
-  const resolvedSearchPlaceholder = searchPlaceholder ?? strings.searchPlaceholder;
+  const resolvedSearchPlaceholder =
+    searchPlaceholder ?? strings.searchPlaceholder;
   const categoryLabels = React.useMemo(
     () => [
       strings.categorySmileysEmotion,
@@ -147,16 +150,15 @@ export const EmojiPicker = React.memo(function EmojiPicker({
 
       <PopoverSurface className={popoverClassName} style={style}>
         {/* Category tabs */}
-        <Stack 
-        direction="horizontal"
-        gap="2px"
-         padding={`${tokens.spacingVerticalM} ${tokens.spacingHorizontalM}`}
-         aria-label={strings.categoriesAriaLabel}
-         justifyContent="center"
-         wrap
-        style={{backgroundColor: tokens.colorNeutralBackground3}}
+        <Stack
+          direction="horizontal"
+          gap="2px"
+          padding={`${tokens.spacingVerticalM} ${tokens.spacingHorizontalM}`}
+          aria-label={strings.categoriesAriaLabel}
+          justifyContent="center"
+          wrap
+          style={{ backgroundColor: tokens.colorNeutralBackground3 }}
         >
-        
           {categories.map((cat, idx) => (
             <ToggleButton
               key={idx}
@@ -174,7 +176,7 @@ export const EmojiPicker = React.memo(function EmojiPicker({
             </ToggleButton>
           ))}
         </Stack>
-       
+
         {/* Search */}
         <div ref={searchContainerRef} className={styles.searchWrapper}>
           <SearchControl
@@ -188,7 +190,11 @@ export const EmojiPicker = React.memo(function EmojiPicker({
 
         {/* Emoji grid */}
 
-        <div className={styles.grid} role="listbox" aria-label={strings.listAriaLabel}>
+        <div
+          className={styles.grid}
+          role="listbox"
+          aria-label={strings.listAriaLabel}
+        >
           {visibleEmojis.length > 0 ? (
             visibleEmojis.map((emoji, idx) => (
               <Button
@@ -216,7 +222,7 @@ export const EmojiPicker = React.memo(function EmojiPicker({
           )}
         </div>
         {/* Skin tone selector */}
-        <SkinToneSelector value={skinTone} onChange={handleSkinToneChange}  />
+        <SkinToneSelector value={skinTone} onChange={handleSkinToneChange} />
       </PopoverSurface>
     </Popover>
   );

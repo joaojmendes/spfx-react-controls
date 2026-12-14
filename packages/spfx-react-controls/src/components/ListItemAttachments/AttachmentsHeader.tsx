@@ -1,10 +1,10 @@
-import * as React from 'react';
-import { Badge, Button, Tooltip } from '@fluentui/react-components';
-import { ArrowUploadRegular, DocumentAddRegular } from '@fluentui/react-icons';
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import { formatTemplate } from './listItemAttachmentsUtils';
-import type { ListItemAttachmentsStyles } from './useListItemAttachmentsStyles';
+import * as React from "react";
+import { Badge, Button, Tooltip } from "@fluentui/react-components";
+import { ArrowUploadRegular, DocumentAddRegular } from "@fluentui/react-icons";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import { formatTemplate } from "./listItemAttachmentsUtils";
+import type { ListItemAttachmentsStyles } from "./useListItemAttachmentsStyles";
 
 export interface IAttachmentsHeaderProps {
   title: string;
@@ -39,7 +39,12 @@ export const AttachmentsHeader: React.FC<IAttachmentsHeaderProps> = ({
     gap="s"
     className={styles.header}
   >
-    <Stack direction="horizontal" alignItems="center" gap="xs" className={styles.headerText}>
+    <Stack
+      direction="horizontal"
+      alignItems="center"
+      gap="xs"
+      className={styles.headerText}
+    >
       <DocumentAddRegular />
       <TypographyControl>{title}</TypographyControl>
       {count > 0 && (
@@ -53,7 +58,12 @@ export const AttachmentsHeader: React.FC<IAttachmentsHeaderProps> = ({
         </Badge>
       )}
     </Stack>
-    <Stack direction="horizontal" alignItems="center" gap="xs" className={styles.headerActions}>
+    <Stack
+      direction="horizontal"
+      alignItems="center"
+      gap="xs"
+      className={styles.headerActions}
+    >
       {hasPendingFiles && (
         <Tooltip content={uploadPendingLabel} relationship="label">
           <Button
@@ -80,4 +90,4 @@ export const AttachmentsHeader: React.FC<IAttachmentsHeaderProps> = ({
   </Stack>
 );
 
-AttachmentsHeader.displayName = 'AttachmentsHeader';
+AttachmentsHeader.displayName = "AttachmentsHeader";

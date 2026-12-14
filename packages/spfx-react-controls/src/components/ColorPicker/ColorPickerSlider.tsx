@@ -1,17 +1,17 @@
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
-import { mergeClasses } from '@fluentui/react-components';
-import { css } from '@emotion/css';
-import { IColorPickerSliderProps } from './IColorPickerProps';
+import React, { useState, useCallback, useEffect, useMemo } from "react";
+import { mergeClasses } from "@fluentui/react-components";
+import { css } from "@emotion/css";
+import { IColorPickerSliderProps } from "./IColorPickerProps";
 import {
   color as colorUtil,
   HsvaColor,
   hsvaToHex,
   hsvaToHsla,
   equalHex,
-} from './colorConvert';
-import { useColorPickerStyles } from './useColorPickerStyles';
-import { Stack } from '../stack/Stack';
-import { useColorPickerStrings } from '../../hooks/useLocalizationStrings';
+} from "./colorConvert";
+import { useColorPickerStyles } from "./useColorPickerStyles";
+import { Stack } from "../Stack/Stack";
+import { useColorPickerStrings } from "../../hooks/useLocalizationStrings";
 
 const DEFAULT_SWATCH_COUNT = 12;
 
@@ -27,17 +27,21 @@ export const ColorPickerSlider: React.FC<IColorPickerSliderProps> = ({
 
   const resolveHsva = (c?: string | HsvaColor): HsvaColor => {
     if (!c) return { h: 0, s: 100, v: 100, a: 1 };
-    if (typeof c === 'string') return colorUtil(c).hsva;
+    if (typeof c === "string") return colorUtil(c).hsva;
     return c;
   };
 
   const [hsva, setHsva] = useState<HsvaColor>(() => resolveHsva(colorProp));
-  const [selectedLightness, setSelectedLightness] = useState<number | null>(null);
+  const [selectedLightness, setSelectedLightness] = useState<number | null>(
+    null,
+  );
 
   useEffect(() => {
     if (colorProp !== undefined) {
       const incoming = resolveHsva(colorProp);
-      setHsva((prev) => equalHex(hsvaToHex(prev), hsvaToHex(incoming)) ? prev : incoming);
+      setHsva((prev) =>
+        equalHex(hsvaToHex(prev), hsvaToHex(incoming)) ? prev : incoming,
+      );
     }
   }, [colorProp]);
 
@@ -62,22 +66,30 @@ export const ColorPickerSlider: React.FC<IColorPickerSliderProps> = ({
     [hsla.h, hsla.s, onChange],
   );
 
-  const swatchStyle = useMemo(() => css({
-    flex: 1,
-    height: 12,
-    cursor: 'pointer',
-    outline: 'none',
-    ':focus-visible': {
-      outline: '2px solid currentColor',
-      outlineOffset: 1,
-    },
-  }), []);
+  const swatchStyle = useMemo(
+    () =>
+      css({
+        flex: 1,
+        height: 12,
+        cursor: "pointer",
+        outline: "none",
+        ":focus-visible": {
+          outline: "2px solid currentColor",
+          outlineOffset: 1,
+        },
+      }),
+    [],
+  );
 
-  const selectedSwatchStyle = useMemo(() => css({
-    height: 16,
-    marginTop: -2,
-    borderRadius: 2,
-  }), []);
+  const selectedSwatchStyle = useMemo(
+    () =>
+      css({
+        height: 16,
+        marginTop: -2,
+        borderRadius: 2,
+      }),
+    [],
+  );
 
   return (
     <Stack
@@ -94,11 +106,14 @@ export const ColorPickerSlider: React.FC<IColorPickerSliderProps> = ({
               key={l}
               role="button"
               tabIndex={0}
-              className={mergeClasses(swatchStyle, isSelected && selectedSwatchStyle)}
+              className={mergeClasses(
+                swatchStyle,
+                isSelected && selectedSwatchStyle,
+              )}
               style={{ backgroundColor: `hsl(${hsla.h}, ${hsla.s}%, ${l}%)` }}
               onClick={() => handleClick(l)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
+                if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
                   handleClick(l);
                 }

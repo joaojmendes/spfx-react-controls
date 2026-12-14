@@ -31,6 +31,7 @@
     "@spteck/fluentui-react-charts": "^1.1.15",
     "@spteck/spfx-react-controls": "*",
     "@svar-ui/react-gantt": "^2.5.2",
+    "jotai": "^2.10.2",
     "pdfjs-dist": "5.4.296",
     "react": "18.3.1",
     "react-dom": "18.3.1",

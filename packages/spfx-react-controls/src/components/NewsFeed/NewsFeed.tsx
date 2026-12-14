@@ -1,6 +1,6 @@
-import * as React from 'react';
-import { ResizeObserver } from '@juggle/resize-observer';
-import { mergeClasses } from '@fluentui/react-components';
+import * as React from "react";
+import { ResizeObserver } from "@juggle/resize-observer";
+import { mergeClasses } from "@fluentui/react-components";
 import {
   DndContext,
   closestCenter,
@@ -11,32 +11,31 @@ import {
   DragEndEvent,
   DragStartEvent,
   DragOverlay,
-} from '@dnd-kit/core';
+} from "@dnd-kit/core";
 import {
   SortableContext,
   sortableKeyboardCoordinates,
   rectSortingStrategy,
-} from '@dnd-kit/sortable';
-import { arrayMove } from '@dnd-kit/sortable';
+} from "@dnd-kit/sortable";
+import { arrayMove } from "@dnd-kit/sortable";
 
-import { Stack } from '../stack';
-import { INewsFeedProps, INewsFeedItem } from './INewsFeedProps';
-import { useNewsFeedStyles } from './useNewsFeedStyles';
-import { NewsFeedGrid } from './layouts/NewsFeedGrid';
-import { NewsFeedList } from './layouts/NewsFeedList';
-import { NewsFeedFilmstrip } from './layouts/NewsFeedFilmstrip';
-import { NewsFeedMarquee } from './layouts/NewsFeedMarquee';
-import { NewsFeedCarousel } from './layouts/NewsFeedCarousel';
-import { NewsFeedFeature } from './layouts/NewsFeedFeature';
-import { NewsFeedMasonry } from './layouts/NewsFeedMasonry';
-import { NewsFeedTrending } from './layouts/NewsFeedTrending';
-import { useNewsFeedStrings } from '../../hooks/useLocalizationStrings';
-import { NewsCardCompact } from '../NewsCardCompact';
-import { NewsCard } from '../NewsCard';
+import { Stack } from "../Stack";
+import { INewsFeedProps, INewsFeedItem } from "./INewsFeedProps";
+import { useNewsFeedStyles } from "./useNewsFeedStyles";
+import { NewsFeedGrid } from "./layouts/NewsFeedGrid";
+import { NewsFeedList } from "./layouts/NewsFeedList";
+import { NewsFeedFilmstrip } from "./layouts/NewsFeedFilmstrip";
+import { NewsFeedMarquee } from "./layouts/NewsFeedMarquee";
+import { NewsFeedCarousel } from "./layouts/NewsFeedCarousel";
+import { NewsFeedFeature } from "./layouts/NewsFeedFeature";
+import { NewsFeedMasonry } from "./layouts/NewsFeedMasonry";
+import { NewsFeedTrending } from "./layouts/NewsFeedTrending";
+import { useNewsFeedStrings } from "../../hooks/useLocalizationStrings";
+import { NewsCardCompact } from "../NewsCardCompact";
+import { NewsCard } from "../NewsCard";
 
 /** Layouts that support drag-and-drop reordering. */
-const SORTABLE_LAYOUTS = new Set(['grid', 'list', 'masonry', 'feature']);
-
+const SORTABLE_LAYOUTS = new Set(["grid", "list", "masonry", "feature"]);
 
 /**
  * NewsFeed
@@ -57,8 +56,8 @@ export const NewsFeed = (props: INewsFeedProps) => {
   const strings = useNewsFeedStrings();
   const {
     items,
-    layout = 'grid',
-    marqueeDirection = 'vertical',
+    layout = "grid",
+    marqueeDirection = "vertical",
     className,
     styles,
     locale = navigator.language,
@@ -80,8 +79,11 @@ export const NewsFeed = (props: INewsFeedProps) => {
 
   const ref = React.useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = React.useState(0);
-  const [orderedItems, setOrderedItems] = React.useState<INewsFeedItem[]>(items);
-  const [activeItem, setActiveItem] = React.useState<INewsFeedItem | null>(null);
+  const [orderedItems, setOrderedItems] =
+    React.useState<INewsFeedItem[]>(items);
+  const [activeItem, setActiveItem] = React.useState<INewsFeedItem | null>(
+    null,
+  );
   const feedStyles = useNewsFeedStyles(containerWidth);
 
   // Keep orderedItems in sync when items prop changes from outside
@@ -108,7 +110,9 @@ export const NewsFeed = (props: INewsFeedProps) => {
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
 
   const handleDragStart = (event: DragStartEvent) => {
@@ -151,21 +155,21 @@ export const NewsFeed = (props: INewsFeedProps) => {
 
   const renderLayout = () => {
     switch (layout) {
-      case 'grid':
+      case "grid":
         return <NewsFeedGrid {...layoutProps} />;
-      case 'list':
+      case "list":
         return <NewsFeedList {...layoutProps} />;
-      case 'filmstrip':
+      case "filmstrip":
         return <NewsFeedFilmstrip {...layoutProps} />;
-      case 'marquee':
+      case "marquee":
         return <NewsFeedMarquee {...layoutProps} />;
-      case 'carousel':
+      case "carousel":
         return <NewsFeedCarousel {...layoutProps} />;
-      case 'feature':
+      case "feature":
         return <NewsFeedFeature {...layoutProps} />;
-      case 'masonry':
+      case "masonry":
         return <NewsFeedMasonry {...layoutProps} />;
-      case 'trending':
+      case "trending":
         return <NewsFeedTrending {...layoutProps} />;
       default:
         return <NewsFeedGrid {...layoutProps} />;
@@ -181,7 +185,7 @@ export const NewsFeed = (props: INewsFeedProps) => {
       className={mergeClasses(className, feedStyles.scrollableRoot)}
       style={{
         ...styles,
-        ...(height !== undefined ? { height } : { height: 'auto' }),
+        ...(height !== undefined ? { height } : { height: "auto" }),
       }}
     >
       {renderLayout()}
@@ -203,10 +207,16 @@ export const NewsFeed = (props: INewsFeedProps) => {
       >
         {feedContent}
       </SortableContext>
-      <DragOverlay dropAnimation={{ duration: 200, easing: 'ease' }}>
+      <DragOverlay dropAnimation={{ duration: 200, easing: "ease" }}>
         {activeItem && (
-          <div style={{ opacity: 0.9, boxShadow: '0 8px 24px rgba(0,0,0,0.22)', pointerEvents: 'none' }}>
-            {layout === 'list' ? (
+          <div
+            style={{
+              opacity: 0.9,
+              boxShadow: "0 8px 24px rgba(0,0,0,0.22)",
+              pointerEvents: "none",
+            }}
+          >
+            {layout === "list" ? (
               <NewsCardCompact
                 item={activeItem}
                 locale={locale}

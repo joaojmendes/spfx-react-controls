@@ -1,9 +1,9 @@
-import * as React from 'react';
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import type { IListItemAttachmentFile } from './IListItemAttachmentsProps';
-import { AttachmentRow } from './AttachmentRow';
-import type { ListItemAttachmentsStyles } from './useListItemAttachmentsStyles';
+import * as React from "react";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import type { IListItemAttachmentFile } from "./IListItemAttachmentsProps";
+import { AttachmentRow } from "./AttachmentRow";
+import type { ListItemAttachmentsStyles } from "./useListItemAttachmentsStyles";
 
 export interface IAttachmentListProps {
   files: IListItemAttachmentFile[];
@@ -84,4 +84,4 @@ export const AttachmentList: React.FC<IAttachmentListProps> = ({
   </Stack>
 );
 
-AttachmentList.displayName = 'AttachmentList';
+AttachmentList.displayName = "AttachmentList";

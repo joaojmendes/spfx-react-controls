@@ -6,10 +6,10 @@ import {
   TextBulletListLtr20Regular,
 } from "@fluentui/react-icons";
 
-import { Stack } from "../stack";
+import { Stack } from "../Stack";
 import { Grid } from "../Grid";
-import { TypographyControl } from "../typographyControl";
-import { SelectView } from "../selectView";
+import { TypographyControl } from "../TypographyControl";
+import { SelectView } from "../SelectView";
 import { IAppsProps, AppsLayout, IAppsHandle, AppsDensity } from "./IAppsProps";
 import { AppTile, AppListRow } from "./AppItem";
 import { AppsSettingsDialog } from "./AppsSettingsDialog";
@@ -38,50 +38,56 @@ export const Apps = React.forwardRef<IAppsHandle, IAppsProps>(
       onAppClick,
       className,
     },
-    ref
+    ref,
   ) => {
     const [layout, setLayout] = React.useState<AppsLayout>(initialLayout);
     const styles = useAppsStyles();
     const strings = useAppsStrings();
     const [settingsOpen, setSettingsOpen] = React.useState(false);
 
-    const [showViewSelector, setShowViewSelector] = React.useState(showViewSelectorProp);
+    const [showViewSelector, setShowViewSelector] =
+      React.useState(showViewSelectorProp);
 
     React.useImperativeHandle(ref, () => ({
-      openSettings: () => {   setSettingsOpen(true); },
+      openSettings: () => {
+        setSettingsOpen(true);
+      },
       activateViewSelector: () => setShowViewSelector(true),
     }));
 
     const allSystemFirst = [...fixedItems, ...items];
 
-  return (
-    <Stack
-      direction="vertical"
-      gap="m"
-      className={className}
-      padding="l"
+    return (
+      <Stack
+        direction="vertical"
+        gap="m"
+        className={className}
+        padding="l"
 
-/*       background={tokens.colorNeutralBackground1   }
+        /*       background={tokens.colorNeutralBackground1   }
       style={{
         borderRadius: tokens.borderRadius4XLarge,
         boxShadow: tokens.shadow4,
 
       }} */
-    >
-          <Stack
-            direction="horizontal"
-            gap="l"
-            justifyContent="space-between"
-            alignItems="center"
-            paddingBottom="xs"
-
-          >
-            {showViewSelector && (
+      >
+        <Stack
+          direction="horizontal"
+          gap="l"
+          justifyContent="space-between"
+          alignItems="center"
+          paddingBottom="xs"
+        >
+          {showViewSelector && (
             <SelectView
               defaultKey={initialLayout}
               onChange={(key) => setLayout(key as AppsLayout)}
               options={[
-                { key: AppsLayout.Tiles, text: strings.tilesView, icon: <Grid20Regular /> },
+                {
+                  key: AppsLayout.Tiles,
+                  text: strings.tilesView,
+                  icon: <Grid20Regular />,
+                },
                 {
                   key: AppsLayout.List,
                   text: strings.listView,
@@ -89,29 +95,29 @@ export const Apps = React.forwardRef<IAppsHandle, IAppsProps>(
                 },
               ]}
             />
-            )}
+          )}
 
-            {showSettings && (
-              <Tooltip content={strings.manageApps} relationship="label">
-                <Button
-                  appearance="subtle"
-                  size="small"
-                  icon={<Settings20Regular />}
-                  aria-label={strings.manageApps}
-                  style={{ marginLeft: "auto" }}
-                  onClick={() => setSettingsOpen(true)}
-                />
-              </Tooltip>
-            )}
-          </Stack>
+          {showSettings && (
+            <Tooltip content={strings.manageApps} relationship="label">
+              <Button
+                appearance="subtle"
+                size="small"
+                icon={<Settings20Regular />}
+                aria-label={strings.manageApps}
+                style={{ marginLeft: "auto" }}
+                onClick={() => setSettingsOpen(true)}
+              />
+            </Tooltip>
+          )}
+        </Stack>
 
-          <div className={styles.scrollableArea}>
+        <div className={styles.scrollableArea}>
           {layout === AppsLayout.Tiles ? (
             <Grid
               minItemWidth={tileMinWidthByDensity[density]}
               horizontalSpacing="xs"
               verticalSpacing="xs"
-              background={'transparent'}
+              background={"transparent"}
               padding="xs"
             >
               {fixedItems.map((item) => (
@@ -133,7 +139,7 @@ export const Apps = React.forwardRef<IAppsHandle, IAppsProps>(
               ))}
             </Grid>
           ) : (
-            <Stack direction="vertical" gap="xs"  >
+            <Stack direction="vertical" gap="xs">
               {fixedItems.map((item) => (
                 <AppListRow
                   key={item.id}
@@ -163,27 +169,30 @@ export const Apps = React.forwardRef<IAppsHandle, IAppsProps>(
                 textAlign: "center",
               }}
             >
-              <Icon icon="ic:baseline-apps" width={48} height={48} color={tokens.colorBrandBackground}/>
+              <Icon
+                icon="ic:baseline-apps"
+                width={48}
+                height={48}
+                color={tokens.colorBrandBackground}
+              />
               <TypographyControl fontSize="m">
                 {strings.noAppsConfigured}
               </TypographyControl>
             </Stack>
           )}
-          </div>
+        </div>
 
-
-            <AppsSettingsDialog
-              isOpen={settingsOpen}
-              userItems={items}
-              fixedItems={fixedItems}
-              onDismiss={() => setSettingsOpen(false)}
-              onItemAdd={onItemAdd}
-              onItemEdit={onItemEdit}
-              onItemDelete={onItemDelete}
-              onItemsReorder={onItemsReorder}
-            />
-
-    </Stack>
-  );
-  }
+        <AppsSettingsDialog
+          isOpen={settingsOpen}
+          userItems={items}
+          fixedItems={fixedItems}
+          onDismiss={() => setSettingsOpen(false)}
+          onItemAdd={onItemAdd}
+          onItemEdit={onItemEdit}
+          onItemDelete={onItemDelete}
+          onItemsReorder={onItemsReorder}
+        />
+      </Stack>
+    );
+  },
 );

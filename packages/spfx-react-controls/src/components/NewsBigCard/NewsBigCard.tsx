@@ -2,14 +2,17 @@ import * as React from "react";
 import { mergeClasses, tokens, Link } from "@fluentui/react-components";
 
 import { BackgroundImage } from "../BackgroundImage";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import { useDateUtils } from "../../utils/useDateUtils";
 import { useNewsCardInteraction } from "../../hooks/useNewsCardInteraction";
 import { INewsBigCardProps } from "./INewsBigCardProps";
 import { useNewsBigCardStyles, OVERDUE_COLOR } from "./useNewsBigCardStyles";
-import { NewsCardMeta } from '../NewsCard/NewsCardMeta';
-import { getResponsiveImageUrl, getResponsiveSrcSet } from '../NewsCard/getResponsiveImageUrl';
+import { NewsCardMeta } from "../NewsCard/NewsCardMeta";
+import {
+  getResponsiveImageUrl,
+  getResponsiveSrcSet,
+} from "../NewsCard/getResponsiveImageUrl";
 
 /**
  * NewsBigCard
@@ -42,8 +45,17 @@ export const NewsBigCard: React.FC<INewsBigCardProps> = (props) => {
     onShare,
   } = props;
 
-  const { category, headline, bodyText, author, date, imageUrl, views, likes, comments } =
-    item;
+  const {
+    category,
+    headline,
+    bodyText,
+    author,
+    date,
+    imageUrl,
+    views,
+    likes,
+    comments,
+  } = item;
 
   const classes = useNewsBigCardStyles(isOverDue);
   const { formatUtcDate } = useDateUtils(locale, timeZone);
@@ -64,8 +76,12 @@ export const NewsBigCard: React.FC<INewsBigCardProps> = (props) => {
           fontWeight="bold"
           color={
             isOverlay
-              ? isOverDue ? OVERDUE_COLOR : 'white'
-              : isOverDue ? OVERDUE_COLOR : tokens.colorBrandForeground1
+              ? isOverDue
+                ? OVERDUE_COLOR
+                : "white"
+              : isOverDue
+                ? OVERDUE_COLOR
+                : tokens.colorBrandForeground1
           }
           className={classes.categoryLabel}
         >
@@ -80,7 +96,7 @@ export const NewsBigCard: React.FC<INewsBigCardProps> = (props) => {
             e.stopPropagation();
             e.preventDefault();
             if (linkUrl) {
-              window.open(linkUrl, '_blank', 'noopener,noreferrer');
+              window.open(linkUrl, "_blank", "noopener,noreferrer");
             } else if (onClick) {
               onClick(e as unknown as React.MouseEvent<HTMLDivElement>);
             }
@@ -89,7 +105,7 @@ export const NewsBigCard: React.FC<INewsBigCardProps> = (props) => {
           <TypographyControl
             fontSize={isOverlay ? "l" : "xl"}
             fontWeight="semibold"
-            color={isOverlay ? 'white' : tokens.colorNeutralForeground1}
+            color={isOverlay ? "white" : tokens.colorNeutralForeground1}
             className={isOverlay ? classes.overlayHeadline : classes.headline}
             style={{ lineHeight: tokens.lineHeightBase400 }}
             numberOfLines={headlineLines}
@@ -102,7 +118,7 @@ export const NewsBigCard: React.FC<INewsBigCardProps> = (props) => {
         <TypographyControl
           fontSize={isOverlay ? "l" : "xl"}
           fontWeight="semibold"
-          color={isOverlay ? 'white' : tokens.colorNeutralForeground1}
+          color={isOverlay ? "white" : tokens.colorNeutralForeground1}
           className={isOverlay ? classes.overlayHeadline : classes.headline}
           style={{ lineHeight: tokens.lineHeightBase400 }}
           numberOfLines={headlineLines}
@@ -113,10 +129,16 @@ export const NewsBigCard: React.FC<INewsBigCardProps> = (props) => {
       )}
 
       {showBodyText !== false && bodyText && (
-        <div style={{ paddingTop: isOverlay ? tokens.spacingHorizontalM : tokens.spacingHorizontalS }}>
+        <div
+          style={{
+            paddingTop: isOverlay
+              ? tokens.spacingHorizontalM
+              : tokens.spacingHorizontalS,
+          }}
+        >
           <TypographyControl
             fontSize={isOverlay ? "s" : "m"}
-            color={isOverlay ? 'white' : tokens.colorNeutralForeground2}
+            color={isOverlay ? "white" : tokens.colorNeutralForeground2}
             numberOfLines={bodyLines}
             block
           >
@@ -139,7 +161,11 @@ export const NewsBigCard: React.FC<INewsBigCardProps> = (props) => {
         showShare={showShare}
         onShare={onShare ? () => onShare(item) : undefined}
         className={isOverlay ? undefined : classes.metaStack}
-        style={isOverlay ? { paddingTop: tokens.spacingVerticalS } : { paddingTop: tokens.spacingVerticalL }}
+        style={
+          isOverlay
+            ? { paddingTop: tokens.spacingVerticalS }
+            : { paddingTop: tokens.spacingVerticalL }
+        }
       />
     </>
   );
@@ -152,13 +178,19 @@ export const NewsBigCard: React.FC<INewsBigCardProps> = (props) => {
         style={{
           maxWidth: maxWidth ?? "100%",
           minHeight: height ?? 340,
-          backgroundColor: !imageUrl ? tokens.colorNeutralBackground3 : undefined,
+          backgroundColor: !imageUrl
+            ? tokens.colorNeutralBackground3
+            : undefined,
           ...styles,
         }}
       >
         {imageUrl && (
           <BackgroundImage
-            src={getResponsiveImageUrl(imageUrl, typeof maxWidth === 'number' ? maxWidth : 800, height as number ?? 340)}
+            src={getResponsiveImageUrl(
+              imageUrl,
+              typeof maxWidth === "number" ? maxWidth : 800,
+              (height as number) ?? 340,
+            )}
             alt={headline}
             loading="lazy"
             className={classes.overlayImage}
@@ -172,7 +204,7 @@ export const NewsBigCard: React.FC<INewsBigCardProps> = (props) => {
           paddingLeft="xl"
           paddingRight="xl"
           paddingBottom="xl"
-          style={{ position: 'relative', zIndex: 1 }}
+          style={{ position: "relative", zIndex: 1 }}
         >
           {renderContent(true)}
         </Stack>
@@ -193,7 +225,11 @@ export const NewsBigCard: React.FC<INewsBigCardProps> = (props) => {
       {imageUrl && (
         <div className={classes.imageContainer} style={{ width: imageWidth }}>
           <img
-            src={getResponsiveImageUrl(imageUrl, imageWidth, height as number ?? 340)}
+            src={getResponsiveImageUrl(
+              imageUrl,
+              imageWidth,
+              (height as number) ?? 340,
+            )}
             srcSet={getResponsiveSrcSet(imageUrl, imageWidth)}
             sizes={`${imageWidth}px`}
             alt={headline}

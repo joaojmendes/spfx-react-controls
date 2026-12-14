@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { IBaseProps } from '../baseComponentProps/IBaseProps';
+import { IBaseProps } from '../BaseComponentProps/IBaseProps';
 import { IEventItem } from '../../models/IEventItem';
 
 export interface IEventCardCompactProps extends IBaseProps {

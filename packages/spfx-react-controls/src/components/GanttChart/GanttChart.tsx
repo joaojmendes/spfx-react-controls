@@ -1,6 +1,9 @@
 import * as React from "react";
 import { Spinner, mergeClasses, tokens } from "@fluentui/react-components";
-import { ErrorCircle24Regular, GanttChart24Regular } from "@fluentui/react-icons";
+import {
+  ErrorCircle24Regular,
+  GanttChart24Regular,
+} from "@fluentui/react-icons";
 import {
   Gantt as SvarGantt,
   Tooltip,
@@ -19,12 +22,9 @@ import {
   GANTT_CHART_STYLESHEET_URL,
   getGanttChartColumns,
 } from "./GanttChart.constants";
-import type {
-  GanttChartSvarTheme,
-  IGanttChartProps,
-} from "./IGanttChartProps";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import type { GanttChartSvarTheme, IGanttChartProps } from "./IGanttChartProps";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import { useGanttChartStrings } from "../../hooks/useLocalizationStrings";
 import { useGanttChartStyles } from "./useGanttChartStyles";
 import { useGanttChartStylesheets } from "./useGanttChartStylesheets";

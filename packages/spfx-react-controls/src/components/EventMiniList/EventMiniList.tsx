@@ -1,13 +1,13 @@
-import * as React from 'react';
-import { tokens } from '@fluentui/react-components';
-import { CalendarMonthRegular } from '@fluentui/react-icons';
+import * as React from "react";
+import { tokens } from "@fluentui/react-components";
+import { CalendarMonthRegular } from "@fluentui/react-icons";
 
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import { EventMiniCard } from '../EventMiniCard';
-import { useEventMiniListStyles } from './useEventMiniListStyles';
-import { IEventMiniListProps } from './IEventMiniListProps';
-import { useEventFeedStrings } from '../../hooks/useLocalizationStrings';
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import { EventMiniCard } from "../EventMiniCard";
+import { useEventMiniListStyles } from "./useEventMiniListStyles";
+import { IEventMiniListProps } from "./IEventMiniListProps";
+import { useEventFeedStrings } from "../../hooks/useLocalizationStrings";
 
 export const EventMiniList: React.FC<IEventMiniListProps> = ({
   items,
@@ -23,14 +23,16 @@ export const EventMiniList: React.FC<IEventMiniListProps> = ({
   const classes = useEventMiniListStyles();
   const strings = useEventFeedStrings();
   const resolvedEmptyStateTitle = emptyStateTitle ?? strings.noUpcomingEvents;
-  const resolvedEmptyStateDescription = emptyStateDescription ?? strings.noScheduledEvents;
-  const resolvedMaxWidth = typeof maxWidth === 'number' ? `${maxWidth}px` : maxWidth;
+  const resolvedEmptyStateDescription =
+    emptyStateDescription ?? strings.noScheduledEvents;
+  const resolvedMaxWidth =
+    typeof maxWidth === "number" ? `${maxWidth}px` : maxWidth;
 
   return (
     <Stack
       direction="vertical"
       gap="s"
-      style={{ maxWidth: resolvedMaxWidth, width: '100%' }}
+      style={{ maxWidth: resolvedMaxWidth, width: "100%" }}
       className={className}
     >
       {title && (
@@ -59,10 +61,14 @@ export const EventMiniList: React.FC<IEventMiniListProps> = ({
             alignItems="center"
             justifyContent="center"
             className={classes.emptyIconBox}
-            style={{ width: '88px', height: '88px' }}
+            style={{ width: "88px", height: "88px" }}
           >
             <CalendarMonthRegular
-              style={{ width: '36px', height: '36px', color: tokens.colorNeutralForegroundOnBrand }}
+              style={{
+                width: "36px",
+                height: "36px",
+                color: tokens.colorNeutralForegroundOnBrand,
+              }}
             />
           </Stack>
 

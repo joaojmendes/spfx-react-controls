@@ -9,12 +9,13 @@ export interface IUseLoggingReturn {
    */
   log: (message: string, level?: LogLevel, data?: unknown) => void;
   /**
-   * Record an error with optional stack trace and categorisation.
+   * Record an error with optional stack trace, categorisation and extra data.
    * @param message - Human-readable error summary.
    * @param err - The caught `Error` object, if available.
    * @param errorType - Optional semantic error category.
+   * @param data - Optional structured data to attach to the entry.
    */
-  error: (message: string, err?: Error, errorType?: ErrorType) => void;
+  error: (message: string, err?: Error, errorType?: ErrorType, data?: unknown) => void;
   /**
    * Write a warning-level message.
    * @param message - Human-readable warning message.

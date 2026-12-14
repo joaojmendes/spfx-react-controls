@@ -16,7 +16,7 @@ Also available from the focused entry point `@spteck/spfx-react-controls/center`
 
 `Center` always fills its parent (`width: 100%`, `height: 100%`), so the `width` and `height` props have no effect. Size the parent element instead.
 
-The most commonly used inherited [IBaseProps](../baseComponentProps/README.md):
+The most commonly used inherited [IBaseProps](../BaseComponentProps/README.md):
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |

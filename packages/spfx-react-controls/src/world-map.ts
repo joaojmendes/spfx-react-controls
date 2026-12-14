@@ -1,1 +1,1 @@
-export * from './components/worldMap';
+export * from "./components/WorldMap";

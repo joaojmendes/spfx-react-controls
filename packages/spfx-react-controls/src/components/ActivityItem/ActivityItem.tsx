@@ -1,10 +1,10 @@
-import * as React from 'react';
+import * as React from "react";
 
-import { ActivityItemContent } from './ActivityItemContent';
-import { ActivityItemIcon } from './ActivityItemIcon';
-import type { IActivityItemProps } from './ActivityItem.types';
-import { useActivityItemUtils } from './useActivityItemUtils';
-import { Stack } from '../stack';
+import { ActivityItemContent } from "./ActivityItemContent";
+import { ActivityItemIcon } from "./ActivityItemIcon";
+import type { IActivityItemProps } from "./ActivityItem.types";
+import { useActivityItemUtils } from "./useActivityItemUtils";
+import { Stack } from "../Stack";
 
 const ActivityItemInner = (
   props: IActivityItemProps,
@@ -24,7 +24,7 @@ const ActivityItemInner = (
       ref={ref}
       direction="horizontal"
       justifyContent="flex-start"
-      alignItems={isCompact ? 'center' : 'flex-start'}
+      alignItems={isCompact ? "center" : "flex-start"}
       className={classNames.root}
     >
       {showActivityIcon && (
@@ -45,4 +45,4 @@ const ActivityItemInner = (
 };
 
 export const ActivityItem = React.forwardRef(ActivityItemInner);
-ActivityItem.displayName = 'ActivityItem';
+ActivityItem.displayName = "ActivityItem";

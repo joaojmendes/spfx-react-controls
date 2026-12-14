@@ -15,11 +15,8 @@ import {
 } from "@fluentui/react-components";
 import type { MenuProps } from "@fluentui/react-components";
 import { MoreHorizontalRegular } from "@fluentui/react-icons";
-import { TypographyControl } from "../typographyControl";
-import type {
-  IMegaMenuItem,
-  IMegaMenuProps,
-} from "./IMegaMenuProps";
+import { TypographyControl } from "../TypographyControl";
+import type { IMegaMenuItem, IMegaMenuProps } from "./IMegaMenuProps";
 import type { IMegaMenuStyleClasses } from "./useMegaMenuStyles";
 import {
   getExternalRel,
@@ -108,7 +105,10 @@ const MegaMenuOverflowItem: React.FC<IMegaMenuOverflowItemProps> = ({
           icon={item.icon}
           onClick={handleClick}
         >
-          <TypographyControl fontSize="s" fontWeight={isSelected ? "semibold" : "regular"}>
+          <TypographyControl
+            fontSize="s"
+            fontWeight={isSelected ? "semibold" : "regular"}
+          >
             {label}
           </TypographyControl>
         </MenuItemLink>
@@ -122,7 +122,10 @@ const MegaMenuOverflowItem: React.FC<IMegaMenuOverflowItemProps> = ({
         disabled={item.disabled}
         onClick={handleClick}
       >
-        <TypographyControl fontSize="s" fontWeight={isSelected ? "semibold" : "regular"}>
+        <TypographyControl
+          fontSize="s"
+          fontWeight={isSelected ? "semibold" : "regular"}
+        >
           {label}
         </TypographyControl>
       </MenuItem>
@@ -138,7 +141,10 @@ const MegaMenuOverflowItem: React.FC<IMegaMenuOverflowItemProps> = ({
     >
       <MenuTrigger disableButtonEnhancement>
         <MenuItem icon={item.icon} disabled={item.disabled}>
-          <TypographyControl fontSize="s" fontWeight={isSelected ? "semibold" : "regular"}>
+          <TypographyControl
+            fontSize="s"
+            fontWeight={isSelected ? "semibold" : "regular"}
+          >
             {label}
           </TypographyControl>
         </MenuItem>
@@ -203,7 +209,11 @@ export const MegaMenuOverflowMenu: React.FC<IMegaMenuOverflowMenuProps> = ({
               styles.overflowMenuButton,
               !isOverflowing && styles.overflowMenuButtonHidden,
             )}
-            icon={<MoreHorizontalRegular color={tokens.colorNeutralForegroundOnBrand} />}
+            icon={
+              <MoreHorizontalRegular
+                color={tokens.colorNeutralForegroundOnBrand}
+              />
+            }
             aria-label={label}
             aria-hidden={!isOverflowing}
             tabIndex={isOverflowing ? undefined : -1}

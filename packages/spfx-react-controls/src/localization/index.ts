@@ -102,6 +102,7 @@ export {
   useAppsStrings,
   useTaskStrings,
   useMyTeamStrings,
+  useOrganizationChartStrings,
   useDropzoneStrings,
   useRichTextEditorStrings,
   useCompactCalendarStrings,

@@ -2,7 +2,7 @@ import { Theme } from '@fluentui/react-components';
 import * as React from 'react';
 import { BaseComponentContext } from "@microsoft/sp-component-base";
 import { ContentType, IContentDetectionResult } from '../../utils';
-import { AdaptiveCardHostThemeType } from '../adaptiveCardHost';
+import { AdaptiveCardHostThemeType } from '../AdaptiveCardHost';
 
 
 export interface IContentRendererProps {

@@ -22,5 +22,9 @@ export interface IUseFluentEmojiReturn {
   hasEmoji: (reactionType: string, style?: TeamsReactionImageStyle) => boolean;
 }
 
-/** @deprecated Use `IUseFluentEmojiReturn` instead. */
+/**
+ * @deprecated Use `IUseFluentEmojiReturn` instead. Kept as a legacy type
+ * alias (frozen allow-listed name); converting it to an empty `I`-prefixed
+ * interface just to satisfy the naming rule is explicitly disallowed.
+ */
 export type IUseFluentEmojiResult = IUseFluentEmojiReturn;

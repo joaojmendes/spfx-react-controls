@@ -3,8 +3,8 @@ import { ChannelRegular } from "@fluentui/react-icons";
 import { useItemPickerStrings } from "../../hooks/useLocalizationStrings";
 import { ItemPicker } from "../ItemPicker/ItemPicker";
 import type { IItemPickerOption } from "../ItemPicker/IItemPickerOption";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import type { ITeamChannelPickerOption } from "./ITeamChannelPickerOption";
 import type { ITeamChannelPickerPageItem } from "./ITeamChannelPickerPage";
 import type { ITeamChannelPickerProps } from "./ITeamChannelPickerProps";
@@ -102,8 +102,7 @@ export const TeamChannelPicker: React.FC<ITeamChannelPickerProps> = ({
       const resolved = next
         .map((option) => byValue.get(option.value))
         .filter(
-          (option): option is ITeamChannelPickerOption =>
-            option !== undefined,
+          (option): option is ITeamChannelPickerOption => option !== undefined,
         );
       onSelectionChange(resolved);
     },
@@ -158,4 +157,3 @@ export const TeamChannelPicker: React.FC<ITeamChannelPickerProps> = ({
 };
 
 TeamChannelPicker.displayName = "TeamChannelPicker";
-

@@ -15,23 +15,45 @@ const focusedEntries = Object.fromEntries(
     .map((entryName) => [entryName, resolve(srcRoot, `${entryName}.ts`)]),
 );
 
+// Shared by both test projects (vitest projects do not inherit the root
+// `test` options, so this must be spread into each project explicitly).
+const spfxTestSettings = {
+  environment: 'happy-dom' as const,
+  alias: {
+    // The real @microsoft/sp-core-library imports the unpublished
+    // `@msinternal/odsp-core-bundle` — unit tests use a stub instead.
+    '@microsoft/sp-core-library': resolve(configRoot, 'src/test/mocks/sp-core-library.ts'),
+    // The real @microsoft/sp-http imports the unpublished
+    // `@msinternal/sp-secure-broker-lib` — unit tests use a stub instead.
+    '@microsoft/sp-http': resolve(configRoot, 'src/test/mocks/sp-http.ts'),
+    // The page-context package pulls diagnostic services that require a
+    // running SPFx service scope. Permission checks only need SPPermission.
+    '@microsoft/sp-page-context': resolve(configRoot, 'src/test/mocks/sp-page-context.ts'),
+  },
+};
+
 export default defineConfig({
   test: {
-    environment: 'happy-dom',
-    alias: {
-      // The real @microsoft/sp-core-library imports the unpublished
-      // `@msinternal/odsp-core-bundle` — unit tests use a stub instead.
-      '@microsoft/sp-core-library': resolve(configRoot, 'src/test/mocks/sp-core-library.ts'),
-      // The real @microsoft/sp-http imports the unpublished
-      // `@msinternal/sp-secure-broker-lib` — unit tests use a stub instead.
-      '@microsoft/sp-http': resolve(configRoot, 'src/test/mocks/sp-http.ts'),
-      // The page-context package pulls diagnostic services that require a
-      // running SPFx service scope. Permission checks only need SPPermission.
-      '@microsoft/sp-page-context': resolve(
-        configRoot,
-        'src/test/mocks/sp-page-context.ts',
-      ),
-    },
+    // Two projects: the default unit suite, plus the export smoke test
+    // (run explicitly by `npm run verify:exports`, requires built
+    // artifacts). The default run excludes the smoke file so a checkout
+    // without dist still tests green.
+    projects: [
+      {
+        test: {
+          name: 'unit',
+          ...spfxTestSettings,
+          exclude: ['**/node_modules/**', '**/dist/**', 'src/test/package-exports.smoke.test.ts'],
+        },
+      },
+      {
+        test: {
+          name: 'smoke',
+          ...spfxTestSettings,
+          include: ['src/test/package-exports.smoke.test.ts'],
+        },
+      },
+    ],
   },
   plugins: [
     react(),
@@ -50,8 +72,8 @@ export default defineConfig({
         'spfx/index': resolve(srcRoot, 'spfx/index.ts'),
         'spfx/SPFxControlsProvider': resolve(srcRoot, 'spfx/SPFxControlsProvider.tsx'),
         'spfx/resolveSharePointTheme': resolve(srcRoot, 'spfx/resolveSharePointTheme.ts'),
-        'components/typographyControl/index': resolve(srcRoot, 'components/typographyControl/index.ts'),
-        'components/userCard/index': resolve(srcRoot, 'components/userCard/index.ts'),
+        'components/TypographyControl/index': resolve(srcRoot, 'components/TypographyControl/index.ts'),
+        'components/UserCard/index': resolve(srcRoot, 'components/UserCard/index.ts'),
         ...focusedEntries,
       },
       name: 'SPFxReactControls',

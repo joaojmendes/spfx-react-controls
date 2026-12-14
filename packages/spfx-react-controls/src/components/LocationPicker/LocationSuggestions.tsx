@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Button } from "@fluentui/react-components";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import type { ILocationSuggestion } from "./ILocationPickerProps";
 import type { LocationPickerStyles } from "./useLocationPickerStyles";
 
@@ -28,10 +28,7 @@ export const LocationSuggestions: React.FC<ILocationSuggestionsProps> = ({
 }) => {
   if (suggestions.length > 0) {
     return (
-      <ul
-        className={styles.suggestionList}
-        aria-label={label}
-      >
+      <ul className={styles.suggestionList} aria-label={label}>
         {suggestions.map((suggestion) => (
           <li key={suggestion.id} className={styles.suggestionItem}>
             <Button

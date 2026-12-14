@@ -1,10 +1,6 @@
 import * as React from "react";
 import { Button, tokens } from "@fluentui/react-components";
-import {
- 
-  ArrowLeft20Regular,
-  Add20Regular,
-} from "@fluentui/react-icons";
+import { ArrowLeft20Regular, Add20Regular } from "@fluentui/react-icons";
 import {
   DndContext,
   closestCenter,
@@ -21,9 +17,9 @@ import {
 } from "@dnd-kit/sortable";
 import { arrayMove } from "@dnd-kit/sortable";
 
-import { RenderDialog } from "../renderDialog";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { RenderDialog } from "../RenderDialog";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import { IAppItem } from "./IAppsProps";
 import { useAppsStyles } from "./useAppsStyles";
 import { AppEditForm } from "./AppEditForm";
@@ -32,7 +28,7 @@ import { SystemDialogRow } from "./SystemDialogRow";
 import { IAppsSettingsDialogProps } from "./IAppsSettingsDialogProps";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import { useAppsStrings } from "../../localization";
-import { RenderHeader } from "../renderHeader";
+import { RenderHeader } from "../RenderHeader";
 
 // ---------------------------------------------------------------------------
 // Main settings dialog
@@ -147,7 +143,13 @@ export const AppsSettingsDialog: React.FC<IAppsSettingsDialogProps> = ({
       <RenderHeader
         title={strings.manageAppsTitle}
         description={strings.manageAppsDescription}
-        icon={<Icon icon="mdi:apps"  fontSize={48} color={tokens.colorBrandBackground}/>}
+        icon={
+          <Icon
+            icon="mdi:apps"
+            fontSize={48}
+            color={tokens.colorBrandBackground}
+          />
+        }
         onDismiss={() => onDismiss?.()}
       />
     ) : (

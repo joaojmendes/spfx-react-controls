@@ -8,9 +8,9 @@ import {
 } from "@fluentui/react-components";
 import { EditSettings20Regular } from "@fluentui/react-icons";
 import { useCommonStrings } from "../../hooks/useLocalizationStrings";
-import { RenderDrawer } from "../renderDrawer";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { RenderDrawer } from "../RenderDrawer";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import { FieldCollectionDataEditor } from "./FieldCollectionDataEditor";
 import type {
   FieldCollectionDataItem,
@@ -80,8 +80,8 @@ export function FieldCollectionData<
 }: IFieldCollectionDataProps<T>): React.ReactElement {
   const commonStrings = useCommonStrings();
   const styles = useFieldCollectionDataStyles();
-  const [internalItems, setInternalItems] = React.useState<T[]>(
-    () => (defaultValue ?? []).map(cloneCollectionItem),
+  const [internalItems, setInternalItems] = React.useState<T[]>(() =>
+    (defaultValue ?? []).map(cloneCollectionItem),
   );
   const [internalOpen, setInternalOpen] = React.useState(defaultOpen);
   const [editorVersion, setEditorVersion] = React.useState(0);
@@ -95,11 +95,12 @@ export function FieldCollectionData<
       ...DEFAULT_FIELD_COLLECTION_DATA_STRINGS,
       searchPlaceholder: commonStrings.searchPlaceholder,
       dragToReorder: commonStrings.dragToReorder,
-      manageButton: manageButtonLabel ?? manageBtnLabel ??
+      manageButton:
+        manageButtonLabel ??
+        manageBtnLabel ??
         DEFAULT_FIELD_COLLECTION_DATA_STRINGS.manageButton,
       save: saveButtonLabel ?? saveBtnLabel ?? commonStrings.save,
-      cancel:
-        cancelButtonLabel ?? cancelBtnLabel ?? commonStrings.cancel,
+      cancel: cancelButtonLabel ?? cancelBtnLabel ?? commonStrings.cancel,
       addItem: addButtonLabel ?? DEFAULT_FIELD_COLLECTION_DATA_STRINGS.addItem,
       emptyTitle:
         noDataMessage ?? DEFAULT_FIELD_COLLECTION_DATA_STRINGS.emptyTitle,

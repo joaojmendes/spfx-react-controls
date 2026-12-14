@@ -1,15 +1,27 @@
-import * as React from 'react';
-import { MessageBar, MessageBarBody, Spinner } from '@fluentui/react-components';
-import { Stack } from '../stack';
-import type { IPdfViewerStrings } from '../../localization/ILibraryStrings';
+import * as React from "react";
+import {
+  MessageBar,
+  MessageBarBody,
+  Spinner,
+} from "@fluentui/react-components";
+import { Stack } from "../Stack";
+import type { IPdfViewerStrings } from "../../localization/ILibraryStrings";
 
-export const getPdfViewerStates = (strings: IPdfViewerStrings): {
+export const getPdfViewerStates = (
+  strings: IPdfViewerStrings,
+): {
   loading: React.ReactElement;
   error: React.ReactElement;
   noData: React.ReactElement;
 } => ({
   loading: (
-    <Stack direction="vertical" alignItems="center" justifyContent="center" gap="s" padding="xl">
+    <Stack
+      direction="vertical"
+      alignItems="center"
+      justifyContent="center"
+      gap="s"
+      padding="xl"
+    >
       <Spinner size="medium" label={strings.loading} />
     </Stack>
   ),

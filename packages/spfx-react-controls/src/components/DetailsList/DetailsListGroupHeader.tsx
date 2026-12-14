@@ -1,11 +1,17 @@
-import * as React from 'react';
-import { ChevronDown16Regular, ChevronRight16Regular } from '@fluentui/react-icons';
+import * as React from "react";
+import {
+  ChevronDown16Regular,
+  ChevronRight16Regular,
+} from "@fluentui/react-icons";
 
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import type { IDetailsGroupHeaderProps, IDetailsListProps } from './DetailsList.types';
-import type { IDetailsListGroupEntry } from './DetailsList.utils';
-import type { useDetailsListStyles } from './useDetailsListStyles';
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import type {
+  IDetailsGroupHeaderProps,
+  IDetailsListProps,
+} from "./DetailsList.types";
+import type { IDetailsListGroupEntry } from "./DetailsList.utils";
+import type { useDetailsListStyles } from "./useDetailsListStyles";
 
 interface DetailsListGroupHeaderProps<T> {
   entry: IDetailsListGroupEntry<T>;
@@ -19,7 +25,7 @@ interface DetailsListGroupHeaderProps<T> {
   gridTemplateColumns: string;
   classes: ReturnType<typeof useDetailsListStyles>;
   style: React.CSSProperties | undefined;
-  onRenderGroupHeader: IDetailsListProps<T>['onRenderGroupHeader'];
+  onRenderGroupHeader: IDetailsListProps<T>["onRenderGroupHeader"];
 }
 
 export const DetailsListGroupHeader = <T,>({
@@ -41,7 +47,9 @@ export const DetailsListGroupHeader = <T,>({
     isCollapsed,
     onToggle,
   };
-  const defaultRender = (renderProps: IDetailsGroupHeaderProps<T>): React.ReactElement => (
+  const defaultRender = (
+    renderProps: IDetailsGroupHeaderProps<T>,
+  ): React.ReactElement => (
     <div
       role="row"
       aria-rowindex={entryIndex + (isHeaderVisible ? 2 : 1)}
@@ -53,7 +61,7 @@ export const DetailsListGroupHeader = <T,>({
         ...style,
         ...(shouldVirtualize
           ? {
-              position: 'absolute',
+              position: "absolute",
               top: entryTop,
               right: 0,
               left: 0,
@@ -66,17 +74,23 @@ export const DetailsListGroupHeader = <T,>({
         role="gridcell"
         aria-expanded={!renderProps.isCollapsed}
         className={classes.groupButton}
-        style={{ gridColumn: '1 / -1' }}
+        style={{ gridColumn: "1 / -1" }}
         onClick={renderProps.onToggle}
       >
         {Array.from({ length: renderProps.group.level ?? 0 }, (_, level) => (
           <Stack key={level} aria-hidden className={classes.groupIndent} />
         ))}
-        {renderProps.isCollapsed ? <ChevronRight16Regular /> : <ChevronDown16Regular />}
+        {renderProps.isCollapsed ? (
+          <ChevronRight16Regular />
+        ) : (
+          <ChevronDown16Regular />
+        )}
         <TypographyControl fontWeight="semibold" truncate>
           {renderProps.group.name}
         </TypographyControl>
-        <TypographyControl color="inherit">({renderProps.group.count})</TypographyControl>
+        <TypographyControl color="inherit">
+          ({renderProps.group.count})
+        </TypographyControl>
       </button>
     </div>
   );

@@ -3,8 +3,8 @@ import * as React from "react";
 import { format } from "date-fns";
 import { Divider, tokens } from "@fluentui/react-components";
 
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl/TypographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl/TypographyControl";
 import { Card } from "../Card";
 import { IEventsListProps } from "./IEventsListProps";
 import { useCompactCalendarStyles } from "./useCompactCalendarStyles";
@@ -108,8 +108,7 @@ export const EventsList: React.FunctionComponent<IEventsListProps> = (
         gap="s"
         className={styles.eventsListScrollable}
         padding="s"
-         
-      > 
+      >
         {events.length > 0 ? (
           events.map((event) =>
             renderEvent

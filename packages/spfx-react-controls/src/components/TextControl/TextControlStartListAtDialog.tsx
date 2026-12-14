@@ -1,4 +1,4 @@
-import * as React from 'react';
+import * as React from "react";
 import {
   Button,
   Dialog,
@@ -9,19 +9,16 @@ import {
   DialogTitle,
   Field,
   SpinButton,
-} from '@fluentui/react-components';
-import { Stack } from '../stack';
-import { TypographyControl } from '../typographyControl';
-import type { TextControlStartListAtDialogProps } from './TextControlToolbarMenu.types';
-import { useTextControlStyles } from './useTextControlStyles';
-import { useTextControlStrings } from '../../hooks/useLocalizationStrings';
+} from "@fluentui/react-components";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import type { TextControlStartListAtDialogProps } from "./TextControlToolbarMenu.types";
+import { useTextControlStyles } from "./useTextControlStyles";
+import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
-export const TextControlStartListAtDialog: React.FC<TextControlStartListAtDialogProps> = ({
-  open,
-  initialValue,
-  onApply,
-  onOpenChange,
-}) => {
+export const TextControlStartListAtDialog: React.FC<
+  TextControlStartListAtDialogProps
+> = ({ open, initialValue, onApply, onOpenChange }) => {
   const styles = useTextControlStyles();
   const strings = useTextControlStrings();
   const [value, setValue] = React.useState(initialValue);
@@ -40,11 +37,19 @@ export const TextControlStartListAtDialog: React.FC<TextControlStartListAtDialog
       <DialogSurface className={styles.startListDialogSurface}>
         <DialogBody>
           <DialogTitle>
-            <TypographyControl fontSize="l" fontWeight="semibold">{strings.startListAt}</TypographyControl>
+            <TypographyControl fontSize="l" fontWeight="semibold">
+              {strings.startListAt}
+            </TypographyControl>
           </DialogTitle>
           <DialogContent>
             <Stack gap="s">
-              <Field label={<TypographyControl fontSize="s">{strings.startingNumber}</TypographyControl>}>
+              <Field
+                label={
+                  <TypographyControl fontSize="s">
+                    {strings.startingNumber}
+                  </TypographyControl>
+                }
+              >
                 <SpinButton
                   value={value}
                   min={1}
@@ -52,11 +57,16 @@ export const TextControlStartListAtDialog: React.FC<TextControlStartListAtDialog
                   size="small"
                   aria-label={strings.startingNumber}
                   onInput={(event) => {
-                    const nextValue = Number.parseInt(event.currentTarget.value, 10);
-                    if (Number.isInteger(nextValue)) setValue(Math.max(1, nextValue));
+                    const nextValue = Number.parseInt(
+                      event.currentTarget.value,
+                      10,
+                    );
+                    if (Number.isInteger(nextValue))
+                      setValue(Math.max(1, nextValue));
                   }}
                   onChange={(_, data) => {
-                    if (typeof data.value === 'number') setValue(Math.max(1, Math.trunc(data.value)));
+                    if (typeof data.value === "number")
+                      setValue(Math.max(1, Math.trunc(data.value)));
                   }}
                 />
               </Field>
@@ -64,10 +74,14 @@ export const TextControlStartListAtDialog: React.FC<TextControlStartListAtDialog
           </DialogContent>
           <DialogActions>
             <Button appearance="secondary" onClick={() => onOpenChange(false)}>
-              <TypographyControl fontSize="s">{strings.cancel}</TypographyControl>
+              <TypographyControl fontSize="s">
+                {strings.cancel}
+              </TypographyControl>
             </Button>
             <Button appearance="primary" onClick={applyValue}>
-              <TypographyControl fontSize="s">{strings.apply}</TypographyControl>
+              <TypographyControl fontSize="s">
+                {strings.apply}
+              </TypographyControl>
             </Button>
           </DialogActions>
         </DialogBody>
@@ -76,4 +90,4 @@ export const TextControlStartListAtDialog: React.FC<TextControlStartListAtDialog
   );
 };
 
-TextControlStartListAtDialog.displayName = 'TextControlStartListAtDialog';
+TextControlStartListAtDialog.displayName = "TextControlStartListAtDialog";

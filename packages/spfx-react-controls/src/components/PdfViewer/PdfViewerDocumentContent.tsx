@@ -1,13 +1,15 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import { Stack } from '../stack';
-import { PdfViewerPageList } from './PdfViewerPageList';
-import { PdfViewerSidebar } from './PdfViewerSidebar';
-import { usePdfViewerStyles } from './usePdfViewerStyles';
-import type { PdfViewerDocumentContentProps } from './PdfViewer.types';
+import * as React from "react";
+import { Stack } from "../Stack";
+import { PdfViewerPageList } from "./PdfViewerPageList";
+import { PdfViewerSidebar } from "./PdfViewerSidebar";
+import { usePdfViewerStyles } from "./usePdfViewerStyles";
+import type { PdfViewerDocumentContentProps } from "./PdfViewer.types";
 
-export const PdfViewerDocumentContent: React.FC<PdfViewerDocumentContentProps> = ({
+export const PdfViewerDocumentContent: React.FC<
+  PdfViewerDocumentContentProps
+> = ({
   pdf,
   pages,
   sidebarMode,
@@ -24,8 +26,13 @@ export const PdfViewerDocumentContent: React.FC<PdfViewerDocumentContentProps> =
   const styles = usePdfViewerStyles();
 
   return (
-    <Stack direction="horizontal" className={styles.content} width="100%" height="100%">
-      {sidebarMode !== 'none' && (
+    <Stack
+      direction="horizontal"
+      className={styles.content}
+      width="100%"
+      height="100%"
+    >
+      {sidebarMode !== "none" && (
         <PdfViewerSidebar
           pdf={pdf}
           mode={sidebarMode}
@@ -49,4 +56,4 @@ export const PdfViewerDocumentContent: React.FC<PdfViewerDocumentContentProps> =
   );
 };
 
-PdfViewerDocumentContent.displayName = 'PdfViewerDocumentContent';
+PdfViewerDocumentContent.displayName = "PdfViewerDocumentContent";

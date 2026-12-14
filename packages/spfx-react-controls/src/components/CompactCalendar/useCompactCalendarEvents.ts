@@ -9,7 +9,7 @@ import {
   isSameMonth,
 } from 'date-fns';
 
-import { IEvent } from '../calendarControl/models/IEvents';
+import { IEvent } from '../CalendarControl/models/IEvents';
 
 export type GroupedEvents = Record<string, IEvent[]>;
 

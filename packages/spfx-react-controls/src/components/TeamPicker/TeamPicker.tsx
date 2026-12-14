@@ -3,8 +3,8 @@ import { PeopleTeamRegular } from "@fluentui/react-icons";
 import { useItemPickerStrings } from "../../hooks/useLocalizationStrings";
 import { ItemPicker } from "../ItemPicker/ItemPicker";
 import type { IItemPickerOption } from "../ItemPicker/IItemPickerOption";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import type { ITeamPickerOption } from "./ITeamPickerOption";
 import type { ITeamPickerProps } from "./ITeamPickerProps";
 import { useTeamPickerData } from "./useTeamPickerData";
@@ -60,9 +60,7 @@ export const TeamPicker: React.FC<ITeamPickerProps> = ({
         value: team.id,
         text: team.displayName,
         secondaryText: team.description ?? team.visibility,
-        media: (
-          <PeopleTeamRegular className={styles.teamIcon} aria-hidden />
-        ),
+        media: <PeopleTeamRegular className={styles.teamIcon} aria-hidden />,
       })),
     [styles.teamIcon, teams],
   );
@@ -83,9 +81,7 @@ export const TeamPicker: React.FC<ITeamPickerProps> = ({
     [onSelectionChange, options, selectedOptions],
   );
 
-  const effectiveMaxSelected = multiSelect
-    ? maxSelectedOptions
-    : 1;
+  const effectiveMaxSelected = multiSelect ? maxSelectedOptions : 1;
   const rootClassName = [styles.root, className].filter(Boolean).join(" ");
 
   return (
@@ -132,4 +128,3 @@ export const TeamPicker: React.FC<ITeamPickerProps> = ({
 };
 
 TeamPicker.displayName = "TeamPicker";
-

@@ -11,7 +11,7 @@ import {
 import { EBreakPoints } from '../constants';
 import {
   IBaseProps,
-} from '../components/baseComponentProps/IBaseProps';
+} from '../components/BaseComponentProps/IBaseProps';
 import {
   tokens,
 } from '@fluentui/react-components';

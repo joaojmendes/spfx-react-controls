@@ -1,6 +1,6 @@
 {
   "name": "@spteck/spfx-react-controls",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "SPFx-only React controls for SharePoint Framework 1.24.2 (React 18) - built on Fluent UI 9, consuming BaseComponentContext directly",
   "type": "commonjs",
   "license": "MIT",
@@ -27,9 +27,10 @@
   "scripts": {
     "dev": "vite build --watch",
     "build": "tsc && vite build",
-    "test": "vitest",
+    "test": "vitest --project unit",
     "lint": "eslint src --ext .ts,.tsx",
-    "type-check": "tsc --noEmit",
+    "type-check": "tsc --noEmit && tsc --noEmit -p tsconfig.typecheck.json",
+    "verify:exports": "vitest run --project smoke",
     "prepublishOnly": "npm run build"
   },
   "publishConfig": {
@@ -76,6 +77,261 @@
       "import": "./dist/gantt/index.mjs",
       "require": "./dist/gantt/index.cjs",
       "default": "./dist/gantt/index.mjs"
+    },
+    "./components/QRCode/engine/components/background": {
+      "types": "./dist/components/QRCode/engine/components/Background.d.ts",
+      "require": "./dist/components/QRCode/engine/components/Background.cjs",
+      "default": "./dist/components/QRCode/engine/components/Background.mjs"
+    },
+    "./components/QRCode/engine/components/data-modules": {
+      "types": "./dist/components/QRCode/engine/components/DataModules.d.ts",
+      "require": "./dist/components/QRCode/engine/components/DataModules.cjs",
+      "default": "./dist/components/QRCode/engine/components/DataModules.mjs"
+    },
+    "./components/QRCode/engine/components/finder-patterns-inner": {
+      "types": "./dist/components/QRCode/engine/components/FinderPatternsInner.d.ts",
+      "require": "./dist/components/QRCode/engine/components/FinderPatternsInner.cjs",
+      "default": "./dist/components/QRCode/engine/components/FinderPatternsInner.mjs"
+    },
+    "./components/QRCode/engine/components/finder-patterns-outer": {
+      "types": "./dist/components/QRCode/engine/components/FinderPatternsOuter.d.ts",
+      "require": "./dist/components/QRCode/engine/components/FinderPatternsOuter.cjs",
+      "default": "./dist/components/QRCode/engine/components/FinderPatternsOuter.mjs"
+    },
+    "./components/QRCode/engine/components/gradient": {
+      "types": "./dist/components/QRCode/engine/components/Gradient.d.ts",
+      "require": "./dist/components/QRCode/engine/components/Gradient.cjs",
+      "default": "./dist/components/QRCode/engine/components/Gradient.mjs"
+    },
+    "./components/QRCode/engine/react-qr-code": {
+      "types": "./dist/components/QRCode/engine/ReactQRCode.d.ts",
+      "require": "./dist/components/QRCode/engine/ReactQRCode.cjs",
+      "default": "./dist/components/QRCode/engine/ReactQRCode.mjs"
+    },
+    "./components/RichTextEditor/controls": {
+      "types": "./dist/components/RichTextEditor/Controls.d.ts",
+      "require": "./dist/components/RichTextEditor/Controls.cjs",
+      "default": "./dist/components/RichTextEditor/Controls.mjs"
+    },
+    "./components/adaptiveCardHost/*": {
+      "types": "./dist/components/AdaptiveCardHost/*.d.ts",
+      "require": "./dist/components/AdaptiveCardHost/*.cjs",
+      "default": "./dist/components/AdaptiveCardHost/*.mjs"
+    },
+    "./components/adaptiveCardHost/fluentUI/*": {
+      "types": "./dist/components/AdaptiveCardHost/FluentUI/*.d.ts",
+      "require": "./dist/components/AdaptiveCardHost/FluentUI/*.cjs",
+      "default": "./dist/components/AdaptiveCardHost/FluentUI/*.mjs"
+    },
+    "./components/baseComponentProps/*": {
+      "types": "./dist/components/BaseComponentProps/*.d.ts",
+      "require": "./dist/components/BaseComponentProps/*.cjs",
+      "default": "./dist/components/BaseComponentProps/*.mjs"
+    },
+    "./components/breadcrumb/*": {
+      "types": "./dist/components/Breadcrumb/*.d.ts",
+      "require": "./dist/components/Breadcrumb/*.cjs",
+      "default": "./dist/components/Breadcrumb/*.mjs"
+    },
+    "./components/buttonMenu/*": {
+      "types": "./dist/components/ButtonMenu/*.d.ts",
+      "require": "./dist/components/ButtonMenu/*.cjs",
+      "default": "./dist/components/ButtonMenu/*.mjs"
+    },
+    "./components/calendarControl/*": {
+      "types": "./dist/components/CalendarControl/*.d.ts",
+      "require": "./dist/components/CalendarControl/*.cjs",
+      "default": "./dist/components/CalendarControl/*.mjs"
+    },
+    "./components/cloudDrive/*": {
+      "types": "./dist/components/CloudDrive/*.d.ts",
+      "require": "./dist/components/CloudDrive/*.cjs",
+      "default": "./dist/components/CloudDrive/*.mjs"
+    },
+    "./components/customControlBar/*": {
+      "types": "./dist/components/CustomControlBar/*.d.ts",
+      "require": "./dist/components/CustomControlBar/*.cjs",
+      "default": "./dist/components/CustomControlBar/*.mjs"
+    },
+    "./components/dashboard/*": {
+      "types": "./dist/components/Dashboard/*.d.ts",
+      "require": "./dist/components/Dashboard/*.cjs",
+      "default": "./dist/components/Dashboard/*.mjs"
+    },
+    "./components/dropDownField/*": {
+      "types": "./dist/components/DropDownField/*.d.ts",
+      "require": "./dist/components/DropDownField/*.cjs",
+      "default": "./dist/components/DropDownField/*.mjs"
+    },
+    "./components/email/*": {
+      "types": "./dist/components/Email/*.d.ts",
+      "require": "./dist/components/Email/*.cjs",
+      "default": "./dist/components/Email/*.mjs"
+    },
+    "./components/fluentUIProvider/*": {
+      "types": "./dist/components/FluentUIProvider/*.d.ts",
+      "require": "./dist/components/FluentUIProvider/*.cjs",
+      "default": "./dist/components/FluentUIProvider/*.mjs"
+    },
+    "./components/genericOverFlowMenu/*": {
+      "types": "./dist/components/GenericOverFlowMenu/*.d.ts",
+      "require": "./dist/components/GenericOverFlowMenu/*.cjs",
+      "default": "./dist/components/GenericOverFlowMenu/*.mjs"
+    },
+    "./components/iconButton/*": {
+      "types": "./dist/components/IconButton/*.d.ts",
+      "require": "./dist/components/IconButton/*.cjs",
+      "default": "./dist/components/IconButton/*.mjs"
+    },
+    "./components/inputField/*": {
+      "types": "./dist/components/InputField/*.d.ts",
+      "require": "./dist/components/InputField/*.cjs",
+      "default": "./dist/components/InputField/*.mjs"
+    },
+    "./components/mensions/*": {
+      "types": "./dist/components/Mensions/*.d.ts",
+      "require": "./dist/components/Mensions/*.cjs",
+      "default": "./dist/components/Mensions/*.mjs"
+    },
+    "./components/myLicenses/*": {
+      "types": "./dist/components/MyLicenses/*.d.ts",
+      "require": "./dist/components/MyLicenses/*.cjs",
+      "default": "./dist/components/MyLicenses/*.mjs"
+    },
+    "./components/myTeam/*": {
+      "types": "./dist/components/MyTeam/*.d.ts",
+      "require": "./dist/components/MyTeam/*.cjs",
+      "default": "./dist/components/MyTeam/*.mjs"
+    },
+    "./components/organizationChart/*": {
+      "types": "./dist/components/OrganizationChart/*.d.ts",
+      "require": "./dist/components/OrganizationChart/*.cjs",
+      "default": "./dist/components/OrganizationChart/*.mjs"
+    },
+    "./components/recentlySharedInsights/*": {
+      "types": "./dist/components/RecentlySharedInsights/*.d.ts",
+      "require": "./dist/components/RecentlySharedInsights/*.cjs",
+      "default": "./dist/components/RecentlySharedInsights/*.mjs"
+    },
+    "./components/recentlyUsedInsights/*": {
+      "types": "./dist/components/RecentlyUsedInsights/*.d.ts",
+      "require": "./dist/components/RecentlyUsedInsights/*.cjs",
+      "default": "./dist/components/RecentlyUsedInsights/*.mjs"
+    },
+    "./components/renderAdaptiveCard/*": {
+      "types": "./dist/components/RenderAdaptiveCard/*.d.ts",
+      "require": "./dist/components/RenderAdaptiveCard/*.cjs",
+      "default": "./dist/components/RenderAdaptiveCard/*.mjs"
+    },
+    "./components/renderDialog/*": {
+      "types": "./dist/components/RenderDialog/*.d.ts",
+      "require": "./dist/components/RenderDialog/*.cjs",
+      "default": "./dist/components/RenderDialog/*.mjs"
+    },
+    "./components/renderDrawer/*": {
+      "types": "./dist/components/RenderDrawer/*.d.ts",
+      "require": "./dist/components/RenderDrawer/*.cjs",
+      "default": "./dist/components/RenderDrawer/*.mjs"
+    },
+    "./components/renderHeader/*": {
+      "types": "./dist/components/RenderHeader/*.d.ts",
+      "require": "./dist/components/RenderHeader/*.cjs",
+      "default": "./dist/components/RenderHeader/*.mjs"
+    },
+    "./components/searchControl/*": {
+      "types": "./dist/components/SearchControl/*.d.ts",
+      "require": "./dist/components/SearchControl/*.cjs",
+      "default": "./dist/components/SearchControl/*.mjs"
+    },
+    "./components/selectDay/*": {
+      "types": "./dist/components/SelectDay/*.d.ts",
+      "require": "./dist/components/SelectDay/*.cjs",
+      "default": "./dist/components/SelectDay/*.mjs"
+    },
+    "./components/selectMonth/*": {
+      "types": "./dist/components/SelectMonth/*.d.ts",
+      "require": "./dist/components/SelectMonth/*.cjs",
+      "default": "./dist/components/SelectMonth/*.mjs"
+    },
+    "./components/selectView/*": {
+      "types": "./dist/components/SelectView/*.d.ts",
+      "require": "./dist/components/SelectView/*.cjs",
+      "default": "./dist/components/SelectView/*.mjs"
+    },
+    "./components/selectWeek/*": {
+      "types": "./dist/components/SelectWeek/*.d.ts",
+      "require": "./dist/components/SelectWeek/*.cjs",
+      "default": "./dist/components/SelectWeek/*.mjs"
+    },
+    "./components/shareDialog/*": {
+      "types": "./dist/components/ShareDialog/*.d.ts",
+      "require": "./dist/components/ShareDialog/*.cjs",
+      "default": "./dist/components/ShareDialog/*.mjs"
+    },
+    "./components/showError/*": {
+      "types": "./dist/components/ShowError/*.d.ts",
+      "require": "./dist/components/ShowError/*.cjs",
+      "default": "./dist/components/ShowError/*.mjs"
+    },
+    "./components/showMessage/*": {
+      "types": "./dist/components/ShowMessage/*.d.ts",
+      "require": "./dist/components/ShowMessage/*.cjs",
+      "default": "./dist/components/ShowMessage/*.mjs"
+    },
+    "./components/stack/*": {
+      "types": "./dist/components/Stack/*.d.ts",
+      "require": "./dist/components/Stack/*.cjs",
+      "default": "./dist/components/Stack/*.mjs"
+    },
+    "./components/svgImages/*": {
+      "types": "./dist/components/SvgImages/*.d.ts",
+      "require": "./dist/components/SvgImages/*.cjs",
+      "default": "./dist/components/SvgImages/*.mjs"
+    },
+    "./components/task/*": {
+      "types": "./dist/components/Task/*.d.ts",
+      "require": "./dist/components/Task/*.cjs",
+      "default": "./dist/components/Task/*.mjs"
+    },
+    "./components/teams/*": {
+      "types": "./dist/components/Teams/*.d.ts",
+      "require": "./dist/components/Teams/*.cjs",
+      "default": "./dist/components/Teams/*.mjs"
+    },
+    "./components/trendingInsights/*": {
+      "types": "./dist/components/TrendingInsights/*.d.ts",
+      "require": "./dist/components/TrendingInsights/*.cjs",
+      "default": "./dist/components/TrendingInsights/*.mjs"
+    },
+    "./components/typographyControl/*": {
+      "types": "./dist/components/TypographyControl/*.d.ts",
+      "require": "./dist/components/TypographyControl/*.cjs",
+      "default": "./dist/components/TypographyControl/*.mjs"
+    },
+    "./components/userCard/*": {
+      "types": "./dist/components/UserCard/*.d.ts",
+      "require": "./dist/components/UserCard/*.cjs",
+      "default": "./dist/components/UserCard/*.mjs"
+    },
+    "./components/userGroups/*": {
+      "types": "./dist/components/UserGroups/*.d.ts",
+      "require": "./dist/components/UserGroups/*.cjs",
+      "default": "./dist/components/UserGroups/*.mjs"
+    },
+    "./components/videoPlayer/*": {
+      "types": "./dist/components/VideoPlayer/*.d.ts",
+      "require": "./dist/components/VideoPlayer/*.cjs",
+      "default": "./dist/components/VideoPlayer/*.mjs"
+    },
+    "./components/worldMap/*": {
+      "types": "./dist/components/WorldMap/*.d.ts",
+      "require": "./dist/components/WorldMap/*.cjs",
+      "default": "./dist/components/WorldMap/*.mjs"
+    },
+    "./components/worldMap/marker": {
+      "types": "./dist/components/WorldMap/Marker.d.ts",
+      "require": "./dist/components/WorldMap/Marker.cjs",
+      "default": "./dist/components/WorldMap/Marker.mjs"
     },
     "./*": {
       "types": "./dist/*.d.ts",

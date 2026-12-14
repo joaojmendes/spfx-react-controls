@@ -8,22 +8,14 @@ import {
   DrawerBody,
   DrawerHeader,
   DrawerHeaderTitle,
- 
   OverlayDrawer,
   mergeClasses,
   tokens,
- 
 } from "@fluentui/react-components";
-import {
-  DismissRegular,
-  NavigationRegular,
-} from "@fluentui/react-icons";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
-import type {
-  IMegaMenuItem,
-  IMegaMenuProps,
-} from "./IMegaMenuProps";
+import { DismissRegular, NavigationRegular } from "@fluentui/react-icons";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
+import type { IMegaMenuItem, IMegaMenuProps } from "./IMegaMenuProps";
 import type { IMegaMenuStyleClasses } from "./useMegaMenuStyles";
 import {
   getExternalRel,
@@ -150,12 +142,7 @@ export const MegaMenuMobileDrawer: React.FC<IMegaMenuMobileDrawerProps> = ({
         </Button>
       );
     },
-    [
-      handleLeafClick,
-      selectedKey,
-      styles.linkItem,
-      styles.mobileLeaf,
-    ],
+    [handleLeafClick, selectedKey, styles.linkItem, styles.mobileLeaf],
   );
 
   return (
@@ -174,9 +161,10 @@ export const MegaMenuMobileDrawer: React.FC<IMegaMenuMobileDrawerProps> = ({
           <Button
             appearance="subtle"
             id="mega-menu-mobile-button"
-            icon={<NavigationRegular color={tokens.colorNeutralForegroundOnBrand} />}
+            icon={
+              <NavigationRegular color={tokens.colorNeutralForegroundOnBrand} />
+            }
             className={styles.mobileMenuButton}
-            
             aria-label={mobileMenuLabel}
             onClick={openDrawer}
           />
@@ -217,10 +205,7 @@ export const MegaMenuMobileDrawer: React.FC<IMegaMenuMobileDrawerProps> = ({
               const isSelected = isMegaMenuItemSelected(item, selectedKey);
               return (
                 <AccordionItem key={item.key} value={item.key}>
-                  <AccordionHeader
-                    icon={item.icon}
-                    expandIconPosition="end"
-                  >
+                  <AccordionHeader icon={item.icon} expandIconPosition="end">
                     <TypographyControl
                       fontSize="s"
                       fontWeight={isSelected ? "semibold" : "regular"}

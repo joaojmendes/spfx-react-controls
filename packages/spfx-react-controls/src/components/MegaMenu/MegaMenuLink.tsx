@@ -1,11 +1,7 @@
 import * as React from "react";
-import {
-  Button,
- 
-  mergeClasses,
-} from "@fluentui/react-components";
-import { Stack } from "../stack";
-import { TypographyControl } from "../typographyControl";
+import { Button, mergeClasses } from "@fluentui/react-components";
+import { Stack } from "../Stack";
+import { TypographyControl } from "../TypographyControl";
 import type {
   IMegaMenuItem,
   IMegaMenuLinkItem,
@@ -75,63 +71,52 @@ export const MegaMenuLink: React.FC<IMegaMenuLinkProps> = ({
       depth,
       close,
     }),
-    [
-      close,
-      depth,
-      isMobile,
-      isOverflowItem,
-      isSelected,
-      parentItem,
-      section,
-    ],
+    [close, depth, isMobile, isOverflowItem, isSelected, parentItem, section],
   );
 
   const defaultRender = React.useCallback((): React.ReactNode => {
-    const linkBody =
-      item.content ?? (
-        <Stack
-          direction="horizontal"
-          alignItems="flex-start"
-          gap="m"
-          className={styles.linkContent}
-        >
-          {item.icon && (
-            <Stack
-              alignItems="center"
-              justifyContent="center"
-              className={styles.linkIcon}
-              aria-hidden="true"
-            >
-              {item.icon}
-            </Stack>
-          )}
-
-          <Stack gap="xs" className={styles.linkText}>
-            {item.text && (
-              <TypographyControl
-                fontSize="s"
-                fontWeight="semibold"
-                numberOfLines={1}
-              >
-                {item.text}
-              </TypographyControl>
-            )}
-            {item.description && (
-              <TypographyControl
-                className={styles.linkDescription}
-                fontSize="xs"
-                numberOfLines={2}
-              >
-                {item.description}
-              </TypographyControl>
-            )}
+    const linkBody = item.content ?? (
+      <Stack
+        direction="horizontal"
+        alignItems="flex-start"
+        gap="m"
+        className={styles.linkContent}
+      >
+        {item.icon && (
+          <Stack
+            alignItems="center"
+            justifyContent="center"
+            className={styles.linkIcon}
+            aria-hidden="true"
+          >
+            {item.icon}
           </Stack>
+        )}
 
-          {item.badge && (
-            <Stack className={styles.linkBadge}>{item.badge}</Stack>
+        <Stack gap="xs" className={styles.linkText}>
+          {item.text && (
+            <TypographyControl
+              fontSize="s"
+              fontWeight="semibold"
+              numberOfLines={1}
+            >
+              {item.text}
+            </TypographyControl>
+          )}
+          {item.description && (
+            <TypographyControl
+              className={styles.linkDescription}
+              fontSize="xs"
+              numberOfLines={2}
+            >
+              {item.description}
+            </TypographyControl>
           )}
         </Stack>
-      );
+
+        {item.badge && <Stack className={styles.linkBadge}>{item.badge}</Stack>}
+      </Stack>
+    );
 
     const className = mergeClasses(
       styles.linkItem,
@@ -140,7 +125,7 @@ export const MegaMenuLink: React.FC<IMegaMenuLinkProps> = ({
 
     if (item.href && !item.disabled) {
       return (
-        <Button     
+        <Button
           appearance="transparent"
           href={item.href}
           target={item.target}

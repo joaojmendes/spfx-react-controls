@@ -1,5 +1,5 @@
 import type { Locale } from 'date-fns';
-import { IEvent } from '../calendarControl/models/IEvents';
+import { IEvent } from '../CalendarControl/models/IEvents';
 
 export interface IEventsListProps {
   /** Events to display, already sorted */
