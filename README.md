@@ -4,12 +4,15 @@ Monorepo for **`@spteck/spfx-react-controls`** — React controls built exclusiv
 
 ![SPFx React Controls showcase](./docs/images/showcase.png)
 
+<<<<<<< HEAD
 ## Changes in 1.2.1
 
 - `CompanyDirectory` fix: mounting the control no longer triggers an infinite render loop that could freeze interaction in the host SPA.
 
 See the [1.2.1 changelog](./packages/spfx-react-controls/CHANGELOG.md#121---2026-12-14) for details.
 
+=======
+>>>>>>> origin/main
 ## Changes in 1.2.0
 
 - `OrganizationChart` renders the reporting hierarchy from Microsoft Graph with grid/hierarchical views, person cards, contact actions, direct reports and peers panels, and search.
