@@ -36,8 +36,8 @@ export const useLogging = (componentName: string = 'SPFxReactControls'): IUseLog
     }
   }, [logger]);
 
-  const error = useCallback((message: string, err?: Error, errorType?: ErrorType) => {
-    logger.error(errorType ? `${message} [${errorType}]` : message, err);
+  const error = useCallback((message: string, err?: Error, errorType?: ErrorType, data?: unknown) => {
+    logger.error(errorType ? `${message} [${errorType}]` : message, err, data);
   }, [logger]);
 
   const warn = useCallback((message: string, data?: unknown) => logger.warn(message, data), [logger]);

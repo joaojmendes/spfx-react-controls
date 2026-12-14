@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useIndexedDBCache } from '@spteck/m365-hooks';
+import { useIndexedDBCache } from '../../../hooks/useIndexedDB';
 
 export interface ICacheManager {
   clearAllCaches: () => Promise<void>;
@@ -18,14 +18,14 @@ export interface ICacheManager {
  */
 export const useCacheManager = (): ICacheManager => {
   // Organization chart data cache with 2 hour expiration
-  const orgCache = useIndexedDBCache(2 * 60 * 60 * 1000);
+  const orgCache = useIndexedDBCache<unknown>({ maxAgeMs: 2 * 60 * 60 * 1000 });
 
   /**
    * Clear all application caches
    */
   const clearAllCaches = useCallback(async (): Promise<void> => {
     try {
-      await orgCache.clearAllCache();
+      await orgCache.clearCache();
     } catch (error) {
       console.error('[CacheManager] Error clearing caches:', error);
       throw error;
@@ -35,10 +35,10 @@ export const useCacheManager = (): ICacheManager => {
   return {
     clearAllCaches,
     orgCache: {
-      getData: orgCache.getData,
-      setData: orgCache.setData,
-      deleteData: orgCache.deleteData,
-      clearAllCache: orgCache.clearAllCache,
+      getData: orgCache.getCachedData,
+      setData: orgCache.setCachedData,
+      deleteData: orgCache.removeCachedData,
+      clearAllCache: orgCache.clearCache,
     },
   };
 };

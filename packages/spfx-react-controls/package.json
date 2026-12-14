@@ -390,7 +390,6 @@
     "@juggle/resize-observer": "^3.4.0",
     "@microsoft/microsoft-graph-types": "^2.40.0",
     "@spteck/fluentui-react-charts": "^1.1.13",
-    "@spteck/m365-hooks": "^1.4.1",
     "@tiptap/core": "^3.22.3",
     "@tiptap/extension-code-block-lowlight": "^3.22.3",
     "@tiptap/extension-color": "^3.22.3",

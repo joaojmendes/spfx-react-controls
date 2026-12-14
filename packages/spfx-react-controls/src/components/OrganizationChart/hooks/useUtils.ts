@@ -1,6 +1,6 @@
 import { tokens } from "@fluentui/react-components";
 import { useCallback } from "react";
-import { useIndexedDBCache } from "@spteck/m365-hooks";
+import { useIndexedDBCache } from "../../../hooks/useIndexedDB";
 
 interface IUserColorCache {
   [userId: string]: string;
@@ -151,8 +151,8 @@ export const blobToBase64 = (blob: Blob): Promise<string | undefined> => {
 
 export const useUtils = (): IUtils => {
   // Cache user colors for 7 days with simplified configuration
-  const { getData, setData, clearAllCache } =
-    useIndexedDBCache<IUserColorCache>(7 * 24 * 60 * 60 * 1000);
+  const { getCachedData, setCachedData, clearCache } =
+    useIndexedDBCache<IUserColorCache>({ maxAgeMs: 7 * 24 * 60 * 60 * 1000 });
 
   const managerColors = [
     tokens.colorPaletteBerryBackground3,
@@ -187,7 +187,7 @@ export const useUtils = (): IUtils => {
 
       try {
         // Get existing color mappings from cache
-        let colorMappings = await getData(cacheKey);
+        let colorMappings = await getCachedData(cacheKey);
         if (!colorMappings) {
           colorMappings = {};
         }
@@ -217,7 +217,7 @@ export const useUtils = (): IUtils => {
 
         // Assign color to user and save to cache
         colorMappings[aadUserId] = availableColor;
-        await setData(cacheKey, colorMappings);
+        await setCachedData(cacheKey, colorMappings);
 
         return availableColor;
       } catch (error) {
@@ -232,11 +232,11 @@ export const useUtils = (): IUtils => {
 
   const clearUserColors = useCallback(async (): Promise<void> => {
     try {
-      await clearAllCache();
+      await clearCache();
     } catch (error) {
       console.error("Error clearing user colors cache:", error);
     }
-  }, [clearAllCache]);
+  }, [clearCache]);
 
   const calculatePageSizeFromHeight = useCallback(
     (height: number, itemHeight: number): number => {

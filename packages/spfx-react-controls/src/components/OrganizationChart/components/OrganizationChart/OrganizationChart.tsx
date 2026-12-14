@@ -8,7 +8,8 @@ import {
   Spinner,
  
 } from '@fluentui/react-components';
-import { ErrorType, useLogging } from '@spteck/m365-hooks';
+import { useLogging } from '../../../../hooks/useLogging';
+import { ErrorType } from '../../../../types/loggingTypes';
 import { ShowError } from '../../../ShowError';
 import { Stack as Stack } from '../../../Stack';
 
@@ -33,7 +34,7 @@ export const OrganizationChart: React.FunctionComponent<
   const [appGlobalstate, setAppGlobalState] = useAtom(appGlobalStateAtom);
   const styles = useOrganizationChartStyles(appGlobalstate);
   const { selectedUser, context, aadUserId } = appGlobalstate;
-  const { logInfo, logError } = useLogging();
+  const { info, error: logChartDataError } = useLogging('OrganizationChart');
   const [selectedPickerUsers, setSelectedPickerUsers] = React.useState<
     IUserProfile[]
   >([]);
@@ -48,16 +49,12 @@ export const OrganizationChart: React.FunctionComponent<
       // If a user is selected, fetch their organization chart data
       if (users.length > 0) {
         const selectedUser = users[users.length - 1]; // Get the most recently selected user
-        logInfo(
-          'OrganizationChart',
-          'Fetching organization data for selected user',
-          sanitizeUserData({
+        info('Fetching organization data for selected user', sanitizeUserData({
             operation: 'handleSelectionChange',
             userId: selectedUser.id,
             displayName: selectedUser.displayName,
             selectedUsersCount: users.length,
-          })
-        );
+          }));
 
         // Update global state with the selected user
         setAppGlobalState((prevState) => ({
@@ -67,30 +64,20 @@ export const OrganizationChart: React.FunctionComponent<
 
         // Fetch organization chart data for the selected user
         fetchUserData(selectedUser.id).catch((error) => {
-          logError(
-            'OrganizationChart',
-            'Error fetching organization data for selected user',
-            error as Error,
-            ErrorType.SYSTEM,
-            sanitizeUserData({
+          logChartDataError('Error fetching organization data for selected user', error as Error, ErrorType.SYSTEM, sanitizeUserData({
               operation: 'fetchUserData',
               userId: selectedUser.id,
               displayName: selectedUser.displayName,
               errorMessage: (error as Error)?.message,
-            })
-          );
+            }));
         });
       } else {
         // No users selected, clear the global state and fetch current user data
-        logInfo(
-          'OrganizationChart',
-          'Selection cleared, fetching data for current user',
-          sanitizeUserData({
+        info('Selection cleared, fetching data for current user', sanitizeUserData({
             operation: 'handleSelectionChange',
             action: 'clearSelection',
             aadUserId,
-          })
-        );
+          }));
 
         setAppGlobalState((prevState) => ({
           ...prevState,
@@ -99,30 +86,20 @@ export const OrganizationChart: React.FunctionComponent<
 
         // Fetch the current user's organization chart data
         fetchUserData(aadUserId).catch((error) => {
-          logError(
-            'OrganizationChart',
-            'Error fetching organization data for current user',
-            error as Error,
-            ErrorType.SYSTEM,
-            sanitizeUserData({
+          logChartDataError('Error fetching organization data for current user', error as Error, ErrorType.SYSTEM, sanitizeUserData({
               operation: 'fetchUserData',
               userId: aadUserId,
               action: 'fetchCurrentUser',
               errorMessage: (error as Error)?.message,
-            })
-          );
+            }));
         });
       }
 
-      logInfo(
-        'OrganizationChart',
-        'Selected users changed',
-        sanitizeUserData({
+      info('Selected users changed', sanitizeUserData({
           operation: 'handleSelectionChange',
           selectedUsersCount: users.length,
           userIds: users.map((u) => u.id),
-        })
-      );
+        }));
     },
     [fetchUserData, setAppGlobalState, aadUserId]
   );

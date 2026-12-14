@@ -1,5 +1,6 @@
 import { CacheKeys, CacheMonitor, useCacheManager } from "./useCacheManager";
-import { ErrorType, useLogging } from "@spteck/m365-hooks";
+import { useLogging } from '../../../hooks/useLogging';
+import { ErrorType } from '../../../types/loggingTypes';
 import {
   IDirectReport,
   IManager,
@@ -71,7 +72,7 @@ export const useOrganizationChartData = ({
       }),
     };
   }
-  const { logError, logInfo } = useLogging();
+  const { error: logError, info } = useLogging('OrganizationChart');
 
   // Local state instead of global state
   const [userData, setUserData] = useState<IUserData | undefined>(undefined);
@@ -164,15 +165,11 @@ export const useOrganizationChartData = ({
           CacheMonitor.logCachePerformance("getData", cacheKey, Date.now() - startTime);
 
           // Use cached data
-          logInfo(
-            "useOrganizationChartData",
-            "Using cached user data",
-            sanitizeUserData({
+          info("Using cached user data", sanitizeUserData({
               operation: "fetchUserData",
               targetUserId: targetUserId || "current user",
               cacheKey,
-            })
-          );
+            }));
 
           // Build organization tree from cached data
           const orgTree = await buildOrganizationTree(
@@ -192,24 +189,16 @@ export const useOrganizationChartData = ({
         // If no cached data, fetch from API with lazy loading strategy
         CacheMonitor.logCacheAccess("fetchUserData", cacheKey, false);
         
-        logInfo(
-          "useOrganizationChartData",
-          "Fetching fresh data from Graph API",
-          sanitizeUserData({
+        info("Fetching fresh data from Graph API", sanitizeUserData({
             operation: "fetchUserData",
             targetUserId: targetUserId || "current user",
             cacheKey,
-          })
-        );
-        logInfo(
-          "useOrganizationChartData",
-          "Fetching fresh data from Graph API",
-          sanitizeUserData({
+          }));
+        info("Fetching fresh data from Graph API", sanitizeUserData({
             operation: "fetchUserData",
             targetUserId: targetUserId || "current user",
             cacheKey,
-          })
-        );
+          }));
 
         // Always fetch user profile, manager, and manager chain for navigation
         const [user, manager, allManagers, totalDirectReports] = await Promise.all([
@@ -229,15 +218,11 @@ export const useOrganizationChartData = ({
 
         // Cache the fetched data
         await setData(cacheKey, newUserData);
-        logInfo(
-          "useOrganizationChartData",
-          "User data cached",
-          sanitizeUserData({
+        info("User data cached", sanitizeUserData({
             operation: "fetchUserData",
             targetUserId: targetUserId || "current user",
             cacheKey,
-          })
-        );
+          }));
 
         // Build organization tree
         const orgTree = await buildOrganizationTree(
@@ -256,18 +241,12 @@ export const useOrganizationChartData = ({
           err instanceof Error ? err.message : "An unknown error occurred";
         setError(errorMessage);
         setIsLoading(false);
-        logError(
-          "useOrganizationChartData",
-          "Error fetching user data",
-          err as Error,
-          ErrorType.SYSTEM,
-          sanitizeUserData({
+        logError("Error fetching user data", err as Error, ErrorType.SYSTEM, sanitizeUserData({
             operation: "fetchUserData",
             targetUserId: targetUserId || "current user",
             errorMessage,
             cacheKey: getCacheKey(targetUserId),
-          })
-        );
+          }));
       }
     },
     [
@@ -288,28 +267,18 @@ export const useOrganizationChartData = ({
       try {
         const cacheKey = getCacheKey(targetUserId);
         await deleteData(cacheKey);
-        logInfo(
-          "useOrganizationChartData",
-          "Cache cleared for user",
-          sanitizeUserData({
+        info("Cache cleared for user", sanitizeUserData({
             operation: "clearCache",
             targetUserId: targetUserId || "me",
             cacheKey,
-          })
-        );
-      } catch (error) {
-        logError(
-          "useOrganizationChartData",
-          "Error clearing cache for user",
-          error as Error,
-          ErrorType.SYSTEM,
-          sanitizeUserData({
+          }));
+      } catch (catchError) {
+        logError("Error clearing cache for user", catchError as Error, ErrorType.SYSTEM, sanitizeUserData({
             operation: "clearCache",
             targetUserId: targetUserId || "current user",
             cacheKey: getCacheKey(targetUserId),
-            errorMessage: (error as Error)?.message,
-          })
-        );
+            errorMessage: (catchError as Error)?.message,
+          }));
       }
     },
     [getCacheKey, deleteData]
@@ -322,26 +291,16 @@ export const useOrganizationChartData = ({
     try {
       // Use the centralized cache manager for clearing all caches
       await cacheManager.clearAllCaches();
-      logInfo(
-        "useOrganizationChartData",
-        "All application caches cleared via cache manager",
-        sanitizeUserData({
+      info("All application caches cleared via cache manager", sanitizeUserData({
           operation: "clearAllCache",
-        })
-      );
-    } catch (error) {
-      logError(
-        "useOrganizationChartData",
-        "Error clearing all cache",
-        error as Error,
-        ErrorType.SYSTEM,
-        sanitizeUserData({
+        }));
+    } catch (catchError) {
+      logError("Error clearing all cache", catchError as Error, ErrorType.SYSTEM, sanitizeUserData({
           operation: "clearAllCache",
-          errorMessage: (error as Error)?.message,
-        })
-      );
+          errorMessage: (catchError as Error)?.message,
+        }));
     }
-  }, [cacheManager, logInfo, logError]);
+  }, [cacheManager, info, logError]);
 
   /**
    * Load more direct reports with paging support for infinite scroll
@@ -364,19 +323,13 @@ export const useOrganizationChartData = ({
           nextPageToken
         );
         return result;
-      } catch (error) {
-        logError(
-          "useOrganizationChartData",
-          "Error loading more direct reports",
-          error as Error,
-          ErrorType.SYSTEM,
-          sanitizeUserData({
+      } catch (catchError) {
+        logError("Error loading more direct reports", catchError as Error, ErrorType.SYSTEM, sanitizeUserData({
             operation: "loadMoreDirectReports",
             userId,
             pageSize,
-            errorMessage: (error as Error)?.message,
-          })
-        );
+            errorMessage: (catchError as Error)?.message,
+          }));
         return {
           directReports: [],
           hasMore: false,
@@ -403,19 +356,13 @@ export const useOrganizationChartData = ({
       try {
         const result = await getUserPeers(userId, pageSize, nextPageToken);
         return result;
-      } catch (error) {
-        logError(
-          "useOrganizationChartData",
-          "Error loading more peers",
-          error as Error,
-          ErrorType.SYSTEM,
-          sanitizeUserData({
+      } catch (catchError) {
+        logError("Error loading more peers", catchError as Error, ErrorType.SYSTEM, sanitizeUserData({
             operation: "loadMorePeers",
             userId,
             pageSize,
-            errorMessage: (error as Error)?.message,
-          })
-        );
+            errorMessage: (catchError as Error)?.message,
+          }));
         return {
           peers: [],
           hasMore: false,

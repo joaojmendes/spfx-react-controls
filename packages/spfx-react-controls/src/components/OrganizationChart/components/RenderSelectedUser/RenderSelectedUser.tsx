@@ -7,6 +7,7 @@ import { PersonCard } from "../PersonCard/PersonCard";
 import { appGlobalStateAtom } from "../../atoms/appGlobalState";
 import { css } from "@emotion/css";
 import { useAtomValue } from "jotai";
+import { getCurrentUserId } from "../../hooks/getCurrentUserId";
 
 export interface IRenderSelectedUserProps {}
 
@@ -15,7 +16,7 @@ export const RenderSelectedUser: React.FunctionComponent<IRenderSelectedUserProp
   const appglobalstate = useAtomValue(appGlobalStateAtom)
   const { context, organizationTree } = appglobalstate;
   const { id, totalDirectReports  } = organizationTree  || {} as IOrganizationNode;
-  const isCurrentUser = React.useMemo(() => id === context?.pageContext?.user?.userId, [id, context])  ;
+  const isCurrentUser = React.useMemo(() => id === getCurrentUserId(context), [id, context])  ;
 
 
   const divider = css({

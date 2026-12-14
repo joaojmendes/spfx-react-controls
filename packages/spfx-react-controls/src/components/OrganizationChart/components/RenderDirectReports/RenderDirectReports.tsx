@@ -15,6 +15,7 @@ import { appGlobalStateAtom } from "../../atoms/appGlobalState";
 import { useAtomValue } from "jotai";
 import { useGraphAPIs } from "../../hooks/useGraphAPIs";
 import { useOrganizationChartData } from "../../hooks/useOrganizationChartData";
+import { getCurrentUserId } from "../../hooks/getCurrentUserId";
 import { useRenderDirectReportsStyles } from "./useRenderDirectReportsStyles";
 
 export interface IRenderDirectReportsProps {}
@@ -52,27 +53,54 @@ export const RenderDirectReports: React.FunctionComponent<
   const isScrollLoadingRef = useRef<boolean>(false);
   const scrollDebounceTimeoutRef = useRef<any | null>(null);
 
-  // Initialize direct reports from organization tree
+  // Initialize direct reports from organization tree. Re-runs whenever the
+  // focal user changes (card click / manager navigation) so the new user's
+  // reports replace the previous ones; cancelled guards stale responses.
   useEffect(() => {
-    (async () => {
-      const directoReportsResults = await loadMoreDirectReports(
-        id || "",
-        PAGE_SIZE // Page size
-      );
-      if (
-        directoReportsResults.directReports &&
-        directoReportsResults.directReports.length > 0
-      ) {
-        setAllDirectReports(directoReportsResults.directReports);
-        // Assume there might be more if we have direct reports - this will be verified on first scroll
-        setHasMore(directoReportsResults.hasMore); // Default page size assumption
-        setNextPageToken(directoReportsResults.nextPageToken);
-      } else {
+    let cancelled = false;
+
+    const loadDirectReports = async (): Promise<void> => {
+      if (!id) {
         setAllDirectReports([]);
         setHasMore(false);
+        setNextPageToken(undefined);
+        return;
       }
-    })();
-  }, []);
+
+      setIsLoading(true);
+      setError(undefined);
+      try {
+        const directoReportsResults = await loadMoreDirectReports(
+          id,
+          PAGE_SIZE // Page size
+        );
+        if (cancelled) return;
+
+        if (
+          directoReportsResults.directReports &&
+          directoReportsResults.directReports.length > 0
+        ) {
+          setAllDirectReports(directoReportsResults.directReports);
+          // Assume there might be more if we have direct reports - this will be verified on first scroll
+          setHasMore(directoReportsResults.hasMore); // Default page size assumption
+          setNextPageToken(directoReportsResults.nextPageToken);
+        } else {
+          setAllDirectReports([]);
+          setHasMore(false);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    loadDirectReports();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [id, loadMoreDirectReports]);
 
   // Check which direct reports have their own direct reports (parallel execution for performance)
   useEffect(() => {
@@ -114,10 +142,10 @@ export const RenderDirectReports: React.FunctionComponent<
 
   // check if works!!!
 
+  const currentUserId = getCurrentUserId(context);
   const isCurrentUser = React.useCallback(
-    (userId: string) =>
-      userId === context?.pageContext?.user?.userId ,
-    [context?.pageContext?.user?.userId]
+    (userId: string) => userId === currentUserId,
+    [currentUserId]
   );
 
   // Load more direct reports function

@@ -5,6 +5,7 @@ import { IOrganizationNode } from "../../models/IUserData";
 import { PersonCard } from "../PersonCard/PersonCard";
 import { appGlobalStateAtom } from "../../atoms/appGlobalState";
 import { useAtomValue } from "jotai";
+import { getCurrentUserId } from "../../hooks/getCurrentUserId";
 
 export interface IRenderManagersProps {}
 
@@ -15,10 +16,10 @@ export const RenderManagers: React.FunctionComponent<
   const { context, organizationTree } = appglobalstate;
   const { managers } = organizationTree || ({} as IOrganizationNode);
 
+  const currentUserId = getCurrentUserId(context);
   const isCurrentUser = React.useCallback(
-    (userId: string) =>
-      userId === context?.pageContext?.user?.userId,
-    [context?.pageContext?.user?.userId]
+    (userId: string) => userId === currentUserId,
+    [currentUserId]
   );
 
   if (!organizationTree || !organizationTree.managers) {

@@ -1,6 +1,7 @@
 import * as React from "react";
 
-import { ErrorType, useLogging } from "@spteck/m365-hooks";
+import { useLogging } from '../../../hooks/useLogging';
+import { ErrorType } from '../../../types/loggingTypes';
 import { IDirectReport, IManager, IUserProfile } from "../models/IUserData";
 import { blobToBase64, sanitizeUserData } from "./useUtils";
 
@@ -66,7 +67,7 @@ const USER_EXTENDED_FIELDS = `${USER_BASE_FIELDS},aboutMe,skills`;
 export const useGraphAPIs = ({
   context,
 }: IUseGraphAPIsProps): IUseGraphAPIsResult => {
-  const { logError } = useLogging();
+  const { error: logError } = useLogging('OrganizationChart');
 
   // Create Graph client function
   const getGraphClient =
@@ -90,19 +91,13 @@ export const useGraphAPIs = ({
 
       console.error(`Graph API Error in ${operation}:`, error);
 
-      logError(
-        "useGraphAPIs",
-        `Error in ${operation}`,
-        graphError,
-        ErrorType.SYSTEM,
-        sanitizeUserData({
+      logError(`Error in ${operation}`, graphError, ErrorType.SYSTEM, sanitizeUserData({
           operation,
           errorCode: graphError.code,
           errorStatus: graphError.status,
           errorMessage: graphError.message,
           ...additionalContext,
-        })
-      );
+        }));
 
       return new Error(`Failed to ${operation}: ${graphError.message}`);
     },
@@ -127,8 +122,8 @@ export const useGraphAPIs = ({
         }
 
         return undefined;
-      } catch (error: unknown) {
-        const graphError = error as Error & { code?: string; status?: number };
+      } catch (catchError) {
+        const graphError = catchError as Error & { code?: string; status?: number };
 
         // Photo not found is expected and not an error
         if (graphError.code === "ImageNotFound" || graphError.status === 404) {
@@ -137,7 +132,7 @@ export const useGraphAPIs = ({
 
         console.warn(
           `Could not fetch photo for user ${userId || "current"}:`,
-          error
+          catchError
         );
         return undefined;
       }
@@ -184,8 +179,8 @@ export const useGraphAPIs = ({
         }
 
         return userProfile;
-      } catch (error) {
-        throw handleGraphError(error, "getUserProfile", {
+      } catch (catchError) {
+        throw handleGraphError(catchError, "getUserProfile", {
           userId: userId || "current",
         });
       }
@@ -228,8 +223,8 @@ export const useGraphAPIs = ({
         }
 
         return manager;
-      } catch (error: unknown) {
-        const graphError = error as Error & { code?: string; status?: number };
+      } catch (catchError) {
+        const graphError = catchError as Error & { code?: string; status?: number };
 
         // No manager is expected and not an error
         if (
@@ -239,7 +234,7 @@ export const useGraphAPIs = ({
           return undefined;
         }
 
-        throw handleGraphError(error, "getUserManager", {
+        throw handleGraphError(catchError, "getUserManager", {
           userId: userId || "current",
         });
       }
@@ -264,8 +259,8 @@ export const useGraphAPIs = ({
           .get();
 
         return  Number(count) || 0;
-      } catch (error: unknown) {
-        const graphError = error as Error & { code?: string; status?: number };
+      } catch (catchError) {
+        const graphError = catchError as Error & { code?: string; status?: number };
 
         // User not found or no direct reports is expected and not an error
         if (
@@ -275,13 +270,7 @@ export const useGraphAPIs = ({
           return 0;
         }
 
-        logError(
-          "useGraphAPIs",
-          `Could not fetch direct reports count for user ${userId || "current"}`,
-          error as Error,
-          ErrorType.SYSTEM,
-          sanitizeUserData({ userId: userId || "current", operation: "getTotalDirectReports" })
-        );
+        logError(`Could not fetch direct reports count for user ${userId || "current"}`, catchError as Error, ErrorType.SYSTEM, sanitizeUserData({ userId: userId || "current", operation: "getTotalDirectReports" }));
         return 0;
       }
     },
@@ -336,14 +325,8 @@ export const useGraphAPIs = ({
               try {
                 const count = await getTotalDirectReports(manager.id);
                 return { managerId: manager.id, count };
-              } catch (error) {
-                logError(
-                  "useGraphAPIs",
-                  `Failed to get direct reports count for manager ${manager.id}`,
-                  error as Error,
-                  ErrorType.SYSTEM,
-                  sanitizeUserData({ managerId: manager.id, operation: "getTotalDirectReports" })
-                );
+              } catch (catchError) {
+                logError(`Failed to get direct reports count for manager ${manager.id}`, catchError as Error, ErrorType.SYSTEM, sanitizeUserData({ managerId: manager.id, operation: "getTotalDirectReports" }));
                 return { managerId: manager.id, count: 0 };
               }
             });
@@ -357,14 +340,8 @@ export const useGraphAPIs = ({
                 manager.totalDirectReports = count;
               }
             });
-          } catch (error) {
-            logError(
-              "useGraphAPIs",
-              "Error fetching direct reports count for managers",
-              error as Error,
-              ErrorType.SYSTEM,
-              sanitizeUserData({ operation: "getAllManagers_fetchCounts", managersCount: managers.length })
-            );
+          } catch (catchError) {
+            logError("Error fetching direct reports count for managers", catchError as Error, ErrorType.SYSTEM, sanitizeUserData({ operation: "getAllManagers_fetchCounts", managersCount: managers.length }));
             // Set default count to 0 for all managers if parallel fetch fails
             managers.forEach(manager => {
               manager.totalDirectReports = 0;
@@ -373,8 +350,8 @@ export const useGraphAPIs = ({
         }
 
         return managers.reverse();
-      } catch (error: unknown) {
-        const graphError = error as Error & { code?: string; status?: number };
+      } catch (catchError) {
+        const graphError = catchError as Error & { code?: string; status?: number };
 
         // No managers is expected and not an error
         if (
@@ -384,7 +361,7 @@ export const useGraphAPIs = ({
           return [];
         }
 
-        throw handleGraphError(error, "getAllManagers", {
+        throw handleGraphError(catchError, "getAllManagers", {
           userId: userId || "current",
         });
       }
@@ -492,8 +469,8 @@ export const useGraphAPIs = ({
           nextPageToken: response?.["@odata.nextLink"],
           totalCount: response?.["@odata.count"],
         };
-      } catch (error) {
-        throw handleGraphError(error, "getUserDirectReports", {
+      } catch (catchError) {
+        throw handleGraphError(catchError, "getUserDirectReports", {
           userId: userId || "current",
         });
       }
@@ -540,14 +517,8 @@ export const useGraphAPIs = ({
           nextPageToken: result.nextPageToken,
           totalCount: result.totalCount ? result.totalCount - 1 : undefined, // Subtract 1 for the current user
         };
-      } catch (error) {
-        logError(
-          "useGraphAPIs",
-          "Error fetching user peers",
-          error as Error,
-          ErrorType.SYSTEM,
-          sanitizeUserData({ userId: userId || "current", operation: "getUserPeers" })
-        );
+      } catch (catchError) {
+        logError("Error fetching user peers", catchError as Error, ErrorType.SYSTEM, sanitizeUserData({ userId: userId || "current", operation: "getUserPeers" }));
         return {
           peers: [],
           hasMore: false,
@@ -632,8 +603,8 @@ export const useGraphAPIs = ({
             (result: PromiseSettledResult<IDirectReport>) =>
               (result as PromiseFulfilledResult<IDirectReport>).value
           );
-      } catch (error) {
-        throw handleGraphError(error, "searchUsers", { searchTerm, top });
+      } catch (catchError) {
+        throw handleGraphError(catchError, "searchUsers", { searchTerm, top });
       }
     },
     []
@@ -709,13 +680,7 @@ export const useGraphAPIs = ({
           if (sortColumn) {
             // Validate that the sort column is supported by Microsoft Graph API
             if (!SORTABLE_USER_PROPERTIES.includes(sortColumn)) {
-              logError(
-                "useGraphAPIs",
-                `Sort property '${sortColumn}' is not supported by Microsoft Graph API for User objects. Skipping server-side sorting.`,
-                new Error(`Unsupported sort property: ${sortColumn}`),
-                ErrorType.SYSTEM,
-                sanitizeUserData({ sortColumn, operation: "getUsers_validateSortColumn" })
-              );
+              logError(`Sort property '${sortColumn}' is not supported by Microsoft Graph API for User objects. Skipping server-side sorting.`, new Error(`Unsupported sort property: ${sortColumn}`), ErrorType.SYSTEM, sanitizeUserData({ sortColumn, operation: "getUsers_validateSortColumn" }));
             } else {
               const direction = sortDirection === "descending" ? "desc" : "asc";
               apiCall = apiCall.orderby(`${sortColumn} ${direction}`);
@@ -813,8 +778,8 @@ export const useGraphAPIs = ({
           nextPageToken: response?.["@odata.nextLink"],
           totalCount: response?.["@odata.count"],
         };
-      } catch (error) {
-        throw handleGraphError(error, "getUsers", {
+      } catch (catchError) {
+        throw handleGraphError(catchError, "getUsers", {
           pageToken: pageToken ? "present" : "undefined",
           pageSize,
           filter: filter ? filter.substring(0, 100) : "undefined",

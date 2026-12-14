@@ -1,4 +1,5 @@
-import { ErrorType, useLogging } from "@spteck/m365-hooks";
+import { useLogging } from '../../../hooks/useLogging';
+import { ErrorType } from '../../../types/loggingTypes';
 import {
   IManager,
   IOrganizationNode,
@@ -23,7 +24,7 @@ export interface IUseCardActionsResult {
 export const useCardActions = ({
   person,
 }: IUseCardActionsProps): IUseCardActionsResult => {
-  const { logInfo, logError } = useLogging();
+  const { info, error: logError } = useLogging('OrganizationChart');
   /**
    * Start a Teams chat with the person
    */
@@ -41,33 +42,23 @@ export const useCardActions = ({
         )}`;
         window.open(teamsUrl, "_blank");
 
-        logInfo(
-          "useCardActions",
-          "Teams chat initiated",
-          sanitizeUserData({
+        info("Teams chat initiated", sanitizeUserData({
             operation: "startTeamsChat",
             userId: person.id,
             displayName: person.displayName,
             hasEmail: Boolean(email),
-          })
-        );
-      } catch (error) {
-        logError(
-          "useCardActions",
-          "Failed to initiate Teams chat",
-          error as Error,
-          ErrorType.SYSTEM,
-          sanitizeUserData({
+          }));
+      } catch (caughtError) {
+        logError("Failed to initiate Teams chat", caughtError as Error, ErrorType.SYSTEM, sanitizeUserData({
             operation: "chatWithUser",
             userId: person.id,
             displayName: person.displayName,
             userPrincipalName: person.userPrincipalName,
-            errorMessage: (error as Error)?.message,
-          })
-        );
+            errorMessage: (caughtError as Error)?.message,
+          }));
       }
     },
-    [logInfo, logError]
+    [info, logError]
   );
 
   /**
@@ -86,33 +77,23 @@ export const useCardActions = ({
         const mailtoUrl = `mailto:${email}?subject=${subject}`;
         window.location.href = mailtoUrl;
 
-        logInfo(
-          "useCardActions",
-          "Email compose initiated",
-          sanitizeUserData({
+        info("Email compose initiated", sanitizeUserData({
             operation: "sendEmail",
             userId: person.id,
             displayName: person.displayName,
             hasEmail: Boolean(email),
-          })
-        );
-      } catch (error) {
-        logError(
-          "useCardActions",
-          "Failed to send email",
-          error as Error,
-          ErrorType.SYSTEM,
-          sanitizeUserData({
+          }));
+      } catch (caughtError) {
+        logError("Failed to send email", caughtError as Error, ErrorType.SYSTEM, sanitizeUserData({
             operation: "sendEmail",
             userId: person.id,
             displayName: person.displayName,
             userPrincipalName: person.userPrincipalName,
-            errorMessage: (error as Error)?.message,
-          })
-        );
+            errorMessage: (caughtError as Error)?.message,
+          }));
       }
     },
-    [logInfo, logError]
+    [info, logError]
   );
 
   /**
@@ -154,34 +135,24 @@ export const useCardActions = ({
           window.location.href = `tel:${cleanPhone}`;
         }
 
-        logInfo(
-          "useCardActions",
-          "Phone call initiated",
-          sanitizeUserData({
+        info("Phone call initiated", sanitizeUserData({
             operation: "makeCall",
             userId: person.id,
             displayName: person.displayName,
             hasPhoneNumber: Boolean(phoneNumber),
             callMethod: "teams",
-          })
-        );
-      } catch (error) {
-        logError(
-          "useCardActions",
-          "Failed to initiate phone call",
-          error as Error,
-          ErrorType.SYSTEM,
-          sanitizeUserData({
+          }));
+      } catch (caughtError) {
+        logError("Failed to initiate phone call", caughtError as Error, ErrorType.SYSTEM, sanitizeUserData({
             operation: "callPerson",
             userId: person.id,
             displayName: person.displayName,
             hasPhone: Boolean(phoneNumber),
-            errorMessage: (error as Error)?.message,
-          })
-        );
+            errorMessage: (caughtError as Error)?.message,
+          }));
       }
     },
-    [logInfo, logError]
+    [info, logError]
   );
 
   /**
@@ -201,33 +172,23 @@ export const useCardActions = ({
         )}&withVideo=true`;
         window.open(teamsVideoUrl, "_blank");
 
-        logInfo(
-          "useCardActions",
-          "Video call initiated",
-          sanitizeUserData({
+        info("Video call initiated", sanitizeUserData({
             operation: "startVideoCall",
             userId: person.id,
             displayName: person.displayName,
             hasEmail: Boolean(email),
-          })
-        );
-      } catch (error) {
-        logError(
-          "useCardActions",
-          "Failed to start video call",
-          error as Error,
-          ErrorType.SYSTEM,
-          sanitizeUserData({
+          }));
+      } catch (caughtError) {
+        logError("Failed to start video call", caughtError as Error, ErrorType.SYSTEM, sanitizeUserData({
             operation: "videoCall",
             userId: person.id,
             displayName: person.displayName,
             userPrincipalName: person.userPrincipalName,
-            errorMessage: (error as Error)?.message,
-          })
-        );
+            errorMessage: (caughtError as Error)?.message,
+          }));
       }
     },
-    [logInfo, logError]
+    [info, logError]
   );
 
   /**
@@ -252,32 +213,22 @@ export const useCardActions = ({
 
         window.open(linkedInUrl, "_blank");
 
-        logInfo(
-          "useCardActions",
-          "LinkedIn search initiated",
-          sanitizeUserData({
+        info("LinkedIn search initiated", sanitizeUserData({
             operation: "openLinkedIn",
             userId: person.id,
             displayName: person.displayName,
             hasCompany: Boolean(company),
-          })
-        );
-      } catch (error) {
-        logError(
-          "useCardActions",
-          "Failed to open LinkedIn",
-          error as Error,
-          ErrorType.SYSTEM,
-          sanitizeUserData({
+          }));
+      } catch (caughtError) {
+        logError("Failed to open LinkedIn", caughtError as Error, ErrorType.SYSTEM, sanitizeUserData({
             operation: "openLinkedIn",
             userId: person.id,
             displayName: person.displayName,
-            errorMessage: (error as Error)?.message,
-          })
-        );
+            errorMessage: (caughtError as Error)?.message,
+          }));
       }
     },
-    [logInfo, logError]
+    [info, logError]
   );
 
   /**
@@ -286,13 +237,7 @@ export const useCardActions = ({
   const executeAction = useCallback(
     (action: string) => {
       if (!person) {
-        logError(
-          "useCardActions",
-          "No person data available for action",
-          new Error("Person data is required"),
-          ErrorType.SYSTEM,
-          sanitizeUserData({ operation: "executeAction", action })
-        );
+        logError("No person data available for action", new Error("Person data is required"), ErrorType.SYSTEM, sanitizeUserData({ operation: "executeAction", action }));
         return;
       }
 
@@ -313,18 +258,12 @@ export const useCardActions = ({
           openLinkedIn(person);
           break;
         default:
-          logError(
-            "useCardActions",
-            "Unknown action requested",
-            new Error(`Unknown action: ${action}`),
-            ErrorType.SYSTEM,
-            sanitizeUserData({
+          logError("Unknown action requested", new Error(`Unknown action: ${action}`), ErrorType.SYSTEM, sanitizeUserData({
               operation: "executeAction",
               action,
               userId: person.id,
               displayName: person.displayName,
-            })
-          );
+            }));
           break;
       }
     },

@@ -50,3 +50,24 @@ export type ISPHttpClientOptions = {
   headers?: Record<string, string>;
   webUrl?: string;
 };
+
+// The library barrel also pulls in Yammer/AAD token paths. The web app never
+// exercises them (no SPFx context, no httpClient), so minimal stand-ins keep
+// the browser bundle resolvable.
+export interface IHttpClientConfiguration {
+  headers: Record<string, string>;
+}
+
+export const HttpClient = {
+  configurations: {
+    v1: { headers: {} } satisfies IHttpClientConfiguration,
+    v2: { headers: {} } satisfies IHttpClientConfiguration,
+  },
+};
+
+export class DigestCache {
+  public requestDigest = (): Promise<string> =>
+    Promise.resolve('browser-shim-digest');
+
+  public remove = (): void => {};
+}

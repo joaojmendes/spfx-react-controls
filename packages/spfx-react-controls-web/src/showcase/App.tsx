@@ -170,7 +170,10 @@ export const App: React.FC<IAppProps> = ({
         <Route path="/email" element={<EmailShowcase />} />
         <Route path="/task" element={<TaskShowcase />} />
         <Route path="/my-team" element={<MyTeamShowcase />} />
-        <Route path="/organization-chart" element={<OrganizationChartShowcase />} />
+        <Route
+          path="/organization-chart"
+          element={<OrganizationChartShowcase useLiveTeams={useLiveTeams} />}
+        />
         <Route path="/apps" element={<AppsShowcase />} />
         <Route path="/hero" element={<HeroShowcase />} />
         <Route path="/eventcard" element={<EventCardShowcase />} />

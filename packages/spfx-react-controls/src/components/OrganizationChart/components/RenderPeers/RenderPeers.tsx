@@ -14,6 +14,7 @@ import { PersonCard } from "../PersonCard/PersonCard";
 import { appGlobalStateAtom } from "../../atoms/appGlobalState";
 import { useAtomValue } from "jotai";
 import { useOrganizationChartData } from "../../hooks/useOrganizationChartData";
+import { getCurrentUserId } from "../../hooks/getCurrentUserId";
 import { useRenderPeersStyles } from "./useRenderPeersStyles";
 
 export interface IRenderPeersProps {}
@@ -43,27 +44,57 @@ export const RenderPeers: React.FunctionComponent<IRenderPeersProps> = () => {
   const isScrollLoadingRef = useRef<boolean>(false);
   const scrollDebounceTimeoutRef = useRef<any | null>(null);
 
-  // Initialize peers 
+  // Initialize peers. Re-runs when the focal user changes so the new
+  // user's peers replace the previous ones; cancelled guards stale responses.
   useEffect(() => {
-    (async () =>{
-        const peersResults =   await loadMorePeers(selectedUser?.id || "", PAGE_SIZE, undefined) 
+    let cancelled = false;
+
+    const loadPeers = async (): Promise<void> => {
+      const selectedId =
+        (selectedUser as { id?: string } | undefined)?.id ?? "";
+      if (!selectedId) {
+        setAllPeers([]);
+        setHasMore(false);
+        return;
+      }
+
+      setIsLoading(true);
+      setError(undefined);
+      try {
+        const peersResults = await loadMorePeers(
+          selectedId,
+          PAGE_SIZE,
+          undefined
+        );
+        if (cancelled) return;
+
         if (peersResults.peers && peersResults.peers.length > 0) {
           setAllPeers(peersResults.peers);
           // Assume there might be more if we have peers - this will be verified on first scroll
-          setHasMore(peersResults.hasMore ); // Default page size assumption
+          setHasMore(peersResults.hasMore); // Default page size assumption
         } else {
           setAllPeers([]);
           setHasMore(false);
         }
-     })();
-    
-  }, []);
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    loadPeers();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedUser, loadMorePeers]);
 
   // test if works
+  const currentUserId = getCurrentUserId(context);
   const isCurrentUser = React.useCallback(
-    (userId: string) =>
-      userId === context?.pageContext?.user?.userId ,
-    [context?.pageContext?.user?.userId]
+    (userId: string) => userId === currentUserId,
+    [currentUserId]
   );
 
   // Load more peers function
