@@ -162,6 +162,7 @@ export const useGraphAPIs = ({
         try {
            userProfile.photoUrl = `${context.pageContext.web.absoluteUrl}//_layouts/15/userphoto.aspx?size=L&username=${response.userPrincipalName || ""}`;
         } catch {
+          // Photo fetch failure is not critical
         }
 
         return userProfile;
@@ -201,6 +202,7 @@ export const useGraphAPIs = ({
         try {
          manager.photoUrl = `${context.pageContext.web.absoluteUrl}//_layouts/15/userphoto.aspx?size=L&username=${response.userPrincipalName || ""}`
         } catch {
+          // Photo fetch failure is not critical
         }
 
         return manager;
@@ -283,6 +285,7 @@ export const useGraphAPIs = ({
           try {
             manager.photoUrl = `${context.pageContext.web.absoluteUrl}//_layouts/15/userphoto.aspx?size=L&username=${currentManager.userPrincipalName || ""}`;
           } catch {
+          // Photo fetch failure is not critical
           }
 
           managers.push(manager);
@@ -407,6 +410,7 @@ export const useGraphAPIs = ({
               try {
                 directReport.photoUrl = `${context.pageContext.web.absoluteUrl}//_layouts/15/userphoto.aspx?size=L&username=${report.userPrincipalName || ""}`;
               } catch {
+              // Photo fetch failure is not critical
               }
 
               return directReport;
@@ -533,6 +537,7 @@ export const useGraphAPIs = ({
               try {
                 userInfo.photoUrl =  `${context.pageContext.web.absoluteUrl}//_layouts/15/userphoto.aspx?size=L&username=${user.userPrincipalName || ""}`;
               } catch {
+              // Photo fetch failure is not critical
               }
 
               return userInfo;

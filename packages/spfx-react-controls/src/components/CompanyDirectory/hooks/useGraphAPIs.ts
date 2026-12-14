@@ -447,6 +447,7 @@ export const useGraphAPIs = ({
             response.userPrincipalName || ""
           }`;
         } catch {
+          // Photo fetch failure is not critical
         }
 
         return userProfile;
@@ -490,6 +491,7 @@ export const useGraphAPIs = ({
             response.userPrincipalName || ""
           }`;
         } catch {
+        // Photo fetch failure is not critical
         }
 
         return manager;
@@ -580,6 +582,7 @@ export const useGraphAPIs = ({
               currentManager.userPrincipalName || ""
             }`;
           } catch {
+          // Photo fetch failure is not critical
           }
 
           managers.push(manager);
@@ -714,6 +717,7 @@ export const useGraphAPIs = ({
                   report.userPrincipalName || ""
                 }`;
               } catch {
+              // Photo fetch failure is not critical
               }
 
               return directReport;
@@ -847,6 +851,7 @@ export const useGraphAPIs = ({
                   user.userPrincipalName || ""
                 }`;
               } catch {
+              // Photo fetch failure is not critical
               }
 
               return userInfo;
