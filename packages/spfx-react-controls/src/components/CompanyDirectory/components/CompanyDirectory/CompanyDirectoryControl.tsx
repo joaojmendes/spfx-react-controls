@@ -13,14 +13,24 @@ import { Stack } from '../../../Stack';
 export const CompanyDirectoryControl: React.FunctionComponent<
   ICompanyDirectoryProps
 > = (props: React.PropsWithChildren<ICompanyDirectoryProps>) => {
-  const {  context,   } = props;
   const [, setAppGlobalState] = useAtom(appGlobalStateAtom);
   const styles = useCompanyDirectoryStyles();
- 
 
+  // Seed the host state only when a prop value actually changes. Depending
+  // on the props object itself re-seeds on every render and, because hosts
+  // subscribe to this atom, causes an infinite render loop that starves all
+  // interaction. The updater form preserves internal state (selectedUser,
+  // search caches) written by the child views.
+  const { context, title, theme, containerHeight } = props;
   React.useEffect(() => {
-    setAppGlobalState(props);
-  }, [props]);
+    setAppGlobalState((prevState) => ({
+      ...prevState,
+      title,
+      context,
+      theme,
+      containerHeight,
+    }));
+  }, [context, title, theme, containerHeight, setAppGlobalState]);
 
   if (!context) {
     return null;
