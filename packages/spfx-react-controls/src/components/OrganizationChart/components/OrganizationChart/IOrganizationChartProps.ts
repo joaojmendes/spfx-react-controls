@@ -2,7 +2,6 @@
 import { Theme } from "@fluentui/react-components";
 import { BaseComponentContext } from "@microsoft/sp-component-base";
 
-
 export interface IOrganizationChartProps {
   theme?: Theme;
   context: BaseComponentContext  ;

@@ -50,6 +50,7 @@ import { EmailShowcase } from './pages/EmailShowcase';
 import { TaskShowcase } from "./pages/TaskShowcase";
 import { MyTeamShowcase } from './pages/MyTeamShowcase';
 import { OrganizationChartShowcase } from './pages/OrganizationChartShowcase';
+import { CompanyDirectoryShowcase } from './pages/CompanyDirectoryShowcase';
 import { AppsShowcase } from './pages/AppsShowcase';
 import { HeroShowcase } from './pages/HeroShowcase';
 import { EventCardShowcase } from './pages/EventCardShowcase';
@@ -173,6 +174,10 @@ export const App: React.FC<IAppProps> = ({
         <Route
           path="/organization-chart"
           element={<OrganizationChartShowcase useLiveTeams={useLiveTeams} />}
+        />
+        <Route
+          path="/company-directory"
+          element={<CompanyDirectoryShowcase useLiveTeams={useLiveTeams} />}
         />
         <Route path="/apps" element={<AppsShowcase />} />
         <Route path="/hero" element={<HeroShowcase />} />

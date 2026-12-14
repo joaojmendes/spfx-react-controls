@@ -14,7 +14,6 @@ export const useOrganizationChartStyles = (
   globalState?: IAppGlobalState
 ): IOrganizationChartStyles => {
   const { containerWidth } = globalState || {};
-  // Define maxHeight based on context
   const maxHeight = containerWidth ? containerWidth - 160 : 500;
 
   const directReportsContainerGrid = css({

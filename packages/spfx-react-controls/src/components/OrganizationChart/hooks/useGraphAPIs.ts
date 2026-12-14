@@ -59,7 +59,6 @@ export interface IUseGraphAPIsResult {
   ) => Promise<IUsersPageResultSimplified>;
 }
 
-// Base fields to select for user queries
 const USER_BASE_FIELDS =
   "id,displayName,mail,userPrincipalName,jobTitle,department,officeLocation,businessPhones,mobilePhone,companyName,employeeId,userType";
 const USER_EXTENDED_FIELDS = `${USER_BASE_FIELDS},aboutMe,skills`;
@@ -69,7 +68,6 @@ export const useGraphAPIs = ({
 }: IUseGraphAPIsProps): IUseGraphAPIsResult => {
   const { error: logError } = useLogging('OrganizationChart');
 
-  // Create Graph client function
   const getGraphClient =
     React.useCallback(async (): Promise<MSGraphClientV3> => {
       if (!context) {
@@ -78,9 +76,6 @@ export const useGraphAPIs = ({
       return await context.msGraphClientFactory.getClient("3");
     }, [context]);
 
-  /**
-   * Helper function to handle Graph API errors consistently
-   */
   const handleGraphError = React.useCallback(
     (
       error: unknown,
@@ -104,9 +99,6 @@ export const useGraphAPIs = ({
     []
   );
 
-  /**
-   * Get user photo as base64 data URL
-   */
   const getUserPhoto = React.useCallback(
     async (userId?: string): Promise<string | undefined> => {
       try {
@@ -125,7 +117,6 @@ export const useGraphAPIs = ({
       } catch (catchError) {
         const graphError = catchError as Error & { code?: string; status?: number };
 
-        // Photo not found is expected and not an error
         if (graphError.code === "ImageNotFound" || graphError.status === 404) {
           return undefined;
         }
@@ -140,9 +131,6 @@ export const useGraphAPIs = ({
     []
   );
 
-  /**
-   * Get user profile information
-   */
   const getUserProfile = React.useCallback(
     async (userId?: string): Promise<IUserProfile> => {
       try {
@@ -171,11 +159,9 @@ export const useGraphAPIs = ({
           userType: response.userType || "",
         };
 
-        // Fetch photo separately (non-blocking)
         try {
            userProfile.photoUrl = `${context.pageContext.web.absoluteUrl}//_layouts/15/userphoto.aspx?size=L&username=${response.userPrincipalName || ""}`;
         } catch {
-          // Photo fetch failure is not critical
         }
 
         return userProfile;
@@ -188,9 +174,6 @@ export const useGraphAPIs = ({
     []
   );
 
-  /**
-   * Get user's manager
-   */
   const getUserManager = React.useCallback(
     async (userId?: string): Promise<IManager | undefined> => {
       try {
@@ -215,18 +198,15 @@ export const useGraphAPIs = ({
           userPrincipalName: response.userPrincipalName,
         };
 
-        // Fetch photo separately (non-blocking)
         try {
          manager.photoUrl = `${context.pageContext.web.absoluteUrl}//_layouts/15/userphoto.aspx?size=L&username=${response.userPrincipalName || ""}`
         } catch {
-          // Photo fetch failure is not critical
         }
 
         return manager;
       } catch (catchError) {
         const graphError = catchError as Error & { code?: string; status?: number };
 
-        // No manager is expected and not an error
         if (
           graphError.code === "Request_ResourceNotFound" ||
           graphError.status === 404
@@ -242,9 +222,6 @@ export const useGraphAPIs = ({
     []
   );
 
-  /**
-   * Get the total count of direct reports for a user
-   */
   const getTotalDirectReports = React.useCallback(
     async (userId?: string): Promise<number> => {
       try {
@@ -262,7 +239,6 @@ export const useGraphAPIs = ({
       } catch (catchError) {
         const graphError = catchError as Error & { code?: string; status?: number };
 
-        // User not found or no direct reports is expected and not an error
         if (
           graphError.code === "Request_ResourceNotFound" ||
           graphError.status === 404
@@ -277,9 +253,6 @@ export const useGraphAPIs = ({
     [getGraphClient]
   );
 
-  /**
-   * Get all managers in the hierarchy
-   */
   const getAllManagers = React.useCallback(
     async (userId?: string): Promise<IManager[]> => {
       try {
@@ -307,18 +280,15 @@ export const useGraphAPIs = ({
            
           };
 
-          // Fetch photo separately (non-blocking)
           try {
             manager.photoUrl = `${context.pageContext.web.absoluteUrl}//_layouts/15/userphoto.aspx?size=L&username=${currentManager.userPrincipalName || ""}`;
           } catch {
-            // Photo fetch failure is not critical
           }
 
           managers.push(manager);
           currentManager = currentManager.manager;
         }
 
-        // Fetch direct reports count for all managers in parallel using the existing function
         if (managers.length > 0) {
           try {
             const countPromises = managers.map(async (manager) => {
@@ -333,7 +303,6 @@ export const useGraphAPIs = ({
 
             const countResults = await Promise.all(countPromises);
 
-            // Update managers with their direct reports count
             countResults.forEach(({ managerId, count }) => {
               const manager = managers.find(m => m.id === managerId);
               if (manager) {
@@ -342,7 +311,6 @@ export const useGraphAPIs = ({
             });
           } catch (catchError) {
             logError("Error fetching direct reports count for managers", catchError as Error, ErrorType.SYSTEM, sanitizeUserData({ operation: "getAllManagers_fetchCounts", managersCount: managers.length }));
-            // Set default count to 0 for all managers if parallel fetch fails
             managers.forEach(manager => {
               manager.totalDirectReports = 0;
             });
@@ -353,7 +321,6 @@ export const useGraphAPIs = ({
       } catch (catchError) {
         const graphError = catchError as Error & { code?: string; status?: number };
 
-        // No managers is expected and not an error
         if (
           graphError.code === "Request_ResourceNotFound" ||
           graphError.status === 404
@@ -369,9 +336,6 @@ export const useGraphAPIs = ({
     [context, getGraphClient, getTotalDirectReports]
   );
 
-  /**
-   * Get user's direct reports with paging support
-   */
   const getUserDirectReports = React.useCallback(
     async (
       userId?: string,
@@ -399,10 +363,8 @@ export const useGraphAPIs = ({
         };
 
         if (nextPageToken) {
-          // Use next page token
           response = await client.api(nextPageToken).get();
         } else {
-          // Initial request
           const endpoint = userId
             ? `/users/${userId}/directReports`
             : "/me/directReports";
@@ -423,7 +385,6 @@ export const useGraphAPIs = ({
           };
         }
 
-        // Process direct reports with photos
         const directReports = await Promise.allSettled(
           response.value.map(
             async (report: {
@@ -443,11 +404,9 @@ export const useGraphAPIs = ({
                 userPrincipalName: report.userPrincipalName,
               };
 
-              // Fetch photo separately (non-blocking)
               try {
                 directReport.photoUrl = `${context.pageContext.web.absoluteUrl}//_layouts/15/userphoto.aspx?size=L&username=${report.userPrincipalName || ""}`;
               } catch {
-                // Photo fetch failure is not critical
               }
 
               return directReport;
@@ -478,9 +437,6 @@ export const useGraphAPIs = ({
     [context]
   );
 
-  /**
-   * Get user's peers (colleagues with the same manager) with pagination support
-   */
   const getUserPeers = React.useCallback(
     async (
       userId?: string,
@@ -506,7 +462,6 @@ export const useGraphAPIs = ({
         const result = await getUserDirectReports(manager.id, pageSize, nextPageToken);
         const currentUserId = userId || (await getUserProfile()).id;
 
-        // Filter out the current user from the direct reports to get peers
         const peers = result.directReports.filter(
           (report: IDirectReport) => report.id !== currentUserId
         );
@@ -530,9 +485,6 @@ export const useGraphAPIs = ({
     [getUserManager, getUserDirectReports, getUserProfile]
   );
 
-  /**
-   * Search users in the organization
-   */
   const searchUsers = React.useCallback(
     async (searchTerm: string, top: number = 20): Promise<IDirectReport[]> => {
       try {
@@ -540,7 +492,6 @@ export const useGraphAPIs = ({
 
         let apiCall = client.api("/users");
 
-        // Build search filter based on term type
         if (
           searchTerm.includes(" eq ") ||
           searchTerm.includes(" and ") ||
@@ -548,10 +499,8 @@ export const useGraphAPIs = ({
           searchTerm.includes("contains(") ||
           searchTerm.includes("startswith(")
         ) {
-          // OData filter expression
           apiCall = apiCall.filter(searchTerm);
         } else {
-          // Simple search term - create comprehensive filter
           const filterExpression = `startswith(displayName,'${searchTerm}') or startswith(userPrincipalName,'${searchTerm}') or startswith(mail,'${searchTerm}')`;
           apiCall = apiCall.filter(filterExpression);
         }
@@ -562,7 +511,6 @@ export const useGraphAPIs = ({
           return [];
         }
 
-        // Process users with photos
         const users = await Promise.allSettled(
           response.value.map(
             async (user: {
@@ -582,11 +530,9 @@ export const useGraphAPIs = ({
                 userPrincipalName: user.userPrincipalName,
               };
 
-              // Fetch photo separately (non-blocking)
               try {
                 userInfo.photoUrl =  `${context.pageContext.web.absoluteUrl}//_layouts/15/userphoto.aspx?size=L&username=${user.userPrincipalName || ""}`;
               } catch {
-                // Photo fetch failure is not critical
               }
 
               return userInfo;
@@ -610,9 +556,6 @@ export const useGraphAPIs = ({
     []
   );
 
-  /**
-   * Check if a user has direct reports (lightweight check)
-   */
   const hasDirectReports = React.useCallback(
     async (userId: string): Promise<boolean> => {
       try {
@@ -631,9 +574,6 @@ export const useGraphAPIs = ({
     []
   );
 
-  /**
-   * Get users with pagination support
-   */
   const getUsers = React.useCallback(
     async (
       pageToken?: string,
@@ -666,19 +606,15 @@ export const useGraphAPIs = ({
         };
 
         if (pageToken) {
-          // Use next page token
           response = await client.api(pageToken).get();
         } else {
-          // Initial request
           let apiCall = client
             .api("/users")
             .select(`${USER_BASE_FIELDS},managerId`)
             .top(pageSize)
             .count(true);
 
-          // Add sorting if specified and supported
           if (sortColumn) {
-            // Validate that the sort column is supported by Microsoft Graph API
             if (!SORTABLE_USER_PROPERTIES.includes(sortColumn)) {
               logError(`Sort property '${sortColumn}' is not supported by Microsoft Graph API for User objects. Skipping server-side sorting.`, new Error(`Unsupported sort property: ${sortColumn}`), ErrorType.SYSTEM, sanitizeUserData({ sortColumn, operation: "getUsers_validateSortColumn" }));
             } else {
@@ -690,9 +626,7 @@ export const useGraphAPIs = ({
           if (filter) {
             apiCall = apiCall.header("ConsistencyLevel", "eventual");
 
-            // Parse and apply filter
             if (filter.includes("$")) {
-              // Query string format
               const params = new URLSearchParams(
                 filter.startsWith("?") ? filter.slice(1) : filter
               );
@@ -722,10 +656,8 @@ export const useGraphAPIs = ({
               filter.includes("contains(") ||
               filter.includes("startswith(")
             ) {
-              // Direct OData filter
               apiCall = apiCall.filter(filter);
             } else {
-              // Simple search term
               const filterExpression = `startswith(displayName,'${filter}') or contains(displayName,'${filter}') or startswith(mail,'${filter}')`;
               apiCall = apiCall.filter(filterExpression);
             }
@@ -789,7 +721,6 @@ export const useGraphAPIs = ({
     [context]
   );
 
-  // Early return with error functions if context is not available
   if (!context) {
     const errorFn = async (): Promise<never> => {
       throw new Error("Context not available");

@@ -7,7 +7,6 @@ import { Icon } from "@iconify/react";
 import {
   LocationRegular
 } from "@fluentui/react-icons";
-/* import { Link } from "@fluentui/react-components"; */
 import { RenderAttribute } from "../RenderAttribute";
 import { Stack as Stack } from "../../../Stack";
 
@@ -22,17 +21,6 @@ export const Details: React.FunctionComponent<IPersonCardProps> = (
   const { /* mail, phone, */ department, location, userType } = person;
  
   const { styles } = usePersonCardStyles( );
-
-/*   const handleEmailClick = (
-    emailAddress: string
-  ): ((e: React.MouseEvent) => void) => {
-    return (e: React.MouseEvent) => {
-      e.stopPropagation();
-      e.preventDefault();
-
-      window.open(`mailto:${emailAddress}`, "_blank");
-    };
-  }; */
 
   if (!showDetails) return null;
 

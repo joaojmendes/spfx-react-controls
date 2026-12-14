@@ -23,7 +23,6 @@ export interface IAppGlobalUserInfo {
  * identical to the original source.
  */
 export type IAppGlobalContext = BaseComponentContext & {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any;
   pageContext: BaseComponentContext['pageContext'] & {
     user: IAppGlobalUserInfo;

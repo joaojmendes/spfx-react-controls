@@ -2876,6 +2876,13 @@ export const organizationChartProps = defineProps<IOrganizationChartProps>({
   loadData: { type: 'IOrganizationChartDataCallbacks', description: 'Supply custom loaders for people and reporting relationships.' },
 });
 
+export const companyDirectoryProps = definePropsUntyped({
+  title: { type: 'string', required: true, description: 'Title of the directory (properties-pane metadata).' },
+  context: { type: 'IAppGlobalContext', required: true, description: 'SPFx context. The control wraps it with the loose page-context shape shared with OrganizationChart and reads custom.spfxContext for Graph calls.' },
+  theme: { type: 'Theme', required: true, description: 'Fluent UI theme forwarded to the control host state.' },
+  containerHeight: { type: 'number', required: true, description: 'Height, in pixels, of the directory container.' },
+});
+
 export const myTeamProps = defineProps<IMyTeamProps>({
   currentUser: { type: 'ITeamMember', description: 'The currently signed-in user. Rendered as a large card at the top of the component.', interfaceDefinition: TEAM_MEMBER_DEF },
   peers: { type: 'ITeamMember[]', description: 'Peers of the current user (colleagues at the same reporting level). Rendered in a responsive grid.', interfaceDefinition: TEAM_MEMBER_DEF },

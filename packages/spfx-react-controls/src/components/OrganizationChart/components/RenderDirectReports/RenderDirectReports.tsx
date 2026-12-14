@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-floating-promises */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import * as React from "react";
 
 import { Caption1, ProgressBar } from "@fluentui/react-components";
@@ -27,16 +25,12 @@ export const RenderDirectReports: React.FunctionComponent<
   const { context, organizationTree,  } = appglobalstate;
  const { id } = organizationTree || {};
 
-  // Styles
   const styles = useRenderDirectReportsStyles(appglobalstate);
 
-  // Initialize the organization chart data hook for loading more direct reports
   const { loadMoreDirectReports } = useOrganizationChartData({ context });
 
-  // Initialize Graph APIs hook
   const { getTotalDirectReports } = useGraphAPIs({ context });
 
-  // State for infinite scroll
   const [allDirectReports, setAllDirectReports] = useState<IDirectReport[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [hasMore, setHasMore] = useState<boolean>(false);
@@ -45,17 +39,12 @@ export const RenderDirectReports: React.FunctionComponent<
   );
   const [error, setError] = useState<string | undefined>(undefined);
 
-  // State for tracking direct reports count for each user
   const [userDirectReportsCount, setUserDirectReportsCount] = useState<Map<string, number>>(new Map());
 
-  // Refs for infinite scroll
   const containerRef = useRef<HTMLDivElement>(null);
   const isScrollLoadingRef = useRef<boolean>(false);
   const scrollDebounceTimeoutRef = useRef<any | null>(null);
 
-  // Initialize direct reports from organization tree. Re-runs whenever the
-  // focal user changes (card click / manager navigation) so the new user's
-  // reports replace the previous ones; cancelled guards stale responses.
   useEffect(() => {
     let cancelled = false;
 
@@ -81,7 +70,6 @@ export const RenderDirectReports: React.FunctionComponent<
           directoReportsResults.directReports.length > 0
         ) {
           setAllDirectReports(directoReportsResults.directReports);
-          // Assume there might be more if we have direct reports - this will be verified on first scroll
           setHasMore(directoReportsResults.hasMore); // Default page size assumption
           setNextPageToken(directoReportsResults.nextPageToken);
         } else {
@@ -102,7 +90,6 @@ export const RenderDirectReports: React.FunctionComponent<
     };
   }, [id, loadMoreDirectReports]);
 
-  // Check which direct reports have their own direct reports (parallel execution for performance)
   useEffect(() => {
     if (allDirectReports.length === 0) {
       return;
@@ -110,7 +97,6 @@ export const RenderDirectReports: React.FunctionComponent<
 
     const checkDirectReportsInParallel = async (): Promise<void> => {
       try {
-        // Create array of promises for parallel execution
         const checkPromises = allDirectReports.map(async (report) => {
           try {
             const count = await getTotalDirectReports(report.id);
@@ -121,10 +107,8 @@ export const RenderDirectReports: React.FunctionComponent<
           }
         });
 
-        // Wait for all promises to resolve in parallel
         const results = await Promise.all(checkPromises);
 
-        // Update count state with results
         setUserDirectReportsCount((prevMap) => {
           const newMap = new Map(prevMap);
           results.forEach(({ userId, count }) => {
@@ -140,15 +124,12 @@ export const RenderDirectReports: React.FunctionComponent<
     checkDirectReportsInParallel();
   }, [allDirectReports, getTotalDirectReports]);
 
-  // check if works!!!
-
   const currentUserId = getCurrentUserId(context);
   const isCurrentUser = React.useCallback(
     (userId: string) => userId === currentUserId,
     [currentUserId]
   );
 
-  // Load more direct reports function
   const loadMoreData = useCallback(async () => {
     if (isLoading || !hasMore || error || isScrollLoadingRef.current) {
       return;
@@ -193,7 +174,6 @@ export const RenderDirectReports: React.FunctionComponent<
     nextPageToken,
   ]);
 
-  // Check if we need to load more data
   const checkShouldLoadMore = useCallback(() => {
     if (!containerRef.current || isLoading || !hasMore || error) {
       return false;
@@ -206,11 +186,9 @@ export const RenderDirectReports: React.FunctionComponent<
     const { scrollTop, scrollHeight, clientHeight } = containerRef.current;
     const scrollPercentage = (scrollTop + clientHeight) / scrollHeight;
 
-    // Load more when we're 90% down the page
     return scrollPercentage >= 0.9;
   }, [isLoading, hasMore, error]);
 
-  // Handle scroll event
   const handleScroll = useCallback(() => {
     if (scrollDebounceTimeoutRef.current) {
       clearTimeout(scrollDebounceTimeoutRef.current);
@@ -223,7 +201,6 @@ export const RenderDirectReports: React.FunctionComponent<
     }, 200);
   }, [checkShouldLoadMore, loadMoreData]);
 
-  // Set up scroll event listener
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -245,8 +222,6 @@ export const RenderDirectReports: React.FunctionComponent<
   if (!allDirectReports || allDirectReports.length === 0) {
     return <></>;
   }
-
-
 
   return (
     <>

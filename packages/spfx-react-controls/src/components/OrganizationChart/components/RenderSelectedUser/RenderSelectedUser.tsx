@@ -18,7 +18,6 @@ export const RenderSelectedUser: React.FunctionComponent<IRenderSelectedUserProp
   const { id, totalDirectReports  } = organizationTree  || {} as IOrganizationNode;
   const isCurrentUser = React.useMemo(() => id === getCurrentUserId(context), [id, context])  ;
 
-
   const divider = css({
     height: "20px",
     flexGrow: 0,

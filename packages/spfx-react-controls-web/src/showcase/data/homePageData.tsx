@@ -574,6 +574,16 @@ export const categories = [
   },
   {
     container: 'components',
+    path: '/company-directory',
+    title: 'Company Directory',
+    description:
+      'Search and browse the tenant directory with server-side search, grid and list layouts, and person quick actions.',
+    icon: <PeopleTeam24Regular />,
+    count: 1,
+    color: tokens.colorPaletteCranberryBorderActive,
+  },
+  {
+    container: 'components',
     path: '/overlays',
     title: 'Overlays',
     description:

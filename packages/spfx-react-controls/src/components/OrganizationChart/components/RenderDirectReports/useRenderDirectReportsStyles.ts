@@ -11,7 +11,6 @@ export const useRenderDirectReportsStyles = (
   gridContainer: string;
 } => {
   const { containerHeight } = appGlobalState || {};
-  // Define maxHeight based on context
 
   const maxHeight = containerHeight ? containerHeight - 300 : 300;
 

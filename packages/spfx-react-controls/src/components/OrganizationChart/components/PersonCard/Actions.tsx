@@ -26,6 +26,8 @@ import { css } from '@emotion/css';
 import { useOrganizationChartStrings } from '../../../../hooks/useLocalizationStrings';
 import { useSPFxTheme } from '../../../../spfx';
 
+const MoreIcon = bundleIcon(MoreVertical24Filled, MoreVertical24Regular);
+
 export interface IActionsProps {
   onActionClick?: (action: string) => void;
 }
@@ -49,8 +51,6 @@ export const Actions: React.FunctionComponent<IActionsProps> = (
     event.stopPropagation();
   };
 
-  const MoreIcon = bundleIcon(MoreVertical24Filled, MoreVertical24Regular);
-
   const containerStyles = css({
     position: 'absolute',
     top: 5,
@@ -60,17 +60,23 @@ export const Actions: React.FunctionComponent<IActionsProps> = (
   return (
     <IdPrefixProvider value="person-card-actions">
       <FluentProvider theme={theme} applyStylesToPortals={true}>
+        {/* The Tooltip wraps the whole Menu container, never the MenuTrigger
+            child: a Tooltip between MenuTrigger and MenuButton breaks its
+            handlers (microsoft/fluentui#35297). */}
+        <Tooltip content={strings.actions} relationship="label">
         <div className={containerStyles} onClick={handleMenuTriggerClick}>
           <Menu>
             <MenuTrigger disableButtonEnhancement>
-              <Tooltip content={strings.actions} relationship="label">
-                <MenuButton
-                  appearance="subtle"
-                  icon={<MoreIcon />}
-                  onClick={handleMenuTriggerClick}
-                  size="small"
-                />
-              </Tooltip>
+              {/* A Tooltip nested around the MenuButton breaks the Fluent
+                  MenuTrigger handlers (microsoft/fluentui#35297), so the
+                  label is exposed via the native title attribute instead. */}
+              <MenuButton
+                appearance="subtle"
+                icon={<MoreIcon />}
+                onClick={handleMenuTriggerClick}
+                title={strings.actions}
+                size="small"
+              />
             </MenuTrigger>
             <MenuPopover>
               <MenuList>
@@ -102,6 +108,7 @@ export const Actions: React.FunctionComponent<IActionsProps> = (
             </MenuPopover>
           </Menu>
         </div>
+        </Tooltip>
       </FluentProvider>
     </IdPrefixProvider>
   );

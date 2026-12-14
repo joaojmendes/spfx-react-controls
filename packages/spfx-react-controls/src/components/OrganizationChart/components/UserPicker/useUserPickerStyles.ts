@@ -59,7 +59,6 @@ export const useUserPickerStyles = (): IUserPickerStyles => {
     
     tagPickerStyles: css`
       
-      /* Target the root element and its direct children */
       > div {
         border: 1px solid ${tokens.colorNeutralStroke1};
         border-radius: 50px; /* Fully circular/pill shape */
@@ -69,7 +68,6 @@ export const useUserPickerStyles = (): IUserPickerStyles => {
         transition: all 0.2s ease;
         position: relative;
 
-        /* Remove default focus styling */
         &::after {
           display: none !important;
         }
@@ -91,7 +89,6 @@ export const useUserPickerStyles = (): IUserPickerStyles => {
         }
       }
 
-      /* Remove any internal focus indicators from all elements */
       * {
         &:focus {
           outline: none !important;
@@ -99,7 +96,6 @@ export const useUserPickerStyles = (): IUserPickerStyles => {
         }
       }
 
-      /* Style the tag group container using attribute selectors */
       [role="group"] {
         display: flex;
         flex-wrap: wrap;
@@ -107,7 +103,6 @@ export const useUserPickerStyles = (): IUserPickerStyles => {
         margin-right: ${tokens.spacingHorizontalS};
       }
 
-      /* Style individual tags using proper selectors */
       [role="button"][aria-label*="Remove"] {
         margin: 0;
       }

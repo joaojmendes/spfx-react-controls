@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { css } from '@emotion/css';
 import { tokens } from '@fluentui/react-components';
 
@@ -39,7 +37,6 @@ export const useRenderAttributeStyles = (): Record<string, string> => {
       maxWidth: "100%",
       overflow: "visible",
       
-      // Apply text truncation to text content
       '& > *': {
         maxWidth: "100%",
         overflow: "hidden",
@@ -49,7 +46,6 @@ export const useRenderAttributeStyles = (): Record<string, string> => {
         minHeight: "fit-content",
       },
       
-      // But allow links and badges to overflow naturally
       '& a, & [role="img"], & [data-testid*="badge"]': {
         whiteSpace: "normal",
         wordBreak: "break-all",

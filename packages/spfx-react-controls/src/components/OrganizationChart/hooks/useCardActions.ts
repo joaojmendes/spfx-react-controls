@@ -18,16 +18,10 @@ export interface IUseCardActionsResult {
   executeAction: (action: string) => void;
 }
 
-/**
- * Hook to handle card actions for person cards
- */
 export const useCardActions = ({
   person,
 }: IUseCardActionsProps): IUseCardActionsResult => {
   const { info, error: logError } = useLogging('OrganizationChart');
-  /**
-   * Start a Teams chat with the person
-   */
   const startTeamsChat = useCallback(
     (person: IOrganizationNode | IManager | IUserProfile) => {
       try {
@@ -36,7 +30,6 @@ export const useCardActions = ({
           throw new Error("No email address available for chat");
         }
 
-        // Deep link to start Teams chat
         const teamsUrl = `https://teams.microsoft.com/l/chat/0/0?users=${encodeURIComponent(
           email
         )}`;
@@ -61,9 +54,6 @@ export const useCardActions = ({
     [info, logError]
   );
 
-  /**
-   * Send an email to the person
-   */
   const sendEmail = useCallback(
     (person: IOrganizationNode | IManager | IUserProfile) => {
       try {
@@ -72,7 +62,6 @@ export const useCardActions = ({
           throw new Error("No email address available");
         }
 
-        // Create mailto link
         const subject = encodeURIComponent(`Message for ${person.displayName}`);
         const mailtoUrl = `mailto:${email}?subject=${subject}`;
         window.location.href = mailtoUrl;
@@ -96,15 +85,11 @@ export const useCardActions = ({
     [info, logError]
   );
 
-  /**
-   * Make a phone call to the person
-   */
   const callPerson = useCallback(
     (person: IOrganizationNode | IManager | IUserProfile) => {
       let phoneNumber: string | undefined;
 
       try {
-        // Check if person has mobilePhone property
         if ("mobilePhone" in person && person.mobilePhone) {
           phoneNumber = person.mobilePhone;
         }
@@ -122,13 +107,11 @@ export const useCardActions = ({
           throw new Error("No phone number available for this person");
         }
 
-        // Use Teams calling or tel: protocol
         const cleanPhone = phoneNumber.replace(/[^0-9+]/g, "");
         const teamsCallUrl = `https://teams.microsoft.com/l/call/0/0?users=${encodeURIComponent(
           person.mail || person.userPrincipalName || ""
         )}`;
 
-        // Try Teams first, fallback to tel: protocol
         try {
           window.open(teamsCallUrl, "_blank");
         } catch {
@@ -155,9 +138,6 @@ export const useCardActions = ({
     [info, logError]
   );
 
-  /**
-   * Start a video call with the person
-   */
   const startVideoCall = useCallback(
     (person: IOrganizationNode | IManager | IUserProfile) => {
       try {
@@ -166,7 +146,6 @@ export const useCardActions = ({
           throw new Error("No email address available for video call");
         }
 
-        // Deep link to start Teams video call
         const teamsVideoUrl = `https://teams.microsoft.com/l/call/0/0?users=${encodeURIComponent(
           email
         )}&withVideo=true`;
@@ -191,17 +170,12 @@ export const useCardActions = ({
     [info, logError]
   );
 
-  /**
-   * Open LinkedIn profile (if available)
-   */
   const openLinkedIn = useCallback(
     (person: IOrganizationNode | IManager | IUserProfile) => {
       try {
-        // Try to construct LinkedIn search URL based on name and company
         const name = encodeURIComponent(person.displayName);
         let company = "";
 
-        // Check if person has companyName property
         if ("companyName" in person && person.companyName) {
           company = encodeURIComponent(person.companyName);
         }
@@ -231,9 +205,6 @@ export const useCardActions = ({
     [info, logError]
   );
 
-  /**
-   * Execute the specified action
-   */
   const executeAction = useCallback(
     (action: string) => {
       if (!person) {

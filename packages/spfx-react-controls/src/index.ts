@@ -335,6 +335,17 @@ export * from "./components/LivePersona";
 export * from "./components/ListToolbar";
 export * from "./components/UserCard";
 export * from "./components/OrganizationChart";
+// CompanyDirectory re-exports only the control-specific public API: its
+// `appGlobalStateAtom` and host-state type intentionally collide with the
+// OrganizationChart ones, so they are re-exported under aliases.
+export {
+  CompanyDirectoryControl,
+  appGlobalStateAtom as companyDirectoryStateAtom,
+} from "./components/CompanyDirectory";
+export type {
+  ICompanyDirectoryProps,
+  IAppGlobalState as ICompanyDirectoryHostState,
+} from "./components/CompanyDirectory";
 export * from "./components/StackedUsers";
 export * from "./components/ListItemActivityMessage";
 export * from "./components/ListItemAttachments";

@@ -1,4 +1,3 @@
-/** @jsxImportSource @emotion/react */
 import * as React from "react";
 
 import { IUsersPageResultSimplified, useGraphAPIs } from "../../hooks/useGraphAPIs";
@@ -52,18 +51,13 @@ export const UserPicker: React.FunctionComponent<IUserPickerProps> = ({
   const [isSearching, setIsSearching] = useState(false);
   const [searchValue, setSearchValue] = useState("");
   
-  // Infinite scroll state
   const [hasMore, setHasMore] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [nextPageToken, setNextPageToken] = useState<string | undefined>(undefined);
   const listRef = useRef<HTMLDivElement>(null);
 
-  // Convert selected users to array of IDs for TagPicker
   const selectedUserIds = selectedUsers.map(user => user.id);
 
-  /**
-   * Load initial users when component mounts
-   */
   useEffect(() => {
     const loadInitialUsers = async (): Promise<void> => {
       setIsSearching(true);
@@ -84,14 +78,10 @@ export const UserPicker: React.FunctionComponent<IUserPickerProps> = ({
     loadInitialUsers().catch(console.error);
   }, [getUsers]);
 
-  /**
-   * Handle search input changes
-   */
   const handleInputChange = useCallback(async (value: string) => {
     setSearchValue(value);
     
     if (!value.trim()) {
-      // If empty, show initial users
       try {
         const result = await getUsers(undefined, 20);
         setAvailableUsers(result.users);
@@ -107,7 +97,6 @@ export const UserPicker: React.FunctionComponent<IUserPickerProps> = ({
     try {
       const results = await searchUsers(value.trim(), 20);
       setAvailableUsers(results);
-      // For search results, disable infinite scroll for now
       setHasMore(false);
       setNextPageToken(undefined);
     } catch (error) {
@@ -120,9 +109,6 @@ export const UserPicker: React.FunctionComponent<IUserPickerProps> = ({
     }
   }, [searchUsers, getUsers]);
 
-  /**
-   * Load more users for infinite scroll
-   */
   const loadMoreUsers = useCallback(async () => {
     if (!hasMore || isLoadingMore || !nextPageToken || searchValue.trim()) {
       return;
@@ -141,9 +127,6 @@ export const UserPicker: React.FunctionComponent<IUserPickerProps> = ({
     }
   }, [getUsers, hasMore, isLoadingMore, nextPageToken, searchValue]);
 
-  /**
-   * Handle scroll event for infinite scroll
-   */
   const handleScroll = useCallback((event: React.UIEvent<HTMLDivElement>) => {
     if (!hasMore || isLoadingMore || searchValue.trim()) {
       return;
@@ -158,27 +141,21 @@ export const UserPicker: React.FunctionComponent<IUserPickerProps> = ({
     }
   }, [hasMore, isLoadingMore, searchValue, loadMoreUsers]);
 
-  /**
-   * Handle option selection and dismissal - follows the example pattern
-   */
   const onOptionSelect: TagPickerProps["onOptionSelect"] = useCallback((_e:any, data:any) => {
     if (data.value === "no-options" || data.value === "loading" || data.value === "loading-more") {
       return;
     }
 
-    // Use the selectedOptions from data to update the selection
     const newSelectedUserIds = data.selectedOptions;
     const newSelectedUsers = selectedUsers.filter(user => 
       newSelectedUserIds.includes(user.id)
     );
 
-    // If a new option was selected (not just dismissed), add it
     if (newSelectedUserIds.length > selectedUserIds.length) {
       const newUserId = newSelectedUserIds.find((id: string) => !selectedUserIds.includes(id));
       if (newUserId) {
         const selectedUser = availableUsers.find(user => user.id === newUserId);
         if (selectedUser) {
-          // Check max limit
           if (maxSelectedOptions && selectedUsers.length >= maxSelectedOptions) {
             return;
           }
@@ -186,9 +163,7 @@ export const UserPicker: React.FunctionComponent<IUserPickerProps> = ({
         }
       }
       
-      // Clear search input and reset to initial users after selection
       setSearchValue("");
-      // Load initial users to reset the list
       getUsers(undefined, 20).then((result: IUsersPageResultSimplified) => {
         setAvailableUsers(result.users);
         setHasMore(result.hasMore);
@@ -199,7 +174,6 @@ export const UserPicker: React.FunctionComponent<IUserPickerProps> = ({
     onSelectionChange?.(newSelectedUsers);
   }, [availableUsers, selectedUsers, selectedUserIds, onSelectionChange, maxSelectedOptions, getUsers]);
 
-  // Filter available users to exclude already selected ones
   const tagPickerOptions = availableUsers.filter(
     user => !selectedUserIds.includes(user.id)
   );

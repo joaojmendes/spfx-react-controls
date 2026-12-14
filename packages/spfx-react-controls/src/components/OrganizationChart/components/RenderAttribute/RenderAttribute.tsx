@@ -16,8 +16,6 @@ export interface IRenderAttributeProps extends IRenderLabelProps {
   multiline?: boolean;
 }
 
-// Render attribute component - render composition fields
-
 export const RenderAttribute: React.FunctionComponent<IRenderAttributeProps> = (
   props: React.PropsWithChildren<IRenderAttributeProps>
 ) => {
@@ -39,7 +37,6 @@ export const RenderAttribute: React.FunctionComponent<IRenderAttributeProps> = (
       return value;
     }
 
-    // Use appropriate CSS class based on multiline setting
     const textProps = {
       title: typeof value === "string" ? value : typeof value === "number" ? value.toString() : "No value",
       className: multiline ? styles.textContentMultiline : styles.textContent,

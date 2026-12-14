@@ -232,6 +232,11 @@ export const useOrganizationChartStrings = () => {
   return useMergedComponentStrings('organizationChart');
 };
 
+/** Hook for CompanyDirectory strings */
+export const useCompanyDirectoryStrings = () => {
+  return useMergedComponentStrings('companyDirectory');
+};
+
 /** Hook for Recently Used Insights strings */
 export const useRecentlyUsedInsightsStrings = () => {
   return useMergedComponentStrings('recentlyUsedInsights');

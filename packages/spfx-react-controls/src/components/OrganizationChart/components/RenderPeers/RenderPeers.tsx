@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-floating-promises */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import * as React from "react";
 
 import { Caption1, ProgressBar } from "@fluentui/react-components";
@@ -24,13 +22,10 @@ export const RenderPeers: React.FunctionComponent<IRenderPeersProps> = () => {
   const { context,   selectedUser } = appglobalstate;
  
 
-  // Styles
   const styles = useRenderPeersStyles();
 
-  // Initialize the organization chart data hook for loading more peers
   const { loadMorePeers,   } = useOrganizationChartData({ context });
 
-  // State for infinite scroll
   const [allPeers, setAllPeers] = useState<IDirectReport[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [hasMore, setHasMore] = useState<boolean>(false);
@@ -39,13 +34,10 @@ export const RenderPeers: React.FunctionComponent<IRenderPeersProps> = () => {
   );
   const [error, setError] = useState<string | undefined>(undefined);
 
-  // Refs for infinite scroll
   const containerRef = useRef<HTMLDivElement>(null);
   const isScrollLoadingRef = useRef<boolean>(false);
   const scrollDebounceTimeoutRef = useRef<any | null>(null);
 
-  // Initialize peers. Re-runs when the focal user changes so the new
-  // user's peers replace the previous ones; cancelled guards stale responses.
   useEffect(() => {
     let cancelled = false;
 
@@ -70,7 +62,6 @@ export const RenderPeers: React.FunctionComponent<IRenderPeersProps> = () => {
 
         if (peersResults.peers && peersResults.peers.length > 0) {
           setAllPeers(peersResults.peers);
-          // Assume there might be more if we have peers - this will be verified on first scroll
           setHasMore(peersResults.hasMore); // Default page size assumption
         } else {
           setAllPeers([]);
@@ -90,14 +81,12 @@ export const RenderPeers: React.FunctionComponent<IRenderPeersProps> = () => {
     };
   }, [selectedUser, loadMorePeers]);
 
-  // test if works
   const currentUserId = getCurrentUserId(context);
   const isCurrentUser = React.useCallback(
     (userId: string) => userId === currentUserId,
     [currentUserId]
   );
 
-  // Load more peers function
   const loadMoreData = useCallback(async () => {
     if (isLoading || !hasMore || error || isScrollLoadingRef.current) {
       return;
@@ -142,7 +131,6 @@ export const RenderPeers: React.FunctionComponent<IRenderPeersProps> = () => {
     nextPageToken,
   ]);
 
-  // Check if we need to load more data
   const checkShouldLoadMore = useCallback(() => {
     if (!containerRef.current || isLoading || !hasMore || error) {
       return false;
@@ -155,11 +143,9 @@ export const RenderPeers: React.FunctionComponent<IRenderPeersProps> = () => {
     const { scrollTop, scrollHeight, clientHeight } = containerRef.current;
     const scrollPercentage = (scrollTop + clientHeight) / scrollHeight;
 
-    // Load more when we're 90% down the page
     return scrollPercentage >= 0.9;
   }, [isLoading, hasMore, error]);
 
-  // Handle scroll event
   const handleScroll = useCallback(() => {
     if (scrollDebounceTimeoutRef.current) {
       clearTimeout(scrollDebounceTimeoutRef.current);
@@ -172,7 +158,6 @@ export const RenderPeers: React.FunctionComponent<IRenderPeersProps> = () => {
     }, 200);
   }, [checkShouldLoadMore, loadMoreData]);
 
-  // Set up scroll event listener
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;

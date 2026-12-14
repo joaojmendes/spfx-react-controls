@@ -4,4 +4,4 @@ export enum EAppHostName {
     TeamsModern = "TeamsModern",
     Outlook = "Outlook",
     Office  = "Office",
-} 
+}

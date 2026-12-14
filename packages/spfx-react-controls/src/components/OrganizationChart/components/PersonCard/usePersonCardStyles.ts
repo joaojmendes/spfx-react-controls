@@ -30,7 +30,6 @@ export const usePersonCardStyles = (): IUsePersonCardStylesResult => {
   );
   const userColorsRef = React.useRef<{ [userId: string]: string }>({});
 
-  // Function to get or generate color for a user
   const getUserColor = useCallback(
     async (userId: string): Promise<string> => {
       if (userColorsRef.current[userId]) {
@@ -122,7 +121,6 @@ export const usePersonCardStyles = (): IUsePersonCardStylesResult => {
     (params: IPersonCardProps): string | undefined => {
       const { isCurrentUser, isManager, person, isSelectedUser } = params;
 
-      // Load color for user if needed (fire and forget)
       if (!isCurrentUser && isManager && !userColors[person.id]) {
         getUserColor(person.id).catch(console.error);
       }
