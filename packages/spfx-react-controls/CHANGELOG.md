@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-14
+
+### Fixed
+
+- `CompanyDirectory`: seeding the host atom in an effect keyed on the props object caused an infinite render loop whenever the control was mounted, because hosts subscribe to that atom and re-render with new props on every write. The loop starved all click handling in the hosting SPA (e.g. navigation stopped responding after visiting the control). The seed now runs only when an individual prop value changes and merges into the previous state instead of replacing it.
+
 ## [1.2.0] - 2026-12-14
 
 ### Added
