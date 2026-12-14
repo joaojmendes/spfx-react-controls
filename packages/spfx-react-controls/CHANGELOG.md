@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-14
+
+### Added
+
+- `OrganizationChart`: interactive organisation chart control migrated from `@spteck/m365-widgets`. Renders the reporting hierarchy from Microsoft Graph with grid and hierarchical views, person cards with contact actions (chat, mail, call, video), direct reports and peers panels, user picker, attribute rendering, Graph-backed search, IndexedDB caching, and full localization across all 46 bundled locales.
+- `CompanyDirectory`: people directory control migrated from `@spteck/m365-widgets`. Card grid and DetailsList views over the Graph `/users` directory with avatar photos, debounced server-side search, AI-assisted filtering, per-person actions menu, skeleton loading, infinite scroll pagination, and full localization across all 46 bundled locales.
+
+### Fixed
+
+- `Actions` menus in `OrganizationChart` and `CompanyDirectory` person cards and list rows: the "more" icons are now created once at module scope. Recreating the composed icon component on every render replaced the rendered SVG between pointer down and pointer up, which suppressed the synthesized click event and prevented the Fluent UI menu from opening in real browsers.
+- `CompanyDirectory` list view: column resize handles now render. The columns declared `resizable` instead of `isResizable`, so resizing was silently disabled.
+- `CompanyDirectory` list view skeleton: removed duplicated invalid `css` props on plain `div` elements and moved the mobile media queries into the Emotion style classes.
+
 ## [1.1.0] - 2026-12-10
 
 ### Added

@@ -121,6 +121,8 @@ Most also have a focused entry point, for example
 | [`LivePersona`](../packages/spfx-react-controls/src/components/LivePersona/README.md) | Persona with live presence hover card. |
 | [`StackedUsers`](../packages/spfx-react-controls/src/components/StackedUsers/README.md) | Overlapping avatar stack with overflow count. |
 | [`MyTeam`](../packages/spfx-react-controls/src/components/MyTeam/README.md) | Org-chart view of the user's team. |
+| [`OrganizationChart`](../packages/spfx-react-controls/src/components/OrganizationChart/README.md) | Interactive reporting-hierarchy chart with person cards, contact actions, direct reports and peers panels, search, and cached Graph data. |
+| [`CompanyDirectory`](../packages/spfx-react-controls/src/components/CompanyDirectory/README.md) | People directory with card grid and list views, avatar photos, debounced Graph-backed search, AI-assisted filtering, and infinite scroll. |
 | [`MyLicenses`](../packages/spfx-react-controls/src/components/MyLicenses/README.md) | Sortable grid of software licenses. |
 | [`UserGroups`](../packages/spfx-react-controls/src/components/UserGroups/README.md) | Sortable grid of group memberships. |
 | [`Teams`](../packages/spfx-react-controls/src/components/Teams/README.md) | Sortable grid of Teams memberships. |
