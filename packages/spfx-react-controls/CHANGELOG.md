@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Actions` menus in `OrganizationChart` and `CompanyDirectory` person cards and list rows: the "more" icons are now created once at module scope. Recreating the composed icon component on every render replaced the rendered SVG between pointer down and pointer up, which suppressed the synthesized click event and prevented the Fluent UI menu from opening in real browsers.
 - `CompanyDirectory` list view: column resize handles now render. The columns declared `resizable` instead of `isResizable`, so resizing was silently disabled.
 - `CompanyDirectory` list view skeleton: removed duplicated invalid `css` props on plain `div` elements and moved the mobile media queries into the Emotion style classes.
+- `DetailsList`: a custom `loadingMessage` now replaces the default loading spinner instead of rendering both at the same time. The `CompanyDirectory` list shows only its skeleton while the initial page loads.
 
 ## [1.1.0] - 2026-12-10
 
