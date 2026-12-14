@@ -221,12 +221,12 @@ listRef.current?.setSelectedKeys([1, 3]);
 | `onLoadMore` | `() => void \| Promise<void>` | — | Loads the next page. |
 | `hasNextPage` | `boolean` | `false` | Must be `true` for `onLoadMore` to be called. |
 | `isLoadingMore` | `boolean` | `false` | Shows the loading-more row and blocks further `onLoadMore` calls. |
-| `isLoading` | `boolean` | `false` | When `items` is empty, shows a spinner with `loadingMessage`. |
+| `isLoading` | `boolean` | `false` | When `items` is empty, shows a spinner. Providing `loadingMessage` replaces the spinner with that content. |
 | `enableShimmer` | `boolean` | `false` | Renders placeholder rows instead of items. |
 | `shimmerLines` | `number` | `10` | Number of placeholder rows. |
 | `ariaLabelForShimmer` | `string` | — | Grid `aria-label` while placeholders are shown. |
 | `onRenderCustomPlaceholder` | `(rowProps: IDetailsListShimmerRowProps<T>, index?: number, defaultRender?) => React.ReactNode` | — | Replaces placeholder rows. |
-| `loadingMessage` | `React.ReactNode` | localized "Loading items" | Content shown next to the loading spinner. |
+| `loadingMessage` | `React.ReactNode` | localized "Loading items" | Content shown while loading. When set, it fully replaces the default spinner (e.g. a skeleton). |
 | `loadingMoreMessage` | `React.ReactNode` | localized "Loading more items" | Content shown in the loading-more row. |
 | `emptyState` | `React.ReactNode` | localized "No items to display" | Content shown when there are no rows. |
 | `ariaLabelForGrid` | `string` | localized "Details list" | Grid `aria-label`. |

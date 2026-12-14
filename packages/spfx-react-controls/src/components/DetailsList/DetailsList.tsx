@@ -566,16 +566,18 @@ function DetailsListInner<T>(
                   onRenderCustomPlaceholder={onRenderCustomPlaceholder}
                 />
               ) : isLoading && items.length === 0 ? (
-                <Stack className={classes.stateContainer}>
-                  <Spinner size="small" />
-                  {loadingMessage !== undefined ? (
-                    renderDetailsListContent(loadingMessage)
-                  ) : (
+                loadingMessage !== undefined ? (
+                  <div className={classes.stateContainer}>
+                    {renderDetailsListContent(loadingMessage)}
+                  </div>
+                ) : (
+                  <Stack className={classes.stateContainer}>
+                    <Spinner size="small" />
                     <TypographyControl color="inherit">
                       {strings.loading}
                     </TypographyControl>
-                  )}
-                </Stack>
+                  </Stack>
+                )
               ) : entries.length === 0 ? (
                 <Stack className={classes.stateContainer}>
                   {emptyState !== undefined ? (
