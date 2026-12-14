@@ -58,7 +58,7 @@ export const ListView: React.FunctionComponent<IListViewProps> = ({
         key: "displayName",
         name: strings.name,
         minWidth: 260,
-        resizable: true,
+        isResizable: true,
         onRender: (user: IUserProfile) => (
           <div className={personCellStyles}>
             <CardHeader
@@ -82,7 +82,7 @@ export const ListView: React.FunctionComponent<IListViewProps> = ({
         key: "mail",
         name: strings.email,
         minWidth: 200,
-        resizable: true,
+        isResizable: true,
         onRender: (user: IUserProfile) => (
           <>
             {user.mail ? (
@@ -99,7 +99,7 @@ export const ListView: React.FunctionComponent<IListViewProps> = ({
         key: "department",
         name: strings.department,
         minWidth: 200,
-        resizable: true,
+        isResizable: true,
         onRender: (user: IUserProfile) => (
           <>
             {user.department ? (
@@ -116,7 +116,7 @@ export const ListView: React.FunctionComponent<IListViewProps> = ({
         key: "mobilePhone",
         name: strings.mobile,
         minWidth: 200,
-        resizable: true,
+        isResizable: true,
         onRender: (user: IUserProfile) => (
           <>
             {user.mobilePhone ? (
@@ -133,7 +133,7 @@ export const ListView: React.FunctionComponent<IListViewProps> = ({
         key: "officeLocation",
         name: strings.office,
         minWidth: 200,
-        resizable: true,
+        isResizable: true,
         onRender: (user: IUserProfile) => (
           <>
             {user.officeLocation && (
@@ -151,7 +151,7 @@ export const ListView: React.FunctionComponent<IListViewProps> = ({
         key: "userType",
         name: strings.userType,
         minWidth: 200,
-        resizable: true,
+        isResizable: true,
         onRender: (user: IUserProfile) => {
           if (user.userType === "Guest") {
             return <Badge color="warning">{user.userType}</Badge>;
