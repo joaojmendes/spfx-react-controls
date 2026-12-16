@@ -162,7 +162,7 @@ const save = (): void => {
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `enabled` | `boolean` | `true` | Set to `false` to hide the toolbars. |
-| `showFormatPainter` | `boolean` | `true` | Shows the format painter button. |
+| `showFormatPainter` | `boolean` | `true` | Shows the format painter button. Pasting replaces the target selection's character formatting with the copied snapshot, like the SharePoint/Word format painter. |
 | `showInsertImage` | `boolean` | `true` | Shows the insert image button. |
 | `showInsertTable` | `boolean` | `true` | Shows the insert table button. |
 | `showAiAction` | `boolean` | `true` | Renders `renderAiAction` when provided. |

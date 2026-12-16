@@ -126,18 +126,50 @@ export const TextControlToolbar: React.FC<TextControlToolbarProps> = ({
     });
   };
 
-  const pasteFormatting = (): void => {
-    if (!formatSnapshot) return;
+  // Replaces the target selection's character formatting with the copied
+  // snapshot: formatting present in the snapshot is applied and, like the
+  // SharePoint/Word format painter, formatting missing from the snapshot is
+  // cleared so repeated pastes stay idempotent.
+  const applyFormatting = (snapshot: FormatSnapshot): void => {
     const chain = editor.chain().focus();
-    if (formatSnapshot.bold) chain.setMark("bold");
-    if (formatSnapshot.italic) chain.setMark("italic");
-    if (formatSnapshot.underline) chain.setMark("underline");
-    if (formatSnapshot.strike) chain.setMark("strike");
-    if (formatSnapshot.color) chain.setColor(formatSnapshot.color);
-    if (formatSnapshot.highlight)
-      chain.toggleHighlight({ color: formatSnapshot.highlight });
-    if (formatSnapshot.fontSize) chain.setFontSize(formatSnapshot.fontSize);
+    const marks: Array<[keyof FormatSnapshot, string]> = [
+      ["bold", "bold"],
+      ["italic", "italic"],
+      ["underline", "underline"],
+      ["strike", "strike"],
+    ];
+    for (const [key, mark] of marks) {
+      if (snapshot[key] === editor.isActive(mark)) continue;
+      if (snapshot[key]) chain.setMark(mark);
+      else chain.unsetMark(mark);
+    }
+
+    const currentTextStyle = editor.getAttributes("textStyle");
+    if (snapshot.color) {
+      chain.setColor(snapshot.color);
+    } else if (typeof currentTextStyle.color === "string") {
+      chain.unsetColor();
+    }
+
+    const currentHighlight = editor.getAttributes("highlight");
+    if (snapshot.highlight) {
+      chain.setHighlight({ color: snapshot.highlight });
+    } else if (typeof currentHighlight.color === "string") {
+      chain.unsetHighlight();
+    }
+
+    const currentFontSize = currentTextStyle.fontSize;
+    if (snapshot.fontSize) {
+      chain.setFontSize(snapshot.fontSize);
+    } else if (typeof currentFontSize === "string") {
+      chain.unsetFontSize();
+    }
+
     chain.run();
+  };
+
+  const pasteFormatting = (): void => {
+    if (formatSnapshot) applyFormatting(formatSnapshot);
   };
 
   return (
@@ -159,6 +191,7 @@ export const TextControlToolbar: React.FC<TextControlToolbarProps> = ({
               label={strings.formatPainter}
               icon={<PaintBrush24Regular />}
               active={Boolean(formatSnapshot)}
+              disabled={isDisabled && Boolean(formatSnapshot)}
               onClick={formatSnapshot ? pasteFormatting : copyFormatting}
             />
             <ToolbarDivider />

@@ -10,15 +10,32 @@ import {
 } from '@fluentui/react-components';
 import { DEFAULT_TEXT_CONTROL_FONT_SIZE } from './textControlHelpers';
 
-const brandScrollbarStyles = {
-  scrollbarWidth: 'thin' as const,
-  scrollbarColor: `${tokens.colorBrandBackground} ${tokens.colorNeutralBackground2}`,
-  '&::-webkit-scrollbar-track': { backgroundColor: tokens.colorNeutralBackground2 },
+// No scrollbar-width/scrollbar-color here: setting the standard properties
+// makes Chrome ignore the ::-webkit-scrollbar rules, which would render the
+// default ~11px bar instead of the intended 6px.
+const editorScrollbarStyles = {
+  '&::-webkit-scrollbar': { width: '6px' },
+  '&::-webkit-scrollbar-track': { backgroundColor: 'transparent' },
   '&::-webkit-scrollbar-thumb': {
-    backgroundColor: tokens.colorBrandBackground,
+    backgroundColor: tokens.colorNeutralForeground3,
+    backgroundClip: 'padding-box',
+    border: '1px solid transparent',
     borderRadius: tokens.borderRadiusCircular,
   },
-  '&::-webkit-scrollbar-thumb:hover': { backgroundColor: tokens.colorBrandBackgroundHover },
+  '&::-webkit-scrollbar-thumb:hover': { backgroundColor: tokens.colorNeutralForeground1 },
+  // Scroll-edge affordance for overlay scrollbars (macOS): a soft shadow at
+  // the visible top/bottom edge signals "more content", using the local/scroll
+  // background trick so each shadow hides itself when scrolled to that edge.
+  // Cover layers must match the editor background (colorNeutralBackground1).
+  backgroundImage: [
+    `linear-gradient(${tokens.colorNeutralBackground1} 30%, rgba(0, 0, 0, 0))`,
+    `linear-gradient(rgba(0, 0, 0, 0), ${tokens.colorNeutralBackground1} 70%)`,
+    'radial-gradient(farthest-side at 50% 0, rgba(0, 0, 0, 0.10), rgba(0, 0, 0, 0))',
+    'radial-gradient(farthest-side at 50% 100%, rgba(0, 0, 0, 0.10), rgba(0, 0, 0, 0))',
+  ].join(', '),
+  backgroundRepeat: 'no-repeat',
+  backgroundSize: '100% 24px, 100% 24px, 100% 8px, 100% 8px',
+  backgroundAttachment: 'local, local, scroll, scroll',
 };
 
 const BLOCK_STYLE_CONTROL_WIDTH = '9rem';
@@ -61,13 +78,24 @@ export const useTextControlStyles = () => useMemo(() => ({
     boxShadow: tokens.shadow8,
     backgroundColor: tokens.colorNeutralBackground1,
   }),
+  // Thin visible horizontal scrollbar: when the toolbar overflows (e.g. in a
+  // narrow container), users need the bar to discover the hidden commands.
+  // No scrollbar-width — Chrome would ignore ::-webkit-scrollbar and render
+  // the default bar instead.
   toolbarViewport: css({
     width: 'max-content',
     maxWidth: '100%',
     overflowX: 'auto',
     overflowY: 'hidden',
-    scrollbarWidth: 'none',
-    '&::-webkit-scrollbar': { display: 'none' },
+    '&::-webkit-scrollbar': { height: '6px' },
+    '&::-webkit-scrollbar-track': { backgroundColor: 'transparent' },
+    '&::-webkit-scrollbar-thumb': {
+      backgroundColor: tokens.colorNeutralForeground3,
+      backgroundClip: 'padding-box',
+      border: '1px solid transparent',
+      borderRadius: tokens.borderRadiusCircular,
+    },
+    '&::-webkit-scrollbar-thumb:hover': { backgroundColor: tokens.colorNeutralForeground1 },
   }),
   contextualTableToolbar: css({
     zIndex: CONTEXTUAL_TOOLBAR_Z_INDEX,
@@ -84,7 +112,7 @@ export const useTextControlStyles = () => useMemo(() => ({
     backgroundColor: tokens.colorNeutralBackground1,
     outline: 'none',
     overflowY: 'auto',
-    ...brandScrollbarStyles,
+    ...editorScrollbarStyles,
     '&[data-editable="true"]': {
       borderColor: tokens.colorBrandStroke1,
       borderWidth: tokens.strokeWidthThick,

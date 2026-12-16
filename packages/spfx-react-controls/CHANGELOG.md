@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `TextControl`: the Format Painter paste now uses replace semantics consistent with Word/SharePoint — applying a copied snapshot applies the captured formatting and removes formatting that is absent from the snapshot (bold, italic, underline, strike, color, highlight, font size), so repeated pastes stay idempotent.
+
+### Fixed
+
+- `TextControl`: the toolbar viewport hid the horizontal scrollbar, so commands beyond the visible width (e.g. the font size picker) were undiscoverable in narrow containers. It now shows a thin (6px), neutral-gray scrollbar that darkens on hover.
+- Scrollbars across `TextControl`, the showcase shell, and the SPFx showcase web part are unified to a thin, neutral 6px bar. The standard `scrollbar-width`/`scrollbar-color` properties no longer apply in Chromium (setting them causes Chrome to ignore the `::-webkit-scrollbar` rules and fall back to the default ~11px bar); they are retained behind `@supports not selector(::-webkit-scrollbar)` for Firefox.
+- The showcase web part no longer maps the tenant theme palette onto the scrollbar CSS variables, which rendered all scrollbars in the tenant brand color (e.g. teal).
+- Scrollable containers show a soft edge shadow while more content is available, so scrollability is discoverable even when the OS uses overlay scrollbars.
+
 ## [1.2.1] - 2026-12-14
 
 ### Fixed
