@@ -6,12 +6,30 @@
  * The list-item queries against the Brand Fonts library use standard SP REST.
  * If the Configuration endpoint changes, the hook falls back to Fluent UI 9 defaults.
  *
+ * **Caching** — parsed font metadata is shared across hook instances through
+ * an internal sessionStorage-backed cache: concurrent mounts issue a single
+ * REST round-trip (deduplicated per tenant | site | user scope), a page
+ * refresh re-registers `@font-face` rules synchronously before the first
+ * paint (eliminating the fallback-font flash) and entries past their
+ * freshness TTL are revalidated in the background while the cached fonts
+ * stay visible. Only metadata is cached — font files are fetched lazily by
+ * the browser. Cached entries are invalidated on access denial (HTTP 403) or
+ * when Brand Center is disabled for the tenant.
+ *
  * @see {@link https://learn.microsoft.com/sharepoint/dev/design/use-brand-center-fonts-in-spfx-components}
  */
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useLayoutEffect, useEffect } from 'react';
 import { SPHttpClient } from '@microsoft/sp-http';
 import { useSPFxContext } from '../spfx/useSPFxContext';
 import { useLogging } from './useLogging';
+import {
+  loadBrandCenterFonts,
+  peekBrandCenterFonts,
+  invalidateBrandCenterFonts,
+  registerBrandCenterFontFaces,
+  pruneBrandCenterFontFaces,
+  resolveBrandCenterFontCacheKey,
+} from './brandCenterFontCache';
 import type {
   IBrandCenterFont,
   IBrandCenterFontFace,
@@ -36,43 +54,10 @@ export type { IUseBrandCenterFontsOptions, IUseBrandCenterFontsReturn } from '..
  */
 type ISPFontLibraryWireItem = ISPFontLibraryItem<string | string[] | null>;
 
-// Global set tracking which @font-face rules have been injected
-const injectedFontFaces = new Set<string>();
-
-/**
- * Injects @font-face CSS rules for a Brand Center font into the document head.
- * Skips faces that have already been injected (idempotent).
- */
-function injectFontFaces(font: IBrandCenterFont): void {
-  font.fontFaces.forEach((face: IBrandCenterFontFace) => {
-    const key = `${font.name}|${face.fontWeight}|${face.fontStyle}`;
-    if (injectedFontFaces.has(key)) return;
-
-    // Determine font format from url extension
-    const ext = face.url.split('.').pop()?.split('?')[0]?.toLowerCase();
-    const formatMap: Record<string, string> = {
-      woff2: 'woff2',
-      woff: 'woff',
-      ttf: 'truetype',
-      otf: 'opentype',
-      eot: 'embedded-opentype',
-    };
-    const format = (ext && formatMap[ext]) || 'woff2';
-
-    const css = `@font-face {
-  font-family: "${font.name}";
-  src: url("${face.url}") format("${format}");
-  font-weight: ${face.fontWeight};
-  font-style: ${face.fontStyle};
-  font-display: swap;
-}`;
-    const style = document.createElement('style');
-    style.setAttribute('data-brand-font', font.name);
-    style.textContent = css;
-    document.head.appendChild(style);
-    injectedFontFaces.add(key);
-  });
-}
+// useLayoutEffect warns under SSR; the DOM-registration path keeps a plain
+// useEffect fallback for non-DOM renderers.
+const useRegistrationEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 /**
  * Extracts the configuration data from the SP.BrandCenter/Configuration response,
@@ -258,7 +243,7 @@ export const useBrandCenterFonts = (
   const [isBrandCenterAvailable, setIsBrandCenterAvailable] = useState(false);
   const fetchedRef = useRef(false);
 
-  const fetchFonts = useCallback(async () => {
+  const fetchFonts = useCallback(async (forceRefresh = false) => {
     if (disabled) return;
 
     const baseUrl = siteUrl ?? context?.pageContext.web.absoluteUrl;
@@ -277,10 +262,39 @@ export const useBrandCenterFonts = (
       return;
     }
 
+    const cacheKey = resolveBrandCenterFontCacheKey(context, baseUrl);
+    let servedFromCache = false;
+
+    if (!forceRefresh) {
+      // Synchronous cache path: register the cached @font-face rules before
+      // any await so a refreshed page never flashes the fallback fonts, keep
+      // loading true for the background revalidation of stale entries, and
+      // return immediately when the entry is still fresh.
+      const cached = peekBrandCenterFonts(cacheKey);
+      if (cached) {
+        servedFromCache = true;
+        registerBrandCenterFontFaces(cached.fonts);
+        pruneBrandCenterFontFaces(cached.fonts);
+        setFonts(cached.fonts);
+        setIsBrandCenterAvailable(true);
+        if (!cached.isStale) {
+          setLoading(false);
+          return;
+        }
+        setLoading(true);
+      }
+    }
+
     // Step 1: Call /_api/SP.BrandCenter/Configuration to get the font library URL
     setLoading(true);
-    setError(undefined);
+    if (!servedFromCache) {
+      setError(undefined);
+    }
 
+    // All REST round-trips run inside the shared cache module so concurrent
+    // hook instances for the same tenant | site | user scope issue a single
+    // request and successful metadata is persisted for this tab session.
+    const outcome = await loadBrandCenterFonts(cacheKey, async () => {
     try {
       const configEndpoint = `${baseUrl}/_api/SP.BrandCenter/Configuration`;
 
@@ -290,6 +304,10 @@ export const useBrandCenterFonts = (
         { headers: { Accept: 'application/json;odata=nometadata' } },
       );
       if (!configResponse.ok) {
+        if (configResponse.status === 403) {
+          // Access denied — cached metadata must not survive.
+          invalidateBrandCenterFonts(cacheKey);
+        }
         throw new Error(
           `SharePoint REST returned ${configResponse.status}: ${configEndpoint}`,
         );
@@ -311,11 +329,10 @@ export const useBrandCenterFonts = (
 
       // If Brand Center is not configured or no font library URL, fall back to Fluent UI defaults
       if (!fontLibraryFullUrl || !featureEnabled) {
-        warn('useBrandCenterFonts: Brand Center is not configured for this tenant — using Fluent UI 9 defaults.');
-        setIsBrandCenterAvailable(false);
-        setFonts(FLUENT_UI_DEFAULT_FONTS);
-        setLoading(false);
-        return;
+        // Brand Center disabled — cached metadata must not survive (the
+        // shared cache module also skips persistence for this outcome).
+        invalidateBrandCenterFonts(cacheKey);
+        return { status: 'unavailable' };
       }
 
       // Extract SiteUrl — could be SP.ResourcePath object or flat string
@@ -350,6 +367,10 @@ export const useBrandCenterFonts = (
         { headers: { Accept: 'application/json;odata=nometadata' } },
       );
       if (!itemsResponse.ok) {
+        if (itemsResponse.status === 403) {
+          // Access denied — cached metadata must not survive.
+          invalidateBrandCenterFonts(cacheKey);
+        }
         throw new Error(
           `SharePoint REST returned ${itemsResponse.status}: ${itemsEndpoint}`,
         );
@@ -420,32 +441,58 @@ export const useBrandCenterFonts = (
         brandFonts[0].isDefault = true;
       }
 
-      // Inject @font-face rules
-      brandFonts.forEach(injectFontFaces);
-      setFonts(brandFonts);
-      setIsBrandCenterAvailable(true);
+      return { status: 'available', fonts: brandFonts };
     } catch (e) {
-      const message = e instanceof Error ? e.message : String(e);
-      logError('useBrandCenterFonts: failed to load fonts — falling back to Fluent UI 9 defaults', e instanceof Error ? e : undefined);
-      setError(message);
-      setIsBrandCenterAvailable(false);
-      // Fall back to Fluent UI 9 default fonts
-      setFonts(FLUENT_UI_DEFAULT_FONTS);
-    } finally {
-      setLoading(false);
+      return { status: 'error', error: e instanceof Error ? e : new Error(String(e)) };
     }
+    });
+
+    if (outcome.status === 'unavailable') {
+      warn('useBrandCenterFonts: Brand Center is not configured for this tenant — using Fluent UI 9 defaults.');
+      setIsBrandCenterAvailable(false);
+      setFonts(FLUENT_UI_DEFAULT_FONTS);
+    } else if (outcome.status === 'available') {
+      // Register @font-face rules through the shared registry: idempotent for
+      // unchanged metadata, replaces rules whose metadata changed and prunes
+      // style elements of families the fresh metadata no longer contains.
+      registerBrandCenterFontFaces(outcome.fonts);
+      pruneBrandCenterFontFaces(outcome.fonts);
+      setFonts(outcome.fonts);
+      setIsBrandCenterAvailable(true);
+    } else {
+      const message = outcome.error.message;
+      logError('useBrandCenterFonts: failed to load fonts — falling back to Fluent UI 9 defaults', outcome.error);
+      // A stale-while-revalidate failure keeps the cached fonts visible as
+      // long as the entry survived the load attempt. When the entry was
+      // invalidated mid-flight (HTTP 403), availability must not stay
+      // claimed — fall back to the default stack and surface the error.
+      const entrySurvived = peekBrandCenterFonts(cacheKey) !== undefined;
+      if (!servedFromCache || !entrySurvived) {
+        setError(message);
+        setIsBrandCenterAvailable(false);
+        // Fall back to Fluent UI 9 default fonts
+        setFonts(FLUENT_UI_DEFAULT_FONTS);
+      }
+    }
+    setLoading(false);
   }, [disabled, siteUrl, context?.pageContext?.web?.absoluteUrl, context]);
 
-  // Fetch on mount (once)
-  useEffect(() => {
+  // Register static fonts once (preserves the previous injection behavior,
+  // now through the shared idempotent registry).
+  useRegistrationEffect(() => {
     if (staticFonts) {
-      // If fonts were provided statically, just inject them
-      staticFonts.forEach(injectFontFaces);
-      return;
+      registerBrandCenterFontFaces(staticFonts);
     }
+  }, [staticFonts]);
+
+  // Load on mount (once per instance): the synchronous cache path inside
+  // fetchFonts runs in a layout effect so cached @font-face rules land
+  // before the first paint, eliminating the fallback-font flash.
+  useRegistrationEffect(() => {
+    if (staticFonts) return;
     if (!fetchedRef.current && !disabled) {
       fetchedRef.current = true;
-      fetchFonts();
+      void fetchFonts();
     }
   }, [fetchFonts, staticFonts, disabled]);
 
@@ -459,6 +506,6 @@ export const useBrandCenterFonts = (
     loading,
     error,
     isBrandCenterAvailable,
-    refresh: fetchFonts,
+    refresh: () => fetchFonts(true),
   };
 };

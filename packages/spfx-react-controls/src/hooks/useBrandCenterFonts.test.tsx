@@ -15,6 +15,7 @@ import { createRoot, type Root } from "react-dom/client";
 import type { BaseComponentContext } from "@microsoft/sp-component-base";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useBrandCenterFonts, type IUseBrandCenterFontsReturn } from "./useBrandCenterFonts";
+import { resetBrandCenterFontCacheForTests } from "./brandCenterFontCache";
 import { SPFxContext } from "../spfx/SPFxContext";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -31,6 +32,9 @@ afterEach(async () => {
   document.head
     .querySelectorAll('style[data-brand-font]')
     .forEach((style) => style.remove());
+  // The hook now shares a sessionStorage-backed metadata cache and an
+  // in-flight request map across instances — start every test cold.
+  resetBrandCenterFontCacheForTests();
   vi.restoreAllMocks();
 });
 

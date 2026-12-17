@@ -27,6 +27,10 @@ export interface IUseBrandCenterFontsReturn {
   error: string | undefined;
   /** Whether Brand Center fonts are configured for this tenant. */
   isBrandCenterAvailable: boolean;
-  /** Re-fetch fonts from the Brand Center API. */
+  /**
+   * Re-fetch fonts from the Brand Center API, bypassing the shared metadata
+   * cache (the cached entry is replaced and the `@font-face` rules are
+   * updated in place).
+   */
   refresh: () => Promise<void>;
 }
