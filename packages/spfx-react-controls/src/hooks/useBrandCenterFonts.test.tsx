@@ -208,7 +208,12 @@ describe("useBrandCenterFonts — REST field mapping", () => {
       items: {
         body: {
           value: [
-            fontItem(1, "Fabrikam-Regular.woff2", {
+            // The filename prefix intentionally differs from the expected
+            // family name: the hook's fallback derives the family from the
+            // filename (part before the first hyphen), so this test can only
+            // pass if OData__SPFontFamilyName is actually read from the
+            // response — a filename-fallback regression must fail here.
+            fontItem(1, "LegacyPrefix-Regular.woff2", {
               family: "Fabrikam",
               faces: "Regular",
               visible: true,
@@ -227,7 +232,7 @@ describe("useBrandCenterFonts — REST field mapping", () => {
     expect(font).toBeDefined();
     expect(font?.fontFaces).toHaveLength(1);
     expect(font?.fontFaces[0]).toEqual({
-      url: `${WEB}/Brand Center/Fonts/Fabrikam-Regular.woff2`,
+      url: `${WEB}/Brand Center/Fonts/LegacyPrefix-Regular.woff2`,
       fontWeight: 400,
       fontStyle: "normal",
     });
