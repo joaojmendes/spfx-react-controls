@@ -91,15 +91,13 @@ const WEIGHT_MAP: Record<string, number> = {
 };
 
 /**
- * Parses font-weight and font-style from the "Font faces" metadata value
- * (e.g. "Bold", "Thin Italic", "ExtraBold") or falls back to filename parsing.
+ * Parses a single font-weight/style label (e.g. "Bold", "Thin Italic",
+ * "ExtraBold") into a numeric weight and style.
  */
-function parseFontFaceMetadata(
-  fontFacesValue: string | undefined,
-  fileName: string
+function parseFontFaceLabel(
+  label: string
 ): { fontWeight: number; fontStyle: 'normal' | 'italic' } {
-  const source = fontFacesValue?.trim() || fileName.replace(/\.[^.]+$/, '');
-  const lower = source.toLowerCase();
+  const lower = label.toLowerCase();
   const isItalic = lower.includes('italic') || lower.includes('oblique');
 
   // Clean up: remove "italic"/"oblique" to isolate the weight token
@@ -118,6 +116,43 @@ function parseFontFaceMetadata(
   }
 
   return { fontWeight, fontStyle: isItalic ? 'italic' : 'normal' };
+}
+
+/**
+ * Normalizes the OData__SPFontFaces metadata value and maps it to zero or
+ * more font faces.
+ *
+ * The live Brand Center library returns this column as an **array** of
+ * weight/style labels — a single-element array such as `["Medium"]`, or the
+ * full label set of a variable font package (`["Thin", "ExtraLight", …,
+ * "Black"]`). Older tenants returned a single string ("Bold",
+ * "Thin Italic"). Both shapes are supported; missing, `null`, empty or
+ * blank-only values fall back to filename parsing. Non-string labels
+ * embedded in an array are ignored. Malformed metadata never discards the
+ * enclosing font family.
+ */
+function parseFontFaceMetadata(
+  fontFacesValue: unknown,
+  fileName: string
+): Array<{ fontWeight: number; fontStyle: 'normal' | 'italic' }> {
+  // Legacy shape: a single string value ("Bold", "Thin Italic").
+  if (typeof fontFacesValue === 'string') {
+    const label = fontFacesValue.trim();
+    if (label) return [parseFontFaceLabel(label)];
+    return [parseFontFaceLabel(fileName.replace(/\.[^.]+$/, ''))];
+  }
+
+  // Real shape: an array of labels — map every entry, not just the first.
+  if (Array.isArray(fontFacesValue)) {
+    const faces = fontFacesValue
+      .filter((label): label is string => typeof label === 'string' && label.trim().length > 0)
+      .map((label) => parseFontFaceLabel(label));
+    if (faces.length > 0) return faces;
+    return [parseFontFaceLabel(fileName.replace(/\.[^.]+$/, ''))];
+  }
+
+  // Missing (undefined), null or any other malformed value: filename parsing.
+  return [parseFontFaceLabel(fileName.replace(/\.[^.]+$/, ''))];
 }
 
 // The Brand Fonts library defines these columns with internal names that
@@ -330,12 +365,15 @@ export const useBrandCenterFonts = (
           const fileRef = item.File?.ServerRelativeUrl ?? item.FileRef ?? '';
           if (!fileRef) continue;
 
-          // Read OData__SPFontFaces metadata (e.g. "Bold", "Thin Italic", "Regular")
-          const fontFacesValue = item[FIELD_FONT_FACES] as string | undefined;
-          const { fontWeight, fontStyle } = parseFontFaceMetadata(fontFacesValue, fileName);
-
+          // Read OData__SPFontFaces metadata — an array of weight/style
+          // labels on live tenants (e.g. ["Bold"], ["Thin", …, "Black"] for
+          // variable fonts), or a legacy single string. Every label maps to
+          // a face of the same font file.
+          const fontFacesValue = item[FIELD_FONT_FACES];
           const url = `${siteOrigin}${fileRef}`;
-          fontFaces.push({ url, fontWeight, fontStyle });
+          for (const { fontWeight, fontStyle } of parseFontFaceMetadata(fontFacesValue, fileName)) {
+            fontFaces.push({ url, fontWeight, fontStyle });
+          }
         }
 
         if (fontFaces.length > 0) {

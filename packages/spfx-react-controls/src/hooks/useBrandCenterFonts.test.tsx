@@ -52,13 +52,19 @@ function brandCenterConfiguration(
  * Real-shape Brand Fonts library item (odata=nometadata). Field names carry
  * the 'OData__' prefix exactly as the live tenant returns them, including
  * casing ('SP' and 'F'/'V' capitalized).
+ *
+ * `faces` mirrors the live column: the tenant returns a string array
+ * (`["Medium"]`, or the full label set for variable fonts). A single string
+ * is the legacy shape and is retained for backward-compatibility tests.
  */
 function fontItem(
   id: number,
   fileName: string,
   values: {
     family?: string;
-    faces?: string;
+    // The live column shape (string or string[]), plus malformed values to
+    // exercise the defensive normalization paths.
+    faces?: unknown;
     visible?: boolean;
   } = {},
 ): Record<string, unknown> {
@@ -295,6 +301,202 @@ describe("useBrandCenterFonts — REST field mapping", () => {
     expect(faces?.[2]).toMatchObject({ fontWeight: 800, fontStyle: "normal" });
     expect(faces?.[3]).toMatchObject({ fontWeight: 700, fontStyle: "italic" });
     expect(faces?.[4]).toMatchObject({ fontWeight: 100, fontStyle: "italic" });
+  });
+
+  it("parses the real array-shape OData__SPFontFaces value (live tenant: [\"Medium\"])", async () => {
+    // Regression: the live Brand Center tenant returns OData__SPFontFaces as
+    // an array of weight/style labels (275/276 font files observed live).
+    // Treating the value as a string (e.g. calling .trim()) threw a TypeError
+    // and replaced every Brand Center font with the Fluent UI fallbacks.
+    const { context } = mockContext({
+      config: { body: brandCenterConfiguration() },
+      items: {
+        body: {
+          value: [
+            fontItem(1, "Inter-Medium.woff2", { family: "Inter", faces: ["Medium"] }),
+            fontItem(2, "Inter-Regular.woff2", { family: "Inter", faces: ["Regular"] }),
+          ],
+        },
+      },
+    });
+
+    const hook = await mountHook(context, { siteUrl: WEB });
+    const result = hook.current();
+
+    expect(result.isBrandCenterAvailable).toBe(true);
+    expect(result.error).toBeUndefined();
+    const inter = result.fonts.find((font) => font.name === "Inter");
+    expect(inter).toBeDefined();
+    expect(inter?.isFallback).toBeFalsy();
+    expect(inter?.fontFaces).toEqual([
+      {
+        url: `${WEB}/Brand Center/Fonts/Inter-Medium.woff2`,
+        fontWeight: 500,
+        fontStyle: "normal",
+      },
+      {
+        url: `${WEB}/Brand Center/Fonts/Inter-Regular.woff2`,
+        fontWeight: 400,
+        fontStyle: "normal",
+      },
+    ]);
+  });
+
+  it("maps every label of a multi-valued variable-font OData__SPFontFaces array", async () => {
+    const labels = [
+      "Thin", "ExtraLight", "Light", "Regular",
+      "Medium", "SemiBold", "Bold", "ExtraBold", "Black",
+    ];
+    const { context } = mockContext({
+      config: { body: brandCenterConfiguration() },
+      items: {
+        body: {
+          value: [
+            fontItem(1, "InterVariable.woff2", {
+              family: "Inter Variable",
+              faces: labels,
+            }),
+          ],
+        },
+      },
+    });
+
+    const hook = await mountHook(context, { siteUrl: WEB });
+    // One file whose metadata lists all nine weights still yields all nine
+    // faces — not just the first array element.
+    const variable = hook.current().fonts.find((font) => font.name === "Inter Variable");
+    expect(variable?.fontFaces).toHaveLength(9);
+    expect(variable?.fontFaces).toEqual([
+      { url: `${WEB}/Brand Center/Fonts/InterVariable.woff2`, fontWeight: 100, fontStyle: "normal" },
+      { url: `${WEB}/Brand Center/Fonts/InterVariable.woff2`, fontWeight: 200, fontStyle: "normal" },
+      { url: `${WEB}/Brand Center/Fonts/InterVariable.woff2`, fontWeight: 300, fontStyle: "normal" },
+      { url: `${WEB}/Brand Center/Fonts/InterVariable.woff2`, fontWeight: 400, fontStyle: "normal" },
+      { url: `${WEB}/Brand Center/Fonts/InterVariable.woff2`, fontWeight: 500, fontStyle: "normal" },
+      { url: `${WEB}/Brand Center/Fonts/InterVariable.woff2`, fontWeight: 600, fontStyle: "normal" },
+      { url: `${WEB}/Brand Center/Fonts/InterVariable.woff2`, fontWeight: 700, fontStyle: "normal" },
+      { url: `${WEB}/Brand Center/Fonts/InterVariable.woff2`, fontWeight: 800, fontStyle: "normal" },
+      { url: `${WEB}/Brand Center/Fonts/InterVariable.woff2`, fontWeight: 900, fontStyle: "normal" },
+    ]);
+  });
+
+  it("retains the valid font families when one item has null faces metadata and another has no faces field", async () => {
+    // Live tenant observation: one of the 276 font files returns null for
+    // OData__SPFontFaces. That single null item must not drop the family nor
+    // poison the response for the other 275 array-shaped items.
+    const { context } = mockContext({
+      config: { body: brandCenterConfiguration() },
+      items: {
+        body: {
+          value: [
+            fontItem(1, "Fabrikam-Medium.woff2", { family: "Fabrikam", faces: ["Medium"] }),
+            { ...fontItem(2, "Fabrikam-NullFaces.woff2", { family: "Fabrikam" }), OData__SPFontFaces: null },
+            (() => {
+              const item: Record<string, unknown> = fontItem(3, "Orphan-Regular.woff2", {
+                family: "Orphan",
+              });
+              delete item.OData__SPFontFaces;
+              return item;
+            })(),
+          ],
+        },
+      },
+    });
+
+    const hook = await mountHook(context, { siteUrl: WEB });
+    const result = hook.current();
+
+    expect(result.isBrandCenterAvailable).toBe(true);
+    expect(result.error).toBeUndefined();
+    expect(result.fonts.map((font) => font.name).sort()).toEqual(["Fabrikam", "Orphan"]);
+
+    const fabrikam = result.fonts.find((font) => font.name === "Fabrikam");
+    // The null item's family is preserved with filename-derived faces:
+    // "Medium" → 500, "...NullFaces" → default 400.
+    expect(fabrikam?.fontFaces).toEqual([
+      {
+        url: `${WEB}/Brand Center/Fonts/Fabrikam-Medium.woff2`,
+        fontWeight: 500,
+        fontStyle: "normal",
+      },
+      {
+        url: `${WEB}/Brand Center/Fonts/Fabrikam-NullFaces.woff2`,
+        fontWeight: 400,
+        fontStyle: "normal",
+      },
+    ]);
+    // The missing field falls back to filename parsing ("Regular" → 400).
+    const orphan = result.fonts.find((font) => font.name === "Orphan");
+    expect(orphan?.fontFaces).toHaveLength(1);
+    expect(orphan?.fontFaces[0]).toMatchObject({ fontWeight: 400, fontStyle: "normal" });
+  });
+
+  it("treats empty and whitespace-only arrays as absent and falls back to filename parsing", async () => {
+    const { context } = mockContext({
+      config: { body: brandCenterConfiguration() },
+      items: {
+        body: {
+          value: [
+            fontItem(1, "Fabrikam-Bold.woff2", { family: "Fabrikam", faces: [] }),
+            fontItem(2, "Fabrikam-Italic.woff2", { family: "Fabrikam", faces: ["   ", ""] }),
+          ],
+        },
+      },
+    });
+
+    const hook = await mountHook(context, { siteUrl: WEB });
+    // The empty-array items do not throw and do not disappear: filename
+    // parsing yields Bold → 700 and Italic → 400/italic.
+    const faces = hook.current().fonts.find((font) => font.name === "Fabrikam")?.fontFaces;
+    expect(faces).toEqual([
+      {
+        url: `${WEB}/Brand Center/Fonts/Fabrikam-Bold.woff2`,
+        fontWeight: 700,
+        fontStyle: "normal",
+      },
+      {
+        url: `${WEB}/Brand Center/Fonts/Fabrikam-Italic.woff2`,
+        fontWeight: 400,
+        fontStyle: "italic",
+      },
+    ]);
+  });
+
+  it("ignores non-string and unrecognized array entries without losing the rest", async () => {
+    const { context } = mockContext({
+      config: { body: brandCenterConfiguration() },
+      items: {
+        body: {
+          value: [
+            fontItem(1, "Fabrikam-SemiBoldItalic.woff2", {
+              family: "Fabrikam",
+              // Mixed junk: non-string labels are skipped, "Bold Italic"
+              // still maps, and the token that matches no weight keyword
+              // ("extra" alone → no keyword) falls back to 400 without
+              // discarding the family.
+              faces: [42, null, { weight: 700 }, "Bold Italic", "Fabrikam Extra"],
+            }),
+          ],
+        },
+      },
+    });
+
+    const hook = await mountHook(context, { siteUrl: WEB });
+    const result = hook.current();
+
+    expect(result.error).toBeUndefined();
+    const faces = result.fonts.find((font) => font.name === "Fabrikam")?.fontFaces;
+    expect(faces).toEqual([
+      {
+        url: `${WEB}/Brand Center/Fonts/Fabrikam-SemiBoldItalic.woff2`,
+        fontWeight: 700,
+        fontStyle: "italic",
+      },
+      {
+        url: `${WEB}/Brand Center/Fonts/Fabrikam-SemiBoldItalic.woff2`,
+        fontWeight: 400,
+        fontStyle: "normal",
+      },
+    ]);
   });
 
   it("excludes items whose OData__SPFontVisible flag is false", async () => {
