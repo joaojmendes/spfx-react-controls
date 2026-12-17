@@ -120,12 +120,20 @@ function parseFontFaceMetadata(
   return { fontWeight, fontStyle: isItalic ? 'italic' : 'normal' };
 }
 
-/** SP internal field name for Font family name */
-const FIELD_FONT_FAMILY = '_SPFontFamilyName';
-/** SP internal field name for Font face (weight/style label) */
-const FIELD_FONT_FACES = '_SPFontFaces';
-/** SP internal field name for Visible flag */
-const FIELD_FONT_VISIBLE = '_spFontVisible';
+// The Brand Fonts library defines these columns with internal names that
+// start with an underscore ('_SPFontFamilyName', '_SPFontFaces',
+// '_SPFontVisible'). The SharePoint REST API requires the 'OData__' prefix
+// for such fields in $select and in the response JSON; using the raw
+// internal names fails with HTTP 400 ("The field or property ... does not
+// exist"). Verified against the live Brand Fonts library fields endpoint:
+// OData__SPFontFamilyName, OData__SPFontFaces, OData__SPFontVisible.
+
+/** REST field name (with OData__ prefix) for the Font family name column */
+const FIELD_FONT_FAMILY = 'OData__SPFontFamilyName';
+/** REST field name (with OData__ prefix) for the Font face (weight/style label) column */
+const FIELD_FONT_FACES = 'OData__SPFontFaces';
+/** REST field name (with OData__ prefix) for the Visible flag column */
+const FIELD_FONT_VISIBLE = 'OData__SPFontVisible';
 
 /**
  * Fluent UI 9 default font families — used as fallback when the tenant
@@ -261,7 +269,8 @@ export const useBrandCenterFonts = (
         : fontLibraryFullUrl;
 
       // Step 2: Query the font library list items with $expand=File to get
-      // file URLs and metadata columns (_SPFontFamilyName, _SPFontFaces, _spFontVisible)
+      // file URLs and metadata columns (OData__SPFontFamilyName,
+      // OData__SPFontFaces, OData__SPFontVisible)
       const itemsEndpoint =
         `${brandSiteUrl}/_api/web/GetList('${encodeURIComponent(libraryServerRelUrl)}')/items` +
         `?$select=Id,FileLeafRef,FileRef,${FIELD_FONT_FAMILY},${FIELD_FONT_FACES},${FIELD_FONT_VISIBLE},File/Name,File/ServerRelativeUrl` +
@@ -295,7 +304,7 @@ export const useBrandCenterFonts = (
         // Skip items that are not visible
         if (item[FIELD_FONT_VISIBLE] === false) continue;
 
-        // Read font family name from _SPFontFamilyName metadata
+        // Read font family name from OData__SPFontFamilyName metadata
         const familyName =
           (item[FIELD_FONT_FAMILY] as string)
           // Fallback: derive from filename (part before first hyphen)
@@ -321,7 +330,7 @@ export const useBrandCenterFonts = (
           const fileRef = item.File?.ServerRelativeUrl ?? item.FileRef ?? '';
           if (!fileRef) continue;
 
-          // Read _SPFontFaces metadata (e.g. "Bold", "Thin Italic", "Regular")
+          // Read OData__SPFontFaces metadata (e.g. "Bold", "Thin Italic", "Regular")
           const fontFacesValue = item[FIELD_FONT_FACES] as string | undefined;
           const { fontWeight, fontStyle } = parseFontFaceMetadata(fontFacesValue, fileName);
 

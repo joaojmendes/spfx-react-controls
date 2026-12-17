@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-17
+
+### Fixed
+
+- `useBrandCenterFonts`: Brand Center fonts now load on real tenants. The Brand Fonts library metadata columns are queried and mapped with their REST field names (`OData__SPFontFamilyName`, `OData__SPFontFaces`, `OData__SPFontVisible`) instead of the raw internal names, which failed with HTTP 400 ("The field or property '_SPFontFamilyName' does not exist") and silently disabled invisible-font filtering. The hook's public API and fallback behavior are unchanged.
+
 ## [1.3.0] - 2026-12-17
 
 > **Known limitation:** live SharePoint Brand Center validation against a real
