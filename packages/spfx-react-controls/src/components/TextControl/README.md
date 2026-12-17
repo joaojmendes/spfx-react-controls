@@ -121,8 +121,9 @@ the document (never Base64 font data in HTML), and re-registers fonts when
 viewers open saved content. Host fonts should therefore be registered before
 they are passed to `fontFamilies` (Brand Center fonts are injected by
 `useBrandCenterFonts`). When Brand Center is unavailable, `useBrandCenterFonts`
-returns Fluent UI default fonts with `isFallback: true` so hosts can hide or
-relabel them instead of showing them as Brand Center fonts.
+returns Fluent UI default fonts with `isFallback: true`; the TextControl font
+family picker classifies those entries as **system fonts automatically**, so
+the hook result can be passed to `fontFamilies` without filtering.
 
 ### Custom image picker
 
@@ -195,7 +196,7 @@ const save = (): void => {
 | `table` | `TextControlTableOptions` | — | Table options. |
 | `contentBackground` | `string` | — | Background color of the content area. |
 | `fontFamily` | `string` | — | Default font family of the content area. The picker's *Default* option clears explicit selections so the text follows this (or the theme's) font. |
-| `fontFamilies` | `ReadonlyArray<ITextControlFont \| IBrandCenterFont>` | — | Host-provided fonts for the font family picker. `IBrandCenterFont` entries (from `useBrandCenterFonts`) are treated as Brand Center fonts. Standard fonts are always included; entries are de-duplicated by family name with the host list winning. When `useBrandCenterFonts` cannot reach Brand Center it returns Fluent UI default fonts flagged with `isFallback: true` — filter or relabel those entries instead of presenting them as Brand Center fonts. |
+| `fontFamilies` | `ReadonlyArray<ITextControlFont \| IBrandCenterFont>` | — | Host-provided fonts for the font family picker. `IBrandCenterFont` entries (from `useBrandCenterFonts`) are treated as Brand Center fonts, except entries flagged with `isFallback: true` — the Fluent UI defaults synthesized when Brand Center is unavailable — which are **automatically classified as system fonts** with their original CSS font stack preserved. Pass the `useBrandCenterFonts` result straight through; no host-side filtering or relabeling is needed. Standard fonts are always included; entries are de-duplicated by family name with the host list winning. |
 | `minHeight` | `string \| number` | — | Minimum height of the content area. |
 | `maxHeight` | `string \| number` | — | Maximum height of the content area. |
 | `toolbarContent` | `React.ReactNode` | — | Extra content appended to the end of the toolbar. |

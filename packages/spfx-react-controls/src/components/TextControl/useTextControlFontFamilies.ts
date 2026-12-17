@@ -43,6 +43,12 @@ const isBrandCenterFont = (font: ITextControlFont | IBrandCenterFont): font is I
  * `useBrandCenterFonts` or `ITextControlFont` descriptors) into the picker
  * model, grouped by source and de-duplicated by family name. Host-provided
  * fonts win over the standard fonts; order within each group is preserved.
+ *
+ * `IBrandCenterFont` entries flagged with `isFallback: true` — the Fluent UI
+ * defaults `useBrandCenterFonts` synthesizes when Brand Center is unavailable —
+ * are automatically classified as system fonts, so hosts can pass the hook
+ * result straight through without filtering or relabeling. The full original
+ * CSS font stack is preserved as the entry name.
  */
 export const resolveTextControlFontGroups = (
   hostFonts: ReadonlyArray<ITextControlFont | IBrandCenterFont> | undefined,
@@ -68,11 +74,17 @@ export const resolveTextControlFontGroups = (
   // A host font that shadows a standard font keeps its declared group and
   // keeps its own entry because the host list wins deduplication.
   for (const font of hostFonts ?? []) {
-    add(
-      isBrandCenterFont(font)
-        ? { name: font.name, source: 'brand-center' as const, fontFaces: font.fontFaces }
-        : font,
-    );
+    if (!isBrandCenterFont(font)) {
+      add(font);
+      continue;
+    }
+    // Fluent UI fallback entries synthesized by `useBrandCenterFonts` are
+    // system fonts, not Brand Center fonts; their original CSS stack is kept.
+    add({
+      name: font.name,
+      source: font.isFallback ? ('system' as const) : ('brand-center' as const),
+      fontFaces: font.fontFaces,
+    });
   }
   for (const font of TEXT_CONTROL_STANDARD_FONTS) {
     add(font);

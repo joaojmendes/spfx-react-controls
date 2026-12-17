@@ -9,6 +9,7 @@ import { TextControl } from "./TextControl";
 import { TextControlToolbar } from "./TextControlToolbar";
 import {
   getTextControlFontFamilyState,
+  hasExplicitTextControlFontFamily,
   normalizeTextControlFontKey,
   normalizeTextControlFontName,
 } from "./textControlHelpers";
@@ -196,6 +197,53 @@ describe("TextControl font family helpers", () => {
     ]);
     const brandCenter = groups.find((group) => group.source === "brand-center");
     expect(brandCenter?.fonts.map((font) => font.name)).toEqual(["Fabrikam"]);
+  });
+
+  it("classifies isFallback Brand Center entries as system fonts with their original stack", () => {
+    // The exact fallback entries `useBrandCenterFonts` synthesizes when Brand
+    // Center is unavailable; hosts pass the hook result without filtering.
+    const fallbackFonts = [
+      {
+        id: "fluent-base",
+        name: "'Segoe UI', 'Segoe UI Web (West European)', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif",
+        isDefault: true,
+        fontFaces: [],
+        isFallback: true,
+      },
+      {
+        id: "fluent-monospace",
+        name: "'Cascadia Code', 'Cascadia Mono', Consolas, 'Courier New', monospace",
+        isDefault: false,
+        fontFaces: [],
+        isFallback: true,
+      },
+    ];
+
+    const groups = resolveTextControlFontGroups([
+      { id: "fabrikam", name: "Fabrikam", isDefault: false, fontFaces: [] },
+      ...fallbackFonts,
+    ]);
+
+    expect(groups.map((group) => group.source)).toEqual(["brand-center", "system"]);
+    expect(groups[0].fonts.map((font) => font.name)).toEqual(["Fabrikam"]);
+
+    // The full original CSS stacks are preserved and merged ahead of the
+    // standard fonts, de-duplicated by primary family with the host winning.
+    const systemNames = groups[1].fonts.map((font) => font.name);
+    expect(systemNames[0]).toBe(fallbackFonts[0].name);
+    expect(systemNames).toContain(fallbackFonts[1].name);
+    const primaryKeys = groups[1].fonts.map((font) =>
+      normalizeTextControlFontKey(font.name),
+    );
+    expect(new Set(primaryKeys).size).toBe(primaryKeys.length);
+    // 'Segoe UI' shadows the standard entry, so it appears exactly once and
+    // the standard copy of 'Cascadia Code' is dropped.
+    expect(
+      primaryKeys.filter((key) => key === "segoe ui"),
+    ).toHaveLength(1);
+    expect(
+      primaryKeys.filter((key) => key === "cascadia code"),
+    ).toHaveLength(1);
   });
 
   it("falls back to standard fonts only when no host fonts are provided", () => {
@@ -416,6 +464,79 @@ describe("TextControlToolbar font family picker", () => {
       fontFamily: "",
       mixed: false,
     });
+  });
+
+  it("removes the font family when the painted snapshot carries color and size but no font family", async () => {
+    // Regression: the head of the selection carries a textStyle mark with
+    // color and font size but NO font family; the family lives on a later,
+    // separate textStyle mark. The first implementation read only the first
+    // textStyle mark (`getAttributes('textStyle')`) and saw no font family,
+    // so it skipped removal entirely.
+    const { editor } = await mountHarness({
+      defaultValue:
+        '<p><span style="color: rgb(0, 120, 212); font-size: 24px;">blue sized</span><span style="font-family: Arial;">arial tail</span></p>',
+    });
+
+    // Source carries color/size marks without a family; the detection scan
+    // must still find the family-only mark later in the target selection.
+    await React.act(async () => {
+      selectRange(editor, "blue sized");
+      await flush();
+    });
+    const copyButton = getPainterButton();
+    if (!copyButton) throw new Error("Format painter button not found");
+    await clickAndFlush(copyButton);
+
+    const { from } = findTextRange(editor, "blue sized");
+    const { to: tailTo } = findTextRange(editor, "arial tail");
+    await React.act(async () => {
+      editor.commands.setTextSelection({ from, to: tailTo });
+      await flush();
+    });
+    // Sanity: the visual state sees the family even though the first mark
+    // of the selection does not carry it.
+    expect(hasExplicitTextControlFontFamily(editor)).toBe(true);
+
+    const pasteButton = getPainterButton();
+    if (!pasteButton) throw new Error("Format painter button not found");
+    await clickAndFlush(pasteButton);
+
+    const storedFamilies = new Set<string>();
+    editor.state.doc.descendants((node) => {
+      if (!node.isText) return;
+      const fontFamily = node.marks.find((mark) => mark.type.name === "textStyle")?.attrs
+        .fontFamily as string | undefined;
+      if (fontFamily) storedFamilies.add(fontFamily);
+    });
+    expect([...storedFamilies]).toEqual([]);
+    // The snapshot's color and size are preserved.
+    expect(editor.getHTML()).toContain("color");
+    expect(editor.getHTML()).toContain("24px");
+  });
+
+  it("detects a font family mark on whitespace-only nodes that the visual state ignores", async () => {
+    const { editor } = await mountHarness({ defaultValue: "<p>target text</p>" });
+
+    await React.act(async () => {
+      editor.commands.insertContentAt(
+        { from: 0, to: 6 },
+        {
+          type: "text",
+          text: " ",
+          marks: [{ type: "textStyle", attrs: { fontFamily: "Arial" } }],
+        },
+      );
+      editor.commands.setTextSelection({ from: 0, to: 11 });
+      await flush();
+    });
+
+    // The visible text carries no family, so the visual state stays default.
+    expect(getTextControlFontFamilyState(editor)).toEqual({
+      fontFamily: "",
+      mixed: false,
+    });
+    // The removal detection still finds the family mark on whitespace.
+    expect(hasExplicitTextControlFontFamily(editor)).toBe(true);
   });
 
   it("applies the copied font family to the entire heterogeneous selection", async () => {

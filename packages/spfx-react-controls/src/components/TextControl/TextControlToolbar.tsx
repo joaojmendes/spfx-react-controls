@@ -43,7 +43,7 @@ import { TextControlTablePicker } from "./TextControlTablePicker";
 import { useTextControlStyles } from "./useTextControlStyles";
 import {
   applyBlockStyle,
-  getTextControlFontFamilyState,
+  hasExplicitTextControlFontFamily,
 } from "./textControlHelpers";
 import type { TextControlToolbarProps } from "./TextControl.types";
 import { useTextControlToolbarState } from "./useTextControlToolbarState";
@@ -174,12 +174,13 @@ export const TextControlToolbar: React.FC<TextControlToolbarProps> = ({
     }
 
     // getAttributes('textStyle') only reflects the first mark touched by the
-    // selection, so removal checks the whole selection: a font family present
-    // on any selected node must be unset across the entire selection.
-    const fontFamilyState = getTextControlFontFamilyState(editor);
+    // selection, so removal uses a dedicated detection scan of the whole
+    // selection (including whitespace-only nodes, which the visible font
+    // state ignores): any explicit family present anywhere must be unset
+    // across the entire selection.
     if (snapshot.fontFamily) {
       chain.setFontFamily(snapshot.fontFamily);
-    } else if (fontFamilyState.fontFamily || fontFamilyState.mixed) {
+    } else if (hasExplicitTextControlFontFamily(editor)) {
       chain.unsetFontFamily();
     }
 

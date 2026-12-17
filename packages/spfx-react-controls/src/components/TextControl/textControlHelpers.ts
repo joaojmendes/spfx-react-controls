@@ -330,6 +330,31 @@ export const getTextControlFontFamilyState = (editor: Editor): TextControlFontFa
 export const getCurrentFontFamily = (editor: Editor): string =>
   getTextControlFontFamilyState(editor).fontFamily;
 
+/**
+ * Detects whether the current selection contains any explicit `fontFamily`
+ * text-style mark, **including whitespace-only text nodes**.
+ *
+ * This is intentionally separate from the visual state reported by
+ * `getTextControlFontFamilyState` (which ignores whitespace because it never
+ * changes the visible font). The format painter uses this detection so it can
+ * remove formatting across the entire target selection even when the visible
+ * text carries no family.
+ */
+export const hasExplicitTextControlFontFamily = (editor: Editor): boolean => {
+  const { doc, selection, storedMarks } = editor.state;
+
+  if (selection.empty) {
+    return getFontFamilyFromMarks(storedMarks ?? selection.$head.marks()) !== null;
+  }
+
+  let found = false;
+  doc.nodesBetween(selection.from, selection.to, (node) => {
+    if (found || !node.isText) return;
+    if (getFontFamilyFromMarks(node.marks) !== null) found = true;
+  });
+  return found;
+};
+
 export const getCurrentAlignment = (editor: Editor): TextControlAlignment => (
   editor.getAttributes('paragraph').textAlign ??
   editor.getAttributes('heading').textAlign ??
