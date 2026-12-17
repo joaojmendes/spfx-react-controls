@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-17
+
+> **Known limitation:** live SharePoint Brand Center validation against a real
+> tenant is still pending for the TextControl font family picker (`isFallback`
+> classification and grouping are validated with unit and E2E tests only, not
+> against Brand Center content on a real tenant).
+
 ### Added
 
 - `useBrandCenterFonts`: the Fluent UI default fonts returned when Brand Center is unavailable are flagged with `isFallback: true` on `IBrandCenterFont`. `TextControlProps.fontFamilies` classifies these entries as system fonts automatically (preserving their original CSS font stacks and deduplication), so the hook result can be passed straight through without host-side filtering.
