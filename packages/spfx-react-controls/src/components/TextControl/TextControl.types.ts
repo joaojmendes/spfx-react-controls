@@ -6,6 +6,12 @@ import type {
   TextControlImageUploadHandler,
   TextControlRenderImagePicker,
 } from './TextControlImagePicker.types';
+import type { IBrandCenterFont } from '../../models/IBrandCenterFonts';
+import type { ITextControlFont } from './TextControlFont';
+
+export type { ITextControlFont } from './TextControlFont';
+
+export type TextControlFontFamilySource = ITextControlFont['source'];
 
 export type TextControlToolbarVisibility = 'always' | 'never';
 export type TextControlBlockStyle =
@@ -105,6 +111,16 @@ export interface TextControlProps extends Omit<IBaseProps, 'styles'> {
   table?: TextControlTableOptions;
   contentBackground?: string;
   fontFamily?: string;
+  /**
+   * Font families offered by the toolbar font family picker, provided by the
+   * consuming application so TextControl stays independent of SharePoint and
+   * storage. Accepts `IBrandCenterFont[]` from `useBrandCenterFonts` (entries
+   * without a `source` are treated as Brand Center fonts) and `ITextControlFont`
+   * descriptors for system or custom fonts. Standard system fonts always follow
+   * the host-provided fonts, and the selected list is de-duplicated by family
+   * name (host fonts win). Standard fonts are always available.
+   */
+  fontFamilies?: ReadonlyArray<ITextControlFont | IBrandCenterFont>;
   minHeight?: string | number;
   maxHeight?: string | number;
   toolbarContent?: React.ReactNode;
@@ -152,6 +168,7 @@ export interface TextControlToolbarProps {
   linkOptions?: TextControlLinkOptions;
   tableOptions?: TextControlTableOptions;
   toolbarOptions?: TextControlToolbarOptions;
+  fontFamilies?: TextControlProps['fontFamilies'];
   onImageUpload?: TextControlImageUploadHandler;
   renderImagePicker?: TextControlRenderImagePicker;
   toolbarContent?: React.ReactNode;

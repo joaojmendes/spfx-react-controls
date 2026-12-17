@@ -1980,6 +1980,7 @@ export const textControlProps = defineProps<TextControlProps>({
   link: { type: 'TextControlLinkOptions', description: 'Configures safe links and default target behavior.' },
   table: { type: 'TextControlTableOptions', description: 'Configures table insertion limits and the default bordered or borderless rendering style.' },
   contentBackground: { type: 'string', description: 'Background color of the editable surface.' },
+  fontFamilies: { type: 'ReadonlyArray<ITextControlFont | IBrandCenterFont>', description: 'Host-provided fonts for the Font family picker, grouped as Brand Center, system and custom. Pass `useBrandCenterFonts` results directly — Fluent UI fallback entries flagged with `isFallback: true` are automatically classified as system fonts. Standard fonts are always included and entries are de-duplicated by family name with the host list winning.' },
   fontFamily: { type: 'string', description: 'Font family used by the editing surface.' },
   minHeight: { type: 'string | number', description: 'Minimum editor surface height.' },
   maxHeight: { type: 'string | number', description: 'Maximum editor surface height.' },

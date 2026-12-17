@@ -16,6 +16,10 @@ import {
   type TextControlImagePickerRenderProps,
   type TextControlTableBorderStyle,
 } from '@spteck/spfx-react-controls';
+import {
+  injectTextControlShowcaseFontFaces,
+  TEXT_CONTROL_SHOWCASE_FONTS,
+} from '../data/textControlFontFamilies';
 
 type TextControlE2EScenario =
   | 'text'
@@ -173,6 +177,11 @@ const TextControlE2EHarness: React.FC<TextControlE2EHarnessProps> = ({
   searchParams,
 }) => {
   const [html, setHtml] = React.useState(content);
+  const fontFamiliesEnabled = searchParams.get('fontFamilies') === 'true';
+
+  React.useEffect(() => {
+    if (fontFamiliesEnabled) injectTextControlShowcaseFontFaces(TEXT_CONTROL_SHOWCASE_FONTS);
+  }, [fontFamiliesEnabled]);
   const [changeCount, setChangeCount] = React.useState(0);
   const [focusCount, setFocusCount] = React.useState(0);
   const [blurCount, setBlurCount] = React.useState(0);
@@ -243,6 +252,7 @@ const TextControlE2EHarness: React.FC<TextControlE2EHarnessProps> = ({
         placeholder="E2E placeholder"
         contentBackground={searchParams.get('contentBackground') ?? undefined}
         fontFamily={searchParams.get('fontFamily') ?? undefined}
+        fontFamilies={fontFamiliesEnabled ? TEXT_CONTROL_SHOWCASE_FONTS : undefined}
         minHeight={searchParams.get('minHeight') ?? undefined}
         maxHeight={searchParams.get('maxHeight') ?? undefined}
         toolbarContent={searchParams.get('toolbarContent') === 'true'
@@ -273,11 +283,14 @@ export const TextControlE2EPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const scenario = getScenario(searchParams.get('scenario'));
   const scenarioKey = searchParams.toString();
+  // `content` seeds the editor with previously serialized HTML so tests can
+  // verify persisted content reloads (and normalizes) on mount.
+  const initialContent = searchParams.get('content') ?? CONTENT_BY_SCENARIO[scenario];
 
   return (
     <TextControlE2EHarness
       key={scenarioKey}
-      content={CONTENT_BY_SCENARIO[scenario]}
+      content={initialContent}
       searchParams={searchParams}
     />
   );

@@ -1451,6 +1451,17 @@ export interface ITextControlStrings {
   noSpacing: string;
   insertImage: string;
   fontSize: string;
+  /**
+   * Font family picker labels. Optional because they were introduced after
+   * the initial localization rollout; locales that do not provide them fall
+   * back to the English values through the deep-merge chain.
+   */
+  fontFamily?: string;
+  fontDefault?: string;
+  fontMixed?: string;
+  brandCenterFonts?: string;
+  standardFonts?: string;
+  customFonts?: string;
   fontColor: string;
   highlightColors: string;
   colorPalette: string;

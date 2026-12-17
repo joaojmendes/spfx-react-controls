@@ -38,20 +38,26 @@ const installScrollbarStyles = (): void => {
   const style = document.createElement('style');
   style.id = STYLE_ID;
   style.textContent = `
-    html.${ACTIVE_CLASS},
-    html.${ACTIVE_CLASS} body,
-    html.${ACTIVE_CLASS} body * {
-      scrollbar-width: thin !important;
-      scrollbar-color:
-        var(--spfx-showcase-scrollbar-thumb, ${tokens.colorNeutralForeground4})
-        var(--spfx-showcase-scrollbar-track, transparent) !important;
+    /* Firefox (no ::-webkit-scrollbar support): standard thin+neutral rule.
+       Chrome/Edge/Safari must NOT get scrollbar-width/scrollbar-color —
+       setting the standard properties makes Chrome ignore the 6px
+       ::-webkit-scrollbar rules below (thin would render ~11px). */
+    @supports not selector(::-webkit-scrollbar) {
+      html.${ACTIVE_CLASS},
+      html.${ACTIVE_CLASS} body,
+      html.${ACTIVE_CLASS} body * {
+        scrollbar-width: thin !important;
+        scrollbar-color:
+          var(--spfx-showcase-scrollbar-thumb, ${tokens.colorNeutralForeground3})
+          var(--spfx-showcase-scrollbar-track, transparent) !important;
+      }
     }
 
     html.${ACTIVE_CLASS}::-webkit-scrollbar,
     html.${ACTIVE_CLASS} body::-webkit-scrollbar,
     html.${ACTIVE_CLASS} body *::-webkit-scrollbar {
-      width: 10px !important;
-      height: 10px !important;
+      width: 6px !important;
+      height: 6px !important;
     }
 
     html.${ACTIVE_CLASS}::-webkit-scrollbar-track,
@@ -63,13 +69,15 @@ const installScrollbarStyles = (): void => {
       background: transparent !important;
     }
 
+    /* Resting thumb stays clearly visible so users know the content is
+       scrollable; it darkens on hover/drag. */
     html.${ACTIVE_CLASS}::-webkit-scrollbar-thumb,
     html.${ACTIVE_CLASS} body::-webkit-scrollbar-thumb,
     html.${ACTIVE_CLASS} body *::-webkit-scrollbar-thumb {
       background-color:
-        var(--spfx-showcase-scrollbar-thumb, ${tokens.colorNeutralForeground4}) !important;
+        var(--spfx-showcase-scrollbar-thumb, ${tokens.colorNeutralForeground3}) !important;
       background-clip: padding-box !important;
-      border: 2px solid transparent !important;
+      border: 1px solid transparent !important;
       border-radius: ${tokens.borderRadiusCircular} !important;
     }
 
@@ -79,14 +87,14 @@ const installScrollbarStyles = (): void => {
       background-color:
         var(
           --spfx-showcase-scrollbar-thumb-hover,
-          ${tokens.colorNeutralForeground3}
+          ${tokens.colorNeutralForeground1}
         ) !important;
     }
 
     html.${ACTIVE_CLASS}::-webkit-scrollbar-thumb:active,
     html.${ACTIVE_CLASS} body::-webkit-scrollbar-thumb:active,
     html.${ACTIVE_CLASS} body *::-webkit-scrollbar-thumb:active {
-      background-color: ${tokens.colorNeutralForeground2} !important;
+      background-color: ${tokens.colorNeutralForeground1} !important;
     }
   `;
   document.head.append(style);
