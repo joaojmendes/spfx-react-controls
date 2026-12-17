@@ -93,10 +93,15 @@ export interface IBrandCenterConfigurationData {
 
 /**
  * A SharePoint list item from the Brand Center Fonts library.
- * Font files are stored as list items with metadata columns:
- *   _SPFontFamilyName  – Font family name (e.g. "Inter", "Inter Display")
- *   _SPFontFaces        – Font face / weight+style (e.g. "Bold", "Thin Italic")
- *   _spFontVisible      – Whether the font is visible
+ * Font files are stored as list items with metadata columns whose internal
+ * names start with an underscore ('_SPFontFamilyName', '_SPFontFaces',
+ * '_SPFontVisible'). In the SharePoint REST API these fields must be
+ * referenced with the 'OData__' prefix — both in $select and in the response
+ * JSON — otherwise requests fail with HTTP 400. Verified against the live
+ * Brand Fonts library fields endpoint:
+ *   OData__SPFontFamilyName – Font family name (e.g. "Inter", "Inter Display")
+ *   OData__SPFontFaces      – Font face / weight+style (e.g. "Bold", "Thin Italic")
+ *   OData__SPFontVisible    – Whether the font is visible
  */
 export interface ISPFontLibraryItem {
   /** File properties (from $expand=File) */
@@ -110,12 +115,12 @@ export interface ISPFontLibraryItem {
   FileRef?: string;
   /** Item ID */
   Id?: number;
-  /** Font family name — internal field: _SPFontFamilyName */
-  _SPFontFamilyName?: string;
-  /** Font face (weight/style label) — internal field: _SPFontFaces */
-  _SPFontFaces?: string;
-  /** Visibility flag — internal field: _spFontVisible */
-  _spFontVisible?: boolean;
+  /** Font family name — OData__SPFontFamilyName */
+  OData__SPFontFamilyName?: string;
+  /** Font face (weight/style label) — OData__SPFontFaces */
+  OData__SPFontFaces?: string;
+  /** Visibility flag — OData__SPFontVisible */
+  OData__SPFontVisible?: boolean;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any;
 }
