@@ -373,7 +373,7 @@ test.describe('TextControl font family picker', () => {
     await selectBetween(page, FONT_PARAGRAPH, FONT_PARAGRAPH);
     await applyFontByName(page, CUSTOM_FONT);
     await expectFontFamiliesToEqual(page, [CUSTOM_FONT]);
-    expect(pickerLabel(page) === BRAND_CENTER_FONT).toBe(false);
+    expect(await pickerLabel(page)).toBe(CUSTOM_FONT);
 
     await selectBetween(page, 'Secondary target', 'Secondary target');
     await applyFontByName(page, BRAND_CENTER_FONT);
