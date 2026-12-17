@@ -426,6 +426,38 @@ describe("useBrandCenterFonts — REST field mapping", () => {
     expect(typeof result.refresh).toBe("function");
   });
 
+  it("prevents HTTP requests when disabled: true is set", async () => {
+    const { context, get } = mockContext({});
+    let latest: IUseBrandCenterFontsReturn | undefined;
+    const Probe: React.FunctionComponent = () => {
+      latest = useBrandCenterFonts({ disabled: true });
+      return null;
+    };
+
+    const host = document.createElement("div");
+    document.body.append(host);
+    const disabledRoot = createRoot(host);
+    try {
+      await React.act(async () => {
+        disabledRoot.render(
+          <SPFxContext.Provider value={context}>
+            <Probe />
+          </SPFxContext.Provider>,
+        );
+      });
+      await React.act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+    } finally {
+      await React.act(async () => disabledRoot.unmount());
+    }
+
+    expect(get).not.toHaveBeenCalled();
+    expect(latest?.loading).toBe(false);
+    expect(latest?.error).toBeUndefined();
+    expect(latest?.isBrandCenterAvailable).toBe(false);
+  });
+
   it("supports static fonts and the disabled option without any HTTP call", async () => {
     const { context, get } = mockContext({});
 

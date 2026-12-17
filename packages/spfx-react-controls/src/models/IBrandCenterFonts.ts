@@ -121,6 +121,24 @@ export interface ISPFontLibraryItem {
   OData__SPFontFaces?: string;
   /** Visibility flag — OData__SPFontVisible */
   OData__SPFontVisible?: boolean;
+  /**
+   * @deprecated The REST API returns `OData__SPFontFamilyName` — this raw
+   * internal name is never present in a response. Kept for backward
+   * compatibility of existing type references.
+   */
+  _SPFontFamilyName?: string;
+  /**
+   * @deprecated The REST API returns `OData__SPFontFaces` — this raw
+   * internal name is never present in a response. Kept for backward
+   * compatibility of existing type references.
+   */
+  _SPFontFaces?: string;
+  /**
+   * @deprecated The REST API returns `OData__SPFontVisible` — this raw
+   * internal name is never present in a response. Kept for backward
+   * compatibility of existing type references.
+   */
+  _spFontVisible?: boolean;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any;
 }
