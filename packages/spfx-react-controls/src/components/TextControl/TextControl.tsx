@@ -28,6 +28,7 @@ export const TextControl = React.forwardRef<
     table,
     contentBackground,
     fontFamily,
+    fontFamilies,
     minHeight,
     maxHeight,
     toolbarContent,
@@ -136,6 +137,7 @@ export const TextControl = React.forwardRef<
           linkOptions={link}
           tableOptions={table}
           toolbarOptions={toolbar}
+          fontFamilies={fontFamilies}
           onImageUpload={onImageUpload}
           renderImagePicker={renderImagePicker}
           toolbarContent={toolbarContent}

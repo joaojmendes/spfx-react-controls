@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `TextControl`: font family picker between the block style and font size controls. The picker lists the Default (inherited) font, SharePoint Brand Center fonts, standard system fonts, and host-provided custom fonts, each rendered in its own typeface. Available fonts are supplied by the consuming application through the new backward-compatible `fontFamilies` prop (accepts `IBrandCenterFont[]` from `useBrandCenterFonts` and `ITextControlFont` descriptors), so TextControl remains independent of SharePoint and storage. Supports current selection, mixed-selection indication, keyboard navigation, de-duplication by family name, HTML/JSON persistence via the TipTap `textStyle` mark, read-only rendering, undo/redo, and Format Painter (font families are copied, pasted, and cleared with the replace-semantics snapshot). Custom font registration (FontFace API, `SiteAssets/SPTECK/Fonts`) is prepared in the API but not implemented in this release.
+
 ### Changed
 
-- `TextControl`: the Format Painter paste now uses replace semantics consistent with Word/SharePoint — applying a copied snapshot applies the captured formatting and removes formatting that is absent from the snapshot (bold, italic, underline, strike, color, highlight, font size), so repeated pastes stay idempotent.
+- `TextControl`: the Format Painter paste now uses replace semantics consistent with Word/SharePoint — applying a copied snapshot applies the captured formatting and removes formatting that is absent from the snapshot (bold, italic, underline, strike, color, highlight, font size, font family), so repeated pastes stay idempotent.
+- `TextControl`: the content wrapper now carries the base font family instead of the inner `.ProseMirror` element, so a host-provided `fontFamily` prop is inherited by the editor content instead of being overridden by the Fluent base font.
 
 ### Fixed
 

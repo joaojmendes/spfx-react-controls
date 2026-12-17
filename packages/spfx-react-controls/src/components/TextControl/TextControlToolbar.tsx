@@ -33,6 +33,7 @@ import { Stack } from "../Stack";
 import { TextControlAlignmentMenu } from "./TextControlAlignmentMenu";
 import { TextControlBlockStylePicker } from "./TextControlBlockStylePicker";
 import { TextControlBulletListMenu } from "./TextControlBulletListMenu";
+import { TextControlFontFamilyPicker } from "./TextControlFontFamilyPicker";
 import { TextControlColorPicker } from "./TextControlColorPicker";
 import { TextControlFontSizePicker } from "./TextControlFontSizePicker";
 import { TextControlImageUpload } from "./TextControlImageUpload";
@@ -53,6 +54,7 @@ interface FormatSnapshot {
   color: string | null;
   highlight: string | null;
   fontSize: string | null;
+  fontFamily: string | null;
 }
 
 interface ToolbarIconButtonProps {
@@ -98,6 +100,7 @@ export const TextControlToolbar: React.FC<TextControlToolbarProps> = ({
   linkOptions,
   tableOptions,
   toolbarOptions,
+  fontFamilies,
   onImageUpload,
   renderImagePicker,
   toolbarContent,
@@ -123,6 +126,8 @@ export const TextControlToolbar: React.FC<TextControlToolbarProps> = ({
       highlight: typeof highlight.color === "string" ? highlight.color : null,
       fontSize:
         typeof textStyle.fontSize === "string" ? textStyle.fontSize : null,
+      fontFamily:
+        typeof textStyle.fontFamily === "string" ? textStyle.fontFamily : null,
     });
   };
 
@@ -165,6 +170,13 @@ export const TextControlToolbar: React.FC<TextControlToolbarProps> = ({
       chain.unsetFontSize();
     }
 
+    const currentFontFamily = currentTextStyle.fontFamily;
+    if (snapshot.fontFamily) {
+      chain.setFontFamily(snapshot.fontFamily);
+    } else if (typeof currentFontFamily === "string") {
+      chain.unsetFontFamily();
+    }
+
     chain.run();
   };
 
@@ -200,6 +212,12 @@ export const TextControlToolbar: React.FC<TextControlToolbarProps> = ({
         <TextControlBlockStylePicker
           editor={editor}
           value={toolbarState.blockStyle}
+        />
+        <TextControlFontFamilyPicker
+          editor={editor}
+          value={toolbarState.fontFamily}
+          mixed={toolbarState.fontFamilyMixed}
+          fontFamilies={fontFamilies}
         />
         <TextControlFontSizePicker
           editor={editor}

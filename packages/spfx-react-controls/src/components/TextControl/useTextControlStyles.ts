@@ -40,6 +40,8 @@ const editorScrollbarStyles = {
 
 const BLOCK_STYLE_CONTROL_WIDTH = '9rem';
 const BLOCK_STYLE_MENU_WIDTH = '18rem';
+const FONT_FAMILY_CONTROL_WIDTH = '9.5rem';
+const FONT_FAMILY_MENU_WIDTH = '16rem';
 const FONT_SIZE_CONTROL_WIDTH = '5rem';
 const FONT_COLOR_MENU_WIDTH = '18rem';
 const HIGHLIGHT_COLOR_MENU_WIDTH = '18rem';
@@ -107,6 +109,9 @@ export const useTextControlStyles = () => useMemo(() => ({
     minHeight: '12rem',
     padding: tokens.spacingVerticalXL,
     boxSizing: 'border-box',
+    // Set on the wrapper (not the inner .ProseMirror) so a host-provided
+    // `fontFamily` inline style on this element also reaches the editor.
+    fontFamily: tokens.fontFamilyBase,
     border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     borderRadius: tokens.borderRadiusMedium,
     backgroundColor: tokens.colorNeutralBackground1,
@@ -124,7 +129,6 @@ export const useTextControlStyles = () => useMemo(() => ({
     '& .ProseMirror': {
       minHeight: 'inherit',
       outline: 'none',
-      fontFamily: tokens.fontFamilyBase,
       fontSize: DEFAULT_TEXT_CONTROL_FONT_SIZE,
       lineHeight: 1.4,
       '& p.is-editor-empty:first-child::before': {
@@ -467,6 +471,51 @@ export const useTextControlStyles = () => useMemo(() => ({
     },
   }),
   blockStylePreview: css({
+    display: 'block',
+    width: '100%',
+    color: tokens.colorNeutralForeground1,
+  }),
+  fontFamilyControl: css({
+    width: `${FONT_FAMILY_CONTROL_WIDTH} !important`,
+    minWidth: `${FONT_FAMILY_CONTROL_WIDTH} !important`,
+    maxWidth: `${FONT_FAMILY_CONTROL_WIDTH} !important`,
+    flex: `0 0 ${FONT_FAMILY_CONTROL_WIDTH} !important`,
+    [`& .${dropdownClassNames.button}`]: {
+      width: '100%',
+      minHeight: tokens.spacingVerticalXXL,
+      paddingInline: tokens.spacingHorizontalS,
+      borderColor: 'transparent',
+      borderRadius: tokens.borderRadiusMedium,
+      backgroundColor: 'transparent',
+      fontSize: tokens.fontSizeBase400,
+    },
+    [`& .${dropdownClassNames.button}[aria-expanded="true"]`]: {
+      backgroundColor: tokens.colorNeutralBackground3,
+    },
+  }),
+  fontFamilyListbox: css({
+    width: `${FONT_FAMILY_MENU_WIDTH} !important`,
+    minWidth: `${FONT_FAMILY_MENU_WIDTH} !important`,
+    maxWidth: 'calc(100vw - 2rem)',
+    maxHeight: 'calc(100vh - 4rem)',
+    overflowY: 'auto',
+    padding: tokens.spacingVerticalXS,
+    boxShadow: tokens.shadow16,
+  }),
+  fontFamilyGroupHeading: css({
+    paddingBlock: `${tokens.spacingVerticalXS} ${tokens.spacingVerticalXXS}`,
+    paddingInline: tokens.spacingHorizontalS,
+    color: tokens.colorNeutralForeground2,
+    fontSize: tokens.fontSizeBase200,
+    fontWeight: tokens.fontWeightSemibold,
+  }),
+  fontFamilyOption: css({
+    minHeight: tokens.spacingVerticalXXXL,
+    paddingBlock: tokens.spacingVerticalXS,
+    paddingInline: tokens.spacingHorizontalS,
+    borderRadius: tokens.borderRadiusMedium,
+  }),
+  fontFamilyOptionLabel: css({
     display: 'block',
     width: '100%',
     color: tokens.colorNeutralForeground1,
