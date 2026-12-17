@@ -242,6 +242,119 @@ export const getCurrentFontSize = (editor: Editor): string => {
     : '';
 };
 
+/**
+ * Normalizes a CSS font-family value to a comparison key: the primary family,
+ * lowercased with surrounding quotes removed. Fallback families (everything
+ * after the first comma) are ignored, mirroring the Brand Center and
+ * RichTextEditor font controls.
+ */
+export const normalizeTextControlFontKey = (fontFamily: string | null | undefined): string =>
+  (fontFamily ?? '')
+    .split(',')[0]
+    .replace(/["']/g, '')
+    .trim()
+    .toLowerCase();
+
+/**
+ * Display name of a CSS font-family value: the primary family with
+ * surrounding quotes removed. Fallback families (everything after the first
+ * comma) are dropped. Returns `undefined` for empty input.
+ */
+export const normalizeTextControlFontName = (
+  fontFamily: string | null | undefined,
+): string | undefined => {
+  const primary = (fontFamily ?? '').split(',')[0].replace(/["']/g, '').trim();
+  return primary || undefined;
+};
+
+const FONT_FAMILY_MARK = 'textStyle';
+
+const getFontFamilyFromMarks = (marks: readonly Mark[]): string | null => {
+  const textStyle = marks.find((mark) => mark.type.name === FONT_FAMILY_MARK);
+  const fontFamily: unknown = textStyle?.attrs.fontFamily;
+  return typeof fontFamily === 'string' && fontFamily.length > 0 ? fontFamily : null;
+};
+
+export interface TextControlFontFamilyState {
+  /**
+   * Font family mark of the current selection, or `''` when the selection has
+   * no explicit font family or is mixed.
+   */
+  fontFamily: string;
+  /** `true` when the selection contains more than one distinct font family. */
+  mixed: boolean;
+}
+
+/**
+ * Gets the font family state for the current selection.
+ *
+ * Follows `getCurrentFontSize`: explicit textStyle marks only, with no
+ * block-level fallback (the default font inherits from the control root).
+ * Characters without an explicit family count as the inherited default, so a
+ * mix of families — or a mix of families and default text — reports
+ * `mixed: true`.
+ */
+export const getTextControlFontFamilyState = (editor: Editor): TextControlFontFamilyState => {
+  const { doc, selection, storedMarks } = editor.state;
+
+  if (selection.empty) {
+    const fontFamily = getFontFamilyFromMarks(storedMarks ?? selection.$head.marks()) ?? '';
+    return { fontFamily, mixed: false };
+  }
+
+  // Equivalent representations of the same family ('Georgia' vs
+  // '"Georgia", serif') must not report a false mixed state, so membership
+  // is tracked by normalized key while the raw mark value is preserved.
+  // Whitespace-only text never switches the visible font, so it is ignored.
+  const selectedFontFamilies = new Map<string, string>();
+  doc.nodesBetween(selection.from, selection.to, (node) => {
+    if (!node.isText) return;
+    if ((node.text?.trim() ?? '') === '') return;
+    const fontFamily = getFontFamilyFromMarks(node.marks);
+    const key = normalizeTextControlFontKey(fontFamily);
+    if (!selectedFontFamilies.has(key)) {
+      selectedFontFamilies.set(key, fontFamily ?? '');
+    }
+  });
+
+  const mixed = selectedFontFamilies.size > 1;
+  const fontFamily =
+    selectedFontFamilies.size === 1
+      ? selectedFontFamilies.values().next().value ?? ''
+      : '';
+
+  return { fontFamily, mixed };
+};
+
+/** Gets the font family mark for the current selection (`''` when none or mixed). */
+export const getCurrentFontFamily = (editor: Editor): string =>
+  getTextControlFontFamilyState(editor).fontFamily;
+
+/**
+ * Detects whether the current selection contains any explicit `fontFamily`
+ * text-style mark, **including whitespace-only text nodes**.
+ *
+ * This is intentionally separate from the visual state reported by
+ * `getTextControlFontFamilyState` (which ignores whitespace because it never
+ * changes the visible font). The format painter uses this detection so it can
+ * remove formatting across the entire target selection even when the visible
+ * text carries no family.
+ */
+export const hasExplicitTextControlFontFamily = (editor: Editor): boolean => {
+  const { doc, selection, storedMarks } = editor.state;
+
+  if (selection.empty) {
+    return getFontFamilyFromMarks(storedMarks ?? selection.$head.marks()) !== null;
+  }
+
+  let found = false;
+  doc.nodesBetween(selection.from, selection.to, (node) => {
+    if (found || !node.isText) return;
+    if (getFontFamilyFromMarks(node.marks) !== null) found = true;
+  });
+  return found;
+};
+
 export const getCurrentAlignment = (editor: Editor): TextControlAlignment => (
   editor.getAttributes('paragraph').textAlign ??
   editor.getAttributes('heading').textAlign ??

@@ -137,18 +137,21 @@ const FLUENT_UI_DEFAULT_FONTS: IBrandCenterFont[] = [
     name: "'Segoe UI', 'Segoe UI Web (West European)', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif",
     isDefault: true,
     fontFaces: [],
+    isFallback: true,
   },
   {
     id: 'fluent-monospace',
     name: "'Cascadia Code', 'Cascadia Mono', Consolas, 'Courier New', monospace",
     isDefault: false,
     fontFaces: [],
+    isFallback: true,
   },
   {
     id: 'fluent-numeric',
     name: "'Bahnschrift', 'Segoe UI', 'Segoe UI Web (West European)', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif",
     isDefault: false,
     fontFaces: [],
+    isFallback: true,
   },
 ];
 

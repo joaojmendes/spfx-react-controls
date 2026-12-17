@@ -7,6 +7,7 @@ import {
   getCurrentFontSize,
   getCurrentNumberListStart,
   getCurrentNumberListStyle,
+  getTextControlFontFamilyState,
 } from './textControlHelpers';
 import type {
   TextControlAlignment,
@@ -19,6 +20,13 @@ export interface TextControlToolbarState {
   tableActive: boolean;
   alignment: TextControlAlignment;
   blockStyle: TextControlBlockStyle;
+  /**
+   * Font family mark of the current selection. Empty when the selection has
+   * no explicit font family; `''` plus `fontFamilyMixed: true` when the
+   * selection contains more than one family.
+   */
+  fontFamily: string;
+  fontFamilyMixed: boolean;
   fontSize: string;
   fontColor: string | null;
   highlightColor: string | null;
@@ -39,11 +47,14 @@ export const useTextControlToolbarState = (editor: Editor): TextControlToolbarSt
   selector: ({ editor: currentEditor }): TextControlToolbarState => {
     const textStyle = currentEditor.getAttributes('textStyle');
     const highlight = currentEditor.getAttributes('highlight');
+    const fontFamilyState = getTextControlFontFamilyState(currentEditor);
 
     return {
       tableActive: currentEditor.isActive('table'),
       alignment: getCurrentAlignment(currentEditor),
       blockStyle: getCurrentBlockStyle(currentEditor),
+      fontFamily: fontFamilyState.fontFamily,
+      fontFamilyMixed: fontFamilyState.mixed,
       fontSize: getCurrentFontSize(currentEditor),
       fontColor: typeof textStyle.color === 'string' ? textStyle.color : null,
       highlightColor: typeof highlight.color === 'string' ? highlight.color : null,

@@ -4,12 +4,14 @@ import { ShowcaseSection } from '../components/ShowcaseSection';
 import { Stack } from '@spteck/spfx-react-controls';
 import { textControlProps } from '../data/componentProps';
 import { TextControlBasicSample } from '../samples/textControl/TextControlBasicSample';
+import { TextControlFontFamiliesSample } from '../samples/textControl/TextControlFontFamiliesSample';
 import { TextControlArticleSample } from '../samples/textControl/TextControlArticleSample';
 import { TextControlControlledSample } from '../samples/textControl/TextControlControlledSample';
 import { TextControlReadOnlySample } from '../samples/textControl/TextControlReadOnlySample';
 import { TextControlImageAndTableSample } from '../samples/textControl/TextControlImageAndTableSample';
 import { TextControlCustomImagePickerSample } from '../samples/textControl/TextControlCustomImagePickerSample';
 import basicCode from '../samples/textControl/TextControlBasicSample.tsx.raw';
+import fontFamiliesCode from '../samples/textControl/TextControlFontFamiliesSample.tsx.raw';
 import articleCode from '../samples/textControl/TextControlArticleSample.tsx.raw';
 import controlledCode from '../samples/textControl/TextControlControlledSample.tsx.raw';
 import readOnlyCode from '../samples/textControl/TextControlReadOnlySample.tsx.raw';
@@ -31,6 +33,15 @@ export const TextControlShowcase: React.FC = () => (
       previewStyle={{ width: '100%' }}
     >
       <TextControlBasicSample />
+    </ShowcaseSection>
+
+    <ShowcaseSection
+      title="Font families: Brand Center, standard, and custom"
+      description="The font family picker sits between the block style and font size controls and lists the Default (inherited) font, Brand Center fonts, standard fonts, and host-provided custom fonts. The host supplies the lists through the fontFamilies prop as ITextControlFont entries (name, source and optional fontFace URLs the host must register — via useBrandCenterFonts in SharePoint or the FontFace API for custom fonts); TextControl never talks to SharePoint. When useBrandCenterFonts falls back to Fluent UI defaults it flags them with isFallback, so hosts can hide or relabel them when Brand Center is unavailable. Without the prop the picker shows the standard fonts. This sample serves the Inter family (SIL OFL 1.1) locally to demonstrate real font loading."
+      code={fontFamiliesCode}
+      previewStyle={{ width: '100%' }}
+    >
+      <TextControlFontFamiliesSample />
     </ShowcaseSection>
 
     <ShowcaseSection

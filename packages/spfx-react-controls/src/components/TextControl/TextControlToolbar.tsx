@@ -33,6 +33,7 @@ import { Stack } from "../Stack";
 import { TextControlAlignmentMenu } from "./TextControlAlignmentMenu";
 import { TextControlBlockStylePicker } from "./TextControlBlockStylePicker";
 import { TextControlBulletListMenu } from "./TextControlBulletListMenu";
+import { TextControlFontFamilyPicker } from "./TextControlFontFamilyPicker";
 import { TextControlColorPicker } from "./TextControlColorPicker";
 import { TextControlFontSizePicker } from "./TextControlFontSizePicker";
 import { TextControlImageUpload } from "./TextControlImageUpload";
@@ -40,7 +41,10 @@ import { TextControlLinkDialog } from "./TextControlLinkDialog";
 import { TextControlNumberListMenu } from "./TextControlNumberListMenu";
 import { TextControlTablePicker } from "./TextControlTablePicker";
 import { useTextControlStyles } from "./useTextControlStyles";
-import { applyBlockStyle } from "./textControlHelpers";
+import {
+  applyBlockStyle,
+  hasExplicitTextControlFontFamily,
+} from "./textControlHelpers";
 import type { TextControlToolbarProps } from "./TextControl.types";
 import { useTextControlToolbarState } from "./useTextControlToolbarState";
 import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
@@ -53,6 +57,7 @@ interface FormatSnapshot {
   color: string | null;
   highlight: string | null;
   fontSize: string | null;
+  fontFamily: string | null;
 }
 
 interface ToolbarIconButtonProps {
@@ -98,6 +103,7 @@ export const TextControlToolbar: React.FC<TextControlToolbarProps> = ({
   linkOptions,
   tableOptions,
   toolbarOptions,
+  fontFamilies,
   onImageUpload,
   renderImagePicker,
   toolbarContent,
@@ -123,21 +129,66 @@ export const TextControlToolbar: React.FC<TextControlToolbarProps> = ({
       highlight: typeof highlight.color === "string" ? highlight.color : null,
       fontSize:
         typeof textStyle.fontSize === "string" ? textStyle.fontSize : null,
+      fontFamily:
+        typeof textStyle.fontFamily === "string" ? textStyle.fontFamily : null,
     });
   };
 
-  const pasteFormatting = (): void => {
-    if (!formatSnapshot) return;
+  // Replaces the target selection's character formatting with the copied
+  // snapshot: formatting present in the snapshot is applied and, like the
+  // SharePoint/Word format painter, formatting missing from the snapshot is
+  // cleared so repeated pastes stay idempotent.
+  const applyFormatting = (snapshot: FormatSnapshot): void => {
     const chain = editor.chain().focus();
-    if (formatSnapshot.bold) chain.setMark("bold");
-    if (formatSnapshot.italic) chain.setMark("italic");
-    if (formatSnapshot.underline) chain.setMark("underline");
-    if (formatSnapshot.strike) chain.setMark("strike");
-    if (formatSnapshot.color) chain.setColor(formatSnapshot.color);
-    if (formatSnapshot.highlight)
-      chain.toggleHighlight({ color: formatSnapshot.highlight });
-    if (formatSnapshot.fontSize) chain.setFontSize(formatSnapshot.fontSize);
+    const marks: Array<[keyof FormatSnapshot, string]> = [
+      ["bold", "bold"],
+      ["italic", "italic"],
+      ["underline", "underline"],
+      ["strike", "strike"],
+    ];
+    for (const [key, mark] of marks) {
+      if (snapshot[key] === editor.isActive(mark)) continue;
+      if (snapshot[key]) chain.setMark(mark);
+      else chain.unsetMark(mark);
+    }
+
+    const currentTextStyle = editor.getAttributes("textStyle");
+    if (snapshot.color) {
+      chain.setColor(snapshot.color);
+    } else if (typeof currentTextStyle.color === "string") {
+      chain.unsetColor();
+    }
+
+    const currentHighlight = editor.getAttributes("highlight");
+    if (snapshot.highlight) {
+      chain.setHighlight({ color: snapshot.highlight });
+    } else if (typeof currentHighlight.color === "string") {
+      chain.unsetHighlight();
+    }
+
+    const currentFontSize = currentTextStyle.fontSize;
+    if (snapshot.fontSize) {
+      chain.setFontSize(snapshot.fontSize);
+    } else if (typeof currentFontSize === "string") {
+      chain.unsetFontSize();
+    }
+
+    // getAttributes('textStyle') only reflects the first mark touched by the
+    // selection, so removal uses a dedicated detection scan of the whole
+    // selection (including whitespace-only nodes, which the visible font
+    // state ignores): any explicit family present anywhere must be unset
+    // across the entire selection.
+    if (snapshot.fontFamily) {
+      chain.setFontFamily(snapshot.fontFamily);
+    } else if (hasExplicitTextControlFontFamily(editor)) {
+      chain.unsetFontFamily();
+    }
+
     chain.run();
+  };
+
+  const pasteFormatting = (): void => {
+    if (formatSnapshot) applyFormatting(formatSnapshot);
   };
 
   return (
@@ -159,6 +210,7 @@ export const TextControlToolbar: React.FC<TextControlToolbarProps> = ({
               label={strings.formatPainter}
               icon={<PaintBrush24Regular />}
               active={Boolean(formatSnapshot)}
+              disabled={isDisabled && Boolean(formatSnapshot)}
               onClick={formatSnapshot ? pasteFormatting : copyFormatting}
             />
             <ToolbarDivider />
@@ -167,6 +219,12 @@ export const TextControlToolbar: React.FC<TextControlToolbarProps> = ({
         <TextControlBlockStylePicker
           editor={editor}
           value={toolbarState.blockStyle}
+        />
+        <TextControlFontFamilyPicker
+          editor={editor}
+          value={toolbarState.fontFamily}
+          mixed={toolbarState.fontFamilyMixed}
+          fontFamilies={fontFamilies}
         />
         <TextControlFontSizePicker
           editor={editor}
