@@ -302,10 +302,18 @@ export const getTextControlFontFamilyState = (editor: Editor): TextControlFontFa
     return { fontFamily, mixed: false };
   }
 
-  const selectedFontFamilies = new Set<string>();
+  // Equivalent representations of the same family ('Georgia' vs
+  // '"Georgia", serif') must not report a false mixed state, so membership
+  // is tracked by normalized key while the raw mark value is preserved.
+  // Whitespace-only text never switches the visible font, so it is ignored.
+  const selectedFontFamilies = new Map<string, string>();
   doc.nodesBetween(selection.from, selection.to, (node) => {
-    if (node.isText) {
-      selectedFontFamilies.add(getFontFamilyFromMarks(node.marks) ?? '');
+    if (!node.isText) return;
+    if ((node.text?.trim() ?? '') === '') return;
+    const fontFamily = getFontFamilyFromMarks(node.marks);
+    const key = normalizeTextControlFontKey(fontFamily);
+    if (!selectedFontFamilies.has(key)) {
+      selectedFontFamilies.set(key, fontFamily ?? '');
     }
   });
 

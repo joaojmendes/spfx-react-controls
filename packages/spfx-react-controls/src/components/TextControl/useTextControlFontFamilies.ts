@@ -2,12 +2,10 @@ import * as React from 'react';
 import type { IBrandCenterFont } from '../../models/IBrandCenterFonts';
 import { normalizeTextControlFontKey } from './textControlHelpers';
 import type { ITextControlFont } from './TextControlFont';
+import type { TextControlFontGroup } from './TextControlFontGroup';
 import type { TextControlFontFamilySource } from './TextControl.types';
 
-export interface TextControlFontGroup {
-  source: TextControlFontFamilySource;
-  fonts: ReadonlyArray<ITextControlFont>;
-}
+export type { TextControlFontGroup };
 
 /**
  * Standard system fonts offered when the host does not provide extra fonts.

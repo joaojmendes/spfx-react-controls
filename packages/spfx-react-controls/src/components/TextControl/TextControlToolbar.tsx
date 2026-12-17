@@ -41,7 +41,10 @@ import { TextControlLinkDialog } from "./TextControlLinkDialog";
 import { TextControlNumberListMenu } from "./TextControlNumberListMenu";
 import { TextControlTablePicker } from "./TextControlTablePicker";
 import { useTextControlStyles } from "./useTextControlStyles";
-import { applyBlockStyle } from "./textControlHelpers";
+import {
+  applyBlockStyle,
+  getTextControlFontFamilyState,
+} from "./textControlHelpers";
 import type { TextControlToolbarProps } from "./TextControl.types";
 import { useTextControlToolbarState } from "./useTextControlToolbarState";
 import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
@@ -170,10 +173,13 @@ export const TextControlToolbar: React.FC<TextControlToolbarProps> = ({
       chain.unsetFontSize();
     }
 
-    const currentFontFamily = currentTextStyle.fontFamily;
+    // getAttributes('textStyle') only reflects the first mark touched by the
+    // selection, so removal checks the whole selection: a font family present
+    // on any selected node must be unset across the entire selection.
+    const fontFamilyState = getTextControlFontFamilyState(editor);
     if (snapshot.fontFamily) {
       chain.setFontFamily(snapshot.fontFamily);
-    } else if (typeof currentFontFamily === "string") {
+    } else if (fontFamilyState.fontFamily || fontFamilyState.mixed) {
       chain.unsetFontFamily();
     }
 

@@ -37,7 +37,7 @@ export const TextControlShowcase: React.FC = () => (
 
     <ShowcaseSection
       title="Font families: Brand Center, standard, and custom"
-      description="The font family picker sits between the block style and font size controls and lists the Default (inherited) font, Brand Center fonts, standard fonts, and host-provided custom fonts. The host supplies the lists through the fontFamilies prop — TextControl never talks to SharePoint. Without the prop the picker shows the standard fonts."
+      description="The font family picker sits between the block style and font size controls and lists the Default (inherited) font, Brand Center fonts, standard fonts, and host-provided custom fonts. The host supplies the lists through the fontFamilies prop as ITextControlFont entries (name, source and optional fontFace URLs the host must register — via useBrandCenterFonts in SharePoint or the FontFace API for custom fonts); TextControl never talks to SharePoint. When useBrandCenterFonts falls back to Fluent UI defaults it flags them with isFallback, so hosts can hide or relabel them when Brand Center is unavailable. Without the prop the picker shows the standard fonts. This sample serves the Inter family (SIL OFL 1.1) locally to demonstrate real font loading."
       code={fontFamiliesCode}
       previewStyle={{ width: '100%' }}
     >

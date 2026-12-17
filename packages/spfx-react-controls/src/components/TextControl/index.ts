@@ -11,7 +11,7 @@ export {
   resolveTextControlFontGroups,
   useTextControlFontGroups,
 } from './useTextControlFontFamilies';
-export type { TextControlFontGroup } from './useTextControlFontFamilies';
+export type { TextControlFontGroup } from './TextControlFontGroup';
 export { TextControlFontSizePicker } from './TextControlFontSizePicker';
 export { TextControlColorPicker } from './TextControlColorPicker';
 export { TextControlTablePicker } from './TextControlTablePicker';
@@ -23,7 +23,7 @@ export { useTextControlToolbarState } from './useTextControlToolbarState';
 export { useTextControlTableState } from './useTextControlTableState';
 export { useTextControlStyles } from './useTextControlStyles';
 export type { TextControlBlockStylePickerProps } from './TextControlBlockStylePicker';
-export type { TextControlFontFamilyPickerProps } from './TextControlFontFamilyPicker';
+export type { TextControlFontFamilyPickerProps } from './TextControlFontFamilyPicker.types';
 export type { TextControlFontSizePickerProps } from './TextControlFontSizePicker';
 export type { TextControlColorPickerProps } from './TextControlColorPicker';
 export type { TextControlTablePickerProps } from './TextControlTablePicker';

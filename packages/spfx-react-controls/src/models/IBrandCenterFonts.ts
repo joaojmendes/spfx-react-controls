@@ -47,6 +47,14 @@ export interface IBrandCenterFont {
   isDefault: boolean;
   /** Individual font face definitions (weights/styles) */
   fontFaces: IBrandCenterFontFace[];
+  /**
+   * `true` when this entry is a Fluent UI 9 fallback font synthesized by
+   * `useBrandCenterFonts` because Brand Center is unavailable or the request
+   * failed. Hosts should check `useBrandCenterFonts().isBrandCenterAvailable`
+   * (or filter on this flag) before presenting these entries as Brand Center
+   * fonts, e.g. through `TextControlProps.fontFamilies`.
+   */
+  isFallback?: boolean;
 }
 
 // ── SP REST API types ───────────────────────────────────────────────────

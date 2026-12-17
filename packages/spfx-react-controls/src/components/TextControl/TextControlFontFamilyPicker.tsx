@@ -1,5 +1,4 @@
 import * as React from "react";
-import type { Editor } from "@tiptap/core";
 import { css, cx } from "@emotion/css";
 import { Dropdown, Option } from "@fluentui/react-components";
 import {
@@ -7,23 +6,12 @@ import {
   normalizeTextControlFontName,
 } from "./textControlHelpers";
 import { useTextControlFontGroups } from "./useTextControlFontFamilies";
+import type { TextControlFontFamilyPickerProps } from "./TextControlFontFamilyPicker.types";
 import type { TextControlFontFamilySource } from "./TextControl.types";
-import type { TextControlProps } from "./TextControl.types";
 import { useTextControlStyles } from "./useTextControlStyles";
 import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
-export interface TextControlFontFamilyPickerProps {
-  editor: Editor;
-  /**
-   * Font family of the current selection (explicit font-family mark).
-   * Empty when the selection has no explicit font or is mixed.
-   */
-  value?: string;
-  /** `true` when the selection contains more than one font family. */
-  mixed?: boolean;
-  /** Host-provided fonts, see `TextControlProps.fontFamilies`. */
-  fontFamilies?: TextControlProps["fontFamilies"];
-}
+export type { TextControlFontFamilyPickerProps };
 
 const DEFAULT_OPTION_VALUE = "default";
 const MIXED_OPTION_VALUE = "__mixed__";
@@ -75,10 +63,20 @@ export const TextControlFontFamilyPicker: React.FC<
   const buttonLabel = mixed
     ? mixedLabel
     : normalizeTextControlFontName(value) ?? defaultLabel;
+  // The stored mark may not textually equal any option value (quotes,
+  // casing, fallback stacks), so the highlighted option is resolved by
+  // normalized key and carries the canonical option value.
+  const matchedOptionValue = currentKey
+    ? fontGroups
+        .flatMap((group) => group.fonts)
+        .find(
+          (font) => normalizeTextControlFontKey(font.name) === currentKey,
+        )?.name
+    : undefined;
   const selectedOption = mixed
     ? undefined
     : currentKey
-      ? value
+      ? matchedOptionValue
       : DEFAULT_OPTION_VALUE;
 
   const handleSelect = (fontName: string): void => {

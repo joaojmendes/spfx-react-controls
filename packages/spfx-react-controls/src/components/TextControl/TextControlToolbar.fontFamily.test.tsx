@@ -239,6 +239,45 @@ describe("TextControl font family selection state", () => {
     expect(mixedState.mixed).toBe(true);
     expect(mixedState.fontFamily).toBe("");
   });
+
+  it("does not report a false mixed state for equivalent font representations", async () => {
+    const { editor } = await mountHarness({
+      defaultValue:
+        '<p><span style="font-family: Georgia;">georgia plain</span> <span style="font-family: &quot;Georgia&quot;, serif, sans-serif;">georgia stacked</span></p>',
+    });
+
+    // Selection spans both spans, which carry two representations of Georgia.
+    const { from } = findTextRange(editor, "georgia plain");
+    const { to: stackedTo } = findTextRange(editor, "georgia stacked");
+    await React.act(async () => {
+      editor.commands.setTextSelection({ from, to: stackedTo });
+      await flush();
+    });
+
+    const state = getTextControlFontFamilyState(editor);
+    expect(state.mixed).toBe(false);
+    // The original CSS value of the first touched node is preserved.
+    expect(state.fontFamily).toBe("Georgia");
+  });
+
+  it("still reports mixed for different families in one selection", async () => {
+    const { editor } = await mountHarness({
+      defaultValue:
+        '<p><span style="font-family: Arial;">arial</span> <span style="font-family: Georgia, serif;">georgia</span></p>',
+    });
+
+    // Read the state right after the command: an intervening React render
+    // pass can re-sync the DOM selection in happy-dom and collapse it.
+    // Read the state right after the command: an intervening React render
+    // pass can re-sync the DOM selection in happy-dom and collapse it.
+    const { from } = findTextRange(editor, "arial");
+    const { to: georgiaTo } = findTextRange(editor, "georgia");
+    editor.commands.setTextSelection({ from, to: georgiaTo });
+
+    const state = getTextControlFontFamilyState(editor);
+    expect(state.mixed).toBe(true);
+    expect(state.fontFamily).toBe("");
+  });
 });
 
 describe("TextControlToolbar font family picker", () => {
@@ -343,6 +382,82 @@ describe("TextControlToolbar font family picker", () => {
     await clickAndFlush(pasteButton);
 
     expect(editor.getAttributes("textStyle").fontFamily ?? null).toBeNull();
+  });
+
+  it("removes the font family across a heterogeneous selection without a font in the snapshot", async () => {
+    const { editor } = await mountHarness({
+      defaultValue:
+        '<p><span style="font-family: Arial;">arial part</span> plain text</p>',
+    });
+
+    // Snapshot copied from the plain span: no font family.
+    await React.act(async () => {
+      selectRange(editor, "plain text");
+      await flush();
+    });
+    const copyButton = getPainterButton();
+    if (!copyButton) throw new Error("Format painter button not found");
+    await clickAndFlush(copyButton);
+
+    // Target spans the Arial span and the plain span; the mark at the
+    // selection head carries no font family.
+    const { from } = findTextRange(editor, "arial part");
+    const { to: plainTo } = findTextRange(editor, "plain text");
+    await React.act(async () => {
+      editor.commands.setTextSelection({ from, to: plainTo });
+      await flush();
+    });
+    const pasteButton = getPainterButton();
+    if (!pasteButton) throw new Error("Format painter button not found");
+    await clickAndFlush(pasteButton);
+
+    expect(editor.getHTML()).not.toContain("font-family");
+    expect(getTextControlFontFamilyState(editor)).toEqual({
+      fontFamily: "",
+      mixed: false,
+    });
+  });
+
+  it("applies the copied font family to the entire heterogeneous selection", async () => {
+    const { editor } = await mountHarness({
+      defaultValue:
+        '<p><span style="font-family: Arial;">arial part</span> plain text</p>',
+    });
+
+    // Snapshot with a stacked value copied from the Arial span.
+    await React.act(async () => {
+      selectRange(editor, "arial part");
+      editor.chain().focus().setFontFamily("'Arial', Helvetica, sans-serif").run();
+      await flush();
+    });
+    const copyButton = getPainterButton();
+    if (!copyButton) throw new Error("Format painter button not found");
+    await clickAndFlush(copyButton);
+
+    const { from } = findTextRange(editor, "arial part");
+    const { to: plainTo } = findTextRange(editor, "plain text");
+    await React.act(async () => {
+      editor.commands.setTextSelection({ from, to: plainTo });
+      await flush();
+    });
+    const pasteButton = getPainterButton();
+    if (!pasteButton) throw new Error("Format painter button not found");
+    await clickAndFlush(pasteButton);
+
+    // The whole selection carries the original CSS value of the snapshot
+    // (the HTML serializer may drop quotes around unambiguous identifiers,
+    // but the mark still stores the exact copied value).
+    expect(editor.getHTML()).toMatch(/font-family: "?Arial"?, Helvetica, sans-serif/);
+    expect(editor.getHTML().match(/font-family/g)).toHaveLength(1);
+    const storedFamilies = new Set<string>();
+    editor.state.doc.descendants((node) => {
+      if (!node.isText) return;
+      const fontFamily = node.marks.find((mark) => mark.type.name === "textStyle")?.attrs
+        .fontFamily as string | undefined;
+      if (fontFamily) storedFamilies.add(fontFamily);
+    });
+    expect([...storedFamilies]).toEqual(["'Arial', Helvetica, sans-serif"]);
+    expect(getTextControlFontFamilyState(editor).mixed).toBe(false);
   });
 
   it("renders a font family trigger between the block style and font size", async () => {

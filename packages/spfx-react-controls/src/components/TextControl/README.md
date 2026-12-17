@@ -120,7 +120,9 @@ browser-native **FontFace API** (WOFF2/WOFF/TTF/OTF stored in
 the document (never Base64 font data in HTML), and re-registers fonts when
 viewers open saved content. Host fonts should therefore be registered before
 they are passed to `fontFamilies` (Brand Center fonts are injected by
-`useBrandCenterFonts`).
+`useBrandCenterFonts`). When Brand Center is unavailable, `useBrandCenterFonts`
+returns Fluent UI default fonts with `isFallback: true` so hosts can hide or
+relabel them instead of showing them as Brand Center fonts.
 
 ### Custom image picker
 
@@ -193,7 +195,7 @@ const save = (): void => {
 | `table` | `TextControlTableOptions` | — | Table options. |
 | `contentBackground` | `string` | — | Background color of the content area. |
 | `fontFamily` | `string` | — | Default font family of the content area. The picker's *Default* option clears explicit selections so the text follows this (or the theme's) font. |
-| `fontFamilies` | `ReadonlyArray<ITextControlFont \| IBrandCenterFont>` | — | Host-provided fonts for the font family picker. `IBrandCenterFont` entries (from `useBrandCenterFonts`) are treated as Brand Center fonts. Standard fonts are always included; entries are de-duplicated by family name with the host list winning. |
+| `fontFamilies` | `ReadonlyArray<ITextControlFont \| IBrandCenterFont>` | — | Host-provided fonts for the font family picker. `IBrandCenterFont` entries (from `useBrandCenterFonts`) are treated as Brand Center fonts. Standard fonts are always included; entries are de-duplicated by family name with the host list winning. When `useBrandCenterFonts` cannot reach Brand Center it returns Fluent UI default fonts flagged with `isFallback: true` — filter or relabel those entries instead of presenting them as Brand Center fonts. |
 | `minHeight` | `string \| number` | — | Minimum height of the content area. |
 | `maxHeight` | `string \| number` | — | Maximum height of the content area. |
 | `toolbarContent` | `React.ReactNode` | — | Extra content appended to the end of the toolbar. |

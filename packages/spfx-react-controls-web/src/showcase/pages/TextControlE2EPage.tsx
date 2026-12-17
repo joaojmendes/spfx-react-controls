@@ -12,23 +12,14 @@ import {
   Stack,
   TextControl,
   TypographyControl,
-  type ITextControlFont,
   type TextControlChange,
   type TextControlImagePickerRenderProps,
   type TextControlTableBorderStyle,
 } from '@spteck/spfx-react-controls';
-
-/** Host-provided font fixtures for the E2E harness (`fontFamilies=true`). */
-const E2E_FONT_FAMILIES: ITextControlFont[] = [
-  {
-    name: 'Contoso Sans',
-    source: 'brand-center',
-    fontFaces: [
-      { url: '/e2e/fixtures/contoso-sans.woff2', fontWeight: 400, fontStyle: 'normal' },
-    ],
-  },
-  { name: 'Cascadia Code', source: 'custom' },
-];
+import {
+  injectTextControlShowcaseFontFaces,
+  TEXT_CONTROL_SHOWCASE_FONTS,
+} from '../data/textControlFontFamilies';
 
 type TextControlE2EScenario =
   | 'text'
@@ -186,6 +177,11 @@ const TextControlE2EHarness: React.FC<TextControlE2EHarnessProps> = ({
   searchParams,
 }) => {
   const [html, setHtml] = React.useState(content);
+  const fontFamiliesEnabled = searchParams.get('fontFamilies') === 'true';
+
+  React.useEffect(() => {
+    if (fontFamiliesEnabled) injectTextControlShowcaseFontFaces(TEXT_CONTROL_SHOWCASE_FONTS);
+  }, [fontFamiliesEnabled]);
   const [changeCount, setChangeCount] = React.useState(0);
   const [focusCount, setFocusCount] = React.useState(0);
   const [blurCount, setBlurCount] = React.useState(0);
@@ -256,7 +252,7 @@ const TextControlE2EHarness: React.FC<TextControlE2EHarnessProps> = ({
         placeholder="E2E placeholder"
         contentBackground={searchParams.get('contentBackground') ?? undefined}
         fontFamily={searchParams.get('fontFamily') ?? undefined}
-        fontFamilies={searchParams.get('fontFamilies') === 'true' ? E2E_FONT_FAMILIES : undefined}
+        fontFamilies={fontFamiliesEnabled ? TEXT_CONTROL_SHOWCASE_FONTS : undefined}
         minHeight={searchParams.get('minHeight') ?? undefined}
         maxHeight={searchParams.get('maxHeight') ?? undefined}
         toolbarContent={searchParams.get('toolbarContent') === 'true'
@@ -287,11 +283,14 @@ export const TextControlE2EPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const scenario = getScenario(searchParams.get('scenario'));
   const scenarioKey = searchParams.toString();
+  // `content` seeds the editor with previously serialized HTML so tests can
+  // verify persisted content reloads (and normalizes) on mount.
+  const initialContent = searchParams.get('content') ?? CONTENT_BY_SCENARIO[scenario];
 
   return (
     <TextControlE2EHarness
       key={scenarioKey}
-      content={CONTENT_BY_SCENARIO[scenario]}
+      content={initialContent}
       searchParams={searchParams}
     />
   );

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `useBrandCenterFonts`: the Fluent UI default fonts returned when Brand Center is unavailable are flagged with `isFallback: true` on `IBrandCenterFont`, so hosts can hide or relabel them instead of presenting them as Brand Center fonts (e.g. through `TextControlProps.fontFamilies`).
 - `TextControl`: font family picker between the block style and font size controls. The picker lists the Default (inherited) font, SharePoint Brand Center fonts, standard system fonts, and host-provided custom fonts, each rendered in its own typeface. Available fonts are supplied by the consuming application through the new backward-compatible `fontFamilies` prop (accepts `IBrandCenterFont[]` from `useBrandCenterFonts` and `ITextControlFont` descriptors), so TextControl remains independent of SharePoint and storage. Supports current selection, mixed-selection indication, keyboard navigation, de-duplication by family name, HTML/JSON persistence via the TipTap `textStyle` mark, read-only rendering, undo/redo, and Format Painter (font families are copied, pasted, and cleared with the replace-semantics snapshot). Custom font registration (FontFace API, `SiteAssets/SPTECK/Fonts`) is prepared in the API but not implemented in this release.
 
 ### Changed
@@ -18,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `TextControl`: the font family picker no longer reports a false "Mixed" state when a selection contains equivalent representations of the same family (e.g. `Georgia` vs `"Georgia", serif`) or only whitespace between differently marked runs. Mixed-selection detection now compares normalized family keys while applying keeps the original CSS value.
+- `TextControl`: the font family picker highlights the stored font when the persisted value differs from the option value (quotes, casing, or fallback stacks) by matching options through normalized keys.
+- `TextControl`: the Format Painter now removes a font family across heterogeneous target selections — the removal check inspects the whole selection instead of only the first `textStyle` mark, so fonts stored on later marks are cleared with replace semantics.
 - `TextControl`: the toolbar viewport hid the horizontal scrollbar, so commands beyond the visible width (e.g. the font size picker) were undiscoverable in narrow containers. It now shows a thin (6px), neutral-gray scrollbar that darkens on hover.
 - Scrollbars across `TextControl`, the showcase shell, and the SPFx showcase web part are unified to a thin, neutral 6px bar. The standard `scrollbar-width`/`scrollbar-color` properties no longer apply in Chromium (setting them causes Chrome to ignore the `::-webkit-scrollbar` rules and fall back to the default ~11px bar); they are retained behind `@supports not selector(::-webkit-scrollbar)` for Firefox.
 - The showcase web part no longer maps the tenant theme palette onto the scrollbar CSS variables, which rendered all scrollbars in the tenant brand color (e.g. teal).
