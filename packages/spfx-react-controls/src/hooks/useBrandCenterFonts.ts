@@ -23,6 +23,19 @@ import type { IUseBrandCenterFontsOptions, IUseBrandCenterFontsReturn } from '..
 
 export type { IUseBrandCenterFontsOptions, IUseBrandCenterFontsReturn } from '../models/IUseBrandCenterFonts';
 
+/**
+ * Internal REST wire type for Brand Fonts library items.
+ *
+ * Live tenants return `OData__SPFontFaces` as an array of weight/style
+ * labels (e.g. `["Medium"]`, or the full label set of a variable font
+ * package), or `null`. The public `ISPFontLibraryItem` keeps its previously
+ * published `string` field contract, so the real wire shape is handled
+ * through this generic specialization (the default `Faces` parameter makes
+ * `ISPFontLibraryItem<TFaces = string>` fully backward compatible).
+ * This type is intentionally **not** re-exported from the package root.
+ */
+type ISPFontLibraryWireItem = ISPFontLibraryItem<string | string[] | null>;
+
 // Global set tracking which @font-face rules have been injected
 const injectedFontFaces = new Set<string>();
 
@@ -91,6 +104,16 @@ const WEIGHT_MAP: Record<string, number> = {
 };
 
 /**
+ * Distinct weight tokens sorted by descending length, so the keyword scan
+ * matches the most specific token first: "extrabold" (800) must win over
+ * the "bold" (700) substring it contains within labels like
+ * "Condensed ExtraBold Italic" or filenames like "InterDisplay-ExtraBold".
+ */
+const WEIGHT_TOKENS_BY_LENGTH = Array.from(
+  new Set(Object.keys(WEIGHT_MAP)),
+).sort((a, b) => b.length - a.length || a.localeCompare(b));
+
+/**
  * Parses a single font-weight/style label (e.g. "Bold", "Thin Italic",
  * "ExtraBold") into a numeric weight and style.
  */
@@ -105,14 +128,20 @@ function parseFontFaceLabel(
 
   let fontWeight = WEIGHT_MAP[cleaned] ?? 400;
 
-  // If no exact match, scan for weight keywords
+  // If no exact match, scan for weight keywords — most specific (longest)
+  // token first so "extrabold" beats the "bold" substring, and the earliest
+  // matching position breaks length ties.
   if (fontWeight === 400 && cleaned !== 'regular' && cleaned !== 'normal' && cleaned !== '') {
-    for (const [token, weight] of Object.entries(WEIGHT_MAP)) {
-      if (cleaned.includes(token)) {
-        fontWeight = weight;
-        break;
+    let bestWeight = 400;
+    let bestMatchIndex = -1;
+    for (const token of WEIGHT_TOKENS_BY_LENGTH) {
+      const matchIndex = cleaned.indexOf(token);
+      if (matchIndex !== -1 && (bestMatchIndex === -1 || matchIndex < bestMatchIndex)) {
+        bestMatchIndex = matchIndex;
+        bestWeight = WEIGHT_MAP[token];
       }
     }
+    if (bestMatchIndex !== -1) fontWeight = bestWeight;
   }
 
   return { fontWeight, fontStyle: isItalic ? 'italic' : 'normal' };
@@ -312,8 +341,8 @@ export const useBrandCenterFonts = (
         `&$expand=File&$top=5000`;
 
       interface ISPItemsResponse {
-        d?: { results?: ISPFontLibraryItem[] };
-        value?: ISPFontLibraryItem[];
+        d?: { results?: ISPFontLibraryWireItem[] };
+        value?: ISPFontLibraryWireItem[];
       }
       const itemsResponse = await context.spHttpClient.get(
         itemsEndpoint,
@@ -326,10 +355,10 @@ export const useBrandCenterFonts = (
         );
       }
       const itemsData = await itemsResponse.json() as ISPItemsResponse;
-      const items: ISPFontLibraryItem[] = itemsData.d?.results ?? itemsData.value ?? [];
+      const items: ISPFontLibraryWireItem[] = itemsData.d?.results ?? itemsData.value ?? [];
 
       // Group items by font family name (from library metadata column)
-      const familyMap = new Map<string, { items: ISPFontLibraryItem[] }>();
+      const familyMap = new Map<string, { items: ISPFontLibraryWireItem[] }>();
 
       for (const item of items) {
         const fileName = item.File?.Name ?? item.FileLeafRef ?? '';
