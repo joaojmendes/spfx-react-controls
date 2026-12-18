@@ -36,6 +36,7 @@ import {
   resolveBrandCenterFontCacheKey,
   subscribeBrandCenterScopeInvalidation,
   loadBrandCenterFontsUnscoped,
+  getBrandCenterCacheEpoch,
 } from './brandCenterFontCache';
 import type { IBrandCenterFontsLoadOutcome } from './brandCenterFontCache';
 import type {
@@ -379,6 +380,11 @@ export const useBrandCenterFonts = (
     // never exposed or registered — the transition's cleared fallback is
     // what this instance keeps.
     const transitionToUnscoped = isTransition && cacheKey === undefined;
+    // Invalidation epoch of the scope this fetch serves (before the load
+    // runs): an invalidation DURING this load is the genuine 401/403 or
+    // disabled-tenant transition this very fetch observes — its error must
+    // still be applied for its own consumer.
+    const epochAtStart = getBrandCenterCacheEpoch(cacheKey);
 
     if (!forceRefresh) {
       // Synchronous cache path: register the cached @font-face rules before
@@ -576,13 +582,20 @@ export const useBrandCenterFonts = (
     // by an invalidation is indistinguishable from "the invalidation said
     // so". Superseded data-bearing fetches (newer fetch, scope/identity
     // transition or an invalidation notification of this instance) are
-    // covered by the per-instance token. A genuine REST ERROR is ALWAYS
-    // applied: an invalidation is the expected side effect of the very load
-    // that observed the denied state, so the token never swallows the error
-    // it caused, and the error path checks cache survival itself — nothing
-    // claims availability or retains metadata that was dropped.
+    // covered by the per-instance token. Errors are applied only while this
+    // fetch is still the current one; an invalidation DURING its own load (a
+    // genuine 401/403 or disabled-tenant transition observed by this very
+    // fetch) is expected and still allows the error — a late error of a
+    // scope/identity that is no longer served by this instance is dropped
+    // instead of overwriting the current state.
     if (outcome.status === 'superseded') return;
-    if (outcome.status !== 'error' && !canApply()) return;
+    if (!canApply()) {
+      const stillInvalidatedOwnLoad =
+        outcome.status === 'error' &&
+        cacheKey !== undefined &&
+        getBrandCenterCacheEpoch(cacheKey) !== epochAtStart;
+      if (!stillInvalidatedOwnLoad) return;
+    }
 
     if (outcome.status === 'available' && !transitionToUnscoped) {
       // Register @font-face rules through the shared, ownership-scoped

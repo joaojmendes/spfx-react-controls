@@ -441,15 +441,36 @@ export const subscribeBrandCenterScopeInvalidation = (
 };
 
 /**
+ * Applies the cache-grade REST metadata validation gate to an `available`
+ * load outcome — used on every loading path, including the cache-bypassing
+ * ones (unresolved identities) that persist nothing: hostile families/URLs
+ * are dropped individually and an all-hostile payload becomes a negative
+ * result, so invalid metadata can never reach CSS registration.
+ */
+const validateAvailableOutcome = async (
+  loadResult: Promise<IBrandCenterFontsLoadOutcome>,
+): Promise<IBrandCenterFontsLoadOutcome> => {
+  const outcome = await loadResult;
+  if (outcome.status !== 'available') return outcome;
+  const validated = validateBrandCenterFontsMetadata(outcome.fonts);
+  if (validated === undefined) {
+    return { status: 'unavailable' };
+  }
+  return validated.length === outcome.fonts.length
+    ? outcome
+    : { status: 'available', fonts: validated };
+};
+
+/**
  * Loads `load`'d fonts bypassing all shared state: the user identity could
  * not be resolved reliably, so no entry is read, shared, persisted or
  * invalidated. Used when a mounted consumer transitions from a resolved to
  * an unresolvable identity — the load runs as a private request and its
- * result is returned to its caller only.
+ * result is returned to its caller only. Metadata validation still applies.
  */
 export const loadBrandCenterFontsUnscoped = (
   load: () => Promise<IBrandCenterFontsLoadOutcome>,
-): Promise<IBrandCenterFontsLoadOutcome> => load();
+): Promise<IBrandCenterFontsLoadOutcome> => validateAvailableOutcome(load());
 
 /**
  * Runs `load` with cross-instance dedupe and persists successful metadata.
@@ -469,7 +490,9 @@ export const loadBrandCenterFonts = (
   cacheKey: string | undefined,
   load: () => Promise<IBrandCenterFontsLoadOutcome>,
 ): Promise<IBrandCenterFontsLoadOutcome> => {
-  if (cacheKey === undefined) return load();
+  // Unresolvable identity: nothing is shared or persisted, but the metadata
+  // validation gate still applies before the result reaches any caller.
+  if (cacheKey === undefined) return validateAvailableOutcome(load());
 
   const existing = inflightByKey.get(cacheKey);
   if (existing) return existing;

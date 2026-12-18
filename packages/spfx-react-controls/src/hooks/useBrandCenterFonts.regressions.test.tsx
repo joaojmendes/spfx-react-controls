@@ -916,3 +916,209 @@ describe("REST metadata validation before persistence and registration", () => {
     expect(injectedFamilies()).not.toContain("Evil Font");
   });
 });
+describe("validation and late-response guards on every loading path", () => {
+  it("validates REST metadata on the cache-bypassing (unresolved identity) path too", async () => {
+    // Anonymous identity: the shared cache is bypassed entirely, but freshly
+    // parsed REST metadata must go through the same validation gate before
+    // CSS registration.
+    const hostileItems = {
+      value: [
+        {
+          Id: 1,
+          FileLeafRef: "Good-Regular.woff2",
+          FileRef: `${WEB}/Brand Center/Fonts/Good.woff2`,
+          OData__SPFontFamilyName: "Good Font",
+          OData__SPFontFaces: ["Regular"],
+          OData__SPFontVisible: true,
+          File: {
+            Name: "Good-Regular.woff2",
+            ServerRelativeUrl: "/Brand Center/Fonts/Good.woff2",
+          },
+        },
+        {
+          Id: 2,
+          FileLeafRef: "Bad-Name.woff2",
+          FileRef: `${WEB}/Brand Center/Fonts/Bad-Name.woff2`,
+          OData__SPFontFamilyName: 'Bad"Name',
+          OData__SPFontFaces: ["Regular"],
+          OData__SPFontVisible: true,
+          File: {
+            Name: "Bad-Name.woff2",
+            ServerRelativeUrl: "/Brand Center/Fonts/Bad-Name.woff2",
+          },
+        },
+      ],
+    };
+    const anonymous = mockAnonymousContext({ items: { body: hostileItems } });
+    await mountHook(anonymous);
+
+    // Hostile family never reaches @font-face registration; safe one does.
+    expect(injectedFamilies()).toContain("Good Font");
+    expect(injectedFamilies()).not.toContain('Bad"Name');
+    // Nothing was persisted under any shared "unknown" scope.
+    expect(window.sessionStorage.length).toBe(0);
+  });
+
+  it("validates metadata on the identity-transition unscoped load path", async () => {
+    // Mounted hook whose provider identity becomes unresolvable: the private
+    // (unshared) load's metadata must also pass validation before exposure.
+    const identifiedContext = mockContext({ items: { body: itemsFor("Fabrikam") } });
+    const hostileItems = {
+      value: [
+        {
+          Id: 1,
+          FileLeafRef: "Evil.woff2",
+          FileRef: `${WEB}/Brand Center/Fonts/Evil.woff2`,
+          OData__SPFontFamilyName: "Evil Font",
+          OData__SPFontFaces: ["Regular"],
+          OData__SPFontVisible: true,
+          File: {
+            Name: "Evil.woff2",
+            ServerRelativeUrl: 'javascript:alert(1)"',
+          },
+        },
+      ],
+    };
+    const anonymousContext = mockAnonymousContext({ items: { body: hostileItems } });
+
+    let latest: IUseBrandCenterFontsReturn | undefined;
+    const Probe: React.FunctionComponent = () => {
+      latest = useBrandCenterFonts();
+      return null;
+    };
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    openRoots.push(root);
+    await React.act(async () => {
+      root.render(
+        <SPFxContext.Provider value={identifiedContext}>
+          <Probe />
+        </SPFxContext.Provider>,
+      );
+    });
+    await React.act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(latest?.defaultFont?.name).toBe("Fabrikam");
+
+    await React.act(async () => {
+      root.render(
+        <SPFxContext.Provider value={anonymousContext}>
+          <Probe />
+        </SPFxContext.Provider>,
+      );
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    // The all-hostile transition response registers nothing and is never
+    // exposed; the transition's cleared fallback state remains.
+    expect(injectedFamilies()).not.toContain("Evil Font");
+    expect(latest?.defaultFont?.isFallback).toBe(true);
+    expect(latest?.isBrandCenterAvailable).toBe(false);
+  });
+
+  it("a late error from a superseded scope never overwrites the current state", async () => {
+    // Scope A's background revalidation is gated behind the request; the
+    // hook then transitions to site B (different cache scope) and resolves
+    // successfully. B's data is current when A's error finally arrives —
+    // the late error must not overwrite it.
+    const siteA = "https://contoso.sharepoint.com/sites/branding";
+    const siteB = "https://contoso.sharepoint.com/sites/other";
+
+    const warmA = mockContext({ items: { body: itemsFor("Fabrikam") } });
+    await mountHook(warmA);
+    const keyA = resolveBrandCenterFontCacheKey(warmA, siteA)!;
+    seedStaleEntry(keyA, "Fabrikam");
+
+    // The stale revalidation for site A stays pending. One spy is shared by
+    // both scopes: the FIRST configuration request is A's gated revalidation
+    // (it throws once released), every later request (site B's load and its
+    // items query) serves the default routes.
+    let releaseGate!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      releaseGate = resolve;
+    });
+    const gatedA = mockContext();
+    const getA = (gatedA.spHttpClient as unknown as { get: ReturnType<typeof vi.fn> }).get;
+    let configCalls = 0;
+    getA.mockImplementation(async (url: string) => {
+      if (url.includes("SP.BrandCenter/Configuration")) {
+        configCalls += 1;
+        if (configCalls === 1) {
+          await gate;
+          throw new Error("late A network failure");
+        }
+        return response(brandCenterConfiguration(WEB));
+      }
+      if (url.includes("/items")) {
+        return response(itemsFor("Fabrikam Next"));
+      }
+      return response({ value: [] });
+    });
+
+    let setSiteUrl: ((url: string) => void) | undefined;
+    let latest: IUseBrandCenterFontsReturn | undefined;
+    const Probe: React.FunctionComponent = () => {
+      const [siteUrl, setState] = React.useState<string | undefined>(undefined);
+      setSiteUrl = setState;
+      latest = useBrandCenterFonts(siteUrl === undefined ? {} : { siteUrl });
+      return null;
+    };
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    openRoots.push(root);
+    // Initial mount resolves scope A — served from the stale cache entry
+    // while the gated revalidation below stays pending.
+    const initialContext = {
+      ...(warmA as unknown as Record<string, unknown>),
+      spHttpClient: {
+        get: (gatedA.spHttpClient as unknown as { get: ReturnType<typeof vi.fn> }).get,
+      },
+    } as unknown as BaseComponentContext;
+    await React.act(async () => {
+      root.render(
+        <SPFxContext.Provider value={initialContext}>
+          <Probe />
+        </SPFxContext.Provider>,
+      );
+    });
+    await React.act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(latest?.defaultFont?.name).toBe("Fabrikam");
+
+    // Transition to site B (different scope), which resolves successfully.
+    const contextB = mockContext({ items: { body: itemsFor("Fabrikam Next") } });
+    (contextB.pageContext as unknown as { web: { absoluteUrl: string } }).web.absoluteUrl = siteB;
+    await React.act(async () => {
+      setSiteUrl!(siteB);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(latest?.defaultFont?.name).toBe("Fabrikam Next");
+    expect(latest?.isBrandCenterAvailable).toBe(true);
+
+    // The late error from superseded scope A arrives now.
+    await React.act(async () => {
+      releaseGate();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(latest?.defaultFont?.name).toBe("Fabrikam Next");
+    expect(latest?.isBrandCenterAvailable).toBe(true);
+    expect(latest?.error).toBeUndefined();
+  });
+
+  it("still surfaces a genuine 403 for the load observing the denied state", async () => {
+    // The epoch-guard exemption must not regress: the invalidating load's
+    // own 403 error is still reported for its consumer.
+    const deniedContext = mockContext(
+      { config: { body: { "odata.error": "Access denied" }, status: 403 } },
+      { loginName: "alice@contoso.com", tenantId: "tenant-1" },
+    );
+    const hook = await mountHook(deniedContext);
+    expect(hook.current().isBrandCenterAvailable).toBe(false);
+    expect(hook.current().error).toContain("403");
+    expect(hook.current().fonts.every((font) => font.isFallback)).toBe(true);
+  });
+});
