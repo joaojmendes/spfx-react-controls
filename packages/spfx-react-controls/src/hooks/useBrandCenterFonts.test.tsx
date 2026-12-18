@@ -15,6 +15,7 @@ import { createRoot, type Root } from "react-dom/client";
 import type { BaseComponentContext } from "@microsoft/sp-component-base";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useBrandCenterFonts, type IUseBrandCenterFontsReturn } from "./useBrandCenterFonts";
+import { resetBrandCenterFontCacheForTests } from "./brandCenterFontCache";
 import { SPFxContext } from "../spfx/SPFxContext";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -31,6 +32,9 @@ afterEach(async () => {
   document.head
     .querySelectorAll('style[data-brand-font]')
     .forEach((style) => style.remove());
+  // The hook now shares a sessionStorage-backed metadata cache and an
+  // in-flight request map across instances — start every test cold.
+  resetBrandCenterFontCacheForTests();
   vi.restoreAllMocks();
 });
 
@@ -308,13 +312,16 @@ describe("useBrandCenterFonts — REST field mapping", () => {
     // an array of weight/style labels (275/276 font files observed live).
     // Treating the value as a string (e.g. calling .trim()) threw a TypeError
     // and replaced every Brand Center font with the Fluent UI fallbacks.
+    // The filenames deliberately describe DIFFERENT weights than the
+    // metadata, so the assertions can only pass if the parser reads the
+    // OData__SPFontFaces field instead of deriving weight from the filename.
     const { context } = mockContext({
       config: { body: brandCenterConfiguration() },
       items: {
         body: {
           value: [
-            fontItem(1, "Inter-Medium.woff2", { family: "Inter", faces: ["Medium"] }),
-            fontItem(2, "Inter-Regular.woff2", { family: "Inter", faces: ["Regular"] }),
+            fontItem(1, "Inter-Heavy.woff2", { family: "Inter", faces: ["Medium"] }),
+            fontItem(2, "Inter-BlackItalic.woff2", { family: "Inter", faces: ["Regular"] }),
           ],
         },
       },
@@ -328,14 +335,16 @@ describe("useBrandCenterFonts — REST field mapping", () => {
     const inter = result.fonts.find((font) => font.name === "Inter");
     expect(inter).toBeDefined();
     expect(inter?.isFallback).toBeFalsy();
+    // "Heavy" in the filename must NOT win: metadata says Medium (500).
+    // "BlackItalic" must NOT win either: metadata says Regular (400, normal).
     expect(inter?.fontFaces).toEqual([
       {
-        url: `${WEB}/Brand Center/Fonts/Inter-Medium.woff2`,
+        url: `${WEB}/Brand Center/Fonts/Inter-Heavy.woff2`,
         fontWeight: 500,
         fontStyle: "normal",
       },
       {
-        url: `${WEB}/Brand Center/Fonts/Inter-Regular.woff2`,
+        url: `${WEB}/Brand Center/Fonts/Inter-BlackItalic.woff2`,
         fontWeight: 400,
         fontStyle: "normal",
       },
@@ -497,6 +506,58 @@ describe("useBrandCenterFonts — REST field mapping", () => {
         fontStyle: "normal",
       },
     ]);
+  });
+
+  it("matches the most specific weight token: 'bold' must not win inside 'extrabold'", async () => {
+    // Regression: the keyword scan iterated WEIGHT_MAP in insertion order,
+    // so "bold" (700) matched before "extrabold" (800) in labels like
+    // "Condensed ExtraBold" and filenames like "InterDisplay-ExtraBold".
+    const { context } = mockContext({
+      config: { body: brandCenterConfiguration() },
+      items: {
+        body: {
+          value: [
+            fontItem(1, "Contoso-CondBold.woff2", { family: "Contoso", faces: "Condensed ExtraBold" }),
+            fontItem(2, "Contoso-CondBoldIt.woff2", { family: "Contoso", faces: "Condensed ExtraBold Italic" }),
+            fontItem(3, "Condensed UltraBold.woff2", { family: "Contoso", faces: "Condensed UltraBold" }),
+            fontItem(4, "InterDisplay-ExtraBold.woff2", { family: "Contoso" }),
+          ],
+        },
+      },
+    });
+
+    const hook = await mountHook(context, { siteUrl: WEB });
+    const faces = hook.current().fonts.find((font) => font.name === "Contoso")?.fontFaces;
+
+    expect(faces).toHaveLength(4);
+    expect(faces?.[0]).toMatchObject({ fontWeight: 800, fontStyle: "normal" });
+    expect(faces?.[1]).toMatchObject({ fontWeight: 800, fontStyle: "italic" });
+    expect(faces?.[2]).toMatchObject({ fontWeight: 800, fontStyle: "normal" });
+    // Filename fallback goes through the same precedence rules:
+    // "InterDisplay-ExtraBold" → extrabold (800), not bold (700).
+    expect(faces?.[3]).toMatchObject({ fontWeight: 800, fontStyle: "normal" });
+  });
+
+  it("keeps plain 'Bold', 'Thin' and 'Light' filenames unaffected by token precedence", async () => {
+    const { context } = mockContext({
+      config: { body: brandCenterConfiguration() },
+      items: {
+        body: {
+          value: [
+            fontItem(1, "Fabrikam-Bold.woff2", { family: "Fabrikam" }),
+            fontItem(2, "Fabrikam-Thin.woff2", { family: "Fabrikam" }),
+            fontItem(3, "Fabrikam-LightItalic.woff2", { family: "Fabrikam" }),
+          ],
+        },
+      },
+    });
+
+    const hook = await mountHook(context, { siteUrl: WEB });
+    const faces = hook.current().fonts.find((font) => font.name === "Fabrikam")?.fontFaces;
+
+    expect(faces?.[0]).toMatchObject({ fontWeight: 700, fontStyle: "normal" });
+    expect(faces?.[1]).toMatchObject({ fontWeight: 100, fontStyle: "normal" });
+    expect(faces?.[2]).toMatchObject({ fontWeight: 300, fontStyle: "italic" });
   });
 
   it("excludes items whose OData__SPFontVisible flag is false", async () => {

@@ -227,7 +227,7 @@ Most also have a focused entry point, for example
 | `useIndexedDBCache` | Browser IndexedDB cache. |
 | `usePolling` | Interval polling with cleanup. |
 | `useTimeZoneHelper` | Time zone conversion helpers. |
-| `useBrandCenterFonts` | Brand center font loading. |
+| `useBrandCenterFonts` | Brand center font loading with shared sessionStorage caching, request dedupe and background revalidation. |
 | `useFluentEmoji` | Fluent emoji lookup. |
 | `useAppToast` | Fluent UI toast notifications. |
 | `useExportData` | Export data to CSV/JSON. |

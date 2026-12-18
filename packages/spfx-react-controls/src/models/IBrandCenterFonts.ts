@@ -100,15 +100,17 @@ export interface IBrandCenterConfigurationData {
  * JSON — otherwise requests fail with HTTP 400. Verified against the live
  * Brand Fonts library fields endpoint:
  *   OData__SPFontFamilyName – Font family name (e.g. "Inter", "Inter Display")
- *   OData__SPFontFaces      – Font face weight/style labels. Live tenants
- *                             return a string array (e.g. ["Medium"], or the
- *                             full label set of a variable font package);
- *                             older tenants return a single string
- *                             (e.g. "Bold", "Thin Italic"). Missing or null
- *                             values are possible.
+ *   OData__SPFontFaces      – Font face weight+style (e.g. "Bold", "Thin Italic")
  *   OData__SPFontVisible    – Whether the font is visible
+ *
+ * NOTE: live tenants actually return `OData__SPFontFaces` as an **array** of
+ * weight/style labels (e.g. `["Medium"]`, or the full label set of a variable
+ * font package), or `null`. The published `string` field contract below is
+ * preserved for compatibility; `useBrandCenterFonts` normalizes the real
+ * wire shape through its internal `ISPFontLibraryWireItem` type, which
+ * widens this field without affecting the public declarations.
  */
-export interface ISPFontLibraryItem {
+export interface ISPFontLibraryItem<TFaces = string> {
   /** File properties (from $expand=File) */
   File?: {
     Name: string;
@@ -123,11 +125,13 @@ export interface ISPFontLibraryItem {
   /** Font family name — OData__SPFontFamilyName */
   OData__SPFontFamilyName?: string;
   /**
-   * Font face weight/style labels — OData__SPFontFaces. Live tenants return
-   * an array of labels; `string` is retained for the legacy single-value
-   * shape and `unknown`-safe handling covers `null` and malformed values.
+   * Font face (weight/style label) — OData__SPFontFaces. The published
+   * default is the legacy `string` shape; live tenants return an array of
+   * labels or `null`, handled by `useBrandCenterFonts` through
+   * `ISPFontLibraryItem<string | string[] | null>` without changing this
+   * default.
    */
-  OData__SPFontFaces?: string | string[] | null;
+  OData__SPFontFaces?: TFaces;
   /** Visibility flag — OData__SPFontVisible */
   OData__SPFontVisible?: boolean;
   /**
@@ -141,7 +145,7 @@ export interface ISPFontLibraryItem {
    * internal name is never present in a response. Kept for backward
    * compatibility of existing type references.
    */
-  _SPFontFaces?: string | string[] | null;
+  _SPFontFaces?: string;
   /**
    * @deprecated The REST API returns `OData__SPFontVisible` — this raw
    * internal name is never present in a response. Kept for backward
