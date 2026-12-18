@@ -29,6 +29,8 @@ import {
   peekBrandCenterFonts,
   readBrandCenterFontsCacheEntryForTests,
   writeBrandCenterFontsCacheEntryForTests,
+  invalidateBrandCenterFonts,
+  getBrandCenterCacheEpoch,
   resetBrandCenterFontsMemoryForTests,
   resetBrandCenterFontCacheForTests,
   BRAND_CENTER_FONT_FRESH_TTL_MS,
@@ -655,5 +657,262 @@ describe("cache entry validation", () => {
       }),
     );
     expect(peekBrandCenterFonts(key)).toBeUndefined();
+  });
+});
+
+describe("invalidated scopes never retain metadata", () => {
+  it("stops every other mounted consumer of the scope from exposing invalidated metadata", async () => {
+    // Three consumers of the SAME scope (same identity/site).
+    const contextA = mockContext({ items: { body: itemsFor("Fabrikam") } });
+    const hookA = await mountHook(contextA);
+    const contextB = mockContext({ items: { body: itemsFor("Fabrikam") } });
+    const hookB = await mountHook(contextB);
+    const key = resolveBrandCenterFontCacheKey(contextA, WEB)!;
+    expect(hookA.current().defaultFont?.name).toBe("Fabrikam");
+    expect(hookB.current().defaultFont?.name).toBe("Fabrikam");
+
+    // The scope is invalidated through the library's invalidation API (the
+    // same transition a denied revalidation performs on HTTP 401/403 — the
+    // entry is dropped and its CSS registrations removed). Note: a third
+    // mounted CONSUMER cannot observe the denial via its own REST call by
+    // design: while A/B's load populated the scope, concurrent same-scope
+    // loads are deduped, and a fresh cache entry is served without a
+    // round-trip — the invalidation notification is what releases it.
+    expect(getBrandCenterCacheEpoch(key)).toBe(0);
+    await React.act(async () => {
+      invalidateBrandCenterFonts(key);
+    });
+    expect(getBrandCenterCacheEpoch(key)).toBe(1);
+    expect(peekBrandCenterFonts(key)).toBeUndefined();
+    expect(injectedFamilies()).not.toContain("Fabrikam");
+
+    // Consumers A and B, mounted throughout, must stop exposing the
+    // invalidated metadata (fonts fall back and availability is released).
+    expect(hookA.current().isBrandCenterAvailable).toBe(false);
+    expect(hookA.current().fonts.every((font) => font.isFallback)).toBe(true);
+    expect(hookB.current().isBrandCenterAvailable).toBe(false);
+    expect(hookB.current().fonts.every((font) => font.isFallback)).toBe(true);
+
+    // ... and they must not resurrect it: a later refresh while denied
+    // cannot re-expose the brand fonts.
+    const get = (contextA.spHttpClient as unknown as { get: ReturnType<typeof vi.fn> }).get;
+    get.mockImplementation(async (url: string) => {
+      if (url.includes("SP.BrandCenter/Configuration")) {
+        return response({ "odata.error": "Access denied" }, 403);
+      }
+      return response(itemsFor("Fabrikam"));
+    });
+    await hookA.refresh();
+    expect(hookA.current().isBrandCenterAvailable).toBe(false);
+    expect(hookA.current().fonts.every((font) => font.isFallback)).toBe(true);
+    expect(peekBrandCenterFonts(key)).toBeUndefined();
+    expect(injectedFamilies()).not.toContain("Fabrikam");
+  });
+});
+
+describe("responses superseded by an invalidation epoch", () => {
+  it("does not expose or CSS-register a load whose scope was invalidated mid-flight", async () => {
+    // Warm the cache so the entry can be aged for a background revalidation.
+    const warmContext = mockContext({ items: { body: itemsFor("Fabrikam") } });
+    await mountHook(warmContext);
+    const warmKey = resolveBrandCenterFontCacheKey(warmContext, WEB)!;
+    seedStaleEntry(warmKey, "Fabrikam");
+
+    // The background revalidation below is gated. Mid-flight, the scope is
+    // invalidated through the library's invalidation API (the same epoch bump
+    // and metadata drop a denied refresh on HTTP 401/403 performs; the
+    // concurrent-mount seam cannot observe a denial via its own REST call —
+    // same-scope loads are deduped and a fresh entry is served without a
+    // round-trip). The in-flight revalidation's response then arrives as
+    // "available" but must be hidden: not exposed as brand data, not
+    // persisted, not CSS-registered.
+    let releaseGate!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      releaseGate = resolve;
+    });
+    const gatedContext = mockContext();
+    const get = (gatedContext.spHttpClient as unknown as { get: ReturnType<typeof vi.fn> }).get;
+    get.mockImplementation(async (url: string) => {
+      await gate;
+      if (url.includes("SP.BrandCenter/Configuration")) {
+        return response(brandCenterConfiguration(WEB));
+      }
+      return response(itemsFor("Fabrikam Next"));
+    });
+
+    let latest: IUseBrandCenterFontsReturn | undefined;
+    let refreshNow: (() => Promise<void>) | undefined;
+    const Probe: React.FunctionComponent = () => {
+      latest = useBrandCenterFonts();
+      refreshNow = latest.refresh;
+      return null;
+    };
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    openRoots.push(root);
+    await React.act(async () => {
+      root.render(
+        <SPFxContext.Provider value={gatedContext}>
+          <Probe />
+        </SPFxContext.Provider>,
+      );
+    });
+    // Stale "Fabrikam" served, revalidation pending behind the gate.
+    expect(latest?.defaultFont?.name).toBe("Fabrikam");
+
+    // The scope is invalidated mid-flight.
+    await React.act(async () => {
+      invalidateBrandCenterFonts(warmKey);
+    });
+    expect(peekBrandCenterFonts(warmKey)).toBeUndefined();
+
+    // Release the gate: the superseded "available" response arrives.
+    await React.act(async () => {
+      releaseGate();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    // Not exposed, not persisted, not CSS-registered.
+    expect(latest?.isBrandCenterAvailable).toBe(false);
+    expect(latest?.fonts.every((font) => font.isFallback)).toBe(true);
+    expect(peekBrandCenterFonts(warmKey)).toBeUndefined();
+    const stored = rawStoredEntry(warmKey);
+    expect(stored?.fonts).toBeUndefined();
+    expect(injectedFamilies()).not.toContain("Fabrikam Next");
+    expect(injectedFamilies()).not.toContain("Fabrikam");
+    void refreshNow;
+  });
+});
+
+describe("identity resolution changes on a mounted hook", () => {
+  it("clears previous scoped data and bypasses the cache when the identity becomes unresolvable", async () => {
+    const identifiedContext = mockContext({ items: { body: itemsFor("Fabrikam") } });
+    const anonymousContext = mockAnonymousContext({
+      items: { body: itemsFor("Fabrikam Anonymous") },
+    });
+    const warmKey = resolveBrandCenterFontCacheKey(identifiedContext, WEB)!;
+    // Another consumer keeps a registered family for the site scope.
+    const otherConsumer = mockContext({ items: { body: itemsFor("Fabrikam") } });
+    await mountHook(otherConsumer);
+
+    // Provider swaps under a mounted hook: identified -> anonymous. The
+    // swap re-renders the same mounted `Probe` with a different provider
+    // value — `useContext` observes the new context (the hook reads it via
+    // `useSPFxContext`, not through component state).
+    let latest: IUseBrandCenterFontsReturn | undefined;
+    const Probe: React.FunctionComponent = () => {
+      latest = useBrandCenterFonts();
+      return null;
+    };
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    openRoots.push(root);
+    await React.act(async () => {
+      root.render(
+        <SPFxContext.Provider value={identifiedContext}>
+          <Probe />
+        </SPFxContext.Provider>,
+      );
+    });
+    await React.act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(latest?.defaultFont?.name).toBe("Fabrikam");
+
+    await React.act(async () => {
+      root.render(
+        <SPFxContext.Provider value={anonymousContext}>
+          <Probe />
+        </SPFxContext.Provider>,
+      );
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    // Previous scoped data is no longer exposed.
+    expect(latest?.isBrandCenterAvailable).toBe(false);
+    expect(latest?.defaultFont?.isFallback).toBe(true);
+    // The anonymous context loaded from the network on its own.
+    expect(anonymousContext.calls("SP.BrandCenter/Configuration")).toBe(1);
+    // ... and does not read/write the shared cache: the identified scope's
+    // entry and registrations are untouched.
+    expect(peekBrandCenterFonts(warmKey)).toBeDefined();
+    expect(injectedFamilies()).toContain("Fabrikam");
+  });
+});
+
+describe("REST metadata validation before persistence and registration", () => {
+  it("skips brand fonts with hostile metadata instead of storing or registering them", async () => {
+    const hostileItems = {
+      value: [
+        {
+          Id: 1,
+          FileLeafRef: "Good-Regular.woff2",
+          FileRef: `${WEB}/Brand Center/Fonts/Good.woff2`,
+          OData__SPFontFamilyName: "Good Font",
+          OData__SPFontFaces: ["Regular"],
+          OData__SPFontVisible: true,
+          File: {
+            Name: "Good-Regular.woff2",
+            ServerRelativeUrl: "/Brand Center/Fonts/Good.woff2",
+          },
+        },
+        {
+          Id: 2,
+          FileLeafRef: "Bad-Name.woff2",
+          FileRef: `${WEB}/Brand Center/Fonts/Bad-Name.woff2`,
+          OData__SPFontFamilyName: 'Bad"Name',
+          OData__SPFontFaces: ["Regular"],
+          OData__SPFontVisible: true,
+          File: {
+            Name: "Bad-Name.woff2",
+            ServerRelativeUrl: "/Brand Center/Fonts/Bad-Name.woff2",
+          },
+        },
+      ],
+    };
+    const context = mockContext({ items: { body: hostileItems } });
+    const hook = await mountHook(context);
+    const key = resolveBrandCenterFontCacheKey(context, WEB)!;
+
+    // Only the safe family survives — the hostile one is never served.
+    expect(hook.current().fonts.map((font) => font.name)).toEqual(["Good Font"]);
+    expect(injectedFamilies()).toContain("Good Font");
+    expect(injectedFamilies()).not.toContain('Bad"Name');
+    // Hostile metadata is not persisted either.
+    const stored = readBrandCenterFontsCacheEntryForTests(key);
+    expect(stored?.fonts.map((font) => font.name)).toEqual(["Good Font"]);
+  });
+
+  it("drops a whole response whose only metadata fails validation (no store, no registration)", async () => {
+    const hostileItems = {
+      value: [
+        {
+          Id: 1,
+          FileLeafRef: "Evil.woff2",
+          FileRef: `${WEB}/Brand Center/Fonts/Evil.woff2`,
+          OData__SPFontFamilyName: "Evil Font",
+          OData__SPFontFaces: ["Regular"],
+          OData__SPFontVisible: true,
+          File: {
+            Name: "Evil.woff2",
+            // javascript: URLs cannot break out of a quoted url("..."), but
+            // they are not safe font sources — the whole family must drop.
+            ServerRelativeUrl: 'javascript:alert(1)"',
+          },
+        },
+      ],
+    };
+    const context = mockContext({ items: { body: hostileItems } });
+    const hook = await mountHook(context);
+    const key = resolveBrandCenterFontCacheKey(context, WEB)!;
+
+    // Empty brand metadata is a negative result: nothing stored, nothing
+    // registered, and no brand availability claimed.
+    expect(hook.current().isBrandCenterAvailable).toBe(false);
+    expect(hook.current().fonts.every((font) => font.isFallback)).toBe(true);
+    expect(peekBrandCenterFonts(key)).toBeUndefined();
+    expect(injectedFamilies()).not.toContain("Evil Font");
   });
 });

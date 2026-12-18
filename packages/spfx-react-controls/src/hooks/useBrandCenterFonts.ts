@@ -34,7 +34,10 @@ import {
   registerBrandCenterFontFaces,
   pruneBrandCenterFontFaces,
   resolveBrandCenterFontCacheKey,
+  subscribeBrandCenterScopeInvalidation,
+  loadBrandCenterFontsUnscoped,
 } from './brandCenterFontCache';
+import type { IBrandCenterFontsLoadOutcome } from './brandCenterFontCache';
 import type {
   IBrandCenterFont,
   IBrandCenterFontFace,
@@ -247,15 +250,57 @@ export const useBrandCenterFonts = (
   const [error, setError] = useState<string | undefined>();
   const [isBrandCenterAvailable, setIsBrandCenterAvailable] = useState(false);
   /**
-   * Monotonic token bumped by every fetch. Only the most recent fetch of a
-   * hook instance may apply results, so a late (stale-scope) asynchronous
-   * response can never overwrite the data of a newer scope/refresh.
+   * Per-instance token bumped by every fetch, every invalidation of the
+   * exposed scope and every scope/identity transition. Only the fetch whose
+   * token is still current may apply results, so a late (superseded)
+   * asynchronous response can never overwrite current data.
    */
   const fetchSeqRef = useRef(0);
-  /** Resolved scope of the load triggered on mount (refetches on scope change). */
+  /** Scope (tenant | site | user) the instance currently exposes data for. */
   const lastScopeRef = useRef<string | undefined>(undefined);
+  /**
+   * Effective state ("scope:<key>" or "unscoped") of the last state this
+   * hook instance observed. `null` until the first fetch runs, so a fresh
+   * mount (whose provider/context already arrived on the first render — a
+   * state-initialized ref would capture the pre-provider "unscoped") is not
+   * mistaken for a transition.
+   */
+  const lastEffectiveRef = useRef<string | null>(null);
+  /**
+   * Set when a fetch is a transition (scope change OR identity becoming
+   * resolvable/unresolvable): the previous scoped data must be cleared when
+   * the fetch starts.
+   */
+  const transitionPendingRef = useRef(false);
+  /** Unsubscribes this instance from its current scope's invalidations. */
+  const unsubscribeScopeRef = useRef<(() => void) | undefined>(undefined);
   /** Load already triggered for identities that cannot be resolved (once per instance). */
   const attemptedUnscopedRef = useRef(false);
+
+  // Release this instance from its scope on unmount.
+  useEffect(() => {
+    return () => {
+      unsubscribeScopeRef.current?.();
+      unsubscribeScopeRef.current = undefined;
+    };
+  }, []);
+
+  /**
+   * Invalidating notification for the scope this instance exposes: stop
+   * exposing its metadata immediately (fall back silently to the Fluent UI
+   * defaults — an invalidation is an authorization transition, not a fetch
+   * error) and bump the token so any in-flight fetch of this instance can
+   * no longer apply its response — including invalidations performed by
+   * OTHER consumers of the same scope.
+   */
+  const handleScopeInvalidation = useCallback((): void => {
+    fetchSeqRef.current += 1;
+    unsubscribeScopeRef.current?.();
+    unsubscribeScopeRef.current = undefined;
+    setFonts(FLUENT_UI_DEFAULT_FONTS);
+    setIsBrandCenterAvailable(false);
+    setLoading(false);
+  }, []);
 
   const fetchFonts = useCallback(async (forceRefresh = false) => {
     if (disabled) return;
@@ -280,18 +325,68 @@ export const useBrandCenterFonts = (
     // reliably — the shared and persistent cache is then bypassed entirely
     // (no reads, no writes, no invalidations under a shared "unknown" key).
     const cacheKey = resolveBrandCenterFontCacheKey(context, baseUrl);
+
+    // Transition flagged by the mount effect (scope change, or the identity
+    // becoming resolvable/unresolvable): the previous scope's data is no
+    // longer this consumer's to display — release this instance from it and
+    // clear the displayed data so a mounted hook never bridges scoped data
+    // across the transition. When the new identity is unresolvable the
+    // shared cache is bypassed for this instance from here on. A plain
+    // refresh() is not a transition and keeps the exposed data.
+    const isTransition = transitionPendingRef.current;
+    transitionPendingRef.current = false;
+    if (isTransition) {
+      unsubscribeScopeRef.current?.();
+      unsubscribeScopeRef.current = undefined;
+      setFonts(FLUENT_UI_DEFAULT_FONTS);
+      setIsBrandCenterAvailable(false);
+    }
+    lastScopeRef.current = cacheKey;
+
+    // Subscribe to the scope's invalidations BEFORE any further step (cache
+    // read included): every mounted consumer of the scope must be released
+    // when the scope is invalidated — including consumers served by the
+    // synchronous cache path that would otherwise return before subscribing,
+    // and loads racing an invalidation delivered at any await point.
+    if (cacheKey !== undefined) {
+      unsubscribeScopeRef.current?.();
+      unsubscribeScopeRef.current = subscribeBrandCenterScopeInvalidation(
+        cacheKey,
+        handleScopeInvalidation,
+      );
+    }
+
     const seq = (fetchSeqRef.current += 1);
+    // Per-instance token: invalidated by newer fetches, scope/identity
+    // transitions and — through the scope subscription — invalidations of
+    // the exposed scope performed by ANY consumer. A genuine error observed
+    // by this instance itself is exempt: the token is only consulted while
+    // applying data (`available`), never the error path — a scope invalidation
+    // is the invalidating load's expected side effect, so it must not swallow
+    // the error it caused (the error path checks cache survival itself).
     const canApply = (): boolean => seq === fetchSeqRef.current;
     // Cached data is applied with a NON-blocking loading state: usable
     // cached font data on screen must never trigger blocking spinners or
     // consumer flicker (stale entries simply revalidate in the background).
     let loaded = false;
+    // The scope whose metadata this instance exposes — the cache entry's
+    // scope when served from cache, otherwise this fetch's resolved scope.
+
+    // Identity-resolution transition: the shared cache is bypassed for this
+    // instance from here on — no scoped cache read (nothing may bridge the
+    // previous identity's entry into the unresolvable state), no dedupe and
+    // no persistence. The load still runs (private request); its data is
+    // never exposed or registered — the transition's cleared fallback is
+    // what this instance keeps.
+    const transitionToUnscoped = isTransition && cacheKey === undefined;
 
     if (!forceRefresh) {
       // Synchronous cache path: register the cached @font-face rules before
       // any await so a refreshed page minimizes the fallback-font flash, and
       // return immediately when the entry is still fresh. The scope key of
       // the ENTRY (not this fetch's current key) owns the registrations.
+      // `cacheKey === undefined` (identity unresolvable) resolves to no
+      // entry — the shared cache is bypassed, never an "unknown" scope.
       const cached = peekBrandCenterFonts(cacheKey);
       if (cached) {
         loaded = true;
@@ -315,7 +410,9 @@ export const useBrandCenterFonts = (
     // All REST round-trips run inside the shared cache module so concurrent
     // hook instances for the same tenant | site | user scope issue a single
     // request and successful metadata is persisted for this tab session.
-    const outcome = await loadBrandCenterFonts(cacheKey, async () => {
+    // An identity-resolution transition to unresolvable bypasses the shared
+    // module entirely (private request, nothing stored, nothing invalidated).
+    const runLoad = async (): Promise<IBrandCenterFontsLoadOutcome> => {
     try {
       const configEndpoint = `${baseUrl}/_api/SP.BrandCenter/Configuration`;
 
@@ -468,35 +565,53 @@ export const useBrandCenterFonts = (
     } catch (e) {
       return { status: 'error', error: e instanceof Error ? e : new Error(String(e)) };
     }
-    });
+    };
+    const outcome = transitionToUnscoped
+      ? await loadBrandCenterFontsUnscoped(runLoad)
+      : await loadBrandCenterFonts(cacheKey, runLoad);
 
-    const isSuperseded = !canApply();
+    // The cache module hides `available`/`unavailable` outcomes of a load
+    // whose scope was invalidated mid-flight (epoch guard inside the module)
+    // — hidden data must not be exposed or registered, and a negative raced
+    // by an invalidation is indistinguishable from "the invalidation said
+    // so". Superseded data-bearing fetches (newer fetch, scope/identity
+    // transition or an invalidation notification of this instance) are
+    // covered by the per-instance token. A genuine REST ERROR is ALWAYS
+    // applied: an invalidation is the expected side effect of the very load
+    // that observed the denied state, so the token never swallows the error
+    // it caused, and the error path checks cache survival itself — nothing
+    // claims availability or retains metadata that was dropped.
+    if (outcome.status === 'superseded') return;
+    if (outcome.status !== 'error' && !canApply()) return;
 
-    if (outcome.status === 'available') {
-      // A newer fetch (refresh, or a scope change after this one started)
-      // supersedes this response: the new scope owns what the page displays
-      // now, so neither the data nor the CSS registration is applied — a
-      // stale response must not overwrite the current scope's data or
-      // re-register dropped families. The metadata for THIS response's
-      // scope was already persisted by the cache module, so the next mount
-      // of that scope still benefits.
-      if (isSuperseded) return;
+    if (outcome.status === 'available' && !transitionToUnscoped) {
       // Register @font-face rules through the shared, ownership-scoped
       // registry: idempotent for unchanged metadata, replaces rules whose
       // metadata changed and prunes this scope's style elements for families
       // the fresh metadata no longer contains — other scopes' and
-      // host-supplied static registrations are never touched.
+      // host-supplied static registrations are never touched. The metadata
+      // was validated and persisted by the cache module before this point.
       registerBrandCenterFontFaces(outcome.fonts, { scopeKey: cacheKey });
       pruneBrandCenterFontFaces(outcome.fonts, { scopeKey: cacheKey });
       setFonts(outcome.fonts);
       setIsBrandCenterAvailable(true);
+    } else if (outcome.status === 'available') {
+      // transitionToUnscoped: scoped results of a load that raced the
+      // identity transition are never exposed or registered.
     } else if (outcome.status === 'unavailable') {
-      if (isSuperseded) return;
       warn('useBrandCenterFonts: Brand Center is not configured for this tenant — using Fluent UI 9 defaults.');
       setIsBrandCenterAvailable(false);
       setFonts(FLUENT_UI_DEFAULT_FONTS);
+    } else if (transitionToUnscoped) {
+      // Identity became unresolvable while a load was already running: its
+      // scoped results are not this instance's to expose anymore — keep the
+      // cleared fallback state (a genuine error is still surfaced via canApply).
+      if (canApply()) {
+        setError(outcome.error.message);
+        setIsBrandCenterAvailable(false);
+        setFonts(FLUENT_UI_DEFAULT_FONTS);
+      }
     } else {
-      if (isSuperseded) return;
       const message = outcome.error.message;
       logError('useBrandCenterFonts: failed to load fonts — falling back to Fluent UI 9 defaults', outcome.error);
       // A stale-while-revalidate failure keeps the cached fonts visible as
@@ -529,26 +644,25 @@ export const useBrandCenterFonts = (
 
   // Load per resolved scope. The scope is computed synchronously in this
   // layout effect so cached @font-face rules land before the first paint
-  // (reducing the fallback-font flash). A single fetch runs per scope; if
-  // the instance's effective scope later changes (siteUrl/context), a new
-  // fetch runs and the generation guard inside fetchFonts drops any late
-  // response of the previous scope instead of overwriting the new data.
-  // Instances whose user identity cannot be resolved load once per instance
-  // (untracked scope) — they never join a shared cache scope.
+  // (reducing the fallback-font flash). One fetch runs per effective state
+  // (scope AND identity resolution); the transition bookkeeping lives inside
+  // fetchFonts — this effect only decides WHEN to (re)trigger it. When the
+  // instance's identity becomes unresolvable after having been resolved, the
+  // previous scoped data is cleared and the shared cache bypassed.
   useRegistrationEffect(() => {
     if (staticFonts) return;
     if (disabled) return;
     const baseUrl = siteUrl ?? context?.pageContext.web.absoluteUrl;
-    const resolvedScope = context && baseUrl ? resolveBrandCenterFontCacheKey(context, baseUrl) : undefined;
-    if (resolvedScope === undefined) {
-      if (attemptedUnscopedRef.current) return;
-      attemptedUnscopedRef.current = true;
-      void fetchFonts();
-      return;
-    }
-    if (lastScopeRef.current === resolvedScope) return;
-    lastScopeRef.current = resolvedScope;
+    const scope = context && baseUrl ? resolveBrandCenterFontCacheKey(context, baseUrl) : undefined;
+    const effectiveState = scope !== undefined ? `scope:${scope}` : 'unscoped';
+    if (lastEffectiveRef.current === effectiveState) return;
+    const isFirstLoad = lastEffectiveRef.current === null;
+    lastEffectiveRef.current = effectiveState;
     attemptedUnscopedRef.current = true;
+    // First load keeps the initial cached-data path warm (no clearing); any
+    // later change is a genuine transition and fetchFonts clears the
+    // previous scoped data when triggered.
+    if (!isFirstLoad) transitionPendingRef.current = true;
     void fetchFonts();
   }, [fetchFonts, staticFonts, disabled]);
 

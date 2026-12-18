@@ -58,11 +58,16 @@ const CACHED_AT_FUTURE_TOLERANCE_MS = 5 * 60 * 1000;
  *   cache stays empty (negative results are never cached).
  * - `error`: the load failed; the cache is left untouched and the caller
  *   applies its existing fallback/error behavior.
+ * - `superseded`: the load's scope was invalidated mid-flight (HTTP 401/403
+ *   or a disabled-tenant transition on another consumer). The outcome is
+ *   hidden: it must never be surfaced as brand data, used to decide cache
+ *   survival, or registered as CSS. Callers fall back silently.
  */
 export type IBrandCenterFontsLoadOutcome =
   | { status: 'available'; fonts: IBrandCenterFont[] }
   | { status: 'unavailable' }
-  | { status: 'error'; error: Error };
+  | { status: 'error'; error: Error }
+  | { status: 'superseded' };
 
 export interface IBrandCenterFontsCachePeek {
   /** Parsed brand font metadata cached for the scope. */
@@ -88,9 +93,20 @@ const inflightByKey = new Map<string, Promise<IBrandCenterFontsLoadOutcome>>();
 /**
  * Per-scope invalidation epochs: bumped on every invalidation so in-flight
  * loads that complete after an invalidation know their metadata is stale and
- * must not be persisted.
+ * must not be persisted — and so their outcome is hidden from the shared
+ * dedupe subscribers (they must not re-register CSS either).
  */
 const invalidationEpochByKey = new Map<string, number>();
+
+/**
+ * Mounted hook instances subscribed per cache scope. Every mounted consumer
+ * of a scope is notified when that scope is invalidated so none of them keeps
+ * exposing the invalidated metadata.
+ */
+const mountedConsumersByKey = new Map<string, Set<() => void>>();
+
+/** Invalidating notification signature used for scope subscribers. */
+type IBrandCenterScopeInvalidationHandler = () => void;
 
 // ── sessionStorage helpers (all guarded) ─────────────────────────────────
 
@@ -152,7 +168,7 @@ const clearStoredEntries = (): void => {
   }
 };
 
-// ── Entry validation ─────────────────────────────────────────────────────
+// ── Entry / metadata validation ──────────────────────────────────────────
 
 // Rejects quote/backslash characters and ASCII control characters (C0/DEL)
 // that could escape the quoted CSS contexts (`font-family: "…"`, `url("…")`)
@@ -229,6 +245,32 @@ const validateEntry = (cacheKey: string, raw: unknown): IBrandCenterFontsCacheEn
     return undefined;
   }
   return entry as IBrandCenterFontsCacheEntry;
+};
+
+/**
+ * Validates freshly parsed REST metadata before it is persisted or registered
+ * as CSS — the same cache-grade checks used when hydrating sessionStorage,
+ * applied on the write path too:
+ *
+ * - families with unsafe names or non-http(s)/unsafe face URLs are dropped
+ *   individually;
+ * - if every family fails validation the response is rejected outright
+ *   (`undefined`) so callers treat a hostile/empty payload as unavailable
+ *   instead of caching empty metadata or claiming brand availability.
+ *
+ * The input is never mutated; validation failures simply narrow the result.
+ */
+export const validateBrandCenterFontsMetadata = (
+  fonts: IBrandCenterFont[],
+): IBrandCenterFont[] | undefined => {
+  if (!Array.isArray(fonts)) return undefined;
+  const validated = fonts.filter(
+    (font) => isFontShape(font) && font.fontFaces.length > 0,
+  );
+  if (validated.length !== fonts.length && validated.length === 0) {
+    return undefined;
+  }
+  return validated;
 };
 
 /** Lazily hydrates the in-memory cache from sessionStorage once per module load. */
@@ -349,7 +391,65 @@ export const invalidateBrandCenterFonts = (cacheKey: string | undefined): void =
   removeRawEntry(cacheKey);
   invalidationEpochByKey.set(cacheKey, (invalidationEpochByKey.get(cacheKey) ?? 0) + 1);
   removeRegistrationsForOwner(brandCenterOwnerKey(cacheKey));
+  // Release every mounted consumer of the scope: none may keep exposing the
+  // invalidated metadata. (Intentionally NOT bumping any fetch generation —
+  // consumers decide how to react via the notification callback.)
+  const consumers = mountedConsumersByKey.get(cacheKey);
+  if (consumers) {
+    consumers.forEach((notify) => notify());
+  }
 };
+
+/**
+ * Current invalidation epoch of a scope (0 while never invalidated). The
+ * epoch travels with every load result so consumers can detect an
+ * invalidation that raced their own cache read or in-flight fetch.
+ */
+export const getBrandCenterCacheEpoch = (cacheKey: string | undefined): number =>
+  cacheKey === undefined ? 0 : invalidationEpochByKey.get(cacheKey) ?? 0;
+
+/**
+ * Subscribes a mounted consumer to invalidations of `cacheKey`. The callback
+ * runs on every invalidation of that scope — including invalidations
+ * triggered indirectly through this instance's own cache-clearing path —
+ * with the current epoch so the instance can distinguish an invalidation
+ * that raced its own load from the steady state. Returns an unsubscribe
+ * function (call on scope change/unmount). Invalidations delivered while the
+ * consumer is unmounted are not replayed — a fresh mount reads the (already
+ * invalidated) cache synchronously and observes its current epoch via
+ * `getBrandCenterCacheEpoch`.
+ */
+export const subscribeBrandCenterScopeInvalidation = (
+  cacheKey: string,
+  onInvalidate: IBrandCenterScopeInvalidationHandler,
+): (() => void) => {
+  let consumers = mountedConsumersByKey.get(cacheKey);
+  if (!consumers) {
+    consumers = new Set();
+    mountedConsumersByKey.set(cacheKey, consumers);
+  }
+  consumers.add(onInvalidate);
+  let unsubscribed = false;
+  return () => {
+    if (unsubscribed) return;
+    unsubscribed = true;
+    const current = mountedConsumersByKey.get(cacheKey);
+    if (!current) return;
+    current.delete(onInvalidate);
+    if (current.size === 0) mountedConsumersByKey.delete(cacheKey);
+  };
+};
+
+/**
+ * Loads `load`'d fonts bypassing all shared state: the user identity could
+ * not be resolved reliably, so no entry is read, shared, persisted or
+ * invalidated. Used when a mounted consumer transitions from a resolved to
+ * an unresolvable identity — the load runs as a private request and its
+ * result is returned to its caller only.
+ */
+export const loadBrandCenterFontsUnscoped = (
+  load: () => Promise<IBrandCenterFontsLoadOutcome>,
+): Promise<IBrandCenterFontsLoadOutcome> => load();
 
 /**
  * Runs `load` with cross-instance dedupe and persists successful metadata.
@@ -376,25 +476,47 @@ export const loadBrandCenterFonts = (
 
   // Bumped by invalidateBrandCenterFonts whenever this scope is reset, so a
   // load whose response arrives after an invalidation (e.g. a concurrent
-  // 401/403 or a disabled-tenant transition on the same scope) never
-  // re-persists superseded metadata.
+  // 401/403 or a disabled-tenant transition on the same scope) is hidden:
+  // never persisted, never returned as `available`, never CSS-registered.
   const epochAtStart = invalidationEpochByKey.get(cacheKey) ?? 0;
 
   const promise = (async (): Promise<IBrandCenterFontsLoadOutcome> => {
     const outcome = await load();
-    const supersededByInvalidate =
+    // Only data-bearing outcomes are hidden by an invalidation epoch change:
+    // an `available` response must never be exposed/persisted for a scope
+    // that was invalidated mid-flight, and a negative outcome raced by an
+    // invalidation must never claim "unavailable" over an error actually
+    // observed (the invalidating load surfaces its own error). Real errors
+    // pass through — their application is guarded by cache survival.
+    const invalidatedMidFlight =
       (invalidationEpochByKey.get(cacheKey) ?? 0) !== epochAtStart;
-    if (outcome.status === 'available' && !supersededByInvalidate) {
+    if (invalidatedMidFlight && outcome.status !== 'error') {
+      return { status: 'superseded' };
+    }
+    if (outcome.status === 'available') {
+      // Cache-grade validation on the WRITE path: hostile names/URLs are
+      // dropped before storage, and a payload whose metadata fails
+      // validation outright becomes a negative result instead of being
+      // cached or registered.
+      const validated = validateBrandCenterFontsMetadata(outcome.fonts);
+      if (validated === undefined) {
+        return { status: 'unavailable' };
+      }
+      const resolved: IBrandCenterFontsLoadOutcome =
+        validated.length === outcome.fonts.length
+          ? outcome
+          : { status: 'available', fonts: validated };
       const now = Date.now();
       const entry: IBrandCenterFontsCacheEntry = {
         version: 1,
         cacheKey,
         cachedAt: now,
         expiresAt: now + BRAND_CENTER_FONT_FRESH_TTL_MS,
-        fonts: outcome.fonts,
+        fonts: validated,
       };
       memoryCache.set(cacheKey, entry);
       writeRawEntry(cacheKey, entry);
+      return resolved;
     }
     return outcome;
   })();
@@ -561,6 +683,7 @@ export const resetBrandCenterFontsMemoryForTests = (): void => {
   memoryCache.clear();
   inflightByKey.clear();
   invalidationEpochByKey.clear();
+  mountedConsumersByKey.clear();
 };
 
 /**
@@ -572,16 +695,29 @@ export const resetBrandCenterFontCacheForTests = (): void => {
   memoryCache.clear();
   inflightByKey.clear();
   invalidationEpochByKey.clear();
+  mountedConsumersByKey.clear();
   resetBrandCenterFontCssRegistry();
   clearStoredEntries();
 };
 
-/** Seed helper for regression tests: writes an entry straight into storage. */
+/**
+ * Seed helper for regression tests: writes an entry straight into storage,
+ * going through the SAME validation as the real write path (corrupt or
+ * out-of-scope seeds must behave exactly like corrupted storage — missed
+ * AND never present in the in-memory cache).
+ */
 export const writeBrandCenterFontsCacheEntryForTests = (
   entry: IBrandCenterFontsCacheEntry,
 ): void => {
-  memoryCache.delete(entry.cacheKey);
   hydratedFromSession = true;
+  const validated = validateEntry(entry.cacheKey, entry);
+  if (validated) {
+    // Keep the hydrated in-memory cache in sync with storage so a peek right
+    // after seeding observes the entry (mirrors the production write path).
+    memoryCache.set(entry.cacheKey, validated);
+  } else {
+    memoryCache.delete(entry.cacheKey);
+  }
   writeRawEntry(entry.cacheKey, entry);
 };
 
