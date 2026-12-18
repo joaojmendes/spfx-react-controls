@@ -257,6 +257,15 @@ export const useBrandCenterFonts = (
    * asynchronous response can never overwrite current data.
    */
   const fetchSeqRef = useRef(0);
+  /**
+   * Per-scope fetch token: latest token issued for each resolved scope. A
+   * load may only report its OWN result for its scope while it is still the
+   * latest request for that scope — so a late authorization error (HTTP
+   * 401/403) of a superseded scope, identity or request can never overwrite
+   * current state, even when its load's own invalidation bumps the scope's
+   * epoch.
+   */
+  const scopeSeqRef = useRef(new Map<string, number>());
   /** Scope (tenant | site | user) the instance currently exposes data for. */
   const lastScopeRef = useRef<string | undefined>(undefined);
   /**
@@ -358,6 +367,11 @@ export const useBrandCenterFonts = (
     }
 
     const seq = (fetchSeqRef.current += 1);
+    // This fetch is the current request of its scope while no newer scoped
+    // fetch of the same scope has been issued since.
+    if (cacheKey !== undefined) scopeSeqRef.current.set(cacheKey, seq);
+    const isCurrentScopedRequest = (): boolean =>
+      cacheKey !== undefined && scopeSeqRef.current.get(cacheKey) === seq;
     // Per-instance token: invalidated by newer fetches, scope/identity
     // transitions and — through the scope subscription — invalidations of
     // the exposed scope performed by ANY consumer. A genuine error observed
@@ -583,18 +597,23 @@ export const useBrandCenterFonts = (
     // so". Superseded data-bearing fetches (newer fetch, scope/identity
     // transition or an invalidation notification of this instance) are
     // covered by the per-instance token. Errors are applied only while this
-    // fetch is still the current one; an invalidation DURING its own load (a
-    // genuine 401/403 or disabled-tenant transition observed by this very
-    // fetch) is expected and still allows the error — a late error of a
-    // scope/identity that is no longer served by this instance is dropped
-    // instead of overwriting the current state.
+    // fetch is REPORTABLE for its scope: still the current request of the
+    // scope AND still the scope this instance serves. The invalidation
+    // DURING the load (a genuine 401/403 or disabled-tenant transition
+    // observed by this very fetch) bumps the scope epoch and the per-instance
+    // token, so the epoch exception keeps the invalidating load's own error
+    // reportable — but only then. A late authorization error of a superseded
+    // scope, identity or request (its epoch bump comes from THAT load, not
+    // from any invalidation still racing a current request) can never
+    // overwrite the current state.
     if (outcome.status === 'superseded') return;
     if (!canApply()) {
-      const stillInvalidatedOwnLoad =
+      const invalidatingOwnLoad =
         outcome.status === 'error' &&
-        cacheKey !== undefined &&
+        lastScopeRef.current === cacheKey &&
+        isCurrentScopedRequest() &&
         getBrandCenterCacheEpoch(cacheKey) !== epochAtStart;
-      if (!stillInvalidatedOwnLoad) return;
+      if (!invalidatingOwnLoad) return;
     }
 
     if (outcome.status === 'available' && !transitionToUnscoped) {

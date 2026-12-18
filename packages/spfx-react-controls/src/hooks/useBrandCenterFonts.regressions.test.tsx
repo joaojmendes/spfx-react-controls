@@ -1121,4 +1121,99 @@ describe("validation and late-response guards on every loading path", () => {
     expect(hook.current().error).toContain("403");
     expect(hook.current().fonts.every((font) => font.isFallback)).toBe(true);
   });
+
+  it("a late HTTP 403 from superseded scope A cannot overwrite scope B's state", async () => {
+    // Scope A's revalidation is pending; the hook switches to scope B and
+    // loads its fonts successfully. THEN scope A answers HTTP 403 — its own
+    // load bumps A's invalidation epoch, but A is no longer the scope this
+    // instance serves and its request is no longer the current one for A:
+    // its authorization error must not overwrite B's fonts, availability,
+    // loading or error.
+    const siteB = "https://contoso.sharepoint.com/sites/other";
+
+    const warmA = mockContext({ items: { body: itemsFor("Fabrikam") } });
+    await mountHook(warmA);
+    const keyA = resolveBrandCenterFontCacheKey(warmA, WEB)!;
+    seedStaleEntry(keyA, "Fabrikam");
+
+    // One spy shared by both scopes: scope A's revalidation stays pending
+    // behind the gate and answers 403 once released; every later request
+    // (scope B's load and its items query) serves the default routes.
+    let gate403!: (res: ReturnType<typeof response>) => void;
+    const gate = new Promise<ReturnType<typeof response>>((resolve) => {
+      gate403 = resolve;
+    });
+    const deniedA = mockContext();
+    const getA = (deniedA.spHttpClient as unknown as { get: ReturnType<typeof vi.fn> }).get;
+    let configCalls = 0;
+    getA.mockImplementation(async (url: string) => {
+      if (url.includes("SP.BrandCenter/Configuration")) {
+        configCalls += 1;
+        if (configCalls === 1) {
+          return gate;
+        }
+        return response(brandCenterConfiguration(WEB));
+      }
+      if (url.includes("/items")) {
+        return response(itemsFor("Fabrikam Next"));
+      }
+      return response({ value: [] });
+    });
+
+    let setSiteUrl: ((url: string) => void) | undefined;
+    let latest: IUseBrandCenterFontsReturn | undefined;
+    const Probe: React.FunctionComponent = () => {
+      const [siteUrl, setState] = React.useState<string | undefined>(undefined);
+      setSiteUrl = setState;
+      latest = useBrandCenterFonts(siteUrl === undefined ? {} : { siteUrl });
+      return null;
+    };
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    openRoots.push(root);
+    // Initial mount serves scope A from the stale entry while its gated
+    // revalidation stays pending.
+    const initialContext = {
+      ...(warmA as unknown as Record<string, unknown>),
+      spHttpClient: {
+        get: (deniedA.spHttpClient as unknown as { get: ReturnType<typeof vi.fn> }).get,
+      },
+    } as unknown as BaseComponentContext;
+    await React.act(async () => {
+      root.render(
+        <SPFxContext.Provider value={initialContext}>
+          <Probe />
+        </SPFxContext.Provider>,
+      );
+    });
+    await React.act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(latest?.defaultFont?.name).toBe("Fabrikam");
+
+    // Switch to scope B (different cache scope); its fonts load successfully.
+    await React.act(async () => {
+      setSiteUrl!(siteB);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(latest?.defaultFont?.name).toBe("Fabrikam Next");
+    expect(latest?.isBrandCenterAvailable).toBe(true);
+    const nameAt403 = latest?.defaultFont?.name;
+    const errBefore403 = latest?.error;
+    const loadingBefore403 = latest?.loading;
+
+    // Scope A finally answers HTTP 403.
+    await React.act(async () => {
+      gate403(response({ "odata.error": "Access denied" }, 403));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    // Scope B's state is completely untouched.
+    expect(latest?.defaultFont?.name).toBe(nameAt403);
+    expect(latest?.isBrandCenterAvailable).toBe(true);
+    expect(latest?.loading).toBe(loadingBefore403);
+    expect(latest?.error).toBe(errBefore403);
+    expect(latest?.error).toBeUndefined();
+  });
 });
