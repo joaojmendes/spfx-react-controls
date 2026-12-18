@@ -88,7 +88,13 @@ function mockContextWithIdentity(
     config?: { body: unknown; status?: number };
     items?: { body: unknown; status?: number } | (() => { body: unknown; status?: number });
   } = {},
-  identity: { loginName?: string; tenantId?: string } = {},
+  // The shared cache is only used when the user identity is resolvable
+  // (anonymous contexts bypass it — see useBrandCenterFonts.regressions.test).
+  // Cache tests therefore default every context to a real identity.
+  identity: { loginName?: string; tenantId?: string } = {
+    loginName: "alice@contoso.com",
+    tenantId: "tenant-1",
+  },
   options: { gated?: boolean } = {},
 ): IContextWithIdentity {
   const urls: string[] = [];
@@ -202,7 +208,7 @@ describe("useBrandCenterFonts — shared caching behavior", () => {
     expect(first.current().defaultFont?.name).toBe("Fabrikam");
 
     // Metadata (names + @font-face descriptors only) is now in sessionStorage.
-    const cacheKey = resolveBrandCenterFontCacheKey(context, WEB);
+    const cacheKey = resolveBrandCenterFontCacheKey(context, WEB)!;
     const peeked = peekBrandCenterFonts(cacheKey);
     expect(peeked).toBeDefined();
     expect(peeked?.fonts.map((font) => font.name)).toContain("Fabrikam");
@@ -234,7 +240,9 @@ describe("useBrandCenterFonts — shared caching behavior", () => {
   });
 
   it("deduplicates concurrent REST requests across hook instances", async () => {
-    const context = mockContextWithIdentity({ items: { body: itemsFor("Fabrikam") } }, {}, { gated: true });
+    const context = mockContextWithIdentity({ items: { body: itemsFor("Fabrikam") } }, undefined, {
+      gated: true,
+    });
 
     // Mount both instances while the responses are still gated behind
     // `release()` — both would otherwise issue their own REST round-trips.
@@ -274,7 +282,7 @@ describe("useBrandCenterFonts — shared caching behavior", () => {
     expect(context.urls.filter((u) => u.includes("/items"))).toHaveLength(1);
 
     // The deduped load also populates the cache for later mounts.
-    const cacheKey = resolveBrandCenterFontCacheKey(context, WEB);
+    const cacheKey = resolveBrandCenterFontCacheKey(context, WEB)!;
     expect(peekBrandCenterFonts(cacheKey)?.fonts.map((f) => f.name)).toContain("Fabrikam");
   });
 
@@ -321,8 +329,8 @@ describe("useBrandCenterFonts — shared caching behavior", () => {
       items: { body: itemsFor("Fabrikam") },
     });
 
-    const keyA = resolveBrandCenterFontCacheKey(contextA, WEB);
-    const keyB = resolveBrandCenterFontCacheKey(contextB, otherSite);
+    const keyA = resolveBrandCenterFontCacheKey(contextA, WEB)!;
+    const keyB = resolveBrandCenterFontCacheKey(contextB, otherSite)!;
     expect(keyA).not.toBe(keyB);
 
     await mountHook(contextA);
@@ -344,7 +352,7 @@ describe("useBrandCenterFonts — shared caching behavior", () => {
     const warm = await mountHook(warmContext);
     expect(warm.current().defaultFont?.name).toBe("Fabrikam");
 
-    const cacheKey = resolveBrandCenterFontCacheKey(warmContext, WEB);
+    const cacheKey = resolveBrandCenterFontCacheKey(warmContext, WEB)!;
     const warmFonts = readBrandCenterFontsCacheEntryForTests(cacheKey)?.fonts ?? [];
     const now = Date.now();
     writeBrandCenterFontsCacheEntryForTests({
@@ -378,7 +386,7 @@ describe("useBrandCenterFonts — shared caching behavior", () => {
    const warm = await mountHook(context);
    expect(warm.current().defaultFont?.name).toBe("Fabrikam");
 
-   const cacheKey = resolveBrandCenterFontCacheKey(context, WEB);
+   const cacheKey = resolveBrandCenterFontCacheKey(context, WEB)!;
    const warmFonts = readBrandCenterFontsCacheEntryForTests(cacheKey)?.fonts ?? [];
    const now = Date.now();
    writeBrandCenterFontsCacheEntryForTests({
@@ -405,7 +413,7 @@ describe("useBrandCenterFonts — shared caching behavior", () => {
     const context = mockContextWithIdentity({ items: { body: itemsFor("Fabrikam") } });
     await mountHook(context);
 
-    const cacheKey = resolveBrandCenterFontCacheKey(context, WEB);
+    const cacheKey = resolveBrandCenterFontCacheKey(context, WEB)!;
     const cachedFonts = readBrandCenterFontsCacheEntryForTests(cacheKey)?.fonts ?? [];
     const now = Date.now();
     writeBrandCenterFontsCacheEntryForTests({
@@ -432,13 +440,13 @@ describe("useBrandCenterFonts — shared caching behavior", () => {
     expect(context.urls.filter((u) => u.includes("SP.BrandCenter/Configuration"))).toHaveLength(2);
     expect(hook.current().isBrandCenterAvailable).toBe(true);
 
-    const cacheKey = resolveBrandCenterFontCacheKey(context, WEB);
+    const cacheKey = resolveBrandCenterFontCacheKey(context, WEB)!;
     expect(peekBrandCenterFonts(cacheKey)?.fonts.map((f) => f.name)).toContain("Fabrikam");
   });
 
   it("ignores corrupted cache entries and reloads from REST", async () => {
     const context = mockContextWithIdentity({ items: { body: itemsFor("Fabrikam") } });
-    const cacheKey = resolveBrandCenterFontCacheKey(context, WEB);
+    const cacheKey = resolveBrandCenterFontCacheKey(context, WEB)!;
 
     window.sessionStorage.setItem(`spteck-brand-fonts:v1:${cacheKey}`, "{not json");
     expect(peekBrandCenterFonts(cacheKey)).toBeUndefined();
@@ -451,7 +459,7 @@ describe("useBrandCenterFonts — shared caching behavior", () => {
 
   it("ignores an entry written for a different scope", async () => {
     const context = mockContextWithIdentity({ items: { body: itemsFor("Fabrikam") } });
-    const cacheKey = resolveBrandCenterFontCacheKey(context, WEB);
+    const cacheKey = resolveBrandCenterFontCacheKey(context, WEB)!;
 
     // Structurally invalid entry for this scope — never served.
     writeBrandCenterFontsCacheEntryForTests({
@@ -483,7 +491,7 @@ describe("useBrandCenterFonts — shared caching behavior", () => {
     // observable on revalidation — a *fresh* entry is served until its TTL.)
     const okContext = mockContextWithIdentity({ items: { body: itemsFor("Fabrikam") } });
     await mountHook(okContext);
-    const cacheKey = resolveBrandCenterFontCacheKey(okContext, WEB);
+    const cacheKey = resolveBrandCenterFontCacheKey(okContext, WEB)!;
     expect(peekBrandCenterFonts(cacheKey)).toBeDefined();
 
     const warmFonts = readBrandCenterFontsCacheEntryForTests(cacheKey)?.fonts ?? [];
@@ -518,7 +526,7 @@ describe("useBrandCenterFonts — shared caching behavior", () => {
   it("invalidates cached metadata when Brand Center is disabled", async () => {
     const okContext = mockContextWithIdentity({ items: { body: itemsFor("Fabrikam") } });
     await mountHook(okContext);
-    const cacheKey = resolveBrandCenterFontCacheKey(okContext, WEB);
+    const cacheKey = resolveBrandCenterFontCacheKey(okContext, WEB)!;
     expect(peekBrandCenterFonts(cacheKey)).toBeDefined();
 
     // Age the entry past expiration so the disabled state is observed during
@@ -549,7 +557,7 @@ describe("useBrandCenterFonts — shared caching behavior", () => {
     const warm = await mountHook(context);
     expect(warm.current().defaultFont?.name).toBe("Fabrikam");
 
-    const cacheKey = resolveBrandCenterFontCacheKey(context, WEB);
+    const cacheKey = resolveBrandCenterFontCacheKey(context, WEB)!;
     const warmFonts = readBrandCenterFontsCacheEntryForTests(cacheKey)?.fonts ?? [];
     const now = Date.now();
     writeBrandCenterFontsCacheEntryForTests({

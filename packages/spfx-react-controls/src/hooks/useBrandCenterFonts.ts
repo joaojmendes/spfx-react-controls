@@ -10,11 +10,16 @@
  * an internal sessionStorage-backed cache: concurrent mounts issue a single
  * REST round-trip (deduplicated per tenant | site | user scope), a page
  * refresh re-registers `@font-face` rules synchronously before the first
- * paint (eliminating the fallback-font flash) and entries past their
- * freshness TTL are revalidated in the background while the cached fonts
- * stay visible. Only metadata is cached — font files are fetched lazily by
- * the browser. Cached entries are invalidated on access denial (HTTP 403) or
- * when Brand Center is disabled for the tenant.
+ * paint (reducing the fallback-font flash — the authoritative source is the
+ * cached metadata; the cached font *files* are still fetched lazily by the
+ * browser, so their availability ultimately determines when brand fonts
+ * render) and entries past their freshness TTL are revalidated in the
+ * background while the cached fonts stay visible, without a blocking loading
+ * state. Only metadata is cached. When the authenticated user identity
+ * cannot be resolved, the shared and persistent cache is bypassed entirely
+ * instead of using a shared "unknown" user entry. Cached metadata and the
+ * scope's CSS registrations are invalidated on access denial (HTTP 401/403)
+ * or when Brand Center is disabled for the tenant.
  *
  * @see {@link https://learn.microsoft.com/sharepoint/dev/design/use-brand-center-fonts-in-spfx-components}
  */
@@ -241,7 +246,16 @@ export const useBrandCenterFonts = (
   const [loading, setLoading] = useState(!disabled && !staticFonts);
   const [error, setError] = useState<string | undefined>();
   const [isBrandCenterAvailable, setIsBrandCenterAvailable] = useState(false);
-  const fetchedRef = useRef(false);
+  /**
+   * Monotonic token bumped by every fetch. Only the most recent fetch of a
+   * hook instance may apply results, so a late (stale-scope) asynchronous
+   * response can never overwrite the data of a newer scope/refresh.
+   */
+  const fetchSeqRef = useRef(0);
+  /** Resolved scope of the load triggered on mount (refetches on scope change). */
+  const lastScopeRef = useRef<string | undefined>(undefined);
+  /** Load already triggered for identities that cannot be resolved (once per instance). */
+  const attemptedUnscopedRef = useRef(false);
 
   const fetchFonts = useCallback(async (forceRefresh = false) => {
     if (disabled) return;
@@ -262,32 +276,39 @@ export const useBrandCenterFonts = (
       return;
     }
 
+    // `undefined` means the authenticated user identity could not be resolved
+    // reliably — the shared and persistent cache is then bypassed entirely
+    // (no reads, no writes, no invalidations under a shared "unknown" key).
     const cacheKey = resolveBrandCenterFontCacheKey(context, baseUrl);
-    let servedFromCache = false;
+    const seq = (fetchSeqRef.current += 1);
+    const canApply = (): boolean => seq === fetchSeqRef.current;
+    // Cached data is applied with a NON-blocking loading state: usable
+    // cached font data on screen must never trigger blocking spinners or
+    // consumer flicker (stale entries simply revalidate in the background).
+    let loaded = false;
 
     if (!forceRefresh) {
       // Synchronous cache path: register the cached @font-face rules before
-      // any await so a refreshed page never flashes the fallback fonts, keep
-      // loading true for the background revalidation of stale entries, and
-      // return immediately when the entry is still fresh.
+      // any await so a refreshed page minimizes the fallback-font flash, and
+      // return immediately when the entry is still fresh. The scope key of
+      // the ENTRY (not this fetch's current key) owns the registrations.
       const cached = peekBrandCenterFonts(cacheKey);
       if (cached) {
-        servedFromCache = true;
-        registerBrandCenterFontFaces(cached.fonts);
-        pruneBrandCenterFontFaces(cached.fonts);
+        loaded = true;
+        registerBrandCenterFontFaces(cached.fonts, { scopeKey: cached.scopeKey });
+        pruneBrandCenterFontFaces(cached.fonts, { scopeKey: cached.scopeKey });
         setFonts(cached.fonts);
         setIsBrandCenterAvailable(true);
-        if (!cached.isStale) {
-          setLoading(false);
-          return;
-        }
-        setLoading(true);
+        if (canApply()) setLoading(false);
+        if (!cached.isStale) return;
+        // Stale: fall through and revalidate in the background while the
+        // cached fonts stay visible.
       }
     }
 
     // Step 1: Call /_api/SP.BrandCenter/Configuration to get the font library URL
-    setLoading(true);
-    if (!servedFromCache) {
+    if (!loaded) {
+      setLoading(true);
       setError(undefined);
     }
 
@@ -304,8 +325,9 @@ export const useBrandCenterFonts = (
         { headers: { Accept: 'application/json;odata=nometadata' } },
       );
       if (!configResponse.ok) {
-        if (configResponse.status === 403) {
-          // Access denied — cached metadata must not survive.
+        if (configResponse.status === 401 || configResponse.status === 403) {
+          // Access denied — cached metadata and the scope's CSS
+          // registrations must not survive.
           invalidateBrandCenterFonts(cacheKey);
         }
         throw new Error(
@@ -367,8 +389,9 @@ export const useBrandCenterFonts = (
         { headers: { Accept: 'application/json;odata=nometadata' } },
       );
       if (!itemsResponse.ok) {
-        if (itemsResponse.status === 403) {
-          // Access denied — cached metadata must not survive.
+        if (itemsResponse.status === 401 || itemsResponse.status === 403) {
+          // Access denied — cached metadata and the scope's CSS
+          // registrations must not survive.
           invalidateBrandCenterFonts(cacheKey);
         }
         throw new Error(
@@ -447,27 +470,44 @@ export const useBrandCenterFonts = (
     }
     });
 
-    if (outcome.status === 'unavailable') {
+    const isSuperseded = !canApply();
+
+    if (outcome.status === 'available') {
+      // A newer fetch (refresh, or a scope change after this one started)
+      // supersedes this response: the new scope owns what the page displays
+      // now, so neither the data nor the CSS registration is applied — a
+      // stale response must not overwrite the current scope's data or
+      // re-register dropped families. The metadata for THIS response's
+      // scope was already persisted by the cache module, so the next mount
+      // of that scope still benefits.
+      if (isSuperseded) return;
+      // Register @font-face rules through the shared, ownership-scoped
+      // registry: idempotent for unchanged metadata, replaces rules whose
+      // metadata changed and prunes this scope's style elements for families
+      // the fresh metadata no longer contains — other scopes' and
+      // host-supplied static registrations are never touched.
+      registerBrandCenterFontFaces(outcome.fonts, { scopeKey: cacheKey });
+      pruneBrandCenterFontFaces(outcome.fonts, { scopeKey: cacheKey });
+      setFonts(outcome.fonts);
+      setIsBrandCenterAvailable(true);
+    } else if (outcome.status === 'unavailable') {
+      if (isSuperseded) return;
       warn('useBrandCenterFonts: Brand Center is not configured for this tenant — using Fluent UI 9 defaults.');
       setIsBrandCenterAvailable(false);
       setFonts(FLUENT_UI_DEFAULT_FONTS);
-    } else if (outcome.status === 'available') {
-      // Register @font-face rules through the shared registry: idempotent for
-      // unchanged metadata, replaces rules whose metadata changed and prunes
-      // style elements of families the fresh metadata no longer contains.
-      registerBrandCenterFontFaces(outcome.fonts);
-      pruneBrandCenterFontFaces(outcome.fonts);
-      setFonts(outcome.fonts);
-      setIsBrandCenterAvailable(true);
     } else {
+      if (isSuperseded) return;
       const message = outcome.error.message;
       logError('useBrandCenterFonts: failed to load fonts — falling back to Fluent UI 9 defaults', outcome.error);
       // A stale-while-revalidate failure keeps the cached fonts visible as
       // long as the entry survived the load attempt. When the entry was
-      // invalidated mid-flight (HTTP 403), availability must not stay
-      // claimed — fall back to the default stack and surface the error.
+      // invalidated mid-flight (HTTP 401/403 or a disabled tenant), cached
+      // results must not be retained — fall back to the default stack and
+      // surface the error.
       const entrySurvived = peekBrandCenterFonts(cacheKey) !== undefined;
-      if (!servedFromCache || !entrySurvived) {
+      if (loaded && entrySurvived) {
+        // Cached data survived the failed revalidation — keep it visible.
+      } else {
         setError(message);
         setIsBrandCenterAvailable(false);
         // Fall back to Fluent UI 9 default fonts
@@ -478,22 +518,38 @@ export const useBrandCenterFonts = (
   }, [disabled, siteUrl, context?.pageContext?.web?.absoluteUrl, context]);
 
   // Register static fonts once (preserves the previous injection behavior,
-  // now through the shared idempotent registry).
+  // now through the shared idempotent registry). They are registered under a
+  // distinct `static` owner, so Brand Center loads, prunes and invalidations
+  // can never remove or claim them.
   useRegistrationEffect(() => {
     if (staticFonts) {
-      registerBrandCenterFontFaces(staticFonts);
+      registerBrandCenterFontFaces(staticFonts, { source: 'static' });
     }
   }, [staticFonts]);
 
-  // Load on mount (once per instance): the synchronous cache path inside
-  // fetchFonts runs in a layout effect so cached @font-face rules land
-  // before the first paint, eliminating the fallback-font flash.
+  // Load per resolved scope. The scope is computed synchronously in this
+  // layout effect so cached @font-face rules land before the first paint
+  // (reducing the fallback-font flash). A single fetch runs per scope; if
+  // the instance's effective scope later changes (siteUrl/context), a new
+  // fetch runs and the generation guard inside fetchFonts drops any late
+  // response of the previous scope instead of overwriting the new data.
+  // Instances whose user identity cannot be resolved load once per instance
+  // (untracked scope) — they never join a shared cache scope.
   useRegistrationEffect(() => {
     if (staticFonts) return;
-    if (!fetchedRef.current && !disabled) {
-      fetchedRef.current = true;
+    if (disabled) return;
+    const baseUrl = siteUrl ?? context?.pageContext.web.absoluteUrl;
+    const resolvedScope = context && baseUrl ? resolveBrandCenterFontCacheKey(context, baseUrl) : undefined;
+    if (resolvedScope === undefined) {
+      if (attemptedUnscopedRef.current) return;
+      attemptedUnscopedRef.current = true;
       void fetchFonts();
+      return;
     }
+    if (lastScopeRef.current === resolvedScope) return;
+    lastScopeRef.current = resolvedScope;
+    attemptedUnscopedRef.current = true;
+    void fetchFonts();
   }, [fetchFonts, staticFonts, disabled]);
 
   const defaultFont = fonts.find((f) => f.isDefault);

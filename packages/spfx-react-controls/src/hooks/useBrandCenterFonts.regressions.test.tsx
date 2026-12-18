@@ -1,0 +1,659 @@
+// @vitest-environment happy-dom
+
+// Regression tests for the independent review of the Brand Center cache:
+//
+// 1. CSS registration ownership — static (host-supplied) font registrations
+//    must never be pruned by Brand Center loads, and scope-aware pruning must
+//    not remove families owned by other active scopes/consumers.
+// 2. Unresolvable user identity — the shared/persistent cache must be
+//    bypassed instead of reading/writing/invalidating a shared "unknown"
+//    user entry.
+// 3. Invalidation — cached metadata, the scope's owned CSS registrations and
+//    mounted consumers must not retain results on HTTP 401/403 or a disabled
+//    Brand Center, while unrelated registrations survive.
+// 4. Background revalidation — usable cached data must not signal blocking
+//    loading (no consumer flicker), and stale asynchronous responses must
+//    not overwrite data after the hook's scope changes.
+//    Cache entry validation — hostile metadata (unsafe names/URLs,
+//    out-of-window timestamps) is rejected before it reaches CSS
+//    registration; the documented retention window is enforced exactly.
+
+import * as React from "react";
+import { createRoot, type Root } from "react-dom/client";
+import type { BaseComponentContext } from "@microsoft/sp-component-base";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { useBrandCenterFonts, type IUseBrandCenterFontsReturn } from "./useBrandCenterFonts";
+import type { IBrandCenterFont } from "../models/IBrandCenterFonts";
+import {
+  resolveBrandCenterFontCacheKey,
+  peekBrandCenterFonts,
+  readBrandCenterFontsCacheEntryForTests,
+  writeBrandCenterFontsCacheEntryForTests,
+  resetBrandCenterFontsMemoryForTests,
+  resetBrandCenterFontCacheForTests,
+  BRAND_CENTER_FONT_FRESH_TTL_MS,
+  BRAND_CENTER_FONT_MAX_AGE_MS,
+} from "./brandCenterFontCache";
+import { SPFxContext } from "../spfx/SPFxContext";
+
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+
+const WEB = "https://contoso.sharepoint.com/sites/branding";
+const OTHER = "https://contoso.sharepoint.com/sites/other";
+
+let openRoots: Root[] = [];
+
+afterEach(async () => {
+  for (const root of openRoots) {
+    await React.act(async () => root.unmount());
+  }
+  openRoots = [];
+  document.body.replaceChildren();
+  resetBrandCenterFontCacheForTests();
+  vi.restoreAllMocks();
+});
+
+const response = (body: unknown, status = 200) => ({
+  ok: status >= 200 && status < 300,
+  status,
+  statusText: status === 200 ? "OK" : "Error",
+  json: async () => body,
+});
+
+function brandCenterConfiguration(siteUrl: string, overrides: Record<string, unknown> = {}) {
+  return {
+    BrandFontLibraryId: "00000000-0000-0000-0000-000000000001",
+    BrandFontLibraryUrl: `${siteUrl}/Brand%20Center/Fonts`,
+    SiteUrl: siteUrl,
+    IsBrandCenterSiteFeatureEnabled: true,
+    ...overrides,
+  };
+}
+
+interface IContextHarness extends BaseComponentContext {
+  urls: string[];
+  release: () => void;
+  calls: (fragment: string) => number;
+}
+
+function mockContext(
+  routes: {
+    config?: { body: unknown; status?: number };
+    items?: { body: unknown; status?: number };
+  } = {},
+  // Pass `identity: null` for an anonymous context (no loginName); the
+  // default is a fully resolvable identity.
+  identity: { loginName?: string; tenantId?: string } | null = {
+    loginName: "alice@contoso.com",
+    tenantId: "tenant-1",
+  },
+  options: { gated?: boolean; gateFilter?: (url: string) => boolean } = {},
+): IContextHarness {
+  const resolvedIdentity = identity;
+  const urls: string[] = [];
+  let resolveGate!: () => void;
+  const gate = options.gated
+    ? new Promise<void>((resolve) => {
+        resolveGate = resolve;
+      })
+    : Promise.resolve();
+  const get = vi.fn(async (url: string) => {
+    urls.push(url);
+    if (!options.gateFilter || options.gateFilter(url)) {
+      await gate;
+    }
+    if (url.includes("SP.BrandCenter/Configuration")) {
+      const route = routes.config;
+      return response(route?.body ?? brandCenterConfiguration(WEB), route?.status);
+    }
+    const route = routes.items;
+    if (!route) return response({ value: [] });
+    return response(route.body, route.status);
+  });
+
+  const context = {
+    spHttpClient: { get },
+    pageContext: {
+      web: { absoluteUrl: WEB },
+      ...(resolvedIdentity?.loginName ? { user: { loginName: resolvedIdentity.loginName } } : {}),
+      ...(resolvedIdentity?.tenantId
+        ? { aadInfo: { tenantId: resolvedIdentity.tenantId, toString: () => resolvedIdentity.tenantId } }
+        : {}),
+    },
+  } as unknown as IContextHarness;
+
+  (context as IContextHarness).urls = urls;
+  (context as IContextHarness).release = () => resolveGate();
+  (context as IContextHarness & { calls: (f: string) => number }).calls = (fragment: string) =>
+    urls.filter((u) => u.includes(fragment)).length;
+  return context;
+}
+
+/** Anonymous context — no `pageContext.user.loginName`. */
+const mockAnonymousContext = (
+  routes: Parameters<typeof mockContext>[0] = {},
+  options: { gated?: boolean; gateFilter?: (url: string) => boolean } = {},
+): IContextHarness => mockContext(routes, null, options);
+
+/** Items response with a single family named `familyName`. */
+const itemsFor = (familyName: string, siteUrl = WEB) => ({
+  value: [
+    {
+      Id: 1,
+      FileLeafRef: `${familyName.replace(/\s/g, "")}-Regular.woff2`,
+      FileRef: `${siteUrl}/Brand Center/Fonts/${familyName}.woff2`,
+      OData__SPFontFamilyName: familyName,
+      OData__SPFontFaces: ["Regular"],
+      OData__SPFontVisible: true,
+      File: {
+        Name: `${familyName.replace(/\s/g, "")}-Regular.woff2`,
+        ServerRelativeUrl: `/Brand Center/Fonts/${familyName}.woff2`,
+      },
+    },
+  ],
+});
+
+const safeFont = (name: string): IBrandCenterFont => ({
+  id: name,
+  name,
+  isDefault: true,
+  fontFaces: [
+    {
+      url: `https://contoso.sharepoint.com/Brand Center/Fonts/${name.replace(/\s/g, "")}.woff2`,
+      fontWeight: 400,
+      fontStyle: "normal",
+    },
+  ],
+});
+
+const STATIC_FONTS: IBrandCenterFont[] = [
+  {
+    id: "contoso-static",
+    name: "Contoso Static",
+    isDefault: true,
+    fontFaces: [
+      {
+        url: "https://static.contoso.test/fonts/contoso-static.woff2",
+        fontWeight: 400,
+        fontStyle: "normal",
+      },
+    ],
+  },
+];
+
+interface IHarness {
+  current: () => IUseBrandCenterFontsReturn;
+  refresh: () => Promise<void>;
+}
+
+async function mountHook(
+  context: BaseComponentContext,
+  options: Parameters<typeof useBrandCenterFonts>[0] = {},
+): Promise<IHarness> {
+  let latest: IUseBrandCenterFontsReturn | undefined;
+  const Probe: React.FunctionComponent = () => {
+    latest = useBrandCenterFonts(options);
+    return null;
+  };
+
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  openRoots.push(root);
+  await React.act(async () => {
+    root.render(
+      <SPFxContext.Provider value={context}>
+        <Probe />
+      </SPFxContext.Provider>,
+    );
+  });
+  await React.act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+
+  return {
+    current: () => {
+      if (!latest) throw new Error("Hook did not render");
+      return latest;
+    },
+    refresh: async () => {
+      await React.act(async () => {
+        await latest?.refresh();
+      });
+    },
+  };
+}
+
+const injectedFamilies = (): string[] =>
+  Array.from(document.querySelectorAll("style[data-brand-font]")).map(
+    (style) => style.getAttribute("data-brand-font") ?? "",
+  );
+
+const seedStaleEntry = (cacheKey: string, familyName: string): void => {
+  const now = Date.now();
+  writeBrandCenterFontsCacheEntryForTests({
+    version: 1,
+    cacheKey,
+    cachedAt: now - BRAND_CENTER_FONT_FRESH_TTL_MS - 1000,
+    expiresAt: now - 1000,
+    fonts: [safeFont(familyName)],
+  });
+};
+
+const rawStoredEntry = (cacheKey: string): Record<string, unknown> | undefined => {
+  const raw = window.sessionStorage.getItem(`spteck-brand-fonts:v1:${cacheKey}`);
+  return raw ? (JSON.parse(raw) as Record<string, unknown>) : undefined;
+};
+
+describe("CSS registration ownership", () => {
+  it("never prunes host-supplied static fonts when Brand Center metadata refreshes", async () => {
+    let generation = 0;
+    const changingContext = mockContext();
+    // Route items by generation through a mutable response.
+    const get = (changingContext.spHttpClient as unknown as { get: ReturnType<typeof vi.fn> }).get;
+    get.mockImplementation(async (url: string) => {
+      if (url.includes("SP.BrandCenter/Configuration")) {
+        return response(brandCenterConfiguration(WEB));
+      }
+      return response(itemsFor(generation === 0 ? "Fabrikam" : "Fabrikam Next"));
+    });
+
+    // Static consumer.
+    await mountHook(mockContext(), { fonts: STATIC_FONTS });
+    expect(injectedFamilies()).toContain("Contoso Static");
+
+    // Brand Center consumer that refreshes to a completely different family.
+    const hook = await mountHook(changingContext);
+    expect(hook.current().defaultFont?.name).toBe("Fabrikam");
+
+    generation = 1;
+    await hook.refresh();
+
+    expect(hook.current().defaultFont?.name).toBe("Fabrikam Next");
+    // The static registration survives every Brand Center prune.
+    expect(injectedFamilies()).toContain("Contoso Static");
+  });
+
+  it("invalidating one scope removes only that scope's CSS registrations", async () => {
+    // Two users (scopes) share the same family name.
+    const aliceWarm = mockContext({ items: { body: itemsFor("Fabrikam") } });
+    await mountHook(aliceWarm);
+    const aliceKey = resolveBrandCenterFontCacheKey(aliceWarm, WEB);
+
+    const bobWarm = mockContext(
+      { items: { body: itemsFor("Fabrikam") } },
+      { loginName: "bob@contoso.com", tenantId: "tenant-1" },
+    );
+    await mountHook(bobWarm);
+    const bobKey = resolveBrandCenterFontCacheKey(bobWarm, WEB);
+    expect(aliceKey).not.toBe(bobKey);
+
+    // A static consumer shares the page too.
+    await mountHook(mockContext(), { fonts: STATIC_FONTS });
+
+    // Age Alice's entry and let a denied revalidation for Alice's scope run.
+    seedStaleEntry(aliceKey!, "Fabrikam");
+    const denied = mockContext(
+      { config: { body: { "odata.error": "Access denied" }, status: 403 } },
+      { loginName: "alice@contoso.com", tenantId: "tenant-1" },
+    );
+    const deniedHook = await mountHook(denied);
+    expect(deniedHook.current().isBrandCenterAvailable).toBe(false);
+
+    // Alice's entry AND Alice's owned CSS registration are gone ...
+    expect(peekBrandCenterFonts(aliceKey!)).toBeUndefined();
+    // ... while Bob's entry and Bob's registration (same family) survive ...
+    expect(peekBrandCenterFonts(bobKey!)).toBeDefined();
+    expect(injectedFamilies().filter((name) => name === "Fabrikam")).toHaveLength(1);
+    // ... and unrelated static registrations survive.
+    expect(injectedFamilies()).toContain("Contoso Static");
+  });
+
+  it("dropping a Brand Center scope's registrations when the feature is disabled keeps unrelated ones", async () => {
+    const okContext = mockContext({ items: { body: itemsFor("Fabrikam") } });
+    await mountHook(okContext);
+    const okKey = resolveBrandCenterFontCacheKey(okContext, WEB)!;
+
+    // A second scope keeping the same family registered.
+    const bobContext = mockContext(
+      { items: { body: itemsFor("Fabrikam") } },
+      { loginName: "bob@contoso.com", tenantId: "tenant-1" },
+    );
+    await mountHook(bobContext);
+
+    seedStaleEntry(okKey, "Fabrikam");
+    const disabledContext = mockContext({
+      config: { body: brandCenterConfiguration(WEB, { IsBrandCenterSiteFeatureEnabled: false }) },
+    });
+    const hook = await mountHook(disabledContext);
+    expect(hook.current().isBrandCenterAvailable).toBe(false);
+    expect(peekBrandCenterFonts(okKey)).toBeUndefined();
+    // The other scope's registration of the same family is untouched.
+    expect(injectedFamilies().filter((name) => name === "Fabrikam")).toHaveLength(1);
+  });
+});
+
+describe("unresolvable user identity", () => {
+  it("bypasses the shared cache instead of using a shared unknown-user entry", async () => {
+    // A resolvable user warmed a cache entry for this site.
+    const warmContext = mockContext({ items: { body: itemsFor("Fabrikam") } });
+    await mountHook(warmContext);
+    const key = resolveBrandCenterFontCacheKey(warmContext, WEB)!;
+
+    // An anonymous context must NOT be served from (or write) alice's entry.
+    const anonymous = mockAnonymousContext({ items: { body: itemsFor("Fabrikam Anonymous") } });
+    const hook = await mountHook(anonymous);
+
+    // It performs its own network load ...
+    expect(anonymous.calls("SP.BrandCenter/Configuration")).toBe(1);
+    expect(hook.current().defaultFont?.name).toBe("Fabrikam Anonymous");
+    // ... and alice's stored entry is untouched (no overwrite under a
+    // shared "unknown" key, and no anonymous entry is created).
+    const stored = readBrandCenterFontsCacheEntryForTests(key);
+    expect(stored?.fonts.map((font) => font.name)).toEqual(["Fabrikam"]);
+    const rawKeys = Object.keys(window.sessionStorage).filter((k) =>
+      k.startsWith("spteck-brand-fonts:v1:"),
+    );
+    expect(rawKeys).toEqual([`spteck-brand-fonts:v1:${key}`]);
+  });
+
+  it("does not invalidate the cache for the site when an anonymous load is denied", async () => {
+    const warmContext = mockContext({ items: { body: itemsFor("Fabrikam") } });
+    await mountHook(warmContext);
+    const key = resolveBrandCenterFontCacheKey(warmContext, WEB)!;
+
+    // Anonymous context hitting 403 — the shared entry for the site (owned by
+    // the identified user) must survive; there is no anonymous scope to drop.
+    const denied = mockAnonymousContext({
+      config: { body: { "odata.error": "Access denied" }, status: 403 },
+    });
+    const hook = await mountHook(denied);
+    expect(hook.current().error).toContain("403");
+    expect(peekBrandCenterFonts(key)).toBeDefined();
+    expect(rawStoredEntry(key)).toBeDefined();
+  });
+
+  it("bypasses a stale shared entry when the identity becomes unresolvable", async () => {
+    const warmContext = mockContext({ items: { body: itemsFor("Fabrikam") } });
+    await mountHook(warmContext);
+    const identifiedKey = resolveBrandCenterFontCacheKey(warmContext, WEB)!;
+    seedStaleEntry(identifiedKey, "Fabrikam");
+
+    // An anonymous mount with a gated endpoint: it must wait for the network
+    // (NOT serve the stale identified entry synchronously) and end up with
+    // the fresh network result.
+    const anonymous = mockAnonymousContext(
+      { items: { body: itemsFor("Fresh Anonymous") } },
+      { gated: true },
+    );
+    let latest: IUseBrandCenterFontsReturn | undefined;
+    const Probe: React.FunctionComponent = () => {
+      latest = useBrandCenterFonts();
+      return null;
+    };
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    openRoots.push(root);
+    await React.act(async () => {
+      root.render(
+        <SPFxContext.Provider value={anonymous}>
+          <Probe />
+        </SPFxContext.Provider>,
+      );
+    });
+    await React.act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    // Still pending behind the gate — nothing was served from the shared entry.
+    expect(anonymous.calls("SP.BrandCenter/Configuration")).toBe(1);
+    await React.act(async () => {
+      anonymous.release();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(latest?.defaultFont?.name).toBe("Fresh Anonymous");
+  });
+});
+
+describe("scoped invalidation", () => {
+  it("invalidates and releases the consumer on HTTP 401 (items endpoint)", async () => {
+    const warmContext = mockContext({ items: { body: itemsFor("Fabrikam") } });
+    await mountHook(warmContext);
+    const key = resolveBrandCenterFontCacheKey(warmContext, WEB)!;
+    seedStaleEntry(key, "Fabrikam");
+
+    // Revalidation observes HTTP 401 on the items endpoint.
+    const deniedContext = mockContext({
+      items: { body: { "odata.error": "Unauthorized" }, status: 401 },
+    });
+    const hook = await mountHook(deniedContext);
+    expect(hook.current().isBrandCenterAvailable).toBe(false);
+    expect(hook.current().error).toContain("401");
+    expect(hook.current().fonts.every((font) => font.isFallback)).toBe(true);
+    expect(peekBrandCenterFonts(key)).toBeUndefined();
+    // The scope's CSS registration is gone too.
+    expect(injectedFamilies()).not.toContain("Fabrikam");
+    // The hook must not retain the invalidated brand result.
+    expect(hook.current().defaultFont?.isFallback).toBe(true);
+  });
+
+  it("a mounted consumer's refresh hitting 403 drops invalidated results", async () => {
+    const warmContext = mockContext({ items: { body: itemsFor("Fabrikam") } });
+    const hook = await mountHook(warmContext);
+    expect(hook.current().defaultFont?.name).toBe("Fabrikam");
+    const key = resolveBrandCenterFontCacheKey(warmContext, WEB)!;
+
+    // Swap the transport underneath the mounted consumer so its refresh is
+    // denied; the invalidated brand fonts must not be retained.
+    const get = (warmContext.spHttpClient as unknown as { get: ReturnType<typeof vi.fn> }).get;
+    get.mockImplementation(async (url: string) => {
+      if (url.includes("SP.BrandCenter/Configuration")) {
+        return response({ "odata.error": "Access denied" }, 403);
+      }
+      return response(itemsFor("Fabrikam"));
+    });
+
+    await hook.refresh();
+    expect(hook.current().isBrandCenterAvailable).toBe(false);
+    expect(hook.current().error).toContain("403");
+    expect(peekBrandCenterFonts(key)).toBeUndefined();
+    expect(injectedFamilies()).not.toContain("Fabrikam");
+    expect(hook.current().fonts.every((font) => font.isFallback)).toBe(true);
+  });
+});
+
+describe("background revalidation without blocking or flicker", () => {
+  it("serves a stale entry without signalling blocking loading while revalidating", async () => {
+    const warmContext = mockContext({ items: { body: itemsFor("Fabrikam") } });
+    await mountHook(warmContext);
+    const key = resolveBrandCenterFontCacheKey(warmContext, WEB)!;
+    seedStaleEntry(key, "Fabrikam");
+
+    // Gated revalidation: the network response stays pending.
+    const gatedContext = mockContext(
+      { items: { body: itemsFor("Fabrikam Refreshed") } },
+      { loginName: "alice@contoso.com", tenantId: "tenant-1" },
+      { gated: true },
+    );
+
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    openRoots.push(root);
+    let latest: IUseBrandCenterFontsReturn | undefined;
+    const Probe: React.FunctionComponent = () => {
+      latest = useBrandCenterFonts();
+      return null;
+    };
+    await React.act(async () => {
+      root.render(
+        <SPFxContext.Provider value={gatedContext}>
+          <Probe />
+        </SPFxContext.Provider>,
+      );
+    });
+    await React.act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    // While the revalidation is still in flight the cached fonts stay
+    // visible and loading must NOT block the consumer.
+    expect(latest?.isBrandCenterAvailable).toBe(true);
+    expect(latest?.defaultFont?.name).toBe("Fabrikam");
+    expect(latest?.loading).toBe(false);
+
+    // Releasing the gate completes the revalidation without any flicker.
+    await React.act(async () => {
+      gatedContext.release();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(latest?.defaultFont?.name).toBe("Fabrikam Refreshed");
+    expect(latest?.loading).toBe(false);
+  });
+
+  it("discards a stale background response after the hook's scope changes", async () => {
+    // Seed a stale entry for the WEB scope with a family that the (gated)
+    // revalidation below will rename.
+    const seedContext = mockContext();
+    const webKey = resolveBrandCenterFontCacheKey(seedContext, WEB)!;
+    seedStaleEntry(webKey, "Fabrikam A");
+
+    // Routed mock: WEB responses stay pending behind a manual gate, OTHER
+    // responses resolve immediately.
+    const routedContext = mockContext();
+    const get = (routedContext.spHttpClient as unknown as { get: ReturnType<typeof vi.fn> }).get;
+    let releaseWebGate!: () => void;
+    const webGate = new Promise<void>((resolve) => {
+      releaseWebGate = resolve;
+    });
+    get.mockImplementation(async (url: string) => {
+      const isOther = url.startsWith(OTHER);
+      if (!isOther) await webGate;
+      const siteUrl = isOther ? OTHER : WEB;
+      if (url.includes("SP.BrandCenter/Configuration")) {
+        return response(brandCenterConfiguration(siteUrl));
+      }
+      return response(itemsFor(isOther ? "Fabrikam B" : "Fabrikam A Refreshed"));
+    });
+
+    // Probe whose site scope can change after mount.
+    let setScope!: (url: string) => void;
+    let latest: IUseBrandCenterFontsReturn | undefined;
+    const Probe: React.FunctionComponent = () => {
+      const [siteUrl, setState] = React.useState(WEB);
+      setScope = setState;
+      latest = useBrandCenterFonts({ siteUrl });
+      return null;
+    };
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    openRoots.push(root);
+    await React.act(async () => {
+      root.render(
+        <SPFxContext.Provider value={routedContext}>
+          <Probe />
+        </SPFxContext.Provider>,
+      );
+    });
+    await React.act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    // Stale entry served, non-blocking, background revalidation pending.
+    expect(latest?.defaultFont?.name).toBe("Fabrikam A");
+    expect(latest?.loading).toBe(false);
+
+    // Scope change: the probe now loads the OTHER site's fonts.
+    await React.act(async () => {
+      setScope(OTHER);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(latest?.defaultFont?.name).toBe("Fabrikam B");
+    expect(injectedFamilies()).toContain("Fabrikam B");
+
+    // Release the WEB gate: the stale WEB response must NOT overwrite the
+    // new scope's data nor re-register its CSS.
+    await React.act(async () => {
+      releaseWebGate();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(latest?.defaultFont?.name).toBe("Fabrikam B");
+    expect(injectedFamilies()).not.toContain("Fabrikam A Refreshed");
+  });
+});
+
+describe("cache entry validation", () => {
+  const storeRawEntry = (cacheKey: string, entry: unknown): void => {
+    resetBrandCenterFontsMemoryForTests();
+    window.sessionStorage.setItem(
+      `spteck-brand-fonts:v1:${cacheKey}`,
+      JSON.stringify(entry),
+    );
+  };
+
+  const baseEntry = (cacheKey: string, overrides: Record<string, unknown> = {}) => ({
+    version: 1,
+    cacheKey,
+    cachedAt: Date.now(),
+    expiresAt: Date.now() + BRAND_CENTER_FONT_FRESH_TTL_MS,
+    fonts: [safeFont("Fabrikam")],
+    ...overrides,
+  });
+
+  const key = "tenant-1|https://contoso.sharepoint.com/sites/branding|alice@contoso.com";
+
+  it("rejects entries whose font family name is unsafe for CSS", () => {
+    for (const name of ['Bad"family', "Bad\\family", "Bad\nfamily"]) {
+      storeRawEntry(key, baseEntry(key, { fonts: [{ ...safeFont("x"), name }] }));
+      expect(peekBrandCenterFonts(key)).toBeUndefined();
+    }
+  });
+
+  it("rejects entries whose font face URL is not a safe http(s) URL", () => {
+    for (const url of [
+      "javascript:alert(1)",
+      'https://x.test/a.woff2"; } body { display:none } @font-face { x:"',
+      "https://x.test/a\\\\.woff2",
+      "data:text/html;base64,PHNjcmlwdD4=",
+    ]) {
+      storeRawEntry(
+        key,
+        baseEntry(key, {
+          fonts: [{ ...safeFont("x"), fontFaces: [{ ...safeFont("x").fontFaces[0], url }] }],
+        }),
+      );
+      expect(peekBrandCenterFonts(key)).toBeUndefined();
+    }
+  });
+
+  it("rejects entries with implausible timestamps", () => {
+    // cachedAt in the future (beyond clock-skew tolerance).
+    const future = Date.now() + 10 * 60 * 1000;
+    storeRawEntry(key, baseEntry(key, { cachedAt: future, expiresAt: future + BRAND_CENTER_FONT_FRESH_TTL_MS }));
+    expect(peekBrandCenterFonts(key)).toBeUndefined();
+
+    // expiresAt not after cachedAt.
+    const now = Date.now();
+    storeRawEntry(key, baseEntry(key, { cachedAt: now, expiresAt: now }));
+    expect(peekBrandCenterFonts(key)).toBeUndefined();
+  });
+
+  it("enforces the documented absolute retention window exactly", () => {
+    const now = Date.now();
+    // Just inside the window: still served.
+    storeRawEntry(key, baseEntry(key, { cachedAt: now - BRAND_CENTER_FONT_MAX_AGE_MS + 60_000 }));
+    expect(peekBrandCenterFonts(key)).toBeDefined();
+
+    // Just outside the documented 12h window: dropped even though the old
+    // implementation's extra retention grace (12h + fresh TTL) would allow it.
+    storeRawEntry(
+      key,
+      baseEntry(key, {
+        cachedAt: now - BRAND_CENTER_FONT_MAX_AGE_MS - 1000,
+        expiresAt: now - BRAND_CENTER_FONT_MAX_AGE_MS,
+      }),
+    );
+    expect(peekBrandCenterFonts(key)).toBeUndefined();
+  });
+});
