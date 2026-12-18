@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `useBrandCenterFonts`: session-scoped font cache (`brandCenterFontCache`) with a typed `IBrandCenterFontsCacheEntry` model, so repeated hook consumers reuse one validated Brand Center fetch per session instead of refetching on every mount (cache and regression test suites cover the new behavior).
+- `useBrandCenterFonts`: hardened font metadata validation that defensively parses `FontFaces` values (including the non-array shape returned by some tenants) and guards against late responses after unmount or authorization errors, preventing corrupted or post-teardown state updates.
+
+### Fixed
+
+- `useBrandCenterFonts`: late authorization failures observed after the initial load no longer surface as errors once the component has unmounted or a successful response has already been processed.
+
 ## [1.3.1] - 2026-12-17
 
 ### Fixed
