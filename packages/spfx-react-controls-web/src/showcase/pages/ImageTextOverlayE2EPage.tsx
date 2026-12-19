@@ -45,6 +45,9 @@ const ImageTextOverlayE2EHarness: React.FC<ImageTextOverlayE2EHarnessProps> = ({
   // DOM must survive the mode change.
   const [editable, setEditable] = React.useState(searchParams.get('editable') !== 'false');
   const controlled = searchParams.get('controlled') === 'true';
+  // Optional fixed harness container width so responsive tests measure real
+  // container widths (including 280px) independently of the shell layout.
+  const containerWidth = getNumberParam(searchParams.get('containerWidth'));
   const fontFamilies = searchParams.get('fontFamilies') === 'true';
   const positionParam = searchParams.get('position');
   const contentPosition = POSITIONS.includes(positionParam as ImageTextOverlayContentPosition)
@@ -65,7 +68,13 @@ const ImageTextOverlayE2EHarness: React.FC<ImageTextOverlayE2EHarnessProps> = ({
   };
 
   return (
-    <Stack direction="vertical" gap="m" padding="m" data-testid="image-text-overlay-e2e-page">
+    <Stack
+      direction="vertical"
+      gap="m"
+      width="100%"
+      padding="none"
+      data-testid="image-text-overlay-e2e-page"
+    >
       <TypographyControl fontSize="xl" fontWeight="semibold">
         ImageTextOverlay E2E harness
       </TypographyControl>
@@ -83,11 +92,21 @@ const ImageTextOverlayE2EHarness: React.FC<ImageTextOverlayE2EHarnessProps> = ({
       >
         Toggle editable
       </Button>
-      <div data-testid="harness-viewport" style={{ width: '100%' }}>
+      <div
+        data-testid="harness-viewport"
+        style={{
+          width: containerWidth !== undefined ? containerWidth : '100%',
+          maxWidth: '100%',
+          minWidth: 0,
+        }}
+      >
         <ImageTextOverlay
           src={OVERLAY_DEMO_IMAGE}
           alt="E2E gradient"
-          {...(controlled ? { value: html } : { defaultValue: CONTENT })}
+          // Uncontrolled mode seeds the editor from the `content` query param
+          // (defaultValue only applies on first render; subsequent edits live
+          // inside the editor instance).
+          {...(controlled ? { value: html } : { defaultValue: html })}
           editable={editable}
           contentPosition={contentPosition}
           contentBackground={searchParams.get('contentBackground') ?? undefined}

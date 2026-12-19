@@ -243,7 +243,7 @@ describe("ImageTextOverlay", () => {
     expect(frame.style.alignItems).toBe("center");
   });
 
-  it("paints the scrim exactly once from scrimColor + scrimOpacity", async () => {
+  it("paints a single dedicated scrim layer from scrimColor + scrimOpacity", async () => {
     await render(
       <FluentProvider theme={webLightTheme}>
         <ImageTextOverlay
@@ -258,20 +258,92 @@ describe("ImageTextOverlay", () => {
       "[data-image-text-overlay-scrim]",
     );
     expect(scrims).toHaveLength(1);
-    expect((scrims[0] as HTMLElement).style.backgroundColor).toBe(
-      "rgba(17, 34, 51, 0.5)",
-    );
+    const scrim = scrims[0] as HTMLElement;
+    // The raw CSS color is passed through untouched; the browser composites
+    // backgroundColor and opacity (alpha colors combine naturally).
+    expect(scrim.style.backgroundColor).toBe("#112233");
+    expect(scrim.style.opacity).toBe("0.5");
+    expect(scrim.style.pointerEvents).toBe("none");
+    expect(scrim.getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("omits the scrim layer when scrim opacity is 0", async () => {
+  it("keeps the scrim layer for any CSS color syntax with partial opacity", async () => {
+    const colors = [
+      "navy",
+      "#fff",
+      "rgb(10, 20, 30)",
+      "rgba(10, 20, 30, 0.4)",
+      "hsl(210, 40%, 50%)",
+      "var(--brand-scrim)",
+    ];
+    for (const color of colors) {
+      await render(
+        <FluentProvider theme={webLightTheme}>
+          <ImageTextOverlay
+            src={DEMO_IMAGE}
+            defaultValue="<p>x</p>"
+            scrimColor={color}
+            scrimOpacity={0.6}
+          />
+        </FluentProvider>,
+      );
+      const scrim = container.querySelector(
+        "[data-image-text-overlay-scrim]",
+      ) as HTMLElement;
+      expect(scrim.style.backgroundColor).toBe(color);
+      expect(scrim.style.opacity).toBe("0.6");
+      await unmount();
+    }
+  });
+
+  it("never suppresses the scrim when scrimColor matches contentBackground", async () => {
     await render(
       <FluentProvider theme={webLightTheme}>
-        <ImageTextOverlay src={DEMO_IMAGE} defaultValue="<p>x</p>" />
+        <ImageTextOverlay
+          src={DEMO_IMAGE}
+          defaultValue="<p>x</p>"
+          scrimColor="#335577"
+          scrimOpacity={0.5}
+          contentBackground="#335577"
+        />
+      </FluentProvider>,
+    );
+    const scrim = container.querySelector(
+      "[data-image-text-overlay-scrim]",
+    ) as HTMLElement;
+    expect(scrim).toBeTruthy();
+    expect(scrim.style.backgroundColor).toBe("#335577");
+    expect(scrim.style.opacity).toBe("0.5");
+  });
+
+  it("clamps the scrim opacity to [0, 1]", async () => {
+    await render(
+      <FluentProvider theme={webLightTheme}>
+        <ImageTextOverlay
+          src={DEMO_IMAGE}
+          defaultValue="<p>x</p>"
+          scrimOpacity={-0.5}
+        />
       </FluentProvider>,
     );
     expect(
-      container.querySelectorAll("[data-image-text-overlay-scrim]"),
-    ).toHaveLength(0);
+      (container.querySelector(
+        "[data-image-text-overlay-scrim]",
+      ) as HTMLElement).style.opacity,
+    ).toBe("0");
+  });
+
+  it("preserves the data-text-control-root marker for the table toolbar positioning hook", async () => {
+    await render(
+      <FluentProvider theme={webLightTheme}>
+        <ImageTextOverlay src={DEMO_IMAGE} defaultValue="<p><table><tbody><tr><td>x</td></tr></tbody></table></p>" />
+      </FluentProvider>,
+    );
+    const root = container.querySelector("[data-text-control-root]") as HTMLElement;
+    expect(root).toBeTruthy();
+    // The editor DOM must be inside the marked root so closest() resolves.
+    const editorDom = container.querySelector(".ProseMirror") as HTMLElement;
+    expect(editorDom.closest("[data-text-control-root]")).toBe(root);
   });
 
   it("applies contentBackground, contentColor and contentPadding once", async () => {

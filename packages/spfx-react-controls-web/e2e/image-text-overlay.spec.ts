@@ -128,14 +128,30 @@ test.describe('ImageTextOverlay surfaces', () => {
     expect(await computedStyle(surface(page), 'background-color')).toBe('rgba(0, 0, 0, 0.35)');
   });
 
-  test('paints the scrim once with color and opacity merged', async ({ page }) => {
-    await openHarness(page);
-    await expect(page.locator('[data-image-text-overlay-scrim]')).toHaveCount(0);
-
-    await openHarness(page, 'scrimColor=%23112233&scrimOpacity=0.5');
+  test('paints one dedicated scrim layer combining any CSS color with layer opacity', async ({ page }) => {
+    await openHarness(page, 'scrimOpacity=0.5');
+    // Default scrimColor (#000000) with no alpha syntax.
     const scrim = page.locator('[data-image-text-overlay-scrim]');
     await expect(scrim).toHaveCount(1);
+    expect(await computedStyle(scrim, 'background-color')).toBe('rgb(0, 0, 0)');
+    expect(await computedStyle(scrim, 'opacity')).toBe('0.5');
+    expect(await computedStyle(scrim, 'pointer-events')).toBe('none');
+
+    // Named colors pass through untouched; the browser composites them.
+    await openHarness(page, 'scrimColor=navy&scrimOpacity=0.5');
+    expect(await computedStyle(scrim, 'background-color')).toBe('rgb(0, 0, 128)');
+    expect(await computedStyle(scrim, 'opacity')).toBe('0.5');
+
+    // Alpha colors combine naturally with the layer opacity (no parsing).
+    await openHarness(page, 'scrimColor=rgba%2817%2C 34%2C 51%2C 0.5%29&scrimOpacity=0.5');
     expect(await computedStyle(scrim, 'background-color')).toBe('rgba(17, 34, 51, 0.5)');
+    expect(await computedStyle(scrim, 'opacity')).toBe('0.5');
+
+    // The scrim is never suppressed for matching contentBackground.
+    await openHarness(page, 'scrimColor=%23123456&scrimOpacity=0.6&contentBackground=%23123456');
+    await expect(scrim).toHaveCount(1);
+    expect(await computedStyle(scrim, 'background-color')).toBe('rgb(18, 52, 86)');
+    expect(await computedStyle(scrim, 'opacity')).toBe('0.6');
   });
 
   test('defaults overlay text to white and honors contentColor', async ({ page }) => {
@@ -192,55 +208,116 @@ test.describe('ImageTextOverlay positions', () => {
   });
 });
 
+const LONG_CONTENT =
+  '<h3>Responsive heading</h3><p>Text that must wrap without clipping.</p><p>averyveryverylongunbrakentokenextremelylongindeedthatcannotfitsmile</p>';
+
 test.describe('ImageTextOverlay responsive layout', () => {
   const widths = [280, 320, 390, 768, 1024, 1440];
 
   for (const width of widths) {
-    test(`no horizontal overflow at ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
+    test(`no horizontal overflow at ${width}px container width`, async ({ page }) => {
+      // The harness container is pinned to an explicit width so the control
+      // measures a real container width — including 280px — independently of
+      // the showcase shell layout or viewport. The viewport must still be
+      // wide enough for the shell chrome plus the requested container width.
+      await page.setViewportSize({ width: width + 400, height: 900 });
       await openHarness(
         page,
-        'content=' +
-          encodeURIComponent(
-            '<h3>Responsive heading</h3><p>Text that must wrap without clipping.</p><p>averyveryverylongunbrakentokenextremelylongindeedthatcannotfitsmile</p>',
-          ),
+        `containerWidth=${width}&content=` + encodeURIComponent(LONG_CONTENT),
       );
 
       const metrics = await page.evaluate(() => {
-        const doc = document.documentElement;
-        const target = document.querySelector('[data-image-text-overlay-frame]')!;
+        const frame = document.querySelector('[data-image-text-overlay-frame]')!;
         const root = document.querySelector('[data-image-text-overlay-root]')!;
+        const layer = document.querySelector('[data-image-text-overlay-content-layer]')!;
+        const editor = document.querySelector('.ProseMirror')!;
+        // "Text that must wrap without clipping" lives in the first <p>.
+        const firstParagraph = editor.querySelector('p')!;
+        const editorBox = editor.getBoundingClientRect();
         return {
-          documentOverflow: doc.scrollWidth - doc.clientWidth,
-          frameOverflow: target.scrollWidth - target.clientWidth,
+          rootWidth: root.clientWidth,
+          frameWidth: frame.clientWidth,
+          frameOverflow: frame.scrollWidth - frame.clientWidth,
           rootOverflow: root.scrollWidth - root.clientWidth,
+          layerWithinFrame: layer.getBoundingClientRect().right <= frame.getBoundingClientRect().right + 1,
+          editorWithinLayer: editorBox.right <= layer.getBoundingClientRect().right + 1,
+          textRendered: (firstParagraph.textContent ?? '').includes('Text that must wrap without clipping.'),
+          // When the content is wider than the container it must wrap rather
+          // than clip: scroll bounds stay inside the editor's own box.
+          editorScrollInside: editor.scrollWidth <= editor.clientWidth + 1,
+          paragraphWraps: firstParagraph.getBoundingClientRect().height > parseFloat(getComputedStyle(editor).fontSize),
         };
       });
-      // The showcase AppShell itself has a 320px minimum width, so at 280px
-      // the document-level check is skipped and the control's own root/frame
-      // overflow is asserted instead.
-      if (width >= 320) expect(metrics.documentOverflow).toBeLessThanOrEqual(1);
+
+      expect(metrics.rootWidth).toBe(width);
+      expect(metrics.frameWidth).toBe(width);
       expect(metrics.rootOverflow).toBeLessThanOrEqual(1);
       expect(metrics.frameOverflow).toBeLessThanOrEqual(1);
+      expect(metrics.layerWithinFrame).toBe(true);
+      expect(metrics.editorWithinLayer).toBe(true);
+      expect(metrics.textRendered).toBe(true);
+      expect(metrics.editorScrollInside).toBe(true);
+      expect(metrics.paragraphWraps).toBe(true);
     });
   }
 
-  test('uses 100% width on narrow frames and 65% on wide ones', async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 900 });
-    await openHarness(page);
-    const narrowRatio = await page.evaluate(() => {
-      const target = document.querySelector('[data-image-text-overlay-frame]')!;
-      const layer = document.querySelector('[data-image-text-overlay-content-layer]')!;
-      return layer.clientWidth / target.clientWidth;
-    });
-    expect(narrowRatio).toBeGreaterThan(0.95);
+  test('keeps frame height and relative content position stable across mode changes', async ({ page }) => {
+    await openHarness(
+      page,
+      'content=' + encodeURIComponent(LONG_CONTENT),
+    );
 
-    await page.setViewportSize({ width: 1024, height: 900 });
-    const wideRatio = await page.evaluate(() => {
-      const target = document.querySelector('[data-image-text-overlay-frame]')!;
-      const layer = document.querySelector('[data-image-text-overlay-content-layer]')!;
-      return layer.clientWidth / target.clientWidth;
-    });
+    const measure = async (): Promise<{
+      frameHeight: number;
+      contentRatioTop: number;
+    }> =>
+      page.evaluate(() => {
+        const frame = document.querySelector('[data-image-text-overlay-frame]')!;
+        const layer = document.querySelector('[data-image-text-overlay-content-layer]')!;
+        const frameBox = frame.getBoundingClientRect();
+        const layerBox = layer.getBoundingClientRect();
+        return {
+          frameHeight: frameBox.height,
+          contentRatioTop: (layerBox.top - frameBox.top) / frameBox.height,
+        };
+      });
+
+    const editState = await measure();
+    await page.locator('[data-testid="toggle-editable"]').click();
+    await expect(textToolbar(page)).toBeHidden();
+    const readOnlyState = await measure();
+
+    await page.locator('[data-testid="toggle-editable"]').click();
+    await expect(textToolbar(page)).toBeVisible();
+    const editStateAgain = await measure();
+
+    // Frame height unchanged when the toolbar appears/disappears.
+    expect(Math.abs(readOnlyState.frameHeight - editState.frameHeight))
+      .toBeLessThanOrEqual(1);
+    expect(Math.abs(editStateAgain.frameHeight - editState.frameHeight))
+      .toBeLessThanOrEqual(1);
+    // Relative content placement (default bottom-left) is preserved.
+    expect(Math.abs(readOnlyState.contentRatioTop - editState.contentRatioTop))
+      .toBeLessThan(0.1);
+    expect(Math.abs(editStateAgain.contentRatioTop - editState.contentRatioTop))
+      .toBeLessThan(0.1);
+  });
+
+  test('uses 100% width on narrow frames and 65% on wide ones', async ({ page }) => {
+    const layers = async (): Promise<number> =>
+      page.evaluate(() => {
+        const target = document.querySelector('[data-image-text-overlay-frame]')!;
+        const layer = document.querySelector('[data-image-text-overlay-content-layer]')!;
+        return layer.clientWidth / target.clientWidth;
+      });
+
+    // Fixed container widths below/above the 480px narrow threshold, so the
+    // assertion is driven by the real container — not the shell layout.
+    await openHarness(page, 'containerWidth=320');
+    expect(await layers()).toBeGreaterThan(0.95);
+
+    await openHarness(page, 'containerWidth=1024');
+    const wideRatio = await layers();
     expect(wideRatio).toBeGreaterThan(0.6);
     expect(wideRatio).toBeLessThan(0.7);
   });
@@ -250,6 +327,55 @@ test.describe('ImageTextOverlay responsive layout', () => {
     const handle = await editorArea(page).elementHandle();
     await page.setViewportSize({ width: 390, height: 900 });
     await page.setViewportSize({ width: 1440, height: 900 });
+    const stillSame = await page.evaluate(
+      (node) => {
+        const current = document.querySelector('.ProseMirror');
+        return Boolean(current) && current!.isSameNode(node as Element);
+      },
+      handle,
+    );
+    expect(stillSame).toBe(true);
+  });
+});
+
+test.describe('ImageTextOverlay contextual table toolbar', () => {
+  test('positions above the table and tracks it after container resizing', async ({ page }) => {
+    await openHarness(page, `containerWidth=390&content=${encodeURIComponent('<p><table><tbody><tr><td>Cell 1</td><td>Cell 2</td></tr><tr><td>Cell 3</td><td>Cell 4</td></tr></tbody></table></p>')}`);
+    const handle = await editorArea(page).elementHandle();
+
+    // The positioning hook requires the data-text-control-root marker on the
+    // control root (ResizeObserver target).
+    await expect(
+      page.locator('[data-image-text-overlay-root][data-text-control-root]'),
+    ).toHaveCount(1);
+
+    // Focus into the table so the contextual toolbar becomes visible.
+    await page.locator('.ProseMirror table td').first().click();
+    const toolbar = page.locator('[data-text-control-table-toolbar]').first();
+    await expect(toolbar).toBeVisible();
+
+    const tableBox = await page.locator('.ProseMirror table').boundingBox();
+    const toolbarBox = await toolbar.boundingBox();
+    expect(tableBox).not.toBeNull();
+    expect(toolbarBox).not.toBeNull();
+    expect(toolbarBox!.y + toolbarBox!.height).toBeLessThanOrEqual(tableBox!.y + 1);
+
+    // Resize the container: the ResizeObserver on the root must re-run
+    // positioning and the DOM stays intact (no editor remount).
+    await page.evaluate(() => {
+      const viewport = document.querySelector('[data-testid="harness-viewport"]') as HTMLElement;
+      viewport.style.width = '768px';
+    });
+    await page.waitForTimeout(250);
+    await expect(toolbar).toBeVisible();
+
+    const resizedTableBox = await page.locator('.ProseMirror table').boundingBox();
+    const resizedToolbarBox = await toolbar.boundingBox();
+    expect(resizedTableBox).not.toBeNull();
+    expect(resizedToolbarBox).not.toBeNull();
+    expect(resizedToolbarBox!.y + resizedToolbarBox!.height)
+      .toBeLessThanOrEqual(resizedTableBox!.y + 1);
+
     const stillSame = await page.evaluate(
       (node) => {
         const current = document.querySelector('.ProseMirror');

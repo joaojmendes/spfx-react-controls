@@ -48,8 +48,8 @@ import { ImageTextOverlay } from '@spteck/spfx-react-controls/image-text-overlay
 | --- | --- | --- |
 | `src`, `srcSet`, `sizes`, `alt` | strings | Forwarded to `BackgroundImage`. |
 | `imageOpacity` | `number` | Image opacity `0–1`. Independent of the scrim. Default `1`. |
-| `scrimColor` | `string` | Scrim CSS color (transparent, solid, or alpha). Default `#000000`. |
-| `scrimOpacity` | `number` | Scrim opacity `0–1`, merged into one painted layer. Default `0` (no scrim layer). |
+| `scrimColor` | `string` | Scrim CSS color — any valid CSS color (named, hex, RGB, RGBA, HSL, CSS variables). Default `#000000`. |
+| `scrimOpacity` | `number` | Scrim layer opacity `0–1`, clamped. Rendered on a dedicated layer so alpha colors combine naturally with the layer opacity. Default `0`. |
 | `value` / `defaultValue` / `onChange` | TextControl contract | Controlled or uncontrolled HTML with `TextControlChange` payload. |
 | `editable` | `boolean` | Read-only mode hides the toolbar. Default `true`. |
 | `contentBackground` | `string` | Content surface CSS color — transparent, solid, or alpha. Painted exactly once. Default `transparent`. |

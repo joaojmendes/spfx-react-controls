@@ -17,53 +17,12 @@ import type { IImageTextOverlayProps } from "./IImageTextOverlayProps";
 const toCssSize = (value: string | number): string =>
   typeof value === "number" ? `${value}px` : String(value);
 
-/** Parses a #rrggbb hex color into "r, g, b" channels. */
-const parseHexChannels = (hex: string): string | null => {
-  const value = hex.trim();
-  const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value);
-  if (!match) return null;
-  const digits =
-    match[1].length === 3
-      ? match[1]
-          .split("")
-          .map((character) => character + character)
-          .join("")
-      : match[1];
-  const r = Number.parseInt(digits.slice(0, 2), 16);
-  const g = Number.parseInt(digits.slice(2, 4), 16);
-  const b = Number.parseInt(digits.slice(4, 6), 16);
-  return `${r}, ${g}, ${b}`;
-};
-
-interface ScrimLayerState {
-  backgroundColor: string;
-}
-
 /**
- * Resolves scrimColor + scrimOpacity into a single background color painted
- * exactly once. Hex colors merge the effective opacity into the alpha channel;
- * any other CSS color string (named, rgb(), rgba(), hsl(), var(), transparent)
- * is applied as-is, with an rgba() wrapper only when the color itself carries
- * no alpha information and a partial opacity is requested.
+ * Clamps the scrim opacity to the [0, 1] range, falling back to 0 for
+ * non-finite values.
  */
-const resolveScrim = (scrimColor: string, scrimOpacity: number): ScrimLayerState => {
-  const opacity = Math.min(1, Math.max(0, scrimOpacity));
-  if (opacity <= 0) return { backgroundColor: scrimColor };
-
-  const channels = parseHexChannels(scrimColor);
-  if (channels) return { backgroundColor: `rgba(${channels}, ${opacity})` };
-
-  const hasAlphaSyntax =
-    /^(rgba|hsla)\(/i.test(scrimColor.trim()) || /^transparent$/i.test(scrimColor.trim());
-  if (hasAlphaSyntax) return { backgroundColor: scrimColor };
-
-  const color = scrimColor.trim();
-  if (/^#[0-9a-f]{4}$|^#[0-9a-f]{8}$/i.test(color))
-    return { backgroundColor: color };
-  if (/\d(\.\d+)?%$/i.test(color)) return { backgroundColor: scrimColor };
-
-  return { backgroundColor: `rgba(0, 0, 0, ${opacity})` };
-};
+const clampScrimOpacity = (opacity: number): number =>
+  Number.isFinite(opacity) ? Math.min(1, Math.max(0, opacity)) : 0;
 
 /**
  * Rich text content composed over a background image, combining
@@ -106,7 +65,7 @@ export const ImageTextOverlay: React.FC<IImageTextOverlayProps> = function Image
   const strings = useTextControlStrings();
   const { frameRef, contentWidth: resolvedContentWidth } =
     useImageTextOverlayContentWidth(contentWidth);
-  const scrim = resolveScrim(scrimColor, scrimOpacity);
+  const effectiveScrimOpacity = clampScrimOpacity(scrimOpacity);
 
   // One shared TipTap editor for the toolbar and the overlay content. The
   // editor instance is created once and survives toolbar visibility changes,
@@ -184,6 +143,7 @@ export const ImageTextOverlay: React.FC<IImageTextOverlayProps> = function Image
       role="region"
       aria-label={strings.editor}
       data-image-text-overlay-root=""
+      data-text-control-root=""
     >
       {editor && showToolbar && (
         <TextControlToolbar
@@ -230,19 +190,22 @@ export const ImageTextOverlay: React.FC<IImageTextOverlayProps> = function Image
             style={(editor && editable && toolbar?.enabled === false) ? {} : undefined}
           />
         </div>
-        {scrim.backgroundColor !== contentBackground && scrimOpacity > 0 && (
-          <div
-            data-image-text-overlay-scrim=""
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              inset: 0,
-              zIndex: 0,
-              pointerEvents: "none",
-              backgroundColor: scrim.backgroundColor,
-            }}
-          />
-        )}
+        {/* Dedicated scrim layer: the browser composites backgroundColor and
+            opacity, so any CSS color (named, hex, rgb(), rgba(), hsl(), var())
+            works and an alpha color combines naturally with layer opacity.
+            Always rendered independently of contentBackground. */}
+        <div
+          data-image-text-overlay-scrim=""
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            inset: 0,
+            zIndex: 0,
+            pointerEvents: "none",
+            backgroundColor: scrimColor,
+            opacity: effectiveScrimOpacity,
+          }}
+        />
       </div>
       {editor && showToolbar && <TextControlTableToolbar editor={editor} />}
     </Stack>
