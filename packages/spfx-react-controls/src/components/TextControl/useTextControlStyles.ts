@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { css } from '@emotion/css';
+import type { CSSObject } from '@emotion/react';
 import {
   colorSwatchClassNames,
   comboboxClassNames,
@@ -52,6 +53,266 @@ const TABLE_ACCENT_MENU_WIDTH = '15rem';
 const TABLE_CELL_FILL_MENU_WIDTH = '27rem';
 const CONTEXTUAL_TOOLBAR_Z_INDEX = 1000;
 const TEXT_CONTROL_TABLE_BORDER = 'var(--text-control-table-border-width) var(--text-control-table-border-line-style) var(--text-control-table-border-color)';
+
+// Shared editor element styles for TextControlContent. Used by both the
+// default appearance and the additive `overlay` appearance so both render
+// identical typography and table styling.
+const proseMirrorEditorTypography: CSSObject = {
+    minHeight: 'inherit',
+    outline: 'none',
+    fontSize: DEFAULT_TEXT_CONTROL_FONT_SIZE,
+    lineHeight: 1.4,
+    '& p.is-editor-empty:first-child::before': {
+      content: 'attr(data-placeholder)',
+      float: 'left',
+      height: 0,
+      color: tokens.colorNeutralForeground4,
+      pointerEvents: 'none',
+    },
+    '& p': {
+      marginBlock: 0,
+    },
+    '& > *:first-child': { marginTop: 0 },
+    '& > *:last-child': { marginBottom: 0 },
+    '& h1': {
+      fontSize: tokens.fontSizeHero800,
+      lineHeight: tokens.lineHeightHero800,
+      fontWeight: tokens.fontWeightBold,
+    },
+    '& h2': {
+      fontSize: tokens.fontSizeHero700,
+      lineHeight: tokens.lineHeightHero700,
+      fontWeight: tokens.fontWeightSemibold,
+    },
+    '& h3': {
+      fontSize: tokens.fontSizeBase600,
+      lineHeight: tokens.lineHeightBase600,
+      fontWeight: tokens.fontWeightSemibold,
+    },
+    '& h4': {
+      fontSize: tokens.fontSizeBase500,
+      lineHeight: tokens.lineHeightBase500,
+      fontWeight: tokens.fontWeightSemibold,
+    },
+    '& p[data-text-spacing="no-spacing"], & h1[data-text-spacing="no-spacing"], & h2[data-text-spacing="no-spacing"], & h3[data-text-spacing="no-spacing"], & h4[data-text-spacing="no-spacing"]': {
+      marginBlock: 0,
+    },
+    '& blockquote': {
+      marginInline: 0,
+      paddingInlineStart: tokens.spacingHorizontalL,
+      borderInlineStart: `${tokens.strokeWidthThick} solid ${tokens.colorBrandStroke1}`,
+      color: tokens.colorNeutralForeground2,
+      fontStyle: 'italic',
+    },
+    '& p[data-text-spacing="pull-quote"]': {
+      marginBlock: tokens.spacingVerticalL,
+      paddingInlineStart: tokens.spacingHorizontalL,
+      borderInlineStart: `${tokens.strokeWidthThick} solid ${tokens.colorBrandStroke1}`,
+      color: tokens.colorNeutralForeground2,
+      fontStyle: 'italic',
+      fontSize: tokens.fontSizeBase500,
+    },
+    '& p[data-text-spacing="monospaced"]': { fontFamily: tokens.fontFamilyMonospace },
+    '& ul, & ol': {
+      paddingInlineStart: tokens.spacingHorizontalXL,
+    },
+    '& ul[style*="list-style-type"], & ol[style*="list-style-type"]': {
+      paddingInlineStart: tokens.spacingHorizontalXL,
+    },
+    '& table': {
+      width: '100%',
+      borderCollapse: 'collapse',
+      tableLayout: 'fixed',
+      marginBlock: tokens.spacingVerticalM,
+      '--text-control-table-accent': tokens.colorBrandBackground,
+      '--text-control-table-accent-subtle': tokens.colorBrandBackground2,
+      '--text-control-table-accent-foreground': tokens.colorNeutralForegroundOnBrand,
+      '--text-control-table-border-width': tokens.strokeWidthThin,
+      '--text-control-table-border-line-style': 'solid',
+      '--text-control-table-border-color': tokens.colorNeutralStroke2,
+    },
+    '& th, & td': {
+      minWidth: '4rem',
+      padding: tokens.spacingVerticalS + ' ' + tokens.spacingHorizontalS,
+      border: TEXT_CONTROL_TABLE_BORDER,
+      verticalAlign: 'top',
+    },
+    '& th': {
+      backgroundColor: tokens.colorNeutralBackground2,
+      fontWeight: tokens.fontWeightSemibold,
+    },
+    '& table[data-table-accent="neutral"]': {
+      '--text-control-table-accent': tokens.colorNeutralBackgroundInverted,
+      '--text-control-table-accent-subtle': tokens.colorNeutralBackground3,
+      '--text-control-table-accent-foreground': tokens.colorNeutralForegroundInverted,
+    },
+    '& table[data-table-accent="red"]': {
+      '--text-control-table-accent': tokens.colorPaletteRedBackground3,
+      '--text-control-table-accent-subtle': tokens.colorPaletteRedBackground1,
+      '--text-control-table-accent-foreground': tokens.colorNeutralForegroundOnBrand,
+    },
+    '& table[data-table-accent="green"]': {
+      '--text-control-table-accent': tokens.colorPaletteGreenBackground3,
+      '--text-control-table-accent-subtle': tokens.colorPaletteGreenBackground1,
+      '--text-control-table-accent-foreground': tokens.colorNeutralForegroundOnBrand,
+    },
+    '& table[data-table-accent="purple"]': {
+      '--text-control-table-accent': tokens.colorPaletteBerryBackground3,
+      '--text-control-table-accent-subtle': tokens.colorPaletteBerryBackground1,
+      '--text-control-table-accent-foreground': tokens.colorNeutralForegroundOnBrand,
+    },
+    '& table[data-table-accent="orange"]': {
+      '--text-control-table-accent': tokens.colorPaletteMarigoldBackground3,
+      '--text-control-table-accent-subtle': tokens.colorPaletteMarigoldBackground1,
+      '--text-control-table-accent-foreground': tokens.colorNeutralForegroundOnBrand,
+    },
+    '& table[data-border-weight="medium"]': {
+      '--text-control-table-border-width': tokens.strokeWidthThick,
+    },
+    '& table[data-border-weight="thick"]': {
+      '--text-control-table-border-width': tokens.strokeWidthThicker,
+    },
+    '& table[data-border-line-style="dashed"]': {
+      '--text-control-table-border-line-style': 'dashed',
+    },
+    '& table[data-border-line-style="dotted"]': {
+      '--text-control-table-border-line-style': 'dotted',
+    },
+    '& table[data-border-line-style="double"]': {
+      '--text-control-table-border-line-style': 'double',
+    },
+    '& table[data-border-color="brand"]': {
+      '--text-control-table-border-color': tokens.colorBrandStroke1,
+    },
+    '& table[data-border-color="red"]': {
+      '--text-control-table-border-color': tokens.colorPaletteRedBackground3,
+    },
+    '& table[data-border-color="green"]': {
+      '--text-control-table-border-color': tokens.colorPaletteGreenBackground3,
+    },
+    '& table[data-border-color="purple"]': {
+      '--text-control-table-border-color': tokens.colorPaletteBerryBackground3,
+    },
+    '& table[data-border-color="orange"]': {
+      '--text-control-table-border-color': tokens.colorPaletteMarigoldBackground3,
+    },
+    '& table[data-table-style="plain"] th': {
+      backgroundColor: 'transparent',
+    },
+    '& table[data-table-style="subtle-header"] tr:first-of-type > *': {
+      borderBlockEndColor: 'var(--text-control-table-accent)',
+      borderBlockEndWidth: tokens.strokeWidthThick,
+      backgroundColor: 'var(--text-control-table-accent-subtle)',
+      fontWeight: tokens.fontWeightSemibold,
+    },
+    '& table[data-table-style="header"] tr:first-of-type > *': {
+      backgroundColor: 'var(--text-control-table-accent)',
+      color: 'var(--text-control-table-accent-foreground)',
+      fontWeight: tokens.fontWeightSemibold,
+    },
+    '& table[data-table-style="alternating-rows"] tr:nth-of-type(even) > *': {
+      backgroundColor: 'var(--text-control-table-accent-subtle)',
+    },
+    '& table[data-table-style="column-header"] tr > *:first-of-type': {
+      backgroundColor: 'var(--text-control-table-accent)',
+      color: 'var(--text-control-table-accent-foreground)',
+      fontWeight: tokens.fontWeightSemibold,
+    },
+    '& table[data-table-alignment="left"]': {
+      marginInlineStart: 0,
+      marginInlineEnd: 'auto',
+    },
+    '& table[data-table-alignment="center"]': {
+      marginInlineStart: 'auto',
+      marginInlineEnd: 'auto',
+    },
+    '& table[data-table-alignment="right"]': {
+      marginInlineStart: 'auto',
+      marginInlineEnd: 0,
+    },
+    '& th[data-cell-vertical-align="top"], & td[data-cell-vertical-align="top"]': {
+      verticalAlign: 'top',
+    },
+    '& th[data-cell-vertical-align="middle"], & td[data-cell-vertical-align="middle"]': {
+      verticalAlign: 'middle',
+    },
+    '& th[data-cell-vertical-align="bottom"], & td[data-cell-vertical-align="bottom"]': {
+      verticalAlign: 'bottom',
+    },
+    '& th[data-cell-fill="brand"], & td[data-cell-fill="brand"]': {
+      backgroundColor: tokens.colorBrandBackground2,
+    },
+    '& th[data-cell-fill="neutral"], & td[data-cell-fill="neutral"]': {
+      backgroundColor: tokens.colorNeutralBackground3,
+    },
+    '& th[data-cell-fill="red"], & td[data-cell-fill="red"]': {
+      backgroundColor: tokens.colorPaletteRedBackground1,
+    },
+    '& th[data-cell-fill="green"], & td[data-cell-fill="green"]': {
+      backgroundColor: tokens.colorPaletteGreenBackground1,
+    },
+    '& th[data-cell-fill="purple"], & td[data-cell-fill="purple"]': {
+      backgroundColor: tokens.colorPaletteBerryBackground1,
+    },
+    '& th[data-cell-fill="orange"], & td[data-cell-fill="orange"]': {
+      backgroundColor: tokens.colorPaletteMarigoldBackground1,
+    },
+    '& table:not([data-border-style="bordered"]) th, & table:not([data-border-style="bordered"]) td': {
+      border: 'none',
+    },
+    '& table[data-border-style="top"] tr:first-of-type > *': {
+      borderBlockStart: TEXT_CONTROL_TABLE_BORDER,
+    },
+    '& table[data-border-style="bottom"] tr:last-of-type > *': {
+      borderBlockEnd: TEXT_CONTROL_TABLE_BORDER,
+    },
+    '& table[data-border-style="left"] tr > *:first-of-type': {
+      borderInlineStart: TEXT_CONTROL_TABLE_BORDER,
+    },
+    '& table[data-border-style="right"] tr > *:last-of-type': {
+      borderInlineEnd: TEXT_CONTROL_TABLE_BORDER,
+    },
+    '& table[data-border-style="outside"] tr:first-of-type > *': {
+      borderBlockStart: TEXT_CONTROL_TABLE_BORDER,
+    },
+    '& table[data-border-style="outside"] tr:last-of-type > *': {
+      borderBlockEnd: TEXT_CONTROL_TABLE_BORDER,
+    },
+    '& table[data-border-style="outside"] tr > *:first-of-type': {
+      borderInlineStart: TEXT_CONTROL_TABLE_BORDER,
+    },
+    '& table[data-border-style="outside"] tr > *:last-of-type': {
+      borderInlineEnd: TEXT_CONTROL_TABLE_BORDER,
+    },
+    '& table[data-border-style="inside"] tr + tr > *, & table[data-border-style="horizontal"] tr + tr > *': {
+      borderBlockStart: TEXT_CONTROL_TABLE_BORDER,
+    },
+    '& table[data-border-style="inside"] tr > * + *, & table[data-border-style="vertical"] tr > * + *': {
+      borderInlineStart: TEXT_CONTROL_TABLE_BORDER,
+    },
+    '& img': { maxWidth: '100%' },
+    '& a': { color: tokens.colorBrandForeground1 },
+    '& code': {
+      paddingInline: tokens.spacingHorizontalXXS,
+      borderRadius: tokens.borderRadiusSmall,
+      backgroundColor: tokens.colorNeutralBackground3,
+      fontFamily: tokens.fontFamilyMonospace,
+    },
+    '& pre': {
+      padding: tokens.spacingVerticalM,
+      borderRadius: tokens.borderRadiusMedium,
+      backgroundColor: tokens.colorNeutralBackground3,
+      overflowX: 'auto',
+    },
+    '& .selectedCell': { backgroundColor: tokens.colorBrandBackground2 },
+    '& .column-resize-handle': {
+      position: 'absolute',
+      insetBlock: 0,
+      insetInlineEnd: -2,
+      width: tokens.strokeWidthThick,
+      backgroundColor: tokens.colorBrandBackground,
+    },
+};
 
 export const useTextControlStyles = () => useMemo(() => ({
   root: css({
@@ -126,262 +387,46 @@ export const useTextControlStyles = () => useMemo(() => ({
       borderColor: tokens.colorBrandStroke1,
       borderWidth: tokens.strokeWidthThick,
     },
-    '& .ProseMirror': {
-      minHeight: 'inherit',
-      outline: 'none',
-      fontSize: DEFAULT_TEXT_CONTROL_FONT_SIZE,
-      lineHeight: 1.4,
-      '& p.is-editor-empty:first-child::before': {
-        content: 'attr(data-placeholder)',
-        float: 'left',
-        height: 0,
-        color: tokens.colorNeutralForeground4,
-        pointerEvents: 'none',
-      },
-      '& p': {
-        marginBlock: 0,
-      },
-      '& > *:first-child': { marginTop: 0 },
-      '& > *:last-child': { marginBottom: 0 },
-      '& h1': {
-        fontSize: tokens.fontSizeHero800,
-        lineHeight: tokens.lineHeightHero800,
-        fontWeight: tokens.fontWeightBold,
-      },
-      '& h2': {
-        fontSize: tokens.fontSizeHero700,
-        lineHeight: tokens.lineHeightHero700,
-        fontWeight: tokens.fontWeightSemibold,
-      },
-      '& h3': {
-        fontSize: tokens.fontSizeBase600,
-        lineHeight: tokens.lineHeightBase600,
-        fontWeight: tokens.fontWeightSemibold,
-      },
-      '& h4': {
-        fontSize: tokens.fontSizeBase500,
-        lineHeight: tokens.lineHeightBase500,
-        fontWeight: tokens.fontWeightSemibold,
-      },
-      '& p[data-text-spacing="no-spacing"], & h1[data-text-spacing="no-spacing"], & h2[data-text-spacing="no-spacing"], & h3[data-text-spacing="no-spacing"], & h4[data-text-spacing="no-spacing"]': {
-        marginBlock: 0,
-      },
-      '& blockquote': {
-        marginInline: 0,
-        paddingInlineStart: tokens.spacingHorizontalL,
-        borderInlineStart: `${tokens.strokeWidthThick} solid ${tokens.colorBrandStroke1}`,
-        color: tokens.colorNeutralForeground2,
-        fontStyle: 'italic',
-      },
-      '& p[data-text-spacing="pull-quote"]': {
-        marginBlock: tokens.spacingVerticalL,
-        paddingInlineStart: tokens.spacingHorizontalL,
-        borderInlineStart: `${tokens.strokeWidthThick} solid ${tokens.colorBrandStroke1}`,
-        color: tokens.colorNeutralForeground2,
-        fontStyle: 'italic',
-        fontSize: tokens.fontSizeBase500,
-      },
-      '& p[data-text-spacing="monospaced"]': { fontFamily: tokens.fontFamilyMonospace },
-      '& ul, & ol': {
-        paddingInlineStart: tokens.spacingHorizontalXL,
-      },
-      '& ul[style*="list-style-type"], & ol[style*="list-style-type"]': {
-        paddingInlineStart: tokens.spacingHorizontalXL,
-      },
-      '& table': {
-        width: '100%',
-        borderCollapse: 'collapse',
-        tableLayout: 'fixed',
-        marginBlock: tokens.spacingVerticalM,
-        '--text-control-table-accent': tokens.colorBrandBackground,
-        '--text-control-table-accent-subtle': tokens.colorBrandBackground2,
-        '--text-control-table-accent-foreground': tokens.colorNeutralForegroundOnBrand,
-        '--text-control-table-border-width': tokens.strokeWidthThin,
-        '--text-control-table-border-line-style': 'solid',
-        '--text-control-table-border-color': tokens.colorNeutralStroke2,
-      },
-      '& th, & td': {
-        minWidth: '4rem',
-        padding: tokens.spacingVerticalS + ' ' + tokens.spacingHorizontalS,
-        border: TEXT_CONTROL_TABLE_BORDER,
-        verticalAlign: 'top',
-      },
-      '& th': {
-        backgroundColor: tokens.colorNeutralBackground2,
-        fontWeight: tokens.fontWeightSemibold,
-      },
-      '& table[data-table-accent="neutral"]': {
-        '--text-control-table-accent': tokens.colorNeutralBackgroundInverted,
-        '--text-control-table-accent-subtle': tokens.colorNeutralBackground3,
-        '--text-control-table-accent-foreground': tokens.colorNeutralForegroundInverted,
-      },
-      '& table[data-table-accent="red"]': {
-        '--text-control-table-accent': tokens.colorPaletteRedBackground3,
-        '--text-control-table-accent-subtle': tokens.colorPaletteRedBackground1,
-        '--text-control-table-accent-foreground': tokens.colorNeutralForegroundOnBrand,
-      },
-      '& table[data-table-accent="green"]': {
-        '--text-control-table-accent': tokens.colorPaletteGreenBackground3,
-        '--text-control-table-accent-subtle': tokens.colorPaletteGreenBackground1,
-        '--text-control-table-accent-foreground': tokens.colorNeutralForegroundOnBrand,
-      },
-      '& table[data-table-accent="purple"]': {
-        '--text-control-table-accent': tokens.colorPaletteBerryBackground3,
-        '--text-control-table-accent-subtle': tokens.colorPaletteBerryBackground1,
-        '--text-control-table-accent-foreground': tokens.colorNeutralForegroundOnBrand,
-      },
-      '& table[data-table-accent="orange"]': {
-        '--text-control-table-accent': tokens.colorPaletteMarigoldBackground3,
-        '--text-control-table-accent-subtle': tokens.colorPaletteMarigoldBackground1,
-        '--text-control-table-accent-foreground': tokens.colorNeutralForegroundOnBrand,
-      },
-      '& table[data-border-weight="medium"]': {
-        '--text-control-table-border-width': tokens.strokeWidthThick,
-      },
-      '& table[data-border-weight="thick"]': {
-        '--text-control-table-border-width': tokens.strokeWidthThicker,
-      },
-      '& table[data-border-line-style="dashed"]': {
-        '--text-control-table-border-line-style': 'dashed',
-      },
-      '& table[data-border-line-style="dotted"]': {
-        '--text-control-table-border-line-style': 'dotted',
-      },
-      '& table[data-border-line-style="double"]': {
-        '--text-control-table-border-line-style': 'double',
-      },
-      '& table[data-border-color="brand"]': {
-        '--text-control-table-border-color': tokens.colorBrandStroke1,
-      },
-      '& table[data-border-color="red"]': {
-        '--text-control-table-border-color': tokens.colorPaletteRedBackground3,
-      },
-      '& table[data-border-color="green"]': {
-        '--text-control-table-border-color': tokens.colorPaletteGreenBackground3,
-      },
-      '& table[data-border-color="purple"]': {
-        '--text-control-table-border-color': tokens.colorPaletteBerryBackground3,
-      },
-      '& table[data-border-color="orange"]': {
-        '--text-control-table-border-color': tokens.colorPaletteMarigoldBackground3,
-      },
-      '& table[data-table-style="plain"] th': {
-        backgroundColor: 'transparent',
-      },
-      '& table[data-table-style="subtle-header"] tr:first-of-type > *': {
-        borderBlockEndColor: 'var(--text-control-table-accent)',
-        borderBlockEndWidth: tokens.strokeWidthThick,
-        backgroundColor: 'var(--text-control-table-accent-subtle)',
-        fontWeight: tokens.fontWeightSemibold,
-      },
-      '& table[data-table-style="header"] tr:first-of-type > *': {
-        backgroundColor: 'var(--text-control-table-accent)',
-        color: 'var(--text-control-table-accent-foreground)',
-        fontWeight: tokens.fontWeightSemibold,
-      },
-      '& table[data-table-style="alternating-rows"] tr:nth-of-type(even) > *': {
-        backgroundColor: 'var(--text-control-table-accent-subtle)',
-      },
-      '& table[data-table-style="column-header"] tr > *:first-of-type': {
-        backgroundColor: 'var(--text-control-table-accent)',
-        color: 'var(--text-control-table-accent-foreground)',
-        fontWeight: tokens.fontWeightSemibold,
-      },
-      '& table[data-table-alignment="left"]': {
-        marginInlineStart: 0,
-        marginInlineEnd: 'auto',
-      },
-      '& table[data-table-alignment="center"]': {
-        marginInlineStart: 'auto',
-        marginInlineEnd: 'auto',
-      },
-      '& table[data-table-alignment="right"]': {
-        marginInlineStart: 'auto',
-        marginInlineEnd: 0,
-      },
-      '& th[data-cell-vertical-align="top"], & td[data-cell-vertical-align="top"]': {
-        verticalAlign: 'top',
-      },
-      '& th[data-cell-vertical-align="middle"], & td[data-cell-vertical-align="middle"]': {
-        verticalAlign: 'middle',
-      },
-      '& th[data-cell-vertical-align="bottom"], & td[data-cell-vertical-align="bottom"]': {
-        verticalAlign: 'bottom',
-      },
-      '& th[data-cell-fill="brand"], & td[data-cell-fill="brand"]': {
-        backgroundColor: tokens.colorBrandBackground2,
-      },
-      '& th[data-cell-fill="neutral"], & td[data-cell-fill="neutral"]': {
-        backgroundColor: tokens.colorNeutralBackground3,
-      },
-      '& th[data-cell-fill="red"], & td[data-cell-fill="red"]': {
-        backgroundColor: tokens.colorPaletteRedBackground1,
-      },
-      '& th[data-cell-fill="green"], & td[data-cell-fill="green"]': {
-        backgroundColor: tokens.colorPaletteGreenBackground1,
-      },
-      '& th[data-cell-fill="purple"], & td[data-cell-fill="purple"]': {
-        backgroundColor: tokens.colorPaletteBerryBackground1,
-      },
-      '& th[data-cell-fill="orange"], & td[data-cell-fill="orange"]': {
-        backgroundColor: tokens.colorPaletteMarigoldBackground1,
-      },
-      '& table:not([data-border-style="bordered"]) th, & table:not([data-border-style="bordered"]) td': {
-        border: 'none',
-      },
-      '& table[data-border-style="top"] tr:first-of-type > *': {
-        borderBlockStart: TEXT_CONTROL_TABLE_BORDER,
-      },
-      '& table[data-border-style="bottom"] tr:last-of-type > *': {
-        borderBlockEnd: TEXT_CONTROL_TABLE_BORDER,
-      },
-      '& table[data-border-style="left"] tr > *:first-of-type': {
-        borderInlineStart: TEXT_CONTROL_TABLE_BORDER,
-      },
-      '& table[data-border-style="right"] tr > *:last-of-type': {
-        borderInlineEnd: TEXT_CONTROL_TABLE_BORDER,
-      },
-      '& table[data-border-style="outside"] tr:first-of-type > *': {
-        borderBlockStart: TEXT_CONTROL_TABLE_BORDER,
-      },
-      '& table[data-border-style="outside"] tr:last-of-type > *': {
-        borderBlockEnd: TEXT_CONTROL_TABLE_BORDER,
-      },
-      '& table[data-border-style="outside"] tr > *:first-of-type': {
-        borderInlineStart: TEXT_CONTROL_TABLE_BORDER,
-      },
-      '& table[data-border-style="outside"] tr > *:last-of-type': {
-        borderInlineEnd: TEXT_CONTROL_TABLE_BORDER,
-      },
-      '& table[data-border-style="inside"] tr + tr > *, & table[data-border-style="horizontal"] tr + tr > *': {
-        borderBlockStart: TEXT_CONTROL_TABLE_BORDER,
-      },
-      '& table[data-border-style="inside"] tr > * + *, & table[data-border-style="vertical"] tr > * + *': {
-        borderInlineStart: TEXT_CONTROL_TABLE_BORDER,
-      },
-      '& img': { maxWidth: '100%' },
-      '& a': { color: tokens.colorBrandForeground1 },
-      '& code': {
-        paddingInline: tokens.spacingHorizontalXXS,
-        borderRadius: tokens.borderRadiusSmall,
-        backgroundColor: tokens.colorNeutralBackground3,
-        fontFamily: tokens.fontFamilyMonospace,
-      },
-      '& pre': {
-        padding: tokens.spacingVerticalM,
-        borderRadius: tokens.borderRadiusMedium,
-        backgroundColor: tokens.colorNeutralBackground3,
-        overflowX: 'auto',
-      },
-      '& .selectedCell': { backgroundColor: tokens.colorBrandBackground2 },
-      '& .column-resize-handle': {
-        position: 'absolute',
-        insetBlock: 0,
-        insetInlineEnd: -2,
-        width: tokens.strokeWidthThick,
-        backgroundColor: tokens.colorBrandBackground,
-      },
+    '& .ProseMirror': proseMirrorEditorTypography,
+  }),
+  // Additive overlay appearance for TextControlContent: no opaque surface of
+  // its own, so a host-provided contentBackground (transparent, solid, or
+  // alpha) is painted exactly once by the consumer. Default text is white;
+  // authored inline colors win because they are applied to the styled element
+  // itself rather than the wrapper.
+  contentOverlay: css({
+    minWidth: 0,
+    padding: tokens.spacingVerticalXL,
+    boxSizing: 'border-box',
+    // Set on the wrapper (not the inner .ProseMirror) so a host-provided
+    // `fontFamily` inline style on this element also reaches the editor.
+    fontFamily: tokens.fontFamilyBase,
+    color: '#fff',
+    outline: 'none',
+    backgroundColor: 'transparent',
+    '&::-webkit-scrollbar': { width: '6px' },
+    '&::-webkit-scrollbar-track': { backgroundColor: 'transparent' },
+    '&::-webkit-scrollbar-thumb': {
+      backgroundColor: 'rgba(255, 255, 255, 0.4)',
+      backgroundClip: 'padding-box',
+      border: '1px solid transparent',
+      borderRadius: tokens.borderRadiusCircular,
     },
+    '&::-webkit-scrollbar-thumb:hover': { backgroundColor: 'rgba(255, 255, 255, 0.7)' },
+    '&:focus-within': {
+      outline: `${tokens.strokeWidthThick} solid ${tokens.colorBrandStroke1}`,
+      outlineOffset: `-${tokens.strokeWidthThick}`,
+      borderRadius: tokens.borderRadiusMedium,
+    },
+    '& .ProseMirror': proseMirrorEditorTypography,
+    '& p.is-editor-empty:first-child::before': {
+      color: 'rgba(255, 255, 255, 0.6)',
+    },
+    '& a': { color: '#fff' },
+    '& code': { backgroundColor: 'rgba(255, 255, 255, 0.2)' },
+    '& pre': { backgroundColor: 'rgba(255, 255, 255, 0.2)' },
+    '& th': { backgroundColor: 'rgba(255, 255, 255, 0.15)' },
+    '--text-control-table-border-color': 'rgba(255, 255, 255, 0.6)',
   }),
   toolbarButton: css({
     minWidth: `calc(${tokens.spacingHorizontalXXL} + ${tokens.spacingHorizontalXS})`,

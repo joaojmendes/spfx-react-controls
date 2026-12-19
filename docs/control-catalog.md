@@ -48,6 +48,7 @@ Most also have a focused entry point, for example
 | [`Timeline`](../packages/spfx-react-controls/src/components/Timeline/README.md) | Vertical timeline of items. |
 | [`Stepper`](../packages/spfx-react-controls/src/components/Stepper/README.md) | Step indicator for multi-step flows. |
 | [`TextControl`](../packages/spfx-react-controls/src/components/TextControl/README.md) | Rich text editor modeled on the SharePoint Text web part. |
+| [`ImageTextOverlay`](../packages/spfx-react-controls/src/components/ImageTextOverlay/README.md) | Rich text content composed over a background image (TextControl contract, one shared editor). |
 
 ## Buttons, menus, and navigation
 
