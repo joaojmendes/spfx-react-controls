@@ -10,10 +10,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ImageTextOverlay } from './ImageTextOverlay';
 import {
   computeDraggedFreeLayout,
-  computeResizedFreeLayout,
+  computeKeyboardResizedFreeLayout,
+  computePointerResizedFreeLayout,
   isSameFreeLayout,
   normalizeFreeLayout,
   resolveFreeLayoutTravel,
+  IMAGE_TEXT_OVERLAY_FREE_KEYBOARD_PAGE_STEP,
+  IMAGE_TEXT_OVERLAY_FREE_KEYBOARD_STEP,
   IMAGE_TEXT_OVERLAY_FREE_MIN_WIDTH,
 } from './ImageTextOverlayFreeLayout';
 import type { IImageTextOverlayFreeLayout } from './IImageTextOverlayFreeLayout';
@@ -161,11 +164,11 @@ describe('computeDraggedFreeLayout', () => {
     expect(negative.y).toBe(0);
   });
 
-  it('pins an axis with no travel', () => {
+  it('preserves the normalized coordinate on an axis with no travel', () => {
     // travelX = 400 - 200 = 200, travelY = 100 - 100 = 0.
     const snug = computeDraggedFreeLayout(
       {
-        layout: { x: 0.5, y: 0.5, width: 0.5 },
+        layout: { x: 0.37, y: 0.42, width: 0.5 },
         startLeft: 100,
         startTop: 0,
         dimensions: { frameWidth: 400, frameHeight: 100, contentWidth: 200, contentHeight: 100 },
@@ -173,60 +176,133 @@ describe('computeDraggedFreeLayout', () => {
       { dx: 50, dy: 50 },
     );
     expect(snug.x).toBeCloseTo(0.75); // 150 / 200 travel.
-    expect(snug.y).toBe(0); // vertical travel is zero.
+    // Zero-travel axis keeps the configured coordinate — never pinned to 0.
+    expect(snug.y).toBe(0.42);
   });
 });
 
-describe('computeResizedFreeLayout', () => {
-  it('keeps the anchored edge fixed and clamps the width', () => {
-    const start = {
-      layout: { x: 0.25, y: 0.5, width: 0.5 },
-      side: 'right' as const,
-      startLeft: 100,
-      frameWidth: 800,
-      startContentWidth: 400,
-    };
-    const wider = computeResizedFreeLayout(start, { dx: 200 });
-    // Left edge stays at 100px; width becomes 600/800 = 0.75.
-    expect(wider.width).toBeCloseTo(0.75);
-    expect(wider.y).toBe(0.5);
+describe('computePointerResizedFreeLayout (pixel space)', () => {
+  const start = {
+    layout: { x: 0.25, y: 0.5, width: 0.5 },
+    side: 'right' as const,
+    frameWidth: 800,
+    startContentWidth: 400,
+  };
 
-    const clamped = computeResizedFreeLayout(start, { dx: 10000 });
-    expect(clamped.width).toBe(1);
-
-    const floored = computeResizedFreeLayout(start, { dx: -10000 });
-    expect(floored.width).toBeGreaterThanOrEqual(IMAGE_TEXT_OVERLAY_FREE_MIN_WIDTH);
+  it('grows from the right handle with the left edge anchored', () => {
+    const next = computePointerResizedFreeLayout(start, { dx: 200 });
+    // Left edge = 0.25 × (800 − 400) = 100px → anchored → width = 600/800.
+    expect(next.width).toBeCloseTo(0.75);
+    expect(next.x).toBeCloseTo(100 / 200); // 100px / new travel (800 − 600).
+    expect(next.y).toBe(0.5);
   });
 
-  it('derives x so the opposite edge does not move', () => {
-    // Shrinking from the right keeps the left edge at 100px.
-    const shrunk = computeResizedFreeLayout(
-      {
-        layout: { x: 0.25, y: 0, width: 0.5 },
-        side: 'right',
-        startLeft: 100,
-        frameWidth: 800,
-        startContentWidth: 400,
-      },
-      { dx: -200 },
-    );
+  it('shrinks from the right handle with the left edge anchored', () => {
+    const next = computePointerResizedFreeLayout(start, { dx: -200 });
     // Width 200px; travel = 600; x = 100/600.
-    expect(shrunk.width).toBeCloseTo(0.25);
-    expect(shrunk.x).toBeCloseTo(100 / 600);
+    expect(next.width).toBeCloseTo(0.25);
+    expect(next.x).toBeCloseTo(100 / 600);
   });
 
-  it('never lets the width exceed the frame', () => {
-    const grown = computeResizedFreeLayout(
-      {
-        layout: { x: 0, y: 0, width: 0.9 },
-        side: 'left',
-        startLeft: 80,
-        frameWidth: 800,
-        startContentWidth: 720,
-      },
-      { dx: 10000 },
+  it('grows from the left handle when dragged LEFT', () => {
+    // Layout x = 0.5 → left edge = 0.5 × (800 − 400) = 200px.
+    const next = computePointerResizedFreeLayout(
+      { ...start, layout: { x: 0.5, y: 0.5, width: 0.5 }, side: 'left' },
+      { dx: -100 },
+    );
+    // Left edge moves to 100px; width = 500/800; x = 100/300.
+    expect(next.width).toBeCloseTo(0.625);
+    expect(next.x).toBeCloseTo(100 / 300);
+  });
+
+  it('shrinks from the left handle when dragged RIGHT with the right edge anchored', () => {
+    const leftStart = {
+      ...start,
+      layout: { x: 0.5, y: 0.5, width: 0.5 } as const,
+      side: 'left' as const,
+    };
+    const next = computePointerResizedFreeLayout(leftStart, { dx: 100 });
+    // Right edge = 200 + 400 = 600px stays; left edge moves to 300px.
+    expect(next.width).toBeCloseTo(0.375);
+    expect(next.x).toBeCloseTo(300 / 500);
+  });
+
+  it('clamps beyond the frame while preserving the anchored edge', () => {
+    const grownRight = computePointerResizedFreeLayout(start, { dx: 10000 });
+    expect(grownRight.width).toBe(1);
+
+    const grownLeft = computePointerResizedFreeLayout(
+      { ...start, layout: { x: 0.1, y: 0.5, width: 0.1 }, side: 'left' },
+      { dx: -10000 },
+    );
+    expect(grownLeft.width).toBe(1);
+
+    // Pixel floor (max(24px, 10% of an 800px frame) → 80px) bounds shrinking.
+    const shrunk = computePointerResizedFreeLayout(start, { dx: -10000 });
+    expect(shrunk.width).toBeCloseTo(80 / 800);
+    // Right-handle: the left edge stays at 0.25 × 400 = 100px; travel 720px.
+    expect(shrunk.x).toBeCloseTo(100 / 720);
+  });
+});
+
+describe('computeKeyboardResizedFreeLayout (normalized space)', () => {
+  it('steps exactly: 0.5 → 0.505 / 0.495 with one arrow press', () => {
+    const right = computeKeyboardResizedFreeLayout(
+      { x: 0.2, y: 0.5, width: 0.5 },
+      'right',
+      { dx: IMAGE_TEXT_OVERLAY_FREE_KEYBOARD_STEP },
+    );
+    expect(right.width).toBeCloseTo(0.505);
+    expect(right.x).toBe(0.2);
+    expect(right.y).toBe(0.5);
+
+    const left = computeKeyboardResizedFreeLayout(
+      { x: 0.2, y: 0.5, width: 0.5 },
+      'right',
+      { dx: -IMAGE_TEXT_OVERLAY_FREE_KEYBOARD_STEP },
+    );
+    expect(left.width).toBeCloseTo(0.495);
+  });
+
+  it('applies the mirrored left-handle semantics', () => {
+    const grown = computeKeyboardResizedFreeLayout(
+      { x: 0.2, y: 0, width: 0.5 },
+      'left',
+      { dx: -IMAGE_TEXT_OVERLAY_FREE_KEYBOARD_STEP },
+    );
+    expect(grown.width).toBeCloseTo(0.505);
+
+    const shrunk = computeKeyboardResizedFreeLayout(
+      { x: 0.2, y: 0, width: 0.5 },
+      'left',
+      { dx: IMAGE_TEXT_OVERLAY_FREE_KEYBOARD_STEP },
+    );
+    expect(shrunk.width).toBeCloseTo(0.495);
+  });
+
+  it('is bounded by normalized limits, never by a pixel minimum', () => {
+    const grown = computeKeyboardResizedFreeLayout(
+      { x: 0, y: 0, width: 0.99 },
+      'right',
+      { dx: 1 },
     );
     expect(grown.width).toBe(1);
+
+    // A 1-unit frame must not apply the 24px pixel floor: 0.5 − 0.05 stays
+    // at 0.45 and never jumps.
+    const pageDown = computeKeyboardResizedFreeLayout(
+      { x: 0, y: 0, width: 0.5 },
+      'right',
+      { dx: -IMAGE_TEXT_OVERLAY_FREE_KEYBOARD_PAGE_STEP },
+    );
+    expect(pageDown.width).toBeCloseTo(0.45);
+
+    const floored = computeKeyboardResizedFreeLayout(
+      { x: 0.3, y: 0.3, width: 0.12 },
+      'right',
+      { dx: -IMAGE_TEXT_OVERLAY_FREE_MIN_WIDTH },
+    );
+    expect(floored.width).toBeCloseTo(IMAGE_TEXT_OVERLAY_FREE_MIN_WIDTH);
   });
 });
 
@@ -240,7 +316,7 @@ describe('resolveFreeLayoutTravel / isSameFreeLayout', () => {
     });
     expect(travel.travelX).toBe(200);
     expect(travel.travelY).toBe(0);
-    expect(travel.minWidthPx).toBeGreaterThan(0);
+    expect(travel.minPointerResizeWidthPx).toBeGreaterThan(0);
   });
 
   it('compares layouts with an epsilon', () => {
@@ -561,6 +637,103 @@ describe('ImageTextOverlay free layout wiring', () => {
         '[data-image-text-overlay-free-block]',
       )!;
       expect(block.style.width).toBe('62.5000%'); // (400 + 100) / 800.
+    } finally {
+      restore();
+    }
+  });
+
+  it('enters free mode when the control mounts in preset mode and gains freeLayout', async () => {
+    const restore = stubGeometry({ width: 800, height: 400 }, { width: 400, height: 100 });
+    try {
+      await render(
+        <FluentProvider theme={webLightTheme}>
+          <ImageTextOverlay src={DEMO_IMAGE} defaultValue="<p>x</p>" />
+        </FluentProvider>,
+      );
+      expect(
+        container.querySelector('[data-image-text-overlay-free-block]'),
+      ).toBeFalsy();
+
+      // Controlled free mode arrives after mount: the block attaches, is
+      // measured, and interactions work immediately.
+      const onFreeLayoutChange = vi.fn();
+      await React.act(async () => {
+        root!.render(
+          <FluentProvider theme={webLightTheme}>
+            <ImageTextOverlay
+              src={DEMO_IMAGE}
+              defaultValue="<p>x</p>"
+              freeLayout={{ x: 0, y: 0, width: 0.5 }}
+              onFreeLayoutChange={onFreeLayoutChange}
+            />
+          </FluentProvider>,
+        );
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      const block = container.querySelector<HTMLElement>(
+        '[data-image-text-overlay-free-block]',
+      )!;
+      expect(block.style.width).toBe('50.0000%');
+
+      const handle = container.querySelector<HTMLElement>(
+        '[data-image-text-overlay-free-handle="drag"]',
+      )!;
+      await React.act(async () => {
+        await firePointer(handle, 'pointerdown', { pointerId: 5, clientX: 0, clientY: 0 });
+        await firePointer(handle, 'pointermove', { pointerId: 5, clientX: 200, clientY: 0 });
+        await firePointer(handle, 'pointerup', { pointerId: 5, clientX: 200, clientY: 0 });
+      });
+      expect(onFreeLayoutChange).toHaveBeenCalledTimes(1);
+      expect(onFreeLayoutChange.mock.calls[0][0].x).toBeCloseTo(0.5);
+    } finally {
+      restore();
+    }
+  });
+
+  it('prefers the controlled freeLayout over internal uncontrolled state', async () => {
+    const restore = stubGeometry({ width: 800, height: 400 }, { width: 400, height: 100 });
+    try {
+      await render(
+        <FluentProvider theme={webLightTheme}>
+          <ImageTextOverlay
+            src={DEMO_IMAGE}
+            defaultValue="<p>x</p>"
+            defaultFreeLayout={{ x: 0, y: 0, width: 0.25 }}
+          />
+        </FluentProvider>,
+      );
+      const block = container.querySelector<HTMLElement>(
+        '[data-image-text-overlay-free-block]',
+      )!;
+      expect(block.style.width).toBe('25.0000%');
+
+      // An uncontrolled resize commits into internal state.
+      const handle = container.querySelector<HTMLElement>(
+        '[data-image-text-overlay-free-handle="resize-right"]',
+      )!;
+      await React.act(async () => {
+        await firePointer(handle, 'pointerdown', { pointerId: 6, clientX: 0, clientY: 0 });
+        await firePointer(handle, 'pointermove', { pointerId: 6, clientX: 100, clientY: 0 });
+        await firePointer(handle, 'pointerup', { pointerId: 6, clientX: 100, clientY: 0 });
+      });
+      expect(block.style.width).toBe('62.5000%'); // uncontrolled: (400 + 100) / 800.
+
+      // A controlled value supplied afterwards takes over — the consumer's
+      // persisted configuration always wins.
+      await React.act(async () => {
+        root!.render(
+          <FluentProvider theme={webLightTheme}>
+            <ImageTextOverlay
+              src={DEMO_IMAGE}
+              defaultValue="<p>x</p>"
+              defaultFreeLayout={{ x: 0, y: 0, width: 0.25 }}
+              freeLayout={{ x: 0.5, y: 0.5, width: 0.8 }}
+            />
+          </FluentProvider>,
+        );
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      expect(block.style.width).toBe('80.0000%');
     } finally {
       restore();
     }

@@ -1061,6 +1061,9 @@ export const it: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Editor di testo",
+    "moveOverlayContent": "Sposta il contenuto del livello",
+    "resizeOverlayLeft": "Ridimensiona la larghezza del contenuto del livello da sinistra",
+    "resizeOverlayRight": "Ridimensiona la larghezza del contenuto del livello da destra",
     "toolbar": "Formattazione del testo",
     "formatPainter": "Copia formato",
     "bold": "Grassetto",

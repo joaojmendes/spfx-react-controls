@@ -690,6 +690,9 @@ export const en: ILibraryStrings = {
   textControl: {
     editor: 'Text editor',
     toolbar: 'Text formatting',
+    moveOverlayContent: 'Move overlay content',
+    resizeOverlayLeft: 'Resize overlay content width from the left',
+    resizeOverlayRight: 'Resize overlay content width from the right',
     formatPainter: 'Format painter',
     bold: 'Bold',
     italic: 'Italic',

@@ -1061,6 +1061,9 @@ export const th: ILibraryStrings = {
   },
   "textControl": {
     "editor": "ตัวแก้ไขข้อความ",
+    "moveOverlayContent": "เลื่อนเนื้อหาบนอوفرเลย์",
+    "resizeOverlayLeft": "เปลี่ยนความกว้างเนื้อหาอوفرเลย์จากด้านซ้าย",
+    "resizeOverlayRight": "เปลี่ยนความกว้างเนื้อหาอوفرเลย์จากด้านขวา",
     "toolbar": "การจัดรูปแบบข้อความ",
     "formatPainter": "ตัวคัดลอกรูปแบบ",
     "bold": "ตัวหนา",

@@ -12,16 +12,20 @@ export {
 export {
   clampNormalized01,
   computeDraggedFreeLayout,
-  computeResizedFreeLayout,
+  computeKeyboardResizedFreeLayout,
+  computePointerResizedFreeLayout,
   isSameFreeLayout,
   normalizeFreeLayout,
   resolveFreeLayoutTravel,
   IMAGE_TEXT_OVERLAY_FREE_MIN_WIDTH,
+  IMAGE_TEXT_OVERLAY_FREE_KEYBOARD_PAGE_STEP,
+  IMAGE_TEXT_OVERLAY_FREE_KEYBOARD_STEP,
 } from "./ImageTextOverlayFreeLayout";
 export type {
   IFreeLayoutDimensions,
   IFreeLayoutDragStart,
-  IFreeLayoutResizeStart,
+  IFreeLayoutPointerResizeStart,
+  ImageTextOverlayFreeResizeSide,
 } from "./ImageTextOverlayFreeLayout";
 export {
   useImageTextOverlayFreeLayout,

@@ -192,26 +192,73 @@ test.describe('ImageTextOverlay free positioning — pointer interaction', () =>
     expect(await freeLayoutChangeCount(page)).toBe(0);
   });
 
-  test('resizes from both edges, anchoring the opposite side', async ({ page }) => {
+  test('grows from the right handle with the left edge anchored', async ({
+    page,
+  }) => {
+    await openHarness(page, FREE_QUERY);
+    const before = await blockGeometry(page);
+    expect(before.width / before.frameWidth).toBeCloseTo(0.5, 2);
+
+    await dragBy(page, resizeHandle(page, 'right'), 120, 0);
+    const after = await blockGeometry(page);
+    // Exact geometry: +120px of width, left edge untouched.
+    expect(after.width).toBeCloseTo(before.width + 120, 0);
+    expect(Math.abs(after.left - before.left)).toBeLessThanOrEqual(2);
+    const committed = await committedFreeLayout(page);
+    expect(committed!.width).toBeCloseTo(
+      (before.width + 120) / after.frameWidth,
+      2,
+    );
+    expect(committed!.x).toBeCloseTo(before.left / (after.frameWidth - after.width), 1);
+  });
+
+  test('shrinks from the right handle with the left edge anchored', async ({
+    page,
+  }) => {
     await openHarness(page, FREE_QUERY);
     const before = await blockGeometry(page);
 
-    // Grow from the right edge: the left edge must not move.
-    await dragBy(page, resizeHandle(page, 'right'), 120, 0);
-    const afterRight = await blockGeometry(page);
-    expect(afterRight.width).toBeCloseTo(before.width + 120, 0);
-    expect(Math.abs(afterRight.left - before.left)).toBeLessThanOrEqual(2);
-    const committed = await committedFreeLayout(page);
-    expect(committed!.width).toBeCloseTo(afterRight.width / afterRight.frameWidth, 1);
+    await dragBy(page, resizeHandle(page, 'right'), -100, 0);
+    const after = await blockGeometry(page);
+    expect(after.width).toBeCloseTo(before.width - 100, 0);
+    expect(Math.abs(after.left - before.left)).toBeLessThanOrEqual(2);
+  });
 
-    // Shrink from the left edge: the right edge must not move.
-    const beforeLeft = await blockGeometry(page);
+  test('grows from the left handle dragged LEFT with the right edge anchored', async ({
+    page,
+  }) => {
+    // x = 0.25 leaves actual horizontal travel on the left of the block.
+    await openHarness(page, FREE_QUERY.replace('freeX=0&', 'freeX=0.25&'));
+    const before = await blockGeometry(page);
+    expect(before.left).toBeGreaterThan(4);
+
+    // Dragging the left handle LEFT (negative dx) grows the width.
     await dragBy(page, resizeHandle(page, 'left'), -100, 0);
-    const afterLeft = await blockGeometry(page);
-    const rightBefore = beforeLeft.left + beforeLeft.width;
-    const rightAfter = afterLeft.left + afterLeft.width;
+    const after = await blockGeometry(page);
+    expect(after.width).toBeCloseTo(before.width + 100, 0);
+    const rightBefore = before.left + before.width;
+    const rightAfter = after.left + after.width;
     expect(Math.abs(rightAfter - rightBefore)).toBeLessThanOrEqual(4);
-    expect(afterLeft.width).toBeCloseTo(beforeLeft.width - 100, 0);
+  });
+
+  test('shrinks from the left handle dragged RIGHT with the right edge anchored', async ({
+    page,
+  }) => {
+    await openHarness(page, FREE_QUERY);
+    const before = await blockGeometry(page);
+
+    // Dragging the left handle RIGHT (positive dx) shrinks the width.
+    await dragBy(page, resizeHandle(page, 'left'), 100, 0);
+    const after = await blockGeometry(page);
+    expect(after.width).toBeCloseTo(before.width - 100, 0);
+    const rightBefore = before.left + before.width;
+    const rightAfter = after.left + after.width;
+    expect(Math.abs(rightAfter - rightBefore)).toBeLessThanOrEqual(4);
+    const committed = await committedFreeLayout(page);
+    expect(committed!.width).toBeCloseTo(
+      (before.width - 100) / after.frameWidth,
+      2,
+    );
   });
 
   test('boundary constraints prevent content overflow', async ({ page }) => {
@@ -231,12 +278,17 @@ test.describe('ImageTextOverlay free positioning — pointer interaction', () =>
     // Resize far beyond both limits.
     await dragBy(page, resizeHandle(page, 'right'), 5000, 0);
     geometry = await blockGeometry(page);
-    expect(geometry.width).toBeLessThanOrEqual(geometry.frameWidth + 1);
+    expect(geometry.width).toBeCloseTo(geometry.frameWidth, 0);
 
-    await dragBy(page, resizeHandle(page, 'left'), -5000, 0);
+    await dragBy(page, resizeHandle(page, 'left'), 5000, 0);
     geometry = await blockGeometry(page);
-    expect(geometry.width).toBeGreaterThan(8); // minimum grabbable width
-    expect(geometry.left).toBeGreaterThanOrEqual(-1);
+    // Shrunk to the pointer floor: max(24px, 10% of the frame).
+    const minWidthPx = Math.max(24, 0.1 * geometry.frameWidth);
+    expect(geometry.width).toBeCloseTo(minWidthPx, 0);
+    expect(geometry.left).toBeLessThanOrEqual(geometry.frameWidth);
+    expect(geometry.left + geometry.width).toBeLessThanOrEqual(
+      geometry.frameWidth + 1,
+    );
 
     // No horizontal scrolling was introduced at any point.
     const overflow = await page.evaluate(() => {
@@ -303,19 +355,145 @@ test.describe('ImageTextOverlay free positioning — keyboard', () => {
     expect(committed!.x).toBe(1);
   });
 
-  test('resize handles respond to arrow keys', async ({ page }) => {
+  test('the right resize handle steps exactly 0.5% per arrow press', async ({
+    page,
+  }) => {
     await openHarness(page, FREE_QUERY);
     const before = await blockGeometry(page);
     const handle = resizeHandle(page, 'right');
     await handle.focus();
+
+    // 10 × ArrowRight → width 0.5 → 0.55, x untouched (0.5 + 10 × 0.005).
     for (let i = 0; i < 10; i += 1) await page.keyboard.press('ArrowRight');
     const after = await blockGeometry(page);
-    expect(after.width).toBeGreaterThan(before.width);
+    expect(after.width / after.frameWidth).toBeCloseTo(0.55, 2);
+    // The grabbed edge is the right one; the left (anchored) edge stays.
+    expect(Math.abs(after.left - before.left)).toBeLessThanOrEqual(2);
+    expect(await freeLayoutChangeCount(page)).toBe(0);
+
+    await page.keyboard.press('Enter');
+    const committed = await committedFreeLayout(page);
+    expect(committed!.width).toBeCloseTo(0.55, 2);
+    expect(committed!.x).toBeCloseTo(0, 2);
+  });
+
+  test('the left resize handle mirrors: ArrowLeft grows, ArrowRight shrinks', async ({
+    page,
+  }) => {
+    await openHarness(page, FREE_QUERY);
+    const handle = resizeHandle(page, 'left');
+    await handle.focus();
+
+    await page.keyboard.press('ArrowLeft');
+    let after = await blockGeometry(page);
+    expect(after.width / after.frameWidth).toBeCloseTo(0.505, 2);
+
+    await page.keyboard.press('ArrowRight');
+    after = await blockGeometry(page);
+    expect(after.width / after.frameWidth).toBeCloseTo(0.5, 2);
+    expect(await freeLayoutChangeCount(page)).toBe(0);
+  });
+
+  test('Page keys on the resize handle step 5% and hit the normalized floor', async ({
+    page,
+  }) => {
+    await openHarness(page, FREE_QUERY);
+    const handle = resizeHandle(page, 'right');
+    await handle.focus();
+
+    await page.keyboard.press('PageDown');
+    let after = await blockGeometry(page);
+    expect(after.width / after.frameWidth).toBeCloseTo(0.45, 2);
+
+    // 40 × PageDown (−5% each) clamps at the 10% minimum width, never below.
+    for (let i = 0; i < 40; i += 1) await page.keyboard.press('PageDown');
+    after = await blockGeometry(page);
+    expect(after.width / after.frameWidth).toBeCloseTo(0.1, 2);
+
+    await page.keyboard.press('Enter');
+    const committed = await committedFreeLayout(page);
+    expect(committed!.width).toBeCloseTo(0.1, 2);
+  });
+
+  test('a click without movement never changes the configuration', async ({
+    page,
+  }) => {
+    await openHarness(page, FREE_QUERY);
+    const before = await committedFreeLayout(page);
+    const box = (await dragHandle(page).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.up();
+
+    expect(await freeLayoutChangeCount(page)).toBe(0);
+    const after = await committedFreeLayout(page);
+    expect(after).toEqual(before);
+    const geometry = await blockGeometry(page);
+    expect(geometry.width / geometry.frameWidth).toBeCloseTo(0.5, 2);
   });
 });
 
 test.describe('ImageTextOverlay free positioning — touch', () => {
   test.use({ hasTouch: true });
+
+  test('keeps the handles discoverable and usable on a 280px container', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 680, height: 900 });
+    await openHarness(
+      page,
+      'freeLayout=true&freeX=0.25&freeY=0&freeWidth=0.5&containerWidth=280&minHeight=24rem' +
+        '&content=' +
+        encodeURIComponent('<h3>Narrow</h3><p>Touch resize.</p>'),
+    );
+    const geometry = await blockGeometry(page);
+    expect(geometry.frameWidth).toBe(280);
+
+    // Discoverable: all three handles are visible with real tappable size.
+    for (const side of ['drag', 'resize-left', 'resize-right'] as const) {
+      const handle = page.locator(
+        `[data-image-text-overlay-free-handle="${side}"]`,
+      );
+      await expect(handle).toBeVisible();
+      const box = (await handle.boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(24);
+      expect(box.height).toBeGreaterThanOrEqual(24);
+    }
+
+    // Usable: a touch drag on the resize handle resizes, anchored at the
+    // left edge, and commits exactly once.
+    const before = await blockGeometry(page);
+    const leftEdge = before.left + before.width;
+    const handle = resizeHandle(page, 'right');
+    const box = (await handle.boundingBox())!;
+    const startX = box.x + box.width / 2;
+    const startY = box.y + box.height / 2;
+
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: startX, y: startY, id: 1 }],
+    });
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: startX + 30, y: startY, id: 1 }],
+    });
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: startX + 60, y: startY, id: 1 }],
+    });
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    });
+    await cdp.detach();
+
+    const after = await blockGeometry(page);
+    expect(after.width).toBeCloseTo(before.width + 60, -1);
+    expect(Math.abs((after.left + after.width) - leftEdge - 60)).toBeLessThanOrEqual(6);
+    expect(Math.abs(after.left - before.left)).toBeLessThanOrEqual(2);
+    expect(await freeLayoutChangeCount(page)).toBe(1);
+  });
 
   test('drags the block with touch input', async ({ page }) => {
     await openHarness(page, FREE_QUERY);
@@ -421,6 +599,109 @@ test.describe('ImageTextOverlay free positioning — configuration ownership', (
     );
     expect(sameEditor).toBe(true);
     await expect(editorArea(page)).toContainText('typed');
+  });
+});
+
+test.describe('ImageTextOverlay free positioning — mode transitions', () => {
+  const TRANSITION_QUERY =
+    'freeLayout=preset&freeX=0.2&freeY=1&freeWidth=0.5&containerWidth=800&minHeight=30rem' +
+    '&content=' +
+    encodeURIComponent('<p>Short content for vertical travel.</p>');
+
+  test('enters free mode after mount with correct measured geometry', async ({
+    page,
+  }) => {
+    await openHarness(page, TRANSITION_QUERY);
+    // Mounts in preset mode: no free block, no handles.
+    await expect(freeBlock(page)).toHaveCount(0);
+    await expect(page.locator('[data-image-text-overlay-free-handle]')).toHaveCount(0);
+
+    await page.locator('[data-testid="toggle-free-mode"]').click();
+    await expect(freeBlock(page)).toHaveCount(1);
+    await expect(dragHandle(page)).toBeVisible();
+
+    const geometry = await blockGeometry(page);
+    // The seeded configuration is reproduced immediately after mounting in
+    // free mode — content measurement (ResizeObserver lifecycle) worked even
+    // though the block only appeared after mount.
+    expect(geometry.width / geometry.frameWidth).toBeCloseTo(0.5, 1);
+    // x = 0.2 of horizontal travel; y = 1 puts the block on the bottom edge.
+    const travelX = geometry.frameWidth - geometry.width;
+    expect(Math.abs(geometry.left - 0.2 * travelX)).toBeLessThanOrEqual(2);
+    expect(
+      geometry.frameHeight - (geometry.top + geometry.height),
+    ).toBeLessThanOrEqual(2);
+    // Merely switching modes never fires onFreeLayoutChange.
+    expect(await freeLayoutChangeCount(page)).toBe(0);
+  });
+
+  test('free → preset → free preserves the layout, measurement and editor', async ({
+    page,
+  }) => {
+    await openHarness(
+      page,
+      TRANSITION_QUERY.replace('freeLayout=preset', 'freeLayout=true'),
+    );
+    const handleNode = await editorArea(page).elementHandle();
+    const before = await blockGeometry(page);
+
+    // Free → preset: handles disappear, preset placement renders, layout
+    // state is untouched.
+    await page.locator('[data-testid="toggle-free-mode"]').click();
+    await expect(freeBlock(page)).toHaveCount(0);
+    await expect(textToolbar(page)).toBeVisible();
+
+    // Preset → free again: the previous committed layout is reproduced with
+    // correct measurement — no remount of the TipTap editor.
+    await page.locator('[data-testid="toggle-free-mode"]').click();
+    await expect(freeBlock(page)).toHaveCount(1);
+    const after = await blockGeometry(page);
+    expect(after.width).toBeCloseTo(before.width, 0);
+    expect(Math.abs(after.top - before.top)).toBeLessThanOrEqual(2);
+    expect(await freeLayoutChangeCount(page)).toBe(0);
+
+    const sameEditor = await page.evaluate(
+      (node) => {
+        const current = document.querySelector('.ProseMirror');
+        return Boolean(current) && current!.isSameNode(node as Element);
+      },
+      handleNode,
+    );
+    expect(sameEditor).toBe(true);
+  });
+
+  test('re-measures vertical travel when content height changes', async ({
+    page,
+  }) => {
+    await openHarness(
+      page,
+      'freeLayout=true&freeX=0.5&freeY=1&freeWidth=0.5&containerWidth=800&minHeight=30rem' +
+        '&content=' +
+        encodeURIComponent('<p>One line.</p>'),
+    );
+    // Short content: y = 1 sinks the block to the bottom of the tall frame.
+    const before = await blockGeometry(page);
+    const beforeTravel = before.frameHeight - before.height;
+    expect(beforeTravel).toBeGreaterThan(40);
+    expect(
+      before.frameHeight - (before.top + before.height),
+    ).toBeLessThanOrEqual(2);
+
+    // Grow the content: the frame must not clip and the block stays inside.
+    await editorArea(page).click();
+    for (let i = 0; i < 8; i += 1) {
+      await page.keyboard.press('Enter');
+      await page.keyboard.type('taller', { delay: 2 });
+    }
+    await expect(editorArea(page)).toContainText('taller');
+    const after = await blockGeometry(page);
+    expect(after.height).toBeGreaterThan(before.height);
+    expect(
+      after.top + after.height - after.frameHeight,
+    ).toBeLessThanOrEqual(2);
+    expect(after.left).toBeGreaterThanOrEqual(-1);
+    // Content growth never mutates the persisted layout.
+    expect(await freeLayoutChangeCount(page)).toBe(0);
   });
 });
 

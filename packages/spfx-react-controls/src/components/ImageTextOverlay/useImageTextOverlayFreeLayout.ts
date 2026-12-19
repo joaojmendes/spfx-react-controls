@@ -1,16 +1,15 @@
 import * as React from 'react';
 import {
   computeDraggedFreeLayout,
-  computeResizedFreeLayout,
+  computeKeyboardResizedFreeLayout,
+  computePointerResizedFreeLayout,
   isSameFreeLayout,
   normalizeFreeLayout,
+  IMAGE_TEXT_OVERLAY_FREE_KEYBOARD_PAGE_STEP,
+  IMAGE_TEXT_OVERLAY_FREE_KEYBOARD_STEP,
 } from './ImageTextOverlayFreeLayout';
+import type { ImageTextOverlayFreeResizeSide } from './ImageTextOverlayFreeLayout';
 import type { IImageTextOverlayFreeLayout } from './IImageTextOverlayFreeLayout';
-
-/** Keyboard nudge for a single arrow press, as a proportion of the frame. */
-const KEYBOARD_STEP = 0.005;
-/** Keyboard nudge for PageUp / PageDown, as a proportion of the frame. */
-const KEYBOARD_PAGE_STEP = 0.05;
 
 /** Interaction kinds exposed by the drag and resize handles. */
 export type ImageTextOverlayFreeInteraction =
@@ -38,8 +37,13 @@ export interface IUseImageTextOverlayFreeLayoutResult {
   isInteracting: boolean;
   /** True after an interaction ended with a changed layout. */
   justCommitted: boolean;
-  /** Ref for the content block element (measured for interaction geometry). */
-  contentRef: React.RefObject<HTMLDivElement>;
+  /**
+   * Callback ref for the content block element (measured for interaction
+   * geometry). Re-attaches the measurement observer whenever the block
+   * element changes — e.g. when the control switches between preset and
+   * free mode after mount.
+   */
+  contentRef: (element: HTMLDivElement | null) => void;
   /** Pointer-down handler factory for the handles. */
   onHandlePointerDown: (
     mode: ImageTextOverlayFreeInteraction,
@@ -79,6 +83,8 @@ interface PointerSession {
   geometry: Geometry;
   startX: number;
   startY: number;
+  /** Handle that owns the pointer capture. */
+  handle: HTMLElement;
   teardown: (() => void) | null;
 }
 
@@ -102,23 +108,34 @@ const roundLayout = (value: IImageTextOverlayFreeLayout): IImageTextOverlayFreeL
   width: round(value.width),
 });
 
+const resizeSide = (
+  mode: ImageTextOverlayFreeInteraction,
+): ImageTextOverlayFreeResizeSide | null =>
+  mode === 'resize-left' ? 'left' : mode === 'resize-right' ? 'right' : null;
+
 /**
  * Drives the ImageTextOverlay free-positioning interaction:
  *
- * - **Dragging** and **both-side width resizing** run on Pointer Events, so
- *   mouse, touch and pen share one path (the handles set `touch-action:
- *   none` so the browser never turns the gesture into a scroll).
+ * - **Dragging** and **both-side width resizing** run on Pointer Events with
+ *   explicit pointer capture on the handle (plus `lostpointercapture`
+ *   handling), so mouse, touch and pen share one robust path and the gesture
+ *   survives the pointer leaving the handle or the window edge. The handles
+ *   set `touch-action: none` so the browser never turns the gesture into a
+ *   scroll.
  * - **Keyboard**: each handle is focusable. Arrow keys / Page keys nudge the
- *   layout immediately (they open the keyboard interaction), Enter commits,
- *   Escape reverts to the layout captured when the interaction started, and
- *   moving focus away commits like a natural confirmation.
+ *   layout immediately in normalized units (they open the keyboard
+ *   interaction), Enter commits, Escape reverts to the layout captured when
+ *   the interaction started, and moving focus away commits like a natural
+ *   confirmation.
  * - The layout is **transient while the interaction runs** and committed
- *   through `onFreeLayoutChange` exactly once when it completes; Escape and
- *   `pointercancel` restore the pre-interaction layout without firing the
+ *   through `onFreeLayoutChange` exactly once when it completes with a
+ *   changed layout; Escape, `pointercancel` and `lostpointercapture` without
+ *   movement restore the pre-interaction layout without ever firing the
  *   callback.
  * - Geometry is captured at interaction start from the real content and
  *   frame boxes, so positions stay relative to the image frame — never the
- *   browser viewport.
+ *   browser viewport. Pointer resizing works in pixel space and keyboard
+ *   resizing purely in normalized space, so the two paths never mix units.
  *
  * The TipTap editor is never touched, so layout changes can neither remount
  * the editor nor trigger the rich-text `onChange` callback.
@@ -153,6 +170,7 @@ export const useImageTextOverlayFreeLayout = (
   } | null>(null);
 
   const contentRef = React.useRef<HTMLDivElement | null>(null);
+  const contentElementRef = React.useRef<HTMLDivElement | null>(null);
   const sessionRef = React.useRef<Session | null>(null);
   const transientRef = React.useRef<IImageTextOverlayFreeLayout | null>(null);
   const onFreeLayoutChangeRef = React.useRef(onFreeLayoutChange);
@@ -169,9 +187,17 @@ export const useImageTextOverlayFreeLayout = (
   // Observes the content block on both axes so the render can map the
   // normalized y travel onto the frame. Pure observation: no layout value is
   // derived from the container size, so resizes never mutate the persisted
-  // configuration, and the TipTap editor is never touched.
+  // configuration, and the TipTap editor is never touched. The effect
+  // re-attaches whenever the block element changes (e.g. preset ⇄ free mode
+  // after mount).
+  const [contentElement, setContentElement] =
+    React.useState<HTMLDivElement | null>(null);
   React.useEffect(() => {
-    const element = contentRef.current;
+    contentRef.current = contentElement;
+    contentElementRef.current = contentElement;
+  }, [contentElement]);
+  React.useEffect(() => {
+    const element = contentElement;
     if (!element) return undefined;
     const measure = (): void => {
       const rect = element.getBoundingClientRect();
@@ -191,7 +217,7 @@ export const useImageTextOverlayFreeLayout = (
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [contentElement]);
 
   /** Measures the real frame/content geometry for interaction constraints. */
   const measureGeometry = React.useCallback((): Geometry | null => {
@@ -222,18 +248,24 @@ export const useImageTextOverlayFreeLayout = (
     [],
   );
 
-  /** Ends the active session: `commit` persists it, otherwise it is restored. */
+  /**
+   * Ends the active session. `commit` persists it; anything else (Escape,
+   * pointercancel, a lost capture without movement) restores the
+   * pre-interaction layout. A completion with no net movement never emits a
+   * layout change, canceled or not.
+   */
   const finishSession = React.useCallback((commit: boolean): void => {
     const session = sessionRef.current;
     if (!session) return;
     sessionRef.current = null;
     session.teardown?.();
     const finished = roundLayout(transientRef.current ?? session.startLayout);
+    const moved = !isSameFreeLayout(session.startLayout, finished);
     transientRef.current = null;
     setTransient(null);
     setInteracting(false);
-    if (!commit || isSameFreeLayout(session.startLayout, finished)) {
-      // Restore the pre-interaction layout without firing the callback.
+    if (!commit || !moved) {
+      // Canceled, inert, or no-op: restore without firing the callback.
       setUncontrolled(session.startLayout);
       return;
     }
@@ -242,78 +274,6 @@ export const useImageTextOverlayFreeLayout = (
     onFreeLayoutChangeRef.current?.({ ...finished });
   }, []);
 
-  /** Maps a travel delta to the next layout through the pure geometry helpers. */
-  const computeNext = React.useCallback(
-    (
-      session: Session,
-      geometry: Geometry | null,
-      delta: { dx: number; dy: number },
-    ): IImageTextOverlayFreeLayout => {
-      const start = session.startLayout;
-      if (session.kind === 'keyboard') {
-        // Keyboard path: each nudge accumulates on the current transient
-        // layout (normalized units with full travel on both axes), so
-        // repeated presses step incrementally and clamp at the edges.
-        const current = transientRef.current ?? start;
-        if (session.mode === 'drag') {
-          return computeDraggedFreeLayout(
-            {
-              layout: current,
-              startLeft: current.x,
-              startTop: current.y,
-              dimensions: {
-                frameWidth: 1,
-                frameHeight: 1,
-                contentWidth: 0,
-                contentHeight: 0,
-              },
-            },
-            { dx: delta.dx, dy: delta.dy },
-          );
-        }
-        return computeResizedFreeLayout(
-          {
-            layout: current,
-            side: session.mode === 'resize-right' ? 'right' : 'left',
-            startLeft: current.x,
-            frameWidth: 1,
-            startContentWidth: current.width,
-          },
-          { dx: delta.dx },
-        );
-      }
-      if (session.mode === 'drag') {
-        return computeDraggedFreeLayout(
-          {
-            layout: start,
-            startLeft: geometry ? geometry.startLeft : session.startX,
-            startTop: geometry ? geometry.startTop : session.startY,
-            dimensions: geometry
-              ? {
-                  frameWidth: geometry.frameWidth,
-                  frameHeight: geometry.frameHeight,
-                  contentWidth: geometry.contentWidth,
-                  contentHeight: geometry.contentHeight,
-                }
-              : { frameWidth: 1, frameHeight: 1, contentWidth: 0, contentHeight: 0 },
-          },
-          delta,
-        );
-      }
-      return computeResizedFreeLayout(
-        {
-          layout: start,
-          side: session.mode === 'resize-right' ? 'right' : 'left',
-          startLeft: geometry ? geometry.startLeft : 0,
-          frameWidth: geometry ? geometry.frameWidth : 1,
-          startContentWidth: geometry ? geometry.contentWidth : start.width,
-        },
-        { dx: delta.dx },
-      );
-    },
-    [],
-  );
-
   const onHandlePointerDown = React.useCallback(
     (mode: ImageTextOverlayFreeInteraction) =>
       (event: React.PointerEvent<HTMLElement>): void => {
@@ -321,9 +281,17 @@ export const useImageTextOverlayFreeLayout = (
         if (event.pointerType === 'mouse' && event.button !== 0) return;
         const geometry = measureGeometry();
         if (!geometry) return;
-        // Keep the text selection, editor focus and native gestures intact.
+        const handle = event.currentTarget;
+        // Keep the text selection, editor focus and native scrolling intact.
         event.preventDefault();
-        event.currentTarget.focus?.({ preventScroll: true });
+        handle.focus?.({ preventScroll: true });
+        // Pointer capture keeps the gesture on the handle even when the
+        // pointer leaves it or the handle re-renders mid-gesture.
+        try {
+          handle.setPointerCapture?.(event.pointerId);
+        } catch {
+          // Capture is best-effort; window listeners below cover the rest.
+        }
 
         const session: PointerSession = {
           kind: 'pointer',
@@ -333,17 +301,42 @@ export const useImageTextOverlayFreeLayout = (
           geometry,
           startX: event.clientX,
           startY: event.clientY,
+          handle,
           teardown: null,
         };
 
         const handleMove = (pointerEvent: PointerEvent): void => {
           if (pointerEvent.pointerId !== session.pointerId) return;
-          applyTransient(
-            computeNext(session, geometry, {
-              dx: pointerEvent.clientX - session.startX,
-              dy: pointerEvent.clientY - session.startY,
-            }),
-          );
+          if (sessionRef.current !== session) return;
+          const dx = pointerEvent.clientX - session.startX;
+          const dy = pointerEvent.clientY - session.startY;
+          const side = resizeSide(mode);
+          const next =
+            side === null
+              ? computeDraggedFreeLayout(
+                  {
+                    layout: session.startLayout,
+                    startLeft: session.geometry.startLeft,
+                    startTop: session.geometry.startTop,
+                    dimensions: {
+                      frameWidth: session.geometry.frameWidth,
+                      frameHeight: session.geometry.frameHeight,
+                      contentWidth: session.geometry.contentWidth,
+                      contentHeight: session.geometry.contentHeight,
+                    },
+                  },
+                  { dx, dy },
+                )
+              : computePointerResizedFreeLayout(
+                  {
+                    layout: session.startLayout,
+                    side,
+                    frameWidth: session.geometry.frameWidth,
+                    startContentWidth: session.geometry.contentWidth,
+                  },
+                  { dx },
+                );
+          applyTransient(next);
         };
 
         const handleUp = (pointerEvent: PointerEvent): void => {
@@ -357,20 +350,40 @@ export const useImageTextOverlayFreeLayout = (
           if (sessionRef.current === session) finishSession(false);
         };
 
+        const handleLostCapture = (pointerCaptureEvent: PointerEvent): void => {
+          if (pointerCaptureEvent.pointerId !== session.pointerId) return;
+          if (sessionRef.current !== session) return;
+          // Lost capture without pointerup/cancel: treat as a cancellation
+          // so a canceled interaction never emits a layout change.
+          finishSession(false);
+        };
+
+        const releaseCapture = (): void => {
+          try {
+            if (handle.hasPointerCapture?.(session.pointerId))
+              handle.releasePointerCapture(session.pointerId);
+          } catch {
+            // Best-effort; the browser releases capture automatically.
+          }
+        };
+
         session.teardown = (): void => {
           window.removeEventListener('pointermove', handleMove);
           window.removeEventListener('pointerup', handleUp);
           window.removeEventListener('pointercancel', handleCancel);
+          handle.removeEventListener('lostpointercapture', handleLostCapture);
+          releaseCapture();
         };
 
         sessionRef.current = session;
         transientRef.current = null;
+        handle.addEventListener('lostpointercapture', handleLostCapture as EventListener);
         window.addEventListener('pointermove', handleMove);
         window.addEventListener('pointerup', handleUp);
         window.addEventListener('pointercancel', handleCancel);
         setInteracting(true);
       },
-    [applyTransient, computeNext, enabled, finishSession, measureGeometry],
+    [applyTransient, enabled, finishSession, measureGeometry],
   );
 
   const onHandleKeyDown = React.useCallback(
@@ -379,11 +392,11 @@ export const useImageTextOverlayFreeLayout = (
         if (!enabled) return;
         const key = event.key;
         const session = sessionRef.current;
-        const ownsSession =
+        const ownsPointerSession =
           session !== null && session.kind === 'pointer';
 
         if (key === 'Escape') {
-          if (ownsSession || (session && session.kind === 'keyboard')) {
+          if (ownsPointerSession || (session && session.kind === 'keyboard')) {
             event.preventDefault();
             finishSession(false);
           }
@@ -432,19 +445,52 @@ export const useImageTextOverlayFreeLayout = (
           setInteracting(true);
         }
 
-        const magnitude = isPage ? KEYBOARD_PAGE_STEP : KEYBOARD_STEP;
-        const delta = {
-          dx:
-            (key === 'ArrowRight' || key === 'PageUp' ? magnitude : 0) -
-            (key === 'ArrowLeft' || key === 'PageDown' ? magnitude : 0),
-          dy:
-            (key === 'ArrowDown' || key === 'PageDown' ? magnitude : 0) -
-            (key === 'ArrowUp' ? magnitude : 0),
-        };
         const active = sessionRef.current;
-        if (active) applyTransient(computeNext(active, null, delta));
+        if (!active || active.kind !== 'keyboard' || active.mode !== mode)
+          return;
+
+        const magnitude = isPage
+          ? IMAGE_TEXT_OVERLAY_FREE_KEYBOARD_PAGE_STEP
+          : IMAGE_TEXT_OVERLAY_FREE_KEYBOARD_STEP;
+        const current = transientRef.current ?? active.startLayout;
+        const next =
+          resizeSide(mode) !== null
+            ? // Resize path: pure normalized arithmetic on the grabbed side.
+              computeKeyboardResizedFreeLayout(
+                current,
+                resizeSide(mode) as ImageTextOverlayFreeResizeSide,
+                {
+                  dx:
+                    (key === 'ArrowRight' || key === 'PageUp' ? magnitude : 0) -
+                    (key === 'ArrowLeft' || key === 'PageDown' ? magnitude : 0),
+                },
+              )
+            : // Drag path: the unit-interval frame gives exact proportional
+              // steps on both axes.
+              computeDraggedFreeLayout(
+                {
+                  layout: current,
+                  startLeft: current.x,
+                  startTop: current.y,
+                  dimensions: {
+                    frameWidth: 1,
+                    frameHeight: 1,
+                    contentWidth: 0,
+                    contentHeight: 0,
+                  },
+                },
+                {
+                  dx:
+                    (key === 'ArrowRight' || key === 'PageUp' ? magnitude : 0) -
+                    (key === 'ArrowLeft' || key === 'PageDown' ? magnitude : 0),
+                  dy:
+                    (key === 'ArrowDown' || key === 'PageDown' ? magnitude : 0) -
+                    (key === 'ArrowUp' ? magnitude : 0),
+                },
+              );
+        applyTransient(next);
       },
-    [applyTransient, computeNext, enabled, finishSession],
+    [applyTransient, enabled, finishSession],
   );
 
   const onHandleBlur = React.useCallback(
@@ -491,7 +537,7 @@ export const useImageTextOverlayFreeLayout = (
     layout,
     isInteracting,
     justCommitted,
-    contentRef,
+    contentRef: setContentElement,
     onHandlePointerDown,
     onHandleKeyDown,
     onHandleBlur,

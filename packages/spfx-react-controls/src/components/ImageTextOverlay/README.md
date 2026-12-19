@@ -119,12 +119,21 @@ exactly, without any editing handles.
 ### Interaction
 
 - **Mouse / touch / pen** — drag the dotted pill or an edge pill; everything
-  runs on Pointer Events with `touch-action: none`.
-- **Keyboard** — each handle is focusable: arrow keys nudge (0.5% per press),
-  Page keys step 5%, `Enter` starts/commits a keyboard interaction, `Escape`
-  reverts, and leaving a handle's focus commits like a natural confirmation.
+  runs on Pointer Events with `touch-action: none` and explicit pointer
+  capture, so the gesture survives the pointer leaving the handle or the
+  window. The grabbed edge follows the pointer and the opposite edge stays
+  anchored: dragging the **left** handle *left* grows the width, the
+  **right** handle *right*.
+- **Keyboard** — each handle is focusable: arrow keys nudge (0.5% of the
+  travel per press, exact in normalized units for both dragging and
+  resizing), Page keys step 5% and clamp at the 10% minimum width, `Enter`
+  starts/commits a keyboard interaction, `Escape` reverts, and leaving a
+  handle's focus commits like a natural confirmation.
 - During an interaction a transient layout is applied to the DOM only; it is
-  committed when the interaction completes.
+  committed when the interaction completes. A completed interaction with no
+  net movement (e.g. a plain click) never fires `onFreeLayoutChange`;
+  canceled interactions (`Escape`, `pointercancel`, lost pointer capture)
+  restore the previous layout without any callback.
 
 ### Responsive behavior
 
@@ -132,7 +141,10 @@ Positions stay **relative to the frame**: when the container is resized the
 normalized layout still maps onto the new geometry, so the relative
 positioning is preserved. Content height stays natural, the frame grows when
 needed, and resizing the container never mutates the persisted (normalized)
-layout values.
+layout values. The content block is measured with a `ResizeObserver` that
+re-attaches whenever the control enters or leaves free mode, so switching
+from a preset to free positioning after mount (and back) reproduces the
+configured layout correctly — without remounting the TipTap editor.
 
 ### Content positioning vs rich-text alignment
 

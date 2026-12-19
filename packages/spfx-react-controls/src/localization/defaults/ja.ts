@@ -1061,6 +1061,9 @@ export const ja: ILibraryStrings = {
   },
   "textControl": {
     "editor": "テキスト エディター",
+    "moveOverlayContent": "オーバーレイの内容を移動",
+    "resizeOverlayLeft": "オーバーレイの内容の幅を左から変更",
+    "resizeOverlayRight": "オーバーレイの内容の幅を右から変更",
     "toolbar": "テキストの書式設定",
     "formatPainter": "書式のコピー",
     "bold": "太字",

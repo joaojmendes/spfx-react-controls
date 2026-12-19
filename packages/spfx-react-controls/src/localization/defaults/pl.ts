@@ -1061,6 +1061,9 @@ export const pl: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Edytor tekstu",
+    "moveOverlayContent": "Przenieś zawartość nakładki",
+    "resizeOverlayLeft": "Zmień szerokość zawartości nakładki od lewej",
+    "resizeOverlayRight": "Zmień szerokość zawartości nakładki od prawej",
     "toolbar": "Formatowanie tekstu",
     "formatPainter": "Malarz formatów",
     "bold": "Pogrubienie",

@@ -1061,6 +1061,9 @@ export const id: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Editor teks",
+    "moveOverlayContent": "Pindahkan konten overlay",
+    "resizeOverlayLeft": "Ubah lebar konten overlay dari kiri",
+    "resizeOverlayRight": "Ubah lebar konten overlay dari kanan",
     "toolbar": "Pemformatan teks",
     "formatPainter": "Penyalin format",
     "bold": "Tebal",

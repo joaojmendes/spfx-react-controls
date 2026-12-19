@@ -1061,6 +1061,9 @@ export const nl: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Teksteditor",
+    "moveOverlayContent": "Overlayinhoud verplaatsen",
+    "resizeOverlayLeft": "Breedte van overlayinhoud van links wijzigen",
+    "resizeOverlayRight": "Breedte van overlayinhoud van rechts wijzigen",
     "toolbar": "Tekstopmaak",
     "formatPainter": "Opmaak kopiëren",
     "bold": "Vet",

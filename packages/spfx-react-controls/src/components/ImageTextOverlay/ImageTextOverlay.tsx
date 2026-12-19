@@ -205,7 +205,7 @@ export const ImageTextOverlay: React.FC<IImageTextOverlayProps> = function Image
         <>
           <button
             type="button"
-            aria-label="Move overlay content"
+            aria-label={strings.moveOverlayContent}
             data-image-text-overlay-free-handle="drag"
             className={freeStyles.dragHandle}
             onPointerDown={free.onHandlePointerDown("drag")}
@@ -219,7 +219,7 @@ export const ImageTextOverlay: React.FC<IImageTextOverlayProps> = function Image
           </button>
           <button
             type="button"
-            aria-label="Resize overlay content from the left"
+            aria-label={strings.resizeOverlayLeft}
             data-image-text-overlay-free-handle="resize-left"
             className={freeStyles.resizeHandleLeft}
             onPointerDown={free.onHandlePointerDown("resize-left")}
@@ -228,7 +228,7 @@ export const ImageTextOverlay: React.FC<IImageTextOverlayProps> = function Image
           />
           <button
             type="button"
-            aria-label="Resize overlay content from the right"
+            aria-label={strings.resizeOverlayRight}
             data-image-text-overlay-free-handle="resize-right"
             className={freeStyles.resizeHandleRight}
             onPointerDown={free.onHandlePointerDown("resize-right")}

@@ -76,6 +76,14 @@ const ImageTextOverlayE2EHarness: React.FC<ImageTextOverlayE2EHarnessProps> = ({
       freeModeParam === 'uncontrolled' ? null : initialFreeLayout,
     );
   const [freeLayoutChangeCount, setFreeLayoutChangeCount] = React.useState(0);
+  // Live preset ⇄ free mode switching after mount: the control stays mounted
+  // while the free-layout props come and go, so tests can verify content
+  // measurement (ResizeObserver lifecycle) and TipTap editor preservation
+  // across the transition in both directions. `freeLayout=preset` starts in
+  // preset mode but exposes the toggle with the seeded config ready.
+  const [freeModeEnabled, setFreeModeEnabled] = React.useState(
+    freeModeParam !== null && freeModeParam !== 'false' && freeModeParam !== 'preset',
+  );
 
   // Exposes a harness mount id so tests can distinguish intentional remounts
   // from preserved editors across resizes and mode changes.
@@ -125,6 +133,16 @@ const ImageTextOverlayE2EHarness: React.FC<ImageTextOverlayE2EHarnessProps> = ({
       >
         Toggle editable
       </Button>
+      {freeModeParam !== null &&
+        freeModeParam !== 'false' &&
+        initialFreeLayout !== undefined && (
+          <Button
+            data-testid="toggle-free-mode"
+            onClick={() => setFreeModeEnabled((current) => !current)}
+          >
+          Toggle free mode
+        </Button>
+      )}
       {initialFreeLayout !== undefined && freeModeParam !== 'uncontrolled' && (
         <>
           <Button data-testid="reset-free-layout" onClick={resetFreeLayout}>
@@ -174,12 +192,14 @@ const ImageTextOverlayE2EHarness: React.FC<ImageTextOverlayE2EHarnessProps> = ({
               ? [{ name: 'Inter', source: 'custom' as const }]
               : undefined
           }
-          {...(freeModeParam === 'uncontrolled'
+          {...(freeModeEnabled && freeModeParam === 'uncontrolled'
             ? {
                 defaultFreeLayout: initialFreeLayout ?? { x: 0, y: 0, width: 1 },
                 onFreeLayoutChange: handleFreeLayoutChange,
               }
-            : freeLayoutState !== undefined && freeLayoutState !== null
+            : freeModeEnabled &&
+                freeLayoutState !== undefined &&
+                freeLayoutState !== null
               ? {
                   freeLayout: freeLayoutState,
                   onFreeLayoutChange: handleFreeLayoutChange,

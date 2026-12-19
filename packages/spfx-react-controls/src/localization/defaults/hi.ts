@@ -1061,6 +1061,9 @@ export const hi: ILibraryStrings = {
   },
   "textControl": {
     "editor": "टेक्स्ट संपादक",
+    "moveOverlayContent": "ओवरले सामग्री स्थानांतरित करें",
+    "resizeOverlayLeft": "बाईं ओर से ओवरले सामग्री की चौड़ाई बदलें",
+    "resizeOverlayRight": "दाईं ओर से ओवरले सामग्री की चौड़ाई बदलें",
     "toolbar": "पाठ स्वरूपण",
     "formatPainter": "स्वरूप ब्रश",
     "bold": "बोल्ड",

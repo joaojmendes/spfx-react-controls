@@ -1061,6 +1061,9 @@ export const hu: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Szövegszerkesztő",
+    "moveOverlayContent": "Az átfedés tartalmának átmozgatása",
+    "resizeOverlayLeft": "Az átfedés tartalmának szélessége balról igazítva",
+    "resizeOverlayRight": "Az átfedés tartalmának szélessége jobbra igazítva",
     "toolbar": "Szövegformázás",
     "formatPainter": "Formátummásoló",
     "bold": "Félkövér",

@@ -1061,6 +1061,9 @@ export const he: ILibraryStrings = {
   },
   "textControl": {
     "editor": "עורך טקסט",
+    "moveOverlayContent": "הזזת תוכן השכבה",
+    "resizeOverlayLeft": "שינוי רוחב תוכן השכבה משמאל",
+    "resizeOverlayRight": "שינוי רוחב תוכן השכבה מימין",
     "toolbar": "עיצוב טקסט",
     "formatPainter": "מעתיק עיצוב",
     "bold": "מודגש",

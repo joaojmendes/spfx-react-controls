@@ -1061,6 +1061,9 @@ export const cs: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Editor textu",
+    "moveOverlayContent": "Přesunout obsah překrytí",
+    "resizeOverlayLeft": "Změnit šířku obsahu překrytí zleva",
+    "resizeOverlayRight": "Změnit šířku obsahu překrytí zprava",
     "toolbar": "Formátování textu",
     "formatPainter": "Kopírovat formát",
     "bold": "Tučné",

@@ -1061,6 +1061,9 @@ export const ar: ILibraryStrings = {
   },
   "textControl": {
     "editor": "محرر النصوص",
+    "moveOverlayContent": "تحريك محتوى التراكب",
+    "resizeOverlayLeft": "تغيير عرض محتوى التراكب من الجانب الأيسر",
+    "resizeOverlayRight": "تغيير عرض محتوى التراكب من الجانب الأيمن",
     "toolbar": "تنسيق النص",
     "formatPainter": "ناسخ التنسيق",
     "bold": "غامق",

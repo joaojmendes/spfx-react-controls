@@ -1061,6 +1061,9 @@ export const el: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Επεξεργαστής κειμένου",
+    "moveOverlayContent": "Μετακίνηση περιεχομένου επικάλυψης",
+    "resizeOverlayLeft": "Αλλαγή πλάτους περιεχομένου επικάλυψης από τα αριστερά",
+    "resizeOverlayRight": "Αλλαγή πλάτους περιεχομένου επικάλυψης από τα δεξιά",
     "toolbar": "Μορφοποίηση κειμένου",
     "formatPainter": "Αντιγραφή μορφοποίησης",
     "bold": "Έντονα",

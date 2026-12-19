@@ -1061,6 +1061,9 @@ export const ro: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Editor de text",
+    "moveOverlayContent": "Mută conținutul suprapunerii",
+    "resizeOverlayLeft": "Redimensionează lățimea conținutului suprapunerii din stânga",
+    "resizeOverlayRight": "Redimensionează lățimea conținutului suprapunerii din dreapta",
     "toolbar": "Formatarea textului",
     "formatPainter": "Copiere formatare",
     "bold": "Aldin",

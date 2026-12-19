@@ -1061,6 +1061,9 @@ export const ru: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Текстовый редактор",
+    "moveOverlayContent": "Переместить содержимое наложения",
+    "resizeOverlayLeft": "Изменить ширину содержимого наложения слева",
+    "resizeOverlayRight": "Изменить ширину содержимого наложения справа",
     "toolbar": "Форматирование текста",
     "formatPainter": "Копирование форматирования",
     "bold": "Полужирный",

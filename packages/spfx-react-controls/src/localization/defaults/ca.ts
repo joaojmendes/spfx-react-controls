@@ -1061,6 +1061,9 @@ export const ca: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Editor de text",
+    "moveOverlayContent": "Mou el contingut de la superposició",
+    "resizeOverlayLeft": "Redimensiona l’amplada del contingut de la superposició des de l’esquerra",
+    "resizeOverlayRight": "Redimensiona l’amplada del contingut de la superposició des de la dreta",
     "toolbar": "format de text",
     "formatPainter": "Còpia de format",
     "bold": "Negreta",

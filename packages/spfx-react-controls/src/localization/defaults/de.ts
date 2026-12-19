@@ -1061,6 +1061,9 @@ export const de: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Texteditor",
+    "moveOverlayContent": "Überlagerungsinhalt verschieben",
+    "resizeOverlayLeft": "Breite des Überlagerungsinhalts von links ändern",
+    "resizeOverlayRight": "Breite des Überlagerungsinhalts von rechts ändern",
     "toolbar": "Textformatierung",
     "formatPainter": "Format übertragen",
     "bold": "Fett",
