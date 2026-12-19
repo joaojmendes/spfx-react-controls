@@ -29,6 +29,28 @@ const clampScrimOpacity = (opacity: number): number =>
   Number.isFinite(opacity) ? Math.min(1, Math.max(0, opacity)) : 0;
 
 /**
+ * Coarse-pointer (touch) devices get freely visible handles: they have no
+ * hover state, so an opacity-0 resting handle would be undiscoverable.
+ * SSR-safe — falls back to fine-pointer behavior when media queries are
+ * unavailable.
+ */
+const useCoarsePointerMedia = (): boolean => {
+  const [coarse, setCoarse] = React.useState<boolean>(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return false;
+    return window.matchMedia("(pointer: coarse)").matches;
+  });
+  React.useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return undefined;
+    const query = window.matchMedia("(pointer: coarse)");
+    const update = (): void => setCoarse(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return coarse;
+};
+
+/**
  * Rich text content composed over a background image, combining
  * BackgroundImage with the TextControl toolbar/content/table-toolbar pieces
  * and a single shared TipTap editor instance.
@@ -83,8 +105,10 @@ export const ImageTextOverlay: React.FC<IImageTextOverlayProps> = function Image
     onFreeLayoutChange,
     enabled: isFreeMode && editable,
   });
+  const coarsePointer = useCoarsePointerMedia();
   const freeStyles = useImageTextOverlayFreeLayoutStyles({
     interacting: isFreeMode && editable && free.isInteracting,
+    coarsePointer: isFreeMode && editable && coarsePointer,
   });
   const effectiveScrimOpacity = clampScrimOpacity(scrimOpacity);
 

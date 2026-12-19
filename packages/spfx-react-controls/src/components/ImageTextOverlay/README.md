@@ -126,14 +126,26 @@ exactly, without any editing handles.
   **right** handle *right*.
 - **Keyboard** — each handle is focusable: arrow keys nudge (0.5% of the
   travel per press, exact in normalized units for both dragging and
-  resizing), Page keys step 5% and clamp at the 10% minimum width, `Enter`
-  starts/commits a keyboard interaction, `Escape` reverts, and leaving a
-  handle's focus commits like a natural confirmation.
+  resizing), Page keys step 5%, `Enter` starts/commits a keyboard
+  interaction, `Escape` reverts, and leaving a handle's focus commits like a
+  natural confirmation.
+- **Resizing is edge-based.** With `L = x · (1 − width)` and `R = L +
+  width`, the right handle preserves `L` (max width `1 − L`) and the left
+  handle preserves `R` (max width `R`), for pointer and keyboard alike.
+  Reaching a frame boundary therefore yields the largest in-frame width —
+  for example, a 400px block at 200px left in an 800px frame grows to
+  **600px, never 800px**. Shrinking floors at 10% of the frame (24px
+  pointer minimum).
 - During an interaction a transient layout is applied to the DOM only; it is
   committed when the interaction completes. A completed interaction with no
   net movement (e.g. a plain click) never fires `onFreeLayoutChange`;
-  canceled interactions (`Escape`, `pointercancel`, lost pointer capture)
-  restore the previous layout without any callback.
+  canceled interactions (`Escape`, `pointercancel`, lost pointer capture, or
+  editing being disabled mid-gesture) restore the previous layout without
+  any callback.
+- **Discoverability** — handles are fully visible on coarse-pointer (touch)
+  devices, where hover does not exist, and fade in on hover/focus for fine
+  pointers. They are small edge targets and never intercept clicks meant for
+  the rich-text editor, including at narrow widths.
 
 ### Responsive behavior
 

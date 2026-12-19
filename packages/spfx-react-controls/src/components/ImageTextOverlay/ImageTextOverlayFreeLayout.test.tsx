@@ -186,7 +186,6 @@ describe('computePointerResizedFreeLayout (pixel space)', () => {
     layout: { x: 0.25, y: 0.5, width: 0.5 },
     side: 'right' as const,
     frameWidth: 800,
-    startContentWidth: 400,
   };
 
   it('grows from the right handle with the left edge anchored', () => {
@@ -229,19 +228,50 @@ describe('computePointerResizedFreeLayout (pixel space)', () => {
 
   it('clamps beyond the frame while preserving the anchored edge', () => {
     const grownRight = computePointerResizedFreeLayout(start, { dx: 10000 });
-    expect(grownRight.width).toBe(1);
+    // Right handle: L = 0.25 × 0.5 = 0.125 → max width 1 − L = 0.875,
+    // NOT the full frame. The anchored left edge never moves: its pixel
+    // position (0.125 of the frame) is retained via x = L/(1 − width) = 1.
+    expect(grownRight.width).toBeCloseTo(0.875);
+    expect(grownRight.x).toBeCloseTo(0.125 / 0.125);
 
     const grownLeft = computePointerResizedFreeLayout(
       { ...start, layout: { x: 0.1, y: 0.5, width: 0.1 }, side: 'left' },
       { dx: -10000 },
     );
-    expect(grownLeft.width).toBe(1);
+    // Left handle: R = 0.1 × 0.9 + 0.1 = 0.19 → max width = R = 0.19.
+    expect(grownLeft.width).toBeCloseTo(0.19);
+    expect(grownLeft.x).toBeCloseTo(0);
 
     // Pixel floor (max(24px, 10% of an 800px frame) → 80px) bounds shrinking.
     const shrunk = computePointerResizedFreeLayout(start, { dx: -10000 });
     expect(shrunk.width).toBeCloseTo(80 / 800);
     // Right-handle: the left edge stays at 0.25 × 400 = 100px; travel 720px.
     expect(shrunk.x).toBeCloseTo(100 / 720);
+  });
+
+  it('regression: 800px frame, 400px block at 200px — boundary growth is 600px', () => {
+    // Normalized: width = 0.5, x = 0.5 (left = 0.5 × 0.5 = 0.25 → 200px).
+    const regression = {
+      layout: { x: 0.5, y: 0, width: 0.5 },
+      frameWidth: 800,
+    };
+    // Grow the RIGHT handle to the frame boundary: 600px width, NOT 800px.
+    const grownRight = computePointerResizedFreeLayout(
+      { ...regression, side: 'right' },
+      { dx: 10000 },
+    );
+    expect(grownRight.width).toBeCloseTo(0.75); // 600 / 800.
+    // Left edge still at 200px: x = 200 / (800 − 600) = 1.
+    expect(grownRight.x).toBeCloseTo(200 / (800 - 600));
+
+    // Grow the LEFT handle to the frame boundary: 200 + 400 = 600px, and
+    // the left edge reaches the frame's left boundary.
+    const grownLeft = computePointerResizedFreeLayout(
+      { ...regression, side: 'left' },
+      { dx: -10000 },
+    );
+    expect(grownLeft.width).toBeCloseTo(0.75); // 600 / 800.
+    expect(grownLeft.x).toBeCloseTo(0); // right edge stays at 600px.
   });
 });
 
@@ -253,7 +283,8 @@ describe('computeKeyboardResizedFreeLayout (normalized space)', () => {
       { dx: IMAGE_TEXT_OVERLAY_FREE_KEYBOARD_STEP },
     );
     expect(right.width).toBeCloseTo(0.505);
-    expect(right.x).toBe(0.2);
+    // x recomputes from the anchored left edge: L = 0.1 → 0.1 / 0.495.
+    expect(right.x).toBeCloseTo(0.1 / 0.495);
     expect(right.y).toBe(0.5);
 
     const left = computeKeyboardResizedFreeLayout(
@@ -265,6 +296,8 @@ describe('computeKeyboardResizedFreeLayout (normalized space)', () => {
   });
 
   it('applies the mirrored left-handle semantics', () => {
+    // Keyboard convention is mirrored per side: ArrowLeft on the left
+    // handle (dx negative on the hook side) grows...
     const grown = computeKeyboardResizedFreeLayout(
       { x: 0.2, y: 0, width: 0.5 },
       'left',
@@ -272,6 +305,7 @@ describe('computeKeyboardResizedFreeLayout (normalized space)', () => {
     );
     expect(grown.width).toBeCloseTo(0.505);
 
+    // ...ArrowRight shrinks.
     const shrunk = computeKeyboardResizedFreeLayout(
       { x: 0.2, y: 0, width: 0.5 },
       'left',
@@ -281,13 +315,6 @@ describe('computeKeyboardResizedFreeLayout (normalized space)', () => {
   });
 
   it('is bounded by normalized limits, never by a pixel minimum', () => {
-    const grown = computeKeyboardResizedFreeLayout(
-      { x: 0, y: 0, width: 0.99 },
-      'right',
-      { dx: 1 },
-    );
-    expect(grown.width).toBe(1);
-
     // A 1-unit frame must not apply the 24px pixel floor: 0.5 − 0.05 stays
     // at 0.45 and never jumps.
     const pageDown = computeKeyboardResizedFreeLayout(
@@ -303,6 +330,37 @@ describe('computeKeyboardResizedFreeLayout (normalized space)', () => {
       { dx: -IMAGE_TEXT_OVERLAY_FREE_MIN_WIDTH },
     );
     expect(floored.width).toBeCloseTo(IMAGE_TEXT_OVERLAY_FREE_MIN_WIDTH);
+  });
+
+  it('preserves the opposite edge at frame boundaries', () => {
+    // Right handle off-center: L = 0.5 × 0.5 = 0.25 → max width 0.75.
+    const grownRight = computeKeyboardResizedFreeLayout(
+      { x: 0.5, y: 0, width: 0.5 },
+      'right',
+      { dx: 1 },
+    );
+    expect(grownRight.width).toBeCloseTo(0.75); // never 1.
+    // L untouched: x = 0.25 / 0.25 = 1 keeps the left edge at 0.25.
+    expect(grownRight.x).toBeCloseTo(0.25 / 0.25);
+
+    // Left handle (ArrowLeft, negative delta): R = 0.25 × 0.5 + 0.5 = 0.625
+    // → max width 0.625.
+    const grownLeft = computeKeyboardResizedFreeLayout(
+      { x: 0.25, y: 0, width: 0.5 },
+      'left',
+      { dx: -1 },
+    );
+    expect(grownLeft.width).toBeCloseTo(0.625);
+    expect(grownLeft.x).toBeCloseTo(0); // R = 0.625 anchored at the right.
+
+    // Shrinking hits the normalized floor; the anchored edge still holds.
+    const shrunk = computeKeyboardResizedFreeLayout(
+      { x: 0.25, y: 0, width: 0.5 },
+      'right',
+      { dx: -10 },
+    );
+    expect(shrunk.width).toBeCloseTo(IMAGE_TEXT_OVERLAY_FREE_MIN_WIDTH);
+    expect(shrunk.x).toBeCloseTo(0.25 * 0.5 / (1 - IMAGE_TEXT_OVERLAY_FREE_MIN_WIDTH));
   });
 });
 
@@ -716,7 +774,8 @@ describe('ImageTextOverlay free layout wiring', () => {
         await firePointer(handle, 'pointermove', { pointerId: 6, clientX: 100, clientY: 0 });
         await firePointer(handle, 'pointerup', { pointerId: 6, clientX: 100, clientY: 0 });
       });
-      expect(block.style.width).toBe('62.5000%'); // uncontrolled: (400 + 100) / 800.
+      // Uncontrolled: 0.25 + 100/800 = 0.375.
+      expect(block.style.width).toBe('37.5000%');
 
       // A controlled value supplied afterwards takes over — the consumer's
       // persisted configuration always wins.
@@ -734,6 +793,113 @@ describe('ImageTextOverlay free layout wiring', () => {
         await new Promise((resolve) => setTimeout(resolve, 0));
       });
       expect(block.style.width).toBe('80.0000%');
+    } finally {
+      restore();
+    }
+  });
+
+  it('returns to interactive uncontrolled control when freeLayout is removed', async () => {
+    const restore = stubGeometry({ width: 800, height: 400 }, { width: 400, height: 100 });
+    const onFreeLayoutChange = vi.fn();
+    try {
+      await render(
+        <FluentProvider theme={webLightTheme}>
+          <ImageTextOverlay
+            src={DEMO_IMAGE}
+            defaultValue="<p>x</p>"
+            defaultFreeLayout={{ x: 0, y: 0, width: 0.25 }}
+            freeLayout={{ x: 0.5, y: 0.5, width: 0.8 }}
+            onFreeLayoutChange={onFreeLayoutChange}
+          />
+        </FluentProvider>,
+      );
+      const block = container.querySelector<HTMLElement>(
+        '[data-image-text-overlay-free-block]',
+      )!;
+      expect(block.style.width).toBe('80.0000%');
+
+      // The consumer stops controlling: no freeLayout, defaultFreeLayout
+      // kept. The stale controlled value must not freeze the block.
+      await React.act(async () => {
+        root!.render(
+          <FluentProvider theme={webLightTheme}>
+            <ImageTextOverlay
+              src={DEMO_IMAGE}
+              defaultValue="<p>x</p>"
+              defaultFreeLayout={{ x: 0, y: 0, width: 0.25 }}
+              onFreeLayoutChange={onFreeLayoutChange}
+            />
+          </FluentProvider>,
+        );
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      const handle = container.querySelector<HTMLElement>(
+        '[data-image-text-overlay-free-handle="resize-right"]',
+      )!;
+      await React.act(async () => {
+        await firePointer(handle, 'pointerdown', { pointerId: 7, clientX: 0, clientY: 0 });
+        await firePointer(handle, 'pointermove', { pointerId: 7, clientX: 100, clientY: 0 });
+        await firePointer(handle, 'pointerup', { pointerId: 7, clientX: 100, clientY: 0 });
+      });
+      // The uncontrolled interaction updates the rendered layout.
+      expect(block.style.width).toBe('37.5000%');
+      expect(onFreeLayoutChange).toHaveBeenCalledTimes(1);
+      expect(onFreeLayoutChange.mock.calls[0][0].width).toBeCloseTo(0.375);
+    } finally {
+      restore();
+    }
+  });
+
+  it('cancels an unfinished pointer interaction when editing is disabled', async () => {
+    const restore = stubGeometry({ width: 800, height: 400 }, { width: 400, height: 100 });
+    const onFreeLayoutChange = vi.fn();
+    let editable = true;
+    const setEditable = (next: boolean) => {
+      editable = next;
+    };
+    const Harness = () => (
+      <ImageTextOverlay
+        src={DEMO_IMAGE}
+        defaultValue="<p>x</p>"
+        editable={editable}
+        freeLayout={{ x: 0, y: 0, width: 0.5 }}
+        onFreeLayoutChange={onFreeLayoutChange}
+      />
+    );
+    try {
+      await render(
+        <FluentProvider theme={webLightTheme}>
+          <Harness />
+        </FluentProvider>,
+      );
+      const handle = container.querySelector<HTMLElement>(
+        '[data-image-text-overlay-free-handle="drag"]',
+      )!;
+
+      // Start dragging but never release.
+      await React.act(async () => {
+        await firePointer(handle, 'pointerdown', { pointerId: 8, clientX: 0, clientY: 0 });
+        await firePointer(handle, 'pointermove', { pointerId: 8, clientX: 200, clientY: 150 });
+      });
+
+      // Editing gets disabled mid-gesture: the interaction is canceled.
+      setEditable(false);
+      await React.act(async () => {
+        root!.render(
+          <FluentProvider theme={webLightTheme}>
+            <Harness />
+          </FluentProvider>,
+        );
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      expect(onFreeLayoutChange).not.toHaveBeenCalled();
+      // Even the later pointerup must not resurrect or commit the session.
+      await React.act(async () => {
+        await firePointer(handle, 'pointerup', { pointerId: 8, clientX: 200, clientY: 150 });
+      });
+      expect(onFreeLayoutChange).not.toHaveBeenCalled();
     } finally {
       restore();
     }

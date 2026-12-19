@@ -113,6 +113,53 @@ export const computeDraggedFreeLayout = (
   };
 };
 
+/**
+ * One edge-based resize calculation shared by the pointer and keyboard
+ * paths. Edges in the [0, 1] unit interval:
+ *
+ *     L = x · (1 − width)      R = L + width
+ *
+ * - **Right handle** preserves L. Its width ceiling is the frame boundary
+ *   `R = 1`, i.e. `maxWidth = 1 − L` — the block can never grow past the
+ *   right edge at any position.
+ * - **Left handle** preserves R. Its width ceiling is `maxWidth = R`.
+ * - Both handles floor at `minWidth`.
+ *
+ * The resulting normalized `x` recomputes from the anchored geometry:
+ * `x = L / (1 − width)`, so the opposite edge stays exactly where it was —
+ * including when the width clamps at a boundary.
+ */
+const computeAnchoredResize = (
+  layout: IImageTextOverlayFreeLayout,
+  side: ImageTextOverlayFreeResizeSide,
+  widthDelta: number,
+  minWidth: number,
+): IImageTextOverlayFreeLayout => {
+  const normalized = normalizeFreeLayout(layout);
+  const left = normalized.x * (1 - normalized.width);
+  const right = left + normalized.width;
+  const maxWidth = side === 'right' ? 1 - left : right;
+  // The floor never exceeds the handle's boundary maximum.
+  const floor = Math.min(
+    Number.isFinite(minWidth) ? Math.max(0, minWidth) : IMAGE_TEXT_OVERLAY_FREE_MIN_WIDTH,
+    maxWidth,
+  );
+  const nextWidth = Math.min(
+    maxWidth,
+    Math.max(floor, normalized.width + finiteOr(widthDelta, 0)),
+  );
+  const nextLeft =
+    side === 'right' ? left : Math.max(0, right - nextWidth);
+  const travel = 1 - nextWidth;
+  return {
+    // A zero-travel axis keeps its normalized coordinate rather than
+    // collapsing to 0 or 1.
+    x: travel > 0 ? nextLeft / travel : normalized.x,
+    y: normalized.y,
+    width: nextWidth,
+  };
+};
+
 export interface IFreeLayoutPointerResizeStart {
   /** Layout captured when the resize started. */
   layout: IImageTextOverlayFreeLayout;
@@ -120,27 +167,29 @@ export interface IFreeLayoutPointerResizeStart {
   side: ImageTextOverlayFreeResizeSide;
   /** Frame width in pixels. */
   frameWidth: number;
-  /** Content block width in pixels when the resize started. */
-  startContentWidth: number;
 }
 
 /**
- * Maps pointer travel on a resize handle to the next layout in PIXEL space.
- * The grabbed edge follows the pointer exactly and the OPPOSITE edge keeps
- * its pixel position — including when the travel exceeds the frame, where
- * both the width and x clamp so the block can never leave the frame.
+ * Maps pointer travel on a resize handle to the next layout. Pixel deltas
+ * convert to normalized width deltas (`dx / frameWidth`) and then run
+ * through the shared edge-based calculation, so the opposite edge and the
+ * frame boundary behave identically to the keyboard path. The block width
+ * comes from the captured layout — not from the measured box — so the
+ * calculation stays exactly anchored even before the first measurement
+ * lands.
  */
 export const computePointerResizedFreeLayout = (
   start: IFreeLayoutPointerResizeStart,
   delta: { dx: number },
 ): IImageTextOverlayFreeLayout => {
   const frameWidth = Math.max(0, start.frameWidth);
-  const startWidth = Math.max(0, start.startContentWidth);
+  if (frameWidth <= 0) return normalizeFreeLayout(start.layout);
   const normalizedStart = normalizeFreeLayout(start.layout);
+
   const { minPointerResizeWidthPx } = resolveFreeLayoutTravel({
     frameWidth,
     frameHeight: 0,
-    contentWidth: startWidth,
+    contentWidth: normalizedStart.width * frameWidth,
     contentHeight: 0,
   });
 
@@ -148,62 +197,40 @@ export const computePointerResizedFreeLayout = (
   // width; dragging the right handle RIGHT (dx > 0) grows it.
   const grabbedTravel =
     (start.side === 'left' ? -1 : 1) * finiteOr(delta.dx, 0);
-  const nextWidthPx = Math.min(
-    frameWidth,
-    Math.max(minPointerResizeWidthPx, startWidth + grabbedTravel),
+
+  return computeAnchoredResize(
+    normalizedStart,
+    start.side,
+    grabbedTravel / frameWidth,
+    minPointerResizeWidthPx / frameWidth,
   );
-
-  // The anchored edge never moves: the right edge stays at
-  // startLeft + startWidth, so the grabbed (left) edge shifts by the exact
-  // width change (startLeft + startWidth − nextWidth).
-  const startLeftPx =
-    normalizedStart.x * Math.max(0, frameWidth - startWidth);
-  const nextLeftPx =
-    start.side === 'left'
-      ? startLeftPx + (startWidth - nextWidthPx)
-      : startLeftPx;
-  const nextTravel = Math.max(0, frameWidth - nextWidthPx);
-
-  return {
-    x:
-      nextTravel > 0
-        ? Math.min(1, Math.max(0, nextLeftPx / nextTravel))
-        : normalizedStart.x,
-    y: normalizedStart.y,
-    width:
-      frameWidth > 0 ? nextWidthPx / frameWidth : normalizedStart.width,
-  };
 };
 
-export interface IFreeLayoutKeyboardResizeStart {
-  /** Layout captured when this keyboard interaction started. */
-  layout: IImageTextOverlayFreeLayout;
-  /** Side of the handle the keyboard interaction belongs to. */
-  side: ImageTextOverlayFreeResizeSide;
-}
-
 /**
- * Maps keyboard travel to the next layout in NORMALIZED space only — the
- * keyboard frame is the unit interval on every axis, so steps are exact
- * proportions (0.5 + one ArrowRight on the right handle = 0.505) and no
- * pixel minimum participates. Width clamps to [MIN_WIDTH, 1]. The grabbed
- * side's semantics match the pointer path: ArrowLeft on the left handle
- * grows, ArrowRight on the right handle grows.
+ * Maps keyboard travel to the next layout in NORMALIZED space only — steps
+ * are exact proportions (0.5 + one ArrowRight on the right handle = 0.505)
+ * and no pixel minimum participates. Runs through the same edge-based
+ * calculation as the pointer path, so the opposite edge is preserved at
+ * frame boundaries too. Grabbed-side semantics match: ArrowLeft on the left
+ * handle grows, ArrowRight on the right handle grows.
  */
 export const computeKeyboardResizedFreeLayout = (
   current: IImageTextOverlayFreeLayout,
   side: ImageTextOverlayFreeResizeSide,
+  /**
+   * Raw arrow-key travel, mirroring the pointer convention: on the left
+   * handle a negative delta (ArrowLeft) grows the width, on the right
+   * handle a positive delta (ArrowRight) grows it. The caller must NOT
+   * pre-invert per side.
+   */
   delta: { dx: number },
-): IImageTextOverlayFreeLayout => {
-  const normalized = normalizeFreeLayout(current);
-  const grabbedTravel =
-    (side === 'left' ? -1 : 1) * finiteOr(delta.dx, 0);
-  const nextWidth = Math.min(
-    1,
-    Math.max(IMAGE_TEXT_OVERLAY_FREE_MIN_WIDTH, normalized.width + grabbedTravel),
+): IImageTextOverlayFreeLayout =>
+  computeAnchoredResize(
+    current,
+    side,
+    (side === 'left' ? -1 : 1) * finiteOr(delta.dx, 0),
+    IMAGE_TEXT_OVERLAY_FREE_MIN_WIDTH,
   );
-  return { x: normalized.x, y: normalized.y, width: nextWidth };
-};
 
 /** Keyboard travel for a single arrow press in normalized units. */
 export const IMAGE_TEXT_OVERLAY_FREE_KEYBOARD_STEP = 0.005;

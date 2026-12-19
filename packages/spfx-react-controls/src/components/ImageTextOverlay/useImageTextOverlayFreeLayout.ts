@@ -150,14 +150,27 @@ export const useImageTextOverlayFreeLayout = (
     [defaultFreeLayout],
   );
 
-  // Controlled → uncontrolled transitions keep the last controlled value,
-  // so restoring a preset never jumps the free overlay to a default.
+  // Controlled mode tracks the last controlled value so restoring a preset
+  // never jumps the free overlay to a default. The control being explicitly
+  // UNCONTROLLED again (freeLayout removed while defaultFreeLayout stays)
+  // clears that value: subsequent interactions must fall back to the
+  // internal state and keep updating the rendered layout — a stale
+  // "last controlled" value would freeze the block.
   const controlledRef = React.useRef<IImageTextOverlayFreeLayout | null>(null);
+  const lastControlledFreeLayoutRef = React.useRef<IImageTextOverlayFreeLayout | undefined>(
+    freeLayout,
+  );
   if (freeLayout !== undefined) {
     const normalized = normalizeFreeLayout(freeLayout, normalizedDefault);
     if (!controlledRef.current || !isSameFreeLayout(controlledRef.current, normalized))
       controlledRef.current = normalized;
+  } else if (
+    lastControlledFreeLayoutRef.current !== undefined &&
+    defaultFreeLayout !== undefined
+  ) {
+    controlledRef.current = null;
   }
+  lastControlledFreeLayoutRef.current = freeLayout;
 
   const [transient, setTransient] = React.useState<IImageTextOverlayFreeLayout | null>(null);
   const [uncontrolled, setUncontrolled] =
@@ -332,7 +345,6 @@ export const useImageTextOverlayFreeLayout = (
                     layout: session.startLayout,
                     side,
                     frameWidth: session.geometry.frameWidth,
-                    startContentWidth: session.geometry.contentWidth,
                   },
                   { dx },
                 );
@@ -530,7 +542,10 @@ export const useImageTextOverlayFreeLayout = (
   );
 
   React.useEffect(() => {
-    if (!enabled && sessionRef.current) finishSession(true);
+    // Disabling editing (or leaving free mode) CANCELS an unfinished
+    // pointer/keyboard interaction: the pre-interaction layout is restored
+    // and no callback fires — a half-finished gesture must never commit.
+    if (!enabled && sessionRef.current) finishSession(false);
   }, [enabled, finishSession]);
 
   return {

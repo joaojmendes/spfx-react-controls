@@ -275,11 +275,24 @@ test.describe('ImageTextOverlay free positioning — pointer interaction', () =>
     expect(geometry.left + geometry.width).toBeLessThanOrEqual(geometry.frameWidth + 1);
     expect(geometry.top + geometry.height).toBeLessThanOrEqual(geometry.frameHeight + 1);
 
-    // Resize far beyond both limits.
+    // Restore a known, comfortably in-frame starting position — at the edge
+    // the resize handles can end up flush with (or beyond) the viewport and
+    // would not receive the pointer at all.
+    await page.locator('[data-testid="reset-free-layout"]').click();
+    geometry = await blockGeometry(page);
+    expect(geometry.left).toBeCloseTo(0);
+    expect(geometry.width).toBeCloseTo(0.5 * geometry.frameWidth, 0);
+
+    // Resize far beyond both limits: the edge-based ceilings hold. From the
+    // default position L = 0 → the right ceiling is 1 − L = 1 only at the
+    // far right; with L = 0 the block may still grow to the full frame.
+    // Grow the right handle first: full-frame width, left edge anchored.
     await dragBy(page, resizeHandle(page, 'right'), 5000, 0);
     geometry = await blockGeometry(page);
     expect(geometry.width).toBeCloseTo(geometry.frameWidth, 0);
+    expect(geometry.left).toBeCloseTo(0, 0);
 
+    // Shrink back from the left handle to the pointer floor.
     await dragBy(page, resizeHandle(page, 'left'), 5000, 0);
     geometry = await blockGeometry(page);
     // Shrunk to the pointer floor: max(24px, 10% of the frame).
@@ -386,11 +399,13 @@ test.describe('ImageTextOverlay free positioning — keyboard', () => {
 
     await page.keyboard.press('ArrowLeft');
     let after = await blockGeometry(page);
-    expect(after.width / after.frameWidth).toBeCloseTo(0.505, 2);
+    // Growing is a no-op while pinned at the left boundary (L = 0 →
+    // max width = R = 0.5): the block cannot grow past the frame.
+    expect(after.width / after.frameWidth).toBeCloseTo(0.5, 2);
 
     await page.keyboard.press('ArrowRight');
     after = await blockGeometry(page);
-    expect(after.width / after.frameWidth).toBeCloseTo(0.5, 2);
+    expect(after.width / after.frameWidth).toBeCloseTo(0.495, 2);
     expect(await freeLayoutChangeCount(page)).toBe(0);
   });
 
@@ -413,6 +428,27 @@ test.describe('ImageTextOverlay free positioning — keyboard', () => {
     await page.keyboard.press('Enter');
     const committed = await committedFreeLayout(page);
     expect(committed!.width).toBeCloseTo(0.1, 2);
+  });
+
+  test('keyboard resizing clamps at boundary maxima, never the full frame', async ({
+    page,
+  }) => {
+    // Off-center block: freeX=0.5 → L = 0.25 of the frame.
+    await openHarness(page, 'freeLayout=true&freeX=0.5&freeY=0&freeWidth=0.5&containerWidth=800&minHeight=24rem');
+    const handle = resizeHandle(page, 'right');
+    await handle.focus();
+
+    // 40 × PageUp (+5% each) would ask for width 1 — it must stop at the
+    // frame boundary 1 − L = 0.75 with the left edge untouched.
+    for (let i = 0; i < 40; i += 1) await page.keyboard.press('PageUp');
+    const grown = await blockGeometry(page);
+    expect(grown.width / grown.frameWidth).toBeCloseTo(0.75, 2);
+    // The left edge is still exactly 200px from the frame edge.
+    expect(grown.left).toBeCloseTo(0.25 * grown.frameWidth, 0);
+
+    await page.keyboard.press('Enter');
+    const committed = await committedFreeLayout(page);
+    expect(committed!.width).toBeCloseTo(0.75, 2);
   });
 
   test('a click without movement never changes the configuration', async ({
@@ -449,7 +485,8 @@ test.describe('ImageTextOverlay free positioning — touch', () => {
     const geometry = await blockGeometry(page);
     expect(geometry.frameWidth).toBe(280);
 
-    // Discoverable: all three handles are visible with real tappable size.
+    // Discoverable: all three handles are visible, fully opaque at rest
+    // (touch has no hover), with real tappable size.
     for (const side of ['drag', 'resize-left', 'resize-right'] as const) {
       const handle = page.locator(
         `[data-image-text-overlay-free-handle="${side}"]`,
@@ -458,7 +495,27 @@ test.describe('ImageTextOverlay free positioning — touch', () => {
       const box = (await handle.boundingBox())!;
       expect(box.width).toBeGreaterThanOrEqual(24);
       expect(box.height).toBeGreaterThanOrEqual(24);
+      const opacity = await handle.evaluate((node) =>
+        Number.parseFloat(window.getComputedStyle(node).opacity),
+      );
+      expect(opacity).toBeCloseTo(1, 2);
     }
+
+    // Usable at narrow widths: the block center still delivers clicks to the
+    // rich-text editor — the handles hug the edges without blocking editing.
+    const beforeEdit = await blockGeometry(page);
+    const block = await freeBlock(page).boundingBox();
+    await page.mouse.click(
+      block!.x + block!.width / 2,
+      block!.y + block!.height / 2,
+    );
+    await expect(editorArea(page)).toBeFocused();
+    await page.keyboard.type(' edited', { delay: 5 });
+    await expect(editorArea(page)).toContainText('edited');
+    // The click was a plain editor click, never a layout interaction.
+    const afterEdit = await blockGeometry(page);
+    expect(Math.abs(afterEdit.width - beforeEdit.width)).toBeLessThanOrEqual(1);
+    expect(await freeLayoutChangeCount(page)).toBe(0);
 
     // Usable: a touch drag on the resize handle resizes, anchored at the
     // left edge, and commits exactly once.

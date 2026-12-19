@@ -3,8 +3,14 @@ import { css } from '@emotion/css';
 import { tokens } from '@fluentui/react-components';
 
 export interface IUseImageTextOverlayFreeLayoutStylesOptions {
-  /** Visible at full opacity only while an interaction is active. */
+  /** True while a layout interaction is active — handles sit at full opacity. */
   interacting: boolean;
+  /**
+   * True on coarse-pointer (touch) devices: handles stay visible at rest so
+   * they are discoverable without hover. Fine-pointer devices keep the
+   * hover/focus reveal. Optional — defaults to false (fine pointer).
+   */
+  coarsePointer?: boolean;
 }
 
 const HANDLE_SIZE = 24;
@@ -18,6 +24,7 @@ const HANDLE_THICKNESS = 4;
  */
 export const useImageTextOverlayFreeLayoutStyles = ({
   interacting,
+  coarsePointer = false,
 }: IUseImageTextOverlayFreeLayoutStylesOptions) =>
   useMemo(() => {
     // Shared look of the two edge resize handles: a slim vertical pill on
@@ -102,10 +109,17 @@ export const useImageTextOverlayFreeLayoutStyles = ({
       boxShadow: `6px 0 0 0 ${tokens.colorNeutralForeground2}, -6px 0 0 0 ${tokens.colorNeutralForeground2}`,
     });
 
-    // Handles fade in while the control is being edited and are driven by
-    // hover/focus otherwise; read-only frames render no handles at all.
+    // Handle visibility: coarse-pointer (touch) devices get fully visible
+    // handles at rest — hover does not exist there, so an opacity of 0
+    // would make them undiscoverable. Fine pointers keep the restrained
+    // fade: visible while interacting, hover/focus-revealed otherwise.
+    // Read-only frames render no handles at all. The handles are small
+    // targets hugging the block edges (24px wide, pointer-events limited to
+    // the element itself), so they never intercept clicks meant for the
+    // rich-text editor even at narrow widths.
+    const restOpacity = interacting || coarsePointer ? 1 : 0;
     const handleInteraction = css({
-      'opacity': interacting ? 1 : 0,
+      'opacity': restOpacity,
       'transition': 'opacity 120ms ease',
       '&:hover, &:focus-visible': { opacity: 1 },
       '&:focus-visible': {
@@ -120,4 +134,4 @@ export const useImageTextOverlayFreeLayoutStyles = ({
       dragHandle: `${dragHandle} ${handleInteraction}`,
       dragHandleDots,
     };
-  }, [interacting]);
+  }, [coarsePointer, interacting]);
