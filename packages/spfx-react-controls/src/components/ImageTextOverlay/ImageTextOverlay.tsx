@@ -11,6 +11,10 @@ import { useTextControlEditor } from "../TextControl/useTextControlEditor";
 import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 import { resolveImageTextOverlayPlacement } from "./ImageTextOverlayContentPosition";
 import { useImageTextOverlayContentWidth } from "./useImageTextOverlayContentWidth";
+import {
+  useImageTextOverlayFreeLayout,
+} from "./useImageTextOverlayFreeLayout";
+import { useImageTextOverlayFreeLayoutStyles } from "./useImageTextOverlayFreeLayoutStyles";
 import { useImageTextOverlayStyles } from "./useImageTextOverlayStyles";
 import type { IImageTextOverlayProps } from "./IImageTextOverlayProps";
 
@@ -55,16 +59,33 @@ export const ImageTextOverlay: React.FC<IImageTextOverlayProps> = function Image
   contentPosition = "bottom-left",
   contentWidth,
   contentPadding = "1.5rem",
+  freeLayout,
+  defaultFreeLayout,
+  onFreeLayoutChange,
   onFocus,
   onBlur,
   className,
   style,
 }) {
+  // Free mode is enabled when the consumer supplies (controlled or default)
+  // a free-layout configuration; otherwise the Phase I1 preset behavior —
+  // nine content positions and the contentWidth rules — is preserved.
+  const isFreeMode =
+    freeLayout !== undefined || defaultFreeLayout !== undefined;
   const placement = resolveImageTextOverlayPlacement(contentPosition);
-  const styles = useImageTextOverlayStyles({ placement });
+  const styles = useImageTextOverlayStyles({ placement, free: isFreeMode });
   const strings = useTextControlStrings();
-  const { frameRef, contentWidth: resolvedContentWidth } =
+  const { frameRef, contentWidth: resolvedContentWidth, frameWidth, frameHeight } =
     useImageTextOverlayContentWidth(contentWidth);
+  const free = useImageTextOverlayFreeLayout({
+    freeLayout,
+    defaultFreeLayout,
+    onFreeLayoutChange,
+    enabled: isFreeMode && editable,
+  });
+  const freeStyles = useImageTextOverlayFreeLayoutStyles({
+    interacting: isFreeMode && editable && free.isInteracting,
+  });
   const effectiveScrimOpacity = clampScrimOpacity(scrimOpacity);
 
   // One shared TipTap editor for the toolbar and the overlay content. The
@@ -136,6 +157,100 @@ export const ImageTextOverlay: React.FC<IImageTextOverlayProps> = function Image
     editor && editable && toolbar?.enabled !== false,
   );
 
+  // Free mode geometry: x/width map onto the horizontal travel (frame
+  // width minus the resolved block width) and y onto the vertical travel
+  // (frame height minus the natural content height). Both are bounded, so
+  // the block can never leave the frame and nothing is clipped. Persisted
+  // values stay normalized — a container resize only changes the pixel
+  // translation, never the layout configuration.
+  const freeBlockWidthPx =
+    isFreeMode && frameWidth !== null
+      ? free.layout.width * frameWidth
+      : undefined;
+  const freeTravelX =
+    isFreeMode && freeBlockWidthPx !== undefined
+      ? Math.max(0, frameWidth! - freeBlockWidthPx)
+      : 0;
+  const freeTravelY =
+    isFreeMode && free.contentSize && frameHeight !== null
+      ? Math.max(0, frameHeight - free.contentSize.height)
+      : 0;
+  const freeTranslate = isFreeMode
+    ? `translate(${(free.layout.x * freeTravelX).toFixed(2)}px, ${(
+        free.layout.y * freeTravelY
+      ).toFixed(2)}px)`
+    : undefined;
+
+  const contentBlock = (
+    <div
+      className={styles.contentLayer}
+      ref={isFreeMode ? free.contentRef : undefined}
+      data-image-text-overlay-content-layer=""
+      {...(isFreeMode
+        ? { "data-image-text-overlay-free-block": "" }
+        : {})}
+      style={{
+        width: isFreeMode
+          ? `${(free.layout.width * 100).toFixed(4)}%`
+          : contentWidth === undefined
+            ? resolvedContentWidth
+            : contentWidth,
+        maxWidth: "100%",
+        ...(isFreeMode
+          ? { transform: freeTranslate, willChange: "transform" }
+          : {}),
+      }}
+    >
+      {isFreeMode && editable && (
+        <>
+          <button
+            type="button"
+            aria-label="Move overlay content"
+            data-image-text-overlay-free-handle="drag"
+            className={freeStyles.dragHandle}
+            onPointerDown={free.onHandlePointerDown("drag")}
+            onKeyDown={free.onHandleKeyDown("drag")}
+            onBlur={free.onHandleBlur}
+          >
+            <span
+              aria-hidden="true"
+              className={freeStyles.dragHandleDots}
+            />
+          </button>
+          <button
+            type="button"
+            aria-label="Resize overlay content from the left"
+            data-image-text-overlay-free-handle="resize-left"
+            className={freeStyles.resizeHandleLeft}
+            onPointerDown={free.onHandlePointerDown("resize-left")}
+            onKeyDown={free.onHandleKeyDown("resize-left")}
+            onBlur={free.onHandleBlur}
+          />
+          <button
+            type="button"
+            aria-label="Resize overlay content from the right"
+            data-image-text-overlay-free-handle="resize-right"
+            className={freeStyles.resizeHandleRight}
+            onPointerDown={free.onHandlePointerDown("resize-right")}
+            onKeyDown={free.onHandleKeyDown("resize-right")}
+            onBlur={free.onHandleBlur}
+          />
+        </>
+      )}
+      <TextControlContent
+        editor={editor}
+        editable={editable}
+        appearance="overlay"
+        placeholder={placeholder}
+        contentBackground={contentBackground}
+        contentColor={contentColor}
+        fontFamily={fontFamily}
+        padding={contentPadding}
+        style={(editor && editable && toolbar?.enabled === false) ? {} : undefined}
+      />
+    </div>
+  );
+
   return (
     <Stack
       className={cx(styles.root, className)}
@@ -160,8 +275,12 @@ export const ImageTextOverlay: React.FC<IImageTextOverlayProps> = function Image
         data-image-text-overlay-position={contentPosition}
         style={{
           minHeight: toCssSize(minHeight),
-          justifyContent: placement.vertical,
-          alignItems: placement.horizontal,
+          // Preset alignment stays on inline styles in preset mode (the
+          // public Phase I1 contract). In free mode the block is displaced
+          // itself, so alignment must not influence it — flex-start keeps
+          // the transform origin deterministic at the frame's top-left.
+          justifyContent: isFreeMode ? "flex-start" : placement.vertical,
+          alignItems: isFreeMode ? "flex-start" : placement.horizontal,
         }}
       >
         <div className={styles.imageLayer} data-image-text-overlay-image-layer="">
@@ -173,23 +292,7 @@ export const ImageTextOverlay: React.FC<IImageTextOverlayProps> = function Image
             opacity={imageOpacity}
           />
         </div>
-        <div
-          className={styles.contentLayer}
-          data-image-text-overlay-content-layer=""
-          style={{ width: contentWidth === undefined ? resolvedContentWidth : contentWidth, maxWidth: "100%" }}
-        >
-          <TextControlContent
-            editor={editor}
-            editable={editable}
-            appearance="overlay"
-            placeholder={placeholder}
-            contentBackground={contentBackground}
-            contentColor={contentColor}
-            fontFamily={fontFamily}
-            padding={contentPadding}
-            style={(editor && editable && toolbar?.enabled === false) ? {} : undefined}
-          />
-        </div>
+        {contentBlock}
         {/* Dedicated scrim layer: the browser composites backgroundColor and
             opacity, so any CSS color (named, hex, rgb(), rgba(), hsl(), var())
             works and an alpha color combines naturally with layer opacity.

@@ -5,7 +5,7 @@ const baseURL = 'http://127.0.0.1:5198';
 
 export default defineConfig({
   testDir: './e2e',
-  testMatch: '**/image-text-overlay.spec.ts',
+  testMatch: ['**/image-text-overlay.spec.ts', '**/image-text-overlay-free.spec.ts'],
   outputDir: `${artifactDirectory}/artifacts`,
   reporter: [['list'], ['json', { outputFile: `${artifactDirectory}/results.json` }]],
   retries: 0,
@@ -22,6 +22,9 @@ export default defineConfig({
       use: {
         browserName: 'chromium',
         viewport: { width: 1600, height: 1000 },
+        // Touch-capable context: free-positioning touch interactions run in
+        // the same browser run.
+        hasTouch: true,
       },
     },
   ],

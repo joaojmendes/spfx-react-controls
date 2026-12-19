@@ -6,8 +6,10 @@ import type {
   TextControlToolbarOptions,
 } from '../TextControl/TextControl.types';
 import type { ImageTextOverlayContentPosition } from './ImageTextOverlayContentPosition';
+import type { IImageTextOverlayFreeLayout } from './IImageTextOverlayFreeLayout';
 
 export type { ImageTextOverlayContentPosition };
+export type { IImageTextOverlayFreeLayout };
 
 export interface IImageTextOverlayProps extends Omit<IBaseProps, 'styles'> {
   // ── Background image (contract forwarded to BackgroundImage) ────────────
@@ -74,6 +76,32 @@ export interface IImageTextOverlayProps extends Omit<IBaseProps, 'styles'> {
   contentWidth?: string | number;
   /** Padding inside the content surface. @default '1.5rem' */
   contentPadding?: string | number;
+
+  // ── Free positioning (Phase I2) ──────────────────────────────────────────
+  /**
+   * Controlled free-layout configuration. When supplied, the nine
+   * `contentPosition` presets and the `contentWidth` behavior are replaced by
+   * free positioning: the content block is drag-repositionable
+   * (`x`, `y` — normalized proportions of the available frame travel) and
+   * width-resizable (`width` — proportion of the frame width) in editable
+   * mode. The consumer owns and persists this configuration; the control
+   * reports committed layouts through `onFreeLayoutChange` but never writes
+   * storage itself. Invalid/out-of-range values are normalized to [0, 1].
+   * @default undefined
+   */
+  freeLayout?: IImageTextOverlayFreeLayout;
+  /**
+   * Initial free layout for uncontrolled usage (or for controlled usage
+   * before the first commit). @default { x: 0, y: 0, width: 1 }
+   */
+  defaultFreeLayout?: IImageTextOverlayFreeLayout;
+  /**
+   * Called exactly once when a drag or resize interaction completes with a
+   * changed layout — never during intermediate pointer moves and never for
+   * canceled interactions. Escape and pointer cancellation restore the
+   * previous layout without firing this callback.
+   */
+  onFreeLayoutChange?: (layout: IImageTextOverlayFreeLayout) => void;
 
   onFocus?: (event: FocusEvent) => void;
   onBlur?: (event: FocusEvent) => void;

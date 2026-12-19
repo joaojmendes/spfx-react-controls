@@ -58,6 +58,9 @@ import { ImageTextOverlay } from '@spteck/spfx-react-controls/image-text-overlay
 | `contentWidth` | `string \| number` | Preferred width. Default: `65%` on frames ≥ 480px, `100%` on narrow frames, always clamped with `max-width: 100%`. |
 | `contentPadding` | `string \| number` | Inner padding of the content surface. Default `1.5rem`. |
 | `minHeight` | `string \| number` | Minimum frame height (image geometry). Default `16rem`. The frame grows with its content. |
+| `freeLayout` | `IImageTextOverlayFreeLayout` | Controlled free-layout config — enables drag/resize positioning and replaces the nine presets. See [Free positioning](#free-positioning). |
+| `defaultFreeLayout` | `IImageTextOverlayFreeLayout` | Initial free layout for uncontrolled usage. Default `{ x: 0, y: 0, width: 1 }`. |
+| `onFreeLayoutChange` | `(layout) => void` | Called exactly once when a drag/resize interaction completes with a changed layout. |
 | `toolbar` / `fontFamilies` / `fontFamily` | TextControl types | Toolbar groups and font picker configuration, same as TextControl. |
 | `onFocus` / `onBlur` / `className` / `style` | — | Same semantics as TextControl. |
 
@@ -75,7 +78,70 @@ import { ImageTextOverlay } from '@spteck/spfx-react-controls/image-text-overlay
   frame. The TipTap editor instance survives resizes, toolbar visibility
   changes, and mode changes.
 
+## Free positioning
+
+Supply `freeLayout` (controlled) or `defaultFreeLayout` (uncontrolled) to move
+beyond the nine presets: in editable mode the content block gets a dedicated
+**drag handle** and two **resize handles** (left/right edges).
+
+### Coordinate system
+
+`IImageTextOverlayFreeLayout` uses **normalized values relative to the image
+frame — never the browser viewport**:
+
+| Field | Meaning |
+| --- | --- |
+| `x` | proportion of the **available horizontal travel** (`frame width − content width`). `0` pins the block to the left edge, `1` to the right edge. |
+| `y` | proportion of the **available vertical travel** (`frame height − content height`). `0` is the top edge; it has no visible effect while the frame hugs the content. |
+| `width` | proportion of the **available frame width**. `1` spans the full frame. |
+
+All axes are clamped to `[0, 1]` (out-of-range or non-finite values are
+normalized), and the frame's boundary constraints make overflow impossible:
+positions and sizes can never push the block outside the frame, and text
+never clips or scrolls horizontally.
+
+### Controlled configuration and persistence
+
+The **consumer owns the configuration**. With `freeLayout` +
+`onFreeLayoutChange`, the control reports each **committed** layout:
+
+- once per completed drag/resize interaction — never during intermediate
+  pointer moves;
+- never when the interaction is canceled (`Escape` or pointer cancellation
+  restore the previous layout);
+- never for rich-text edits — layout changes do **not** trigger the
+  rich-text `onChange` callback and never remount the TipTap editor.
+
+Persist the value wherever your scenario stores web part properties. In
+read-only mode (`editable={false}`) the configured layout is reproduced
+exactly, without any editing handles.
+
+### Interaction
+
+- **Mouse / touch / pen** — drag the dotted pill or an edge pill; everything
+  runs on Pointer Events with `touch-action: none`.
+- **Keyboard** — each handle is focusable: arrow keys nudge (0.5% per press),
+  Page keys step 5%, `Enter` starts/commits a keyboard interaction, `Escape`
+  reverts, and leaving a handle's focus commits like a natural confirmation.
+- During an interaction a transient layout is applied to the DOM only; it is
+  committed when the interaction completes.
+
+### Responsive behavior
+
+Positions stay **relative to the frame**: when the container is resized the
+normalized layout still maps onto the new geometry, so the relative
+positioning is preserved. Content height stays natural, the frame grows when
+needed, and resizing the container never mutates the persisted (normalized)
+layout values.
+
+### Content positioning vs rich-text alignment
+
+`contentPosition` / free layout **move the content block inside the frame**.
+Paragraph alignment *inside* the block always belongs to the rich-text
+editor's alignment toolbar — the overlay never derives or overrides
+`text-align` from the layout configuration.
+
 ## Not included yet
 
-Drag/resize of the overlay content and CTA (call-to-action) support are planned
-for later phases and are intentionally not part of this MVP.
+CTA (call-to-action) support is planned for a later phase and is
+intentionally not part of this release.

@@ -5,6 +5,7 @@ import {
   Stack,
   ImageTextOverlay,
   TypographyControl,
+  type IImageTextOverlayFreeLayout,
   type ImageTextOverlayContentPosition,
   type TextControlChange,
 } from '@spteck/spfx-react-controls';
@@ -54,6 +55,28 @@ const ImageTextOverlayE2EHarness: React.FC<ImageTextOverlayE2EHarnessProps> = ({
     ? (positionParam as ImageTextOverlayContentPosition)
     : 'bottom-left';
 
+  // Free positioning: freeLayout=true enables controlled free mode;
+  // freeLayout=initial seeds x/y/width, freeLayout=uncontrolled enables
+  // defaultFreeLayout-driven (uncontrolled) free mode. The committed layout
+  // is owned by the harness — like the real consumer — and exposed for
+  // assertions.
+  const freeModeParam = searchParams.get('freeLayout');
+  const parseFreeLayout = (): IImageTextOverlayFreeLayout | undefined => {
+    const x = getNumberParam(searchParams.get('freeX')) ?? 0;
+    const y = getNumberParam(searchParams.get('freeY')) ?? 0;
+    const width = getNumberParam(searchParams.get('freeWidth')) ?? 1;
+    if (freeModeParam === null || freeModeParam === 'false') return undefined;
+    return { x, y, width };
+  };
+  const initialFreeLayout = parseFreeLayout();
+  const [freeLayoutState, setFreeLayoutState] =
+    React.useState<IImageTextOverlayFreeLayout | null>(
+      // Controlled mode starts from the seeded config; uncontrolled mode
+      // lets the control own its state after the default.
+      freeModeParam === 'uncontrolled' ? null : initialFreeLayout,
+    );
+  const [freeLayoutChangeCount, setFreeLayoutChangeCount] = React.useState(0);
+
   // Exposes a harness mount id so tests can distinguish intentional remounts
   // from preserved editors across resizes and mode changes.
   const [editorId] = React.useState<number>(() => {
@@ -65,6 +88,16 @@ const ImageTextOverlayE2EHarness: React.FC<ImageTextOverlayE2EHarnessProps> = ({
   const handleChange = (change: TextControlChange): void => {
     setHtml(change.html);
     setChangeCount((count) => count + 1);
+  };
+
+  const handleFreeLayoutChange = (layout: IImageTextOverlayFreeLayout): void => {
+    setFreeLayoutState(layout);
+    setFreeLayoutChangeCount((count) => count + 1);
+  };
+
+  const resetFreeLayout = (): void => {
+    const restored = initialFreeLayout ?? { x: 0, y: 0, width: 1 };
+    setFreeLayoutState(restored);
   };
 
   return (
@@ -92,6 +125,25 @@ const ImageTextOverlayE2EHarness: React.FC<ImageTextOverlayE2EHarnessProps> = ({
       >
         Toggle editable
       </Button>
+      {initialFreeLayout !== undefined && freeModeParam !== 'uncontrolled' && (
+        <>
+          <Button data-testid="reset-free-layout" onClick={resetFreeLayout}>
+            Reset free layout
+          </Button>
+          <Button
+            data-testid="apply-free-layout"
+            onClick={() =>
+              setFreeLayoutState((current) => ({
+                x: current?.x ?? 0,
+                y: current?.y ?? 0,
+                width: 0.4,
+              }))
+            }
+          >
+            Apply external free layout
+          </Button>
+        </>
+      )}
       <div
         data-testid="harness-viewport"
         style={{
@@ -122,12 +174,25 @@ const ImageTextOverlayE2EHarness: React.FC<ImageTextOverlayE2EHarnessProps> = ({
               ? [{ name: 'Inter', source: 'custom' as const }]
               : undefined
           }
+          {...(freeModeParam === 'uncontrolled'
+            ? {
+                defaultFreeLayout: initialFreeLayout ?? { x: 0, y: 0, width: 1 },
+                onFreeLayoutChange: handleFreeLayoutChange,
+              }
+            : freeLayoutState !== undefined && freeLayoutState !== null
+              ? {
+                  freeLayout: freeLayoutState,
+                  onFreeLayoutChange: handleFreeLayoutChange,
+                }
+              : {})}
           onChange={handleChange}
         />
       </div>
       <output hidden data-testid="serialized-html">{html}</output>
       <output hidden data-testid="change-count">{changeCount}</output>
       <output hidden data-testid="editor-id">{editorId ?? ''}</output>
+      <output hidden data-testid="free-layout">{JSON.stringify(freeLayoutState ?? null)}</output>
+      <output hidden data-testid="free-layout-change-count">{freeLayoutChangeCount}</output>
     </Stack>
   );
 };

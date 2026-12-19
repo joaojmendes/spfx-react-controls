@@ -5,11 +5,15 @@ export const IMAGE_TEXT_OVERLAY_NARROW_THRESHOLD = 480;
 /** Preferred content width on wide frames. */
 export const IMAGE_TEXT_OVERLAY_DEFAULT_CONTENT_WIDTH = '65%';
 
-interface UseImageTextOverlayContentWidthResult {
+export interface IUseImageTextOverlayContentWidthResult {
   /** Attaches the observer to the image frame element. */
   frameRef: React.Ref<HTMLDivElement>;
-  /** Resolved CSS width for the content layer. */
+  /** Resolved CSS width for the content layer (undefined in free mode). */
   contentWidth?: string | number;
+  /** Observed frame width in pixels (null until first measurement). */
+  frameWidth: number | null;
+  /** Observed frame height in pixels (null until first measurement). */
+  frameHeight: number | null;
 }
 
 /**
@@ -21,22 +25,30 @@ interface UseImageTextOverlayContentWidthResult {
  *   `maxWidth: 100%` on the content wrapper, so text can never overflow or
  *   clip horizontally.
  *
- * The frame width is measured on mount and re-measured through a
- * ResizeObserver (with a resize-event fallback for environments without it).
- * Measurement never touches the TipTap editor, so the editor instance
- * survives every resize.
+ * The frame is also measured on both axes (width and height in pixels) so
+ * the optional free-layout mode of ImageTextOverlay can compute normalized
+ * travel positions. Measurement never touches the TipTap editor, so the
+ * editor instance survives every resize.
  */
 export const useImageTextOverlayContentWidth = (
   contentWidth: string | number | undefined,
-): UseImageTextOverlayContentWidthResult => {
+): IUseImageTextOverlayContentWidthResult => {
   const frameRef = React.useRef<HTMLDivElement | null>(null);
-  const [frameWidth, setFrameWidth] = React.useState<number | null>(null);
+  const [frameSize, setFrameSize] = React.useState<{
+    width: number | null;
+    height: number | null;
+  }>({ width: null, height: null });
 
   const measure = React.useCallback(() => {
     const element = frameRef.current;
     if (!element) return;
     const width = element.clientWidth;
-    setFrameWidth((previous) => (previous === width ? previous : width));
+    const height = element.clientHeight;
+    setFrameSize((previous) =>
+      previous.width === width && previous.height === height
+        ? previous
+        : { width, height },
+    );
   }, []);
 
   React.useEffect(() => {
@@ -52,9 +64,16 @@ export const useImageTextOverlayContentWidth = (
 
   const width = React.useMemo(() => {
     if (contentWidth !== undefined) return contentWidth;
-    if (frameWidth === null) return IMAGE_TEXT_OVERLAY_DEFAULT_CONTENT_WIDTH;
-    return frameWidth < IMAGE_TEXT_OVERLAY_NARROW_THRESHOLD ? '100%' : '65%';
-  }, [contentWidth, frameWidth]);
+    if (frameSize.width === null) return IMAGE_TEXT_OVERLAY_DEFAULT_CONTENT_WIDTH;
+    return frameSize.width < IMAGE_TEXT_OVERLAY_NARROW_THRESHOLD
+      ? '100%'
+      : '65%';
+  }, [contentWidth, frameSize.width]);
 
-  return { frameRef, contentWidth: width };
+  return {
+    frameRef,
+    contentWidth: width,
+    frameWidth: frameSize.width,
+    frameHeight: frameSize.height,
+  };
 };

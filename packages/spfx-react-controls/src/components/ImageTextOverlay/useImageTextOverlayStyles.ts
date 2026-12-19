@@ -3,10 +3,15 @@ import { css } from '@emotion/css';
 import type { CSSObject } from '@emotion/react';
 
 interface ImageTextOverlayLayerOptions {
-  placement: { horizontal: CSSObject['justifyContent']; vertical: CSSObject['alignItems'] };
+  placement: { horizontal: CSSObject['justifyContent']; vertical: CSSObject['justifyContent'] };
+  /** Free layout mode positions the content block with an absolute layer. */
+  free?: boolean;
 }
 
-export const useImageTextOverlayStyles = ({ placement }: ImageTextOverlayLayerOptions) =>
+export const useImageTextOverlayStyles = ({
+  placement,
+  free = false,
+}: ImageTextOverlayLayerOptions) =>
   useMemo(() => {
     const root = css({
       position: 'relative',
@@ -16,21 +21,27 @@ export const useImageTextOverlayStyles = ({ placement }: ImageTextOverlayLayerOp
       overflow: 'visible',
     });
 
-    // The frame grows with its content: the content layer is in normal flow
-    // and only the image/scrim layers are absolutely positioned. minHeight
-    // keeps the image geometry stable while the toolbar appears or disappears
-    // (the toolbar lives above the frame, in normal flow).
-    const frame = css({
+    // Preset mode: the frame grows with its content — the content layer is in
+    // normal flow and only the image/scrim layers are absolutely positioned.
+    // minHeight keeps the image geometry stable while the toolbar appears or
+    // disappears (the toolbar lives above the frame, in normal flow).
+    //
+    // Free mode: the content block leaves the normal flow, so the frame must
+    // guarantee geometry on its own — minHeight is required and the block is
+    // positioned through the transform layer.
+    const frame: CSSObject = {
       position: 'relative',
       display: 'flex',
       flexDirection: 'column',
-      justifyContent: placement.vertical,
-      alignItems: placement.horizontal,
       width: '100%',
       minWidth: 0,
       boxSizing: 'border-box',
       overflow: 'hidden',
-    } as CSSObject);
+    };
+    if (!free) {
+      frame.justifyContent = placement.vertical as CSSObject['justifyContent'];
+      frame.alignItems = placement.horizontal as CSSObject['alignItems'];
+    }
 
     const imageLayer = css({
       position: 'absolute',
@@ -40,14 +51,29 @@ export const useImageTextOverlayStyles = ({ placement }: ImageTextOverlayLayerOp
       minHeight: 0,
     });
 
-    const contentLayer = css({
-      position: 'relative',
-      zIndex: 1,
-      width: '100%',
-      minWidth: 0,
-      maxWidth: '100%',
-      boxSizing: 'border-box',
-    } as CSSObject);
+    const contentLayer = css(
+      free
+        ? // Free mode: the block stays in normal flow (so the frame still
+          // grows with the content's natural height and never clips) and is
+          // displaced by a bounded transform. Transform avoids layout
+          // feedback loops with the ResizeObserver during drags.
+          {
+            position: 'relative',
+            zIndex: 1,
+            minWidth: 0,
+            maxWidth: '100%',
+            boxSizing: 'border-box',
+          }
+        : // Preset mode: in normal flow so the frame grows with the content.
+          {
+            position: 'relative',
+            zIndex: 1,
+            width: '100%',
+            minWidth: 0,
+            maxWidth: '100%',
+            boxSizing: 'border-box',
+          },
+    );
 
-    return { root, frame, imageLayer, contentLayer };
-  }, [placement.vertical, placement.horizontal]);
+    return { root, frame: css(frame as CSSObject), imageLayer, contentLayer };
+  }, [placement.vertical, placement.horizontal, free]);

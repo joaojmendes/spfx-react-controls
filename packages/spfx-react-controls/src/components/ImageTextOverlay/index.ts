@@ -9,5 +9,29 @@ export {
   IMAGE_TEXT_OVERLAY_DEFAULT_CONTENT_WIDTH,
   IMAGE_TEXT_OVERLAY_NARROW_THRESHOLD,
 } from "./useImageTextOverlayContentWidth";
+export {
+  clampNormalized01,
+  computeDraggedFreeLayout,
+  computeResizedFreeLayout,
+  isSameFreeLayout,
+  normalizeFreeLayout,
+  resolveFreeLayoutTravel,
+  IMAGE_TEXT_OVERLAY_FREE_MIN_WIDTH,
+} from "./ImageTextOverlayFreeLayout";
+export type {
+  IFreeLayoutDimensions,
+  IFreeLayoutDragStart,
+  IFreeLayoutResizeStart,
+} from "./ImageTextOverlayFreeLayout";
+export {
+  useImageTextOverlayFreeLayout,
+} from "./useImageTextOverlayFreeLayout";
+export type {
+  IUseImageTextOverlayFreeLayoutOptions,
+  IUseImageTextOverlayFreeLayoutResult,
+  ImageTextOverlayFreeInteraction,
+} from "./useImageTextOverlayFreeLayout";
+export { useImageTextOverlayFreeLayoutStyles } from "./useImageTextOverlayFreeLayoutStyles";
 export { useImageTextOverlayStyles } from "./useImageTextOverlayStyles";
 export type { IImageTextOverlayProps } from "./IImageTextOverlayProps";
+export type { IImageTextOverlayFreeLayout } from "./IImageTextOverlayFreeLayout";

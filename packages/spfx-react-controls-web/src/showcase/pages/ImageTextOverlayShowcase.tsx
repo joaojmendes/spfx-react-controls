@@ -9,6 +9,7 @@ import {
   imageTextOverlayPositionsCode,
   imageTextOverlayResponsiveCode,
   imageTextOverlayReadOnlyCode,
+  imageTextOverlayFreeLayoutCode,
 } from '../data/imageTextOverlayShowcaseCodeSamples';
 import { ImageTextOverlayBasicSample } from '../samples/imageTextOverlay/ImageTextOverlayBasicSample';
 import { ImageTextOverlayScrimSample } from '../samples/imageTextOverlay/ImageTextOverlayScrimSample';
@@ -16,12 +17,13 @@ import { ImageTextOverlayNinePositionsSample } from '../samples/imageTextOverlay
 import { ImageTextOverlayResponsiveSample } from '../samples/imageTextOverlay/ImageTextOverlayResponsiveSample';
 import { ImageTextOverlayPlaygroundSample } from '../samples/imageTextOverlay/ImageTextOverlayPlaygroundSample';
 import { ImageTextOverlayReadOnlySample } from '../samples/imageTextOverlay/ImageTextOverlayReadOnlySample';
+import { ImageTextOverlayFreeLayoutPlaygroundSample } from '../samples/imageTextOverlay/ImageTextOverlayFreeLayoutPlaygroundSample';
 
 export const ImageTextOverlayShowcase: React.FC = () => (
   <Stack direction="vertical" gap="l">
     <PageHeader
       title="ImageTextOverlay"
-      description="Editable rich text composed over a background image — the TextControl value contract, one shared editor, a normal-flow toolbar above the image, scrim layers, and nine content positions."
+      description="Editable rich text composed over a background image — the TextControl value contract, one shared editor, a normal-flow toolbar above the image, scrim layers, nine content positions, and optional free positioning with drag and resize."
     />
 
     <ShowcaseSection
@@ -59,6 +61,15 @@ export const ImageTextOverlayShowcase: React.FC = () => (
       previewStyle={{ width: '100%' }}
     >
       <ImageTextOverlayResponsiveSample />
+    </ShowcaseSection>
+
+    <ShowcaseSection
+      title="Free positioning and resizing"
+      description="Switch between the nine presets and free positioning. In free mode the content block is draggable and width-resizable with mouse, touch and keyboard (arrows nudge, Page keys step, Enter commits, Escape reverts). The layout is normalized against the image frame — resize the preview (down to 280px) to verify the relative position is preserved with no clipping."
+      code={imageTextOverlayFreeLayoutCode}
+      previewStyle={{ width: '100%' }}
+    >
+      <ImageTextOverlayFreeLayoutPlaygroundSample />
     </ShowcaseSection>
 
     <ShowcaseSection

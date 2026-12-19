@@ -24,6 +24,30 @@ async function openHarness(page: Page, query = ''): Promise<void> {
   await expect(page.locator('[data-testid="image-text-overlay-e2e-page"]')).toBeVisible();
 }
 
+/**
+ * Hash-only navigations keep the harness mounted, so the control's
+ * ResizeObserver resolves widths asynchronously. Polls the predicate until
+ * satisfied to remove measurement races from geometry assertions.
+ */
+const waitForRatio = async (
+  page: Page,
+  predicate: (ratio: number) => boolean,
+  timeout = 10000,
+): Promise<number> => {
+  const deadline = Date.now() + timeout;
+  let last = Number.NaN;
+  // eslint-disable-next-line no-constant-condition
+  while (true) {
+    last = await page.evaluate(() => {
+      const frame = document.querySelector('[data-image-text-overlay-frame]')!;
+      const layer = document.querySelector('[data-image-text-overlay-content-layer]')!;
+      return layer.clientWidth / frame.clientWidth;
+    });
+    if (predicate(last) || Date.now() > deadline) return last;
+    await page.waitForTimeout(100);
+  }
+};
+
 const computedStyle = async (
   locator: Locator,
   property: string,
@@ -304,20 +328,16 @@ test.describe('ImageTextOverlay responsive layout', () => {
   });
 
   test('uses 100% width on narrow frames and 65% on wide ones', async ({ page }) => {
-    const layers = async (): Promise<number> =>
-      page.evaluate(() => {
-        const target = document.querySelector('[data-image-text-overlay-frame]')!;
-        const layer = document.querySelector('[data-image-text-overlay-content-layer]')!;
-        return layer.clientWidth / target.clientWidth;
-      });
-
     // Fixed container widths below/above the 480px narrow threshold, so the
     // assertion is driven by the real container — not the shell layout.
+    // The ratio settles asynchronously via the ResizeObserver (the harness
+    // stays mounted across hash-only navigations), so poll for it.
     await openHarness(page, 'containerWidth=320');
-    expect(await layers()).toBeGreaterThan(0.95);
+    const narrowRatio = await waitForRatio(page, (ratio) => ratio > 0.95);
+    expect(narrowRatio).toBeGreaterThan(0.95);
 
     await openHarness(page, 'containerWidth=1024');
-    const wideRatio = await layers();
+    const wideRatio = await waitForRatio(page, (ratio) => ratio > 0.6 && ratio < 0.7);
     expect(wideRatio).toBeGreaterThan(0.6);
     expect(wideRatio).toBeLessThan(0.7);
   });

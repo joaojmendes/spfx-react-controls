@@ -39,6 +39,28 @@ export const imageTextOverlayResponsiveCode = `// 65% content width on wide fram
 <ImageTextOverlay src={photo} contentPosition="center" />
 <ImageTextOverlay src={photo} contentWidth="24rem" />`;
 
+export const imageTextOverlayFreeLayoutCode = `// Normalized, serializable free layout owned and persisted by the consumer.
+// x / y are proportions of the available frame travel; width is a
+// proportion of the frame width — all relative to the image frame, never
+// the viewport. The control reports committed layouts through
+// onFreeLayoutChange: once per completed drag/resize, never mid-gesture,
+// never canceled, and never for rich-text edits.
+const [freeLayout, setFreeLayout] = React.useState<IImageTextOverlayFreeLayout>({
+  x: 0, y: 0.5, width: 0.6,
+});
+
+<ImageTextOverlay
+  src={photo}
+  freeLayout={freeLayout}
+  onFreeLayoutChange={setFreeLayout} // persist however you like
+/>
+
+// Uncontrolled alternative:
+// <ImageTextOverlay src={photo} defaultFreeLayout={savedLayout} onFreeLayoutChange={save} />
+
+// Omit freeLayout for the nine contentPosition presets + contentWidth.
+// Read-only (editable={false}) renders the same layout without handles.`;
+
 export const imageTextOverlayReadOnlyCode = `// Read-only hides the toolbar; the overlay layout stays stable.
 <ImageTextOverlay
   src={photo}
