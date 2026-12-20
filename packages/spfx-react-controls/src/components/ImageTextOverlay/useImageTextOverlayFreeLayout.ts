@@ -151,26 +151,22 @@ export const useImageTextOverlayFreeLayout = (
   );
 
   // Controlled mode tracks the last controlled value so restoring a preset
-  // never jumps the free overlay to a default. The control being explicitly
-  // UNCONTROLLED again (freeLayout removed while defaultFreeLayout stays)
-  // clears that value: subsequent interactions must fall back to the
-  // internal state and keep updating the rendered layout — a stale
-  // "last controlled" value would freeze the block.
+  // never jumps the free overlay to a default. Whenever free mode is
+  // re-enabled WITHOUT a controlled value (freeLayout removed while
+  // defaultFreeLayout stays — including after a controlled → preset →
+  // uncontrolled round trip), the stale controlled value is cleared so a
+  // stale value can never override the active uncontrolled state.
   const controlledRef = React.useRef<IImageTextOverlayFreeLayout | null>(null);
-  const lastControlledFreeLayoutRef = React.useRef<IImageTextOverlayFreeLayout | undefined>(
-    freeLayout,
-  );
+  const wasControlledRef = React.useRef<boolean>(freeLayout !== undefined);
   if (freeLayout !== undefined) {
     const normalized = normalizeFreeLayout(freeLayout, normalizedDefault);
     if (!controlledRef.current || !isSameFreeLayout(controlledRef.current, normalized))
       controlledRef.current = normalized;
-  } else if (
-    lastControlledFreeLayoutRef.current !== undefined &&
-    defaultFreeLayout !== undefined
-  ) {
+    wasControlledRef.current = true;
+  } else if (wasControlledRef.current && defaultFreeLayout !== undefined) {
     controlledRef.current = null;
+    wasControlledRef.current = false;
   }
-  lastControlledFreeLayoutRef.current = freeLayout;
 
   const [transient, setTransient] = React.useState<IImageTextOverlayFreeLayout | null>(null);
   const [uncontrolled, setUncontrolled] =

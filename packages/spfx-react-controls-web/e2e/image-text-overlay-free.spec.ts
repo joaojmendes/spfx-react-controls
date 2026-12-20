@@ -552,6 +552,92 @@ test.describe('ImageTextOverlay free positioning — touch', () => {
     expect(await freeLayoutChangeCount(page)).toBe(1);
   });
 
+  test('keeps the resize handles usable at the minimum content width (280px)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 680, height: 900 });
+    // x = 0.25 keeps the left (shrinking) handle inside the viewport.
+    await openHarness(
+      page,
+      'freeLayout=true&freeX=0.25&freeY=0&freeWidth=0.5&containerWidth=280&minHeight=24rem' +
+        '&content=' +
+        encodeURIComponent('<h3>Narrow</h3><p>Minimum-width resize.</p>'),
+    );
+
+    // Pointer resize all the way down to the floor: max(24px, 10% of 280)
+    // = 28px — the actual minimum content width.
+    const left = resizeHandle(page, 'left');
+    await dragBy(page, left, 1000, 0);
+    const atFloor = await blockGeometry(page);
+    expect(atFloor.frameWidth).toBe(280);
+    expect(atFloor.width).toBeCloseTo(28, 0);
+
+    // The handles are fully inside the frame and keep real (24px) hit
+    // areas at the floor width; a user gesture anywhere on them reaches a
+    // resize handle (the two overlap at 28px, so hit-testing verifies
+    // reachability of the family, plus the working touch drag below).
+    const hit = await page.evaluate(() => {
+      const frameEl = document.querySelector('[data-image-text-overlay-frame]')!;
+      const f = frameEl.getBoundingClientRect();
+      const leftEl = document.querySelector(
+        '[data-image-text-overlay-free-handle="resize-left"]',
+      )!;
+      const rightEl = document.querySelector(
+        '[data-image-text-overlay-free-handle="resize-right"]',
+      )!;
+      const reach = (el: Element): boolean => {
+        const r = el.getBoundingClientRect();
+        // A point on the handle that is not covered by the sibling: each
+        // handle spans 24px, and at 28px only the outer 4px strip of the
+        // lower one is exclusive — probe the element's own edge instead of
+        // the shared center.
+        const probeX = r.x + Math.min(2, r.width - 1);
+        const top = document.elementFromPoint(probeX, r.y + r.height / 2);
+        return top === el || el.contains(top ?? null);
+      };
+      return {
+        insideViewport:
+          leftEl.getBoundingClientRect().left >= f.left - 1 &&
+          rightEl.getBoundingClientRect().right <= f.right + 1,
+        leftWidth: leftEl.getBoundingClientRect().width,
+        rightWidth: rightEl.getBoundingClientRect().width,
+        leftReach: reach(leftEl),
+        rightReach: reach(rightEl),
+      };
+    });
+    expect(hit.insideViewport).toBe(true);
+    expect(hit.leftWidth).toBeGreaterThanOrEqual(24);
+    expect(hit.rightWidth).toBeGreaterThanOrEqual(24);
+    expect(hit.leftReach).toBe(true);
+    expect(hit.rightReach).toBe(true);
+
+    // And still usable: touch-dragging the right handle grows the block
+    // from the floor and commits exactly one more change.
+    const changeCountBefore = await freeLayoutChangeCount(page);
+    const handleBox = (await resizeHandle(page, 'right').boundingBox())!;
+    const startX = handleBox.x + handleBox.width / 2;
+    const startY = handleBox.y + handleBox.height / 2;
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: startX, y: startY, id: 1 }],
+    });
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: startX + 40, y: startY, id: 1 }],
+    });
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    });
+    await cdp.detach();
+
+    const grown = await blockGeometry(page);
+    expect(grown.width).toBeCloseTo(28 + 40, -1);
+    expect(Math.abs(grown.left - atFloor.left)).toBeLessThanOrEqual(2); // left edge anchored.
+    expect(await freeLayoutChangeCount(page)).toBe(changeCountBefore + 1);
+  });
+
   test('drags the block with touch input', async ({ page }) => {
     await openHarness(page, FREE_QUERY);
     const before = await blockGeometry(page);

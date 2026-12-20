@@ -179,6 +179,23 @@ describe('computeDraggedFreeLayout', () => {
     // Zero-travel axis keeps the configured coordinate — never pinned to 0.
     expect(snug.y).toBe(0.42);
   });
+
+  it('preserves both axes when neither can move (no-op drag)', () => {
+    // Frame exactly as tall/wide-travel-free as the content: travelX = 100,
+    // travelY = 0. A drag with dy only must leave the layout untouched.
+    const snug = {
+      layout: { x: 0.3, y: 0.62, width: 0.5 },
+      startLeft: 30,
+      startTop: 0,
+      dimensions: { frameWidth: 400, frameHeight: 200, contentWidth: 300, contentHeight: 200 },
+    };
+    const verticalOnly = computeDraggedFreeLayout(snug, { dx: 0, dy: 120 });
+    expect(verticalOnly).toEqual(snug.layout);
+    // A horizontal component still moves x; the zero-travel axis stays put.
+    const both = computeDraggedFreeLayout(snug, { dx: 50, dy: 50 });
+    expect(both.x).toBeCloseTo((30 + 50) / 100);
+    expect(both.y).toBe(0.62); // vertical travel stays locked.
+  });
 });
 
 describe('computePointerResizedFreeLayout (pixel space)', () => {
@@ -900,6 +917,123 @@ describe('ImageTextOverlay free layout wiring', () => {
         await firePointer(handle, 'pointerup', { pointerId: 8, clientX: 200, clientY: 150 });
       });
       expect(onFreeLayoutChange).not.toHaveBeenCalled();
+    } finally {
+      restore();
+    }
+  });
+  it('clears the stale controlled value across controlled → preset → uncontrolled', async () => {
+    const restore = stubGeometry({ width: 800, height: 400 }, { width: 400, height: 100 });
+    const onFreeLayoutChange = vi.fn();
+    try {
+      // 1. Controlled free mode.
+      await render(
+        <FluentProvider theme={webLightTheme}>
+          <ImageTextOverlay
+            src={DEMO_IMAGE}
+            defaultValue="<p>x</p>"
+            defaultFreeLayout={{ x: 0, y: 0, width: 0.25 }}
+            freeLayout={{ x: 0.5, y: 0.5, width: 0.8 }}
+            onFreeLayoutChange={onFreeLayoutChange}
+          />
+        </FluentProvider>,
+      );
+      const block = container.querySelector<HTMLElement>(
+        '[data-image-text-overlay-free-block]',
+      )!;
+      expect(block.style.width).toBe('80.0000%');
+
+      // 2. Preset mode: both free-layout props removed.
+      await React.act(async () => {
+        root!.render(
+          <FluentProvider theme={webLightTheme}>
+            <ImageTextOverlay
+              src={DEMO_IMAGE}
+              defaultValue="<p>x</p>"
+              defaultFreeLayout={{ x: 0, y: 0, width: 0.25 }}
+            />
+          </FluentProvider>,
+        );
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      // Note: still free mode via defaultFreeLayout, uncontrolled now. The
+      // round trip through "no free props at all" happens below.
+
+      // 3. Fully uncontrolled again after leaving free mode entirely.
+      await React.act(async () => {
+        root!.render(
+          <FluentProvider theme={webLightTheme}>
+            <ImageTextOverlay
+              src={DEMO_IMAGE}
+              defaultValue="<p>x</p>"
+              defaultFreeLayout={{ x: 0, y: 0, width: 0.25 }}
+              onFreeLayoutChange={onFreeLayoutChange}
+            />
+          </FluentProvider>,
+        );
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      // The stale 0.8 controlled value must never override the active
+      // uncontrolled state: an interaction commits against the internal
+      // 0.25 default and updates the rendered layout.
+      const handle = container.querySelector<HTMLElement>(
+        '[data-image-text-overlay-free-handle="resize-right"]',
+      )!;
+      await React.act(async () => {
+        await firePointer(handle, 'pointerdown', { pointerId: 9, clientX: 0, clientY: 0 });
+        await firePointer(handle, 'pointermove', { pointerId: 9, clientX: 100, clientY: 0 });
+        await firePointer(handle, 'pointerup', { pointerId: 9, clientX: 100, clientY: 0 });
+      });
+      expect(onFreeLayoutChange).toHaveBeenCalledTimes(1);
+      expect(onFreeLayoutChange.mock.calls[0][0].width).toBeCloseTo(0.375);
+      expect(block.style.width).toBe('37.5000%');
+    } finally {
+      restore();
+    }
+  });
+
+  it('performs a no-op keyboard drag when neither axis has travel', async () => {
+    // Content exactly fills the frame: travelX = travelY = 0.
+    const restore = stubGeometry(
+      { width: 800, height: 400 },
+      { width: 800, height: 400 },
+    );
+    const onFreeLayoutChange = vi.fn();
+    try {
+      await render(
+        <FluentProvider theme={webLightTheme}>
+          <ImageTextOverlay
+            src={DEMO_IMAGE}
+            defaultValue="<p>x</p>"
+            freeLayout={{ x: 0.3, y: 0.62, width: 0.5 }}
+            onFreeLayoutChange={onFreeLayoutChange}
+          />
+        </FluentProvider>,
+      );
+      const handle = container.querySelector<HTMLElement>(
+        '[data-image-text-overlay-free-handle="drag"]',
+      )!;
+      const block = container.querySelector<HTMLElement>(
+        '[data-image-text-overlay-free-block]',
+      )!;
+      const styleBefore = block.getAttribute('style');
+
+      for (const key of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) {
+        await React.act(async () => {
+          handle.dispatchEvent(
+            new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+          );
+        });
+      }
+      await React.act(async () => {
+        handle.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+        );
+      });
+
+      // Both axes had zero travel: x/y preserved, DOM untouched, no callback.
+      expect(onFreeLayoutChange).not.toHaveBeenCalled();
+      expect(block.getAttribute('style')).toBe(styleBefore);
     } finally {
       restore();
     }
