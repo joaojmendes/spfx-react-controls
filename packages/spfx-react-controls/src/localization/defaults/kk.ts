@@ -1061,6 +1061,9 @@ export const kk: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Мәтін редакторы",
+    "moveOverlayContent": "Өртас мазмұнын жылжыту",
+    "resizeOverlayLeft": "Өртас мазмұнының енін сол жақтан өзгерту",
+    "resizeOverlayRight": "Өртас мазмұнының енін оң жақтан өзгерту",
     "toolbar": "Мәтінді пішімдеу",
     "formatPainter": "Пішім көшіргіші",
     "bold": "Қалың",

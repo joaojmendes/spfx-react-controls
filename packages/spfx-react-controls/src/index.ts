@@ -454,6 +454,8 @@ export * from "./components/PdfViewer";
 
 // SharePoint-style Text control
 export * from "./components/TextControl";
+// Rich text content composed over a background image (TextControl contract)
+export * from "./components/ImageTextOverlay";
 export * from "./components/PhotoAlbum";
 export * from "./components/QRCode";
 export * from "./components/HeatMap";

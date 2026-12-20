@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ImageTextOverlay`: new control that composes rich text content over a background image, built on the TextControl contract. Supports nine anchored content positions, responsive and fixed layout modes, a scrim overlay, read-only rendering, and free positioning/resizing (drag and keyboard, edge-based width resize with per-axis travel gating) using Fluent UI v9 tokens. Exposed through the barrel export and the new `./image-text-overlay` entrypoint, with three new optional `textControl` localization strings (`moveOverlayContent`, `resizeOverlayLeft`, `resizeOverlayRight`) included in all supported locales. Additive optional `appearance` (`'default' | 'overlay'`), `contentColor`, and `padding` props on `TextControlContent` enable the overlay surface without changing default TextControl rendering.
 - `useBrandCenterFonts`: session-scoped font cache (`brandCenterFontCache`) with a typed `IBrandCenterFontsCacheEntry` model, so repeated hook consumers reuse one validated Brand Center fetch per session instead of refetching on every mount (cache and regression test suites cover the new behavior).
 - `useBrandCenterFonts`: hardened font metadata validation that defensively parses `FontFaces` values (including the non-array shape returned by some tenants) and guards against late responses after unmount or authorization errors, preventing corrupted or post-teardown state updates.
 

@@ -1061,6 +1061,9 @@ export const az: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Mətn redaktoru",
+    "moveOverlayContent": "Overlay məzmununu köçür",
+    "resizeOverlayLeft": "Overlay məzmununun enini soldan dəyiş",
+    "resizeOverlayRight": "Overlay məzmununun enini sağdan dəyiş",
     "toolbar": "Mətn formatı",
     "formatPainter": "Format köçürən",
     "bold": "Qalın",

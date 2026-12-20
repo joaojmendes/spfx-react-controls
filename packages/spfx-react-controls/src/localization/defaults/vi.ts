@@ -1061,6 +1061,9 @@ export const vi: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Trình soạn thảo văn bản",
+    "moveOverlayContent": "Di chuyển nội dung lớp phủ",
+    "resizeOverlayLeft": "Thay đổi chiều rộng nội dung lớp phủ từ bên trái",
+    "resizeOverlayRight": "Thay đổi chiều rộng nội dung lớp phủ từ bên phải",
     "toolbar": "Định dạng văn bản",
     "formatPainter": "Sao chép định dạng",
     "bold": "Đậm",

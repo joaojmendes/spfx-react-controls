@@ -1061,6 +1061,9 @@ export const lt: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Teksto rengyklė",
+    "moveOverlayContent": "Perkelti perdengimo turinį",
+    "resizeOverlayLeft": "Keisti perdengimo turinio plotį iš kairės",
+    "resizeOverlayRight": "Keisti perdengimo turinio plotį iš dešinės",
     "toolbar": "Teksto formatavimas",
     "formatPainter": "Formatavimo kopijavimas",
     "bold": "Paryškintas",

@@ -1433,6 +1433,15 @@ export interface IDetailsListStrings {
 export interface ITextControlStrings {
   editor: string;
   toolbar: string;
+  /**
+   * ImageTextOverlay free-positioning handle labels. Optional because they
+   * were introduced after the initial localization rollout; locales that do
+   * not provide them fall back to the English values through the deep-merge
+   * chain (same pattern as fontFamily above).
+   */
+  moveOverlayContent?: string;
+  resizeOverlayLeft?: string;
+  resizeOverlayRight?: string;
   formatPainter: string;
   bold: string;
   italic: string;

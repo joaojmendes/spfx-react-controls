@@ -1061,6 +1061,9 @@ export const fr: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Éditeur de texte",
+    "moveOverlayContent": "Déplacer le contenu du calque",
+    "resizeOverlayLeft": "Redimensionner la largeur du contenu du calque depuis la gauche",
+    "resizeOverlayRight": "Redimensionner la largeur du contenu du calque depuis la droite",
     "toolbar": "Formatage du texte",
     "formatPainter": "Reproduire la mise en forme",
     "bold": "Gras",

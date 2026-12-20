@@ -1061,6 +1061,9 @@ export const eu: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Testu-editorea",
+    "moveOverlayContent": "Mugitu gainjartze-edukia",
+    "resizeOverlayLeft": "Aldatu gainjartze-edukiaren zabalera ezkerretik",
+    "resizeOverlayRight": "Aldatu gainjartze-edukiaren zabalera eskuinetik",
     "toolbar": "Testuaren formatua",
     "formatPainter": "Formatu-berdintzailea",
     "bold": "Lodia",

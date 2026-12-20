@@ -1061,6 +1061,9 @@ export const tr: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Metin düzenleyici",
+    "moveOverlayContent": "Bindirme içeriğini taşı",
+    "resizeOverlayLeft": "Bindirme içeriğinin genişliğini soldan değiştir",
+    "resizeOverlayRight": "Bindirme içeriğinin genişliğini sağdan değiştir",
     "toolbar": "Metin biçimlendirme",
     "formatPainter": "Biçim boyacısı",
     "bold": "Kalın",

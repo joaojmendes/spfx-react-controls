@@ -1061,6 +1061,9 @@ export const cy: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Golygydd testun",
+    "moveOverlayContent": "Symud cynnwys yr haen",
+    "resizeOverlayLeft": "Ailosod lled cynnwys yr haen o’r chwith",
+    "resizeOverlayRight": "Ailosod lled cynnwys yr haen o’r dde",
     "toolbar": "Fformatio testun",
     "formatPainter": "Paentiwr fformat",
     "bold": "Trwm",

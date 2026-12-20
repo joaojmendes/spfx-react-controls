@@ -150,10 +150,32 @@ export interface TextControlHandle {
 export interface TextControlContentProps {
   editor: Editor | null;
   editable: boolean;
+  /**
+   * Visual appearance of the editing surface.
+   * - `default` (default): bordered, opaque Fluent surface. Identical rendering
+   *   to previous versions.
+   * - `overlay`: additive option for image-over-text compositions. Renders a
+   *   transparent surface (no border, no painted background), defaults text to
+   *   white while preserving authored inline colors, and keeps a visible focus
+   *   indicator. Use `contentBackground` to pass a CSS color string that is
+   *   painted exactly once (transparent, solid, or alpha) — the overlay
+   *   appearance never adds a second background layer.
+   */
+  appearance?: 'default' | 'overlay';
   placeholder?: string;
   className?: string;
   style?: React.CSSProperties;
   contentBackground?: string;
+  /**
+   * Overlay-only text color applied to the content wrapper. Authored inline
+   * colors on the text itself always win. Ignored by the default appearance.
+   */
+  contentColor?: string;
+  /**
+   * Custom padding for the content surface; the default appearance keeps its
+   * built-in padding when this is not provided.
+   */
+  padding?: string | number;
   fontFamily?: string;
   minHeight?: string | number;
   maxHeight?: string | number;

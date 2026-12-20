@@ -1061,6 +1061,9 @@ export const sr: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Уређивач текста",
+    "moveOverlayContent": "Померати садржај преклапања",
+    "resizeOverlayLeft": "Промени ширину садржаја преклапања са леве стране",
+    "resizeOverlayRight": "Промени ширину садржаја преклапања са десне стране",
     "toolbar": "Форматирање текста",
     "formatPainter": "Копирање форматирања",
     "bold": "Подебљано",

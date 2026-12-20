@@ -1061,6 +1061,9 @@ export const gl: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Editor de texto",
+    "moveOverlayContent": "Mover o contido superposto",
+    "resizeOverlayLeft": "Cambiar a anchura do contido superposto desde a esquerda",
+    "resizeOverlayRight": "Cambiar a anchura do contido superposto desde a dereita",
     "toolbar": "Formato de texto",
     "formatPainter": "Copiar formato",
     "bold": "Negra",

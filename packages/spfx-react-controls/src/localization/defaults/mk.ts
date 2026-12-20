@@ -1061,6 +1061,9 @@ export const mk: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Уредувач на текст",
+    "moveOverlayContent": "Местење на содржина на слој",
+    "resizeOverlayLeft": "Промена на ширина на содржина на слој од лево",
+    "resizeOverlayRight": "Промена на ширина на содржина на слој од десно",
     "toolbar": "Форматирање на текст",
     "formatPainter": "Копирање форматирање",
     "bold": "Задебелено",

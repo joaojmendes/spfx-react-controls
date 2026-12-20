@@ -1061,6 +1061,9 @@ export const bg: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Текстов редактор",
+    "moveOverlayContent": "Изместене на съдържанието на слоя",
+    "resizeOverlayLeft": "Промяна на ширината на съдържанието на слоя отляво",
+    "resizeOverlayRight": "Промяна на ширината на съдържанието на слоя от дясно",
     "toolbar": "форматиране на текст",
     "formatPainter": "Копиране на форматиране",
     "bold": "Получер",

@@ -1061,6 +1061,9 @@ export const bs: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Uređivač teksta",
+    "moveOverlayContent": "Premjesti sadržaj prekrivanja",
+    "resizeOverlayLeft": "Promijeni širinu sadržaja prekrivanja s lijeva",
+    "resizeOverlayRight": "Promijeni širinu sadržaja prekrivanja s desna",
     "toolbar": "Oblikovanje teksta",
     "formatPainter": "Kopiranje formatiranja",
     "bold": "Podebljano",

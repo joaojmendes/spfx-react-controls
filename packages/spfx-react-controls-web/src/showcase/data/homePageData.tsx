@@ -114,6 +114,16 @@ export const categories = [
   },
   {
     container: 'components',
+    path: '/image-text-overlay',
+    title: 'ImageTextOverlay',
+    description:
+      'Editable rich text composed over a background image — scrim layers, nine content positions, responsive content width, and the TextControl value contract.',
+    icon: <DrawImage24Regular />,
+    count: 6,
+    color: tokens.colorPaletteForestBorderActive,
+  },
+  {
+    container: 'components',
     path: '/blockquote',
     title: 'Blockquote',
     description:

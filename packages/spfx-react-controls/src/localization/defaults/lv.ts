@@ -1061,6 +1061,9 @@ export const lv: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Teksta redaktors",
+    "moveOverlayContent": "Pārvietot pārklājuma saturu",
+    "resizeOverlayLeft": "Mainīt pārklājuma satura platumu no kreisās puses",
+    "resizeOverlayRight": "Mainīt pārklājuma satura platumu no labās puses",
     "toolbar": "Teksta formatēšana",
     "formatPainter": "Formatējuma kopēšana",
     "bold": "Treknraksts",

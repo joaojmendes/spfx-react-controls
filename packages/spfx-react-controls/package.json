@@ -78,6 +78,12 @@
       "require": "./dist/gantt/index.cjs",
       "default": "./dist/gantt/index.mjs"
     },
+    "./image-text-overlay": {
+      "types": "./dist/image-text-overlay.d.ts",
+      "import": "./dist/image-text-overlay.mjs",
+      "require": "./dist/image-text-overlay.cjs",
+      "default": "./dist/image-text-overlay.mjs"
+    },
     "./components/QRCode/engine/components/background": {
       "types": "./dist/components/QRCode/engine/components/Background.d.ts",
       "require": "./dist/components/QRCode/engine/components/Background.cjs",

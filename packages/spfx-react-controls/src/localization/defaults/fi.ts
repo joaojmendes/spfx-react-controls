@@ -1061,6 +1061,9 @@ export const fi: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Tekstieditori",
+    "moveOverlayContent": "Siirrä päällekkäisyyssisältöä",
+    "resizeOverlayLeft": "Muuta päällekkäisyyssisällön leveyttä vasemmalta",
+    "resizeOverlayRight": "Muuta päällekkäisyyssisällön leveyttä oikealta",
     "toolbar": "Tekstin muotoilu",
     "formatPainter": "Muotoilun kopiointi",
     "bold": "Lihavointi",

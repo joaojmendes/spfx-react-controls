@@ -1061,6 +1061,9 @@ export const uk: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Текстовий редактор",
+    "moveOverlayContent": "Перемістити вміст накладення",
+    "resizeOverlayLeft": "Змінити ширину вмісту накладення зліва",
+    "resizeOverlayRight": "Змінити ширину вмісту накладення справа",
     "toolbar": "Форматування тексту",
     "formatPainter": "Копіювання форматування",
     "bold": "Жирний",

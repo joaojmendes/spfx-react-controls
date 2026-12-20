@@ -1061,6 +1061,9 @@ export const zh: ILibraryStrings = {
   },
   "textControl": {
     "editor": "文本编辑器",
+    "moveOverlayContent": "移动叠加内容",
+    "resizeOverlayLeft": "从左侧调整叠加内容的宽度",
+    "resizeOverlayRight": "从右侧调整叠加内容的宽度",
     "toolbar": "文本格式",
     "formatPainter": "格式刷",
     "bold": "加粗",

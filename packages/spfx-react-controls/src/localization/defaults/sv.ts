@@ -1061,6 +1061,9 @@ export const sv: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Textredigerare",
+    "moveOverlayContent": "Flytta överleggsinnehåll",
+    "resizeOverlayLeft": "Ändra bredden på överleggsinnehållet från vänster",
+    "resizeOverlayRight": "Ändra bredden på överleggsinnehållet från höger",
     "toolbar": "Textformatering",
     "formatPainter": "Formatpensel",
     "bold": "Fet",

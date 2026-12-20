@@ -1061,6 +1061,9 @@ export const ko: ILibraryStrings = {
   },
   "textControl": {
     "editor": "텍스트 편집기",
+    "moveOverlayContent": "오버레이 내용 이동",
+    "resizeOverlayLeft": "왼쪽에서 오버레이 내용 너비 조정",
+    "resizeOverlayRight": "오른쪽에서 오버레이 내용 너비 조정",
     "toolbar": "텍스트 서식",
     "formatPainter": "서식 복사",
     "bold": "굵게",

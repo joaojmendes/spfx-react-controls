@@ -19,7 +19,8 @@
     "build:library": "vite build --config vite.library.config.ts",
     "lint": "oxlint src",
     "test:e2e:dashboard": "npm run build:lib --prefix ../.. && playwright test --config playwright.dashboard.config.ts",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:e2e:image-text-overlay": "npm run build:lib --prefix ../.. && playwright test --config playwright.image-text-overlay.config.ts"
   },
   "dependencies": {
     "@emotion/css": "^11.13.5",

@@ -1061,6 +1061,9 @@ export const ga: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Eagarthóir téacs",
+    "moveOverlayContent": "Bog ábhar forleagan",
+    "resizeOverlayLeft": "Athraigh leithead ábhar forleagan ón gclé",
+    "resizeOverlayRight": "Athraigh leithead ábhar forleagan ón deis",
     "toolbar": "Formáidiú téacs",
     "formatPainter": "Péinteálaí formáide",
     "bold": "Trom",

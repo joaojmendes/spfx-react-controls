@@ -1061,6 +1061,9 @@ export const sl: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Urejevalnik besedila",
+    "moveOverlayContent": "Premak vsebino prekrijeta",
+    "resizeOverlayLeft": "Spremeni širino vsebine prekrijeta z leve",
+    "resizeOverlayRight": "Spremeni širino vsebine prekrijeta z desne",
     "toolbar": "oblikovanje besedila",
     "formatPainter": "Kopiranje oblikovanja",
     "bold": "Krepko",

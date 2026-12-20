@@ -1061,6 +1061,9 @@ export const es: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Editor de texto",
+    "moveOverlayContent": "Mover el contenido superpuesto",
+    "resizeOverlayLeft": "Cambiar el ancho del contenido superpuesto desde la izquierda",
+    "resizeOverlayRight": "Cambiar el ancho del contenido superpuesto desde la derecha",
     "toolbar": "Formato de texto",
     "formatPainter": "Copiar formato",
     "bold": "Negrita",

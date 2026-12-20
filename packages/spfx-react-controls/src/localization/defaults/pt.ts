@@ -1082,6 +1082,9 @@ export const pt: ILibraryStrings = {
 
   "textControl": {
     "editor": "Editor de texto",
+    "moveOverlayContent": "Mover o conteúdo da sobreposição",
+    "resizeOverlayLeft": "Redimensionar a largura do conteúdo da sobreposição pela esquerda",
+    "resizeOverlayRight": "Redimensionar a largura do conteúdo da sobreposição pela direita",
     "toolbar": "Formatação de texto",
     "formatPainter": "Pincel de formatação",
     "bold": "Negrito",

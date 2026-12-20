@@ -7,18 +7,24 @@ import type { TextControlContentProps } from "./TextControl.types";
 export const TextControlContent: React.FC<TextControlContentProps> = ({
   editor,
   editable,
+  appearance = "default",
   className,
   style,
   contentBackground,
+  contentColor,
+  padding,
   fontFamily,
   minHeight,
   maxHeight,
 }) => {
   const styles = useTextControlStyles();
+  const appearanceClassName =
+    appearance === "overlay" ? styles.contentOverlay : styles.content;
 
   return (
     <Stack
-      className={`${styles.content} ${className ?? ""}`}
+      className={`${appearanceClassName} ${className ?? ""}`}
+      data-text-control-appearance={appearance}
       role={editable ? "textbox" : "document"}
       aria-multiline={editable ? true : undefined}
       data-editable={editable}
@@ -26,6 +32,10 @@ export const TextControlContent: React.FC<TextControlContentProps> = ({
       style={{
         ...style,
         ...(contentBackground ? { backgroundColor: contentBackground } : {}),
+        ...(contentColor ? { color: contentColor } : {}),
+        ...(padding !== undefined
+          ? { padding: typeof padding === "number" ? `${padding}px` : padding }
+          : {}),
         ...(fontFamily ? { fontFamily } : {}),
         ...(minHeight !== undefined ? { minHeight } : {}),
         ...(maxHeight !== undefined ? { maxHeight } : {}),

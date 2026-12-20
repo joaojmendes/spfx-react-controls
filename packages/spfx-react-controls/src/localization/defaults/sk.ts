@@ -1061,6 +1061,9 @@ export const sk: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Editor textu",
+    "moveOverlayContent": "Presunúť obsah prekrytia",
+    "resizeOverlayLeft": "Zmeniť šírku obsahu prekrytia zľava",
+    "resizeOverlayRight": "Zmeniť šírku obsahu prekrytia sprava",
     "toolbar": "Formátovanie textu",
     "formatPainter": "Kopírovať formát",
     "bold": "Tučné",

@@ -1061,6 +1061,9 @@ export const et: ILibraryStrings = {
   },
   "textControl": {
     "editor": "Tekstiredaktor",
+    "moveOverlayContent": "Liiguta kattumise sisu",
+    "resizeOverlayLeft": "Muuda kattumise sisu laiust vasakult",
+    "resizeOverlayRight": "Muuda kattumise sisu laiust paremalt",
     "toolbar": "Teksti vormindamine",
     "formatPainter": "Vormingu kopeerimine",
     "bold": "Paks kiri",
