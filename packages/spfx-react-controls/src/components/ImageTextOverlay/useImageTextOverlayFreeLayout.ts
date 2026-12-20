@@ -246,6 +246,26 @@ export const useImageTextOverlayFreeLayout = (
     };
   }, []);
 
+  /**
+   * Available travel per axis as proportions of the frame, from the REAL
+   * frame/content geometry:
+   * `[1 − width, travelY / frameHeight]`. A zero-travel axis yields 0, so
+   * the keyboard drag path cannot move it — measured, never assumed.
+   */
+  const measureKeyboardTravel = React.useCallback(
+    (layout: IImageTextOverlayFreeLayout): [number, number] | null => {
+      const geometry = measureGeometry();
+      if (!geometry || geometry.frameWidth <= 0 || geometry.frameHeight <= 0)
+        return null;
+      return [
+        Math.max(0, 1 - layout.width),
+        Math.max(0, geometry.frameHeight - geometry.contentHeight) /
+          geometry.frameHeight,
+      ];
+    },
+    [measureGeometry],
+  );
+
   const applyTransient = React.useCallback(
     (next: IImageTextOverlayFreeLayout): void => {
       const rounded = roundLayout(next);
@@ -473,32 +493,38 @@ export const useImageTextOverlayFreeLayout = (
                     (key === 'ArrowLeft' || key === 'PageDown' ? magnitude : 0),
                 },
               )
-            : // Drag path: the unit-interval frame gives exact proportional
-              // steps on both axes.
-              computeDraggedFreeLayout(
-                {
-                  layout: current,
-                  startLeft: current.x,
-                  startTop: current.y,
-                  dimensions: {
-                    frameWidth: 1,
-                    frameHeight: 1,
-                    contentWidth: 0,
-                    contentHeight: 0,
+            : // Drag path: steps are exact normalized values, but the travel
+              // comes from the REAL frame/content geometry — an axis whose
+              // travel is fully consumed simply cannot move and keeps its
+              // normalized coordinate. Before the first measurement the
+              // legacy unit-interval fallback applies.
+              (() => {
+                const [travelX, travelY] =
+                  measureKeyboardTravel(current) ?? [1, 1];
+                const dx =
+                  (key === 'ArrowRight' || key === 'PageUp' ? magnitude : 0) -
+                  (key === 'ArrowLeft' || key === 'PageDown' ? magnitude : 0);
+                const dy =
+                  (key === 'ArrowDown' || key === 'PageDown' ? magnitude : 0) -
+                  (key === 'ArrowUp' ? magnitude : 0);
+                return computeDraggedFreeLayout(
+                  {
+                    layout: current,
+                    startLeft: current.x * travelX,
+                    startTop: current.y * travelY,
+                    dimensions: {
+                      frameWidth: 1,
+                      frameHeight: 1,
+                      contentWidth: 1 - travelX,
+                      contentHeight: 1 - travelY,
+                    },
                   },
-                },
-                {
-                  dx:
-                    (key === 'ArrowRight' || key === 'PageUp' ? magnitude : 0) -
-                    (key === 'ArrowLeft' || key === 'PageDown' ? magnitude : 0),
-                  dy:
-                    (key === 'ArrowDown' || key === 'PageDown' ? magnitude : 0) -
-                    (key === 'ArrowUp' ? magnitude : 0),
-                },
-              );
+                  { dx: dx * travelX, dy: dy * travelY },
+                );
+              })();
         applyTransient(next);
       },
-    [applyTransient, enabled, finishSession],
+    [applyTransient, enabled, finishSession, measureKeyboardTravel],
   );
 
   const onHandleBlur = React.useCallback(

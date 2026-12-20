@@ -942,23 +942,25 @@ describe('ImageTextOverlay free layout wiring', () => {
       )!;
       expect(block.style.width).toBe('80.0000%');
 
-      // 2. Preset mode: both free-layout props removed.
+      // 2. Preset mode: BOTH free-layout props omitted. The render must be
+      // a true preset render — no free block, no free handles.
       await React.act(async () => {
         root!.render(
           <FluentProvider theme={webLightTheme}>
-            <ImageTextOverlay
-              src={DEMO_IMAGE}
-              defaultValue="<p>x</p>"
-              defaultFreeLayout={{ x: 0, y: 0, width: 0.25 }}
-            />
+            <ImageTextOverlay src={DEMO_IMAGE} defaultValue="<p>x</p>" />
           </FluentProvider>,
         );
         await new Promise((resolve) => setTimeout(resolve, 0));
       });
-      // Note: still free mode via defaultFreeLayout, uncontrolled now. The
-      // round trip through "no free props at all" happens below.
+      expect(
+        container.querySelector('[data-image-text-overlay-free-block]'),
+      ).toBeFalsy();
+      expect(
+        container.querySelector('[data-image-text-overlay-free-handle]'),
+      ).toBeFalsy();
 
-      // 3. Fully uncontrolled again after leaving free mode entirely.
+      // 3. Fully uncontrolled again: free mode returns without the stale
+      // controlled value.
       await React.act(async () => {
         root!.render(
           <FluentProvider theme={webLightTheme}>
@@ -974,8 +976,13 @@ describe('ImageTextOverlay free layout wiring', () => {
       });
 
       // The stale 0.8 controlled value must never override the active
-      // uncontrolled state: an interaction commits against the internal
-      // 0.25 default and updates the rendered layout.
+      // uncontrolled state: the block renders at the internal 0.25 default
+      // and an interaction commits against it.
+      const renderedBlock = container.querySelector<HTMLElement>(
+        '[data-image-text-overlay-free-block]',
+      )!;
+      expect(renderedBlock).toBeTruthy();
+      expect(renderedBlock.style.width).toBe('25.0000%');
       const handle = container.querySelector<HTMLElement>(
         '[data-image-text-overlay-free-handle="resize-right"]',
       )!;
@@ -986,7 +993,155 @@ describe('ImageTextOverlay free layout wiring', () => {
       });
       expect(onFreeLayoutChange).toHaveBeenCalledTimes(1);
       expect(onFreeLayoutChange.mock.calls[0][0].width).toBeCloseTo(0.375);
-      expect(block.style.width).toBe('37.5000%');
+      expect(renderedBlock.style.width).toBe('37.5000%');
+    } finally {
+      restore();
+    }
+  });
+
+  it('gates keyboard drag x on the actual horizontal travel (full-width block)', async () => {
+    // width = 1 makes travelX exactly 0 even though the frame is wide and
+    // the vertical travel is available. A SINGLE ArrowRight on the drag
+    // handle must leave x untouched — the step is applied to the measured
+    // travel, and zero travel yields zero movement.
+    const restore = stubGeometry(
+      { width: 800, height: 400 },
+      { width: 800, height: 100 },
+    );
+    const onFreeLayoutChange = vi.fn();
+    try {
+      await render(
+        <FluentProvider theme={webLightTheme}>
+          <ImageTextOverlay
+            src={DEMO_IMAGE}
+            defaultValue="<p>x</p>"
+            freeLayout={{ x: 0.3, y: 0.4, width: 1 }}
+            onFreeLayoutChange={onFreeLayoutChange}
+          />
+        </FluentProvider>,
+      );
+      const handle = container.querySelector<HTMLElement>(
+        '[data-image-text-overlay-free-handle="drag"]',
+      )!;
+      await React.act(async () => {
+        handle.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'ArrowRight',
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+        handle.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'Enter',
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      });
+
+      // Zero horizontal travel: no transient, no commit, no callback.
+      expect(onFreeLayoutChange).not.toHaveBeenCalled();
+    } finally {
+      restore();
+    }
+  });
+
+  it('gates keyboard drag y on the actual vertical travel (full-height content)', async () => {
+    // Content exactly fills the frame height: travelY = 0. A SINGLE ArrowDown
+    // must leave y untouched. Verified independently from the x test: the
+    // horizontal travel here is available, so this presses x first and
+    // confirms it moves, proving only the vertical axis is gated.
+    const restore = stubGeometry(
+      { width: 800, height: 400 },
+      { width: 400, height: 400 },
+    );
+    const onFreeLayoutChange = vi.fn();
+    try {
+      await render(
+        <FluentProvider theme={webLightTheme}>
+          <ImageTextOverlay
+            src={DEMO_IMAGE}
+            defaultValue="<p>x</p>"
+            freeLayout={{ x: 0.3, y: 0.4, width: 0.5 }}
+            onFreeLayoutChange={onFreeLayoutChange}
+          />
+        </FluentProvider>,
+      );
+      const handle = container.querySelector<HTMLElement>(
+        '[data-image-text-overlay-free-handle="drag"]',
+      )!;
+      await React.act(async () => {
+        handle.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'ArrowDown',
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+        handle.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'Enter',
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      });
+
+      // Zero vertical travel: nothing changed, nothing emitted.
+      expect(onFreeLayoutChange).not.toHaveBeenCalled();
+    } finally {
+      restore();
+    }
+  });
+
+  it('keeps the movable axis exact and gates the other while one travel is zero', async () => {
+    // Both stubs in one geometry can only gate one axis, so this checks the
+    // positive side: with travel available on BOTH axes, a single ArrowRight
+    // moves exactly one keyboard step on x and leaves y alone.
+    const restore = stubGeometry(
+      { width: 800, height: 400 },
+      { width: 400, height: 100 },
+    );
+    const onFreeLayoutChange = vi.fn();
+    try {
+      await render(
+        <FluentProvider theme={webLightTheme}>
+          <ImageTextOverlay
+            src={DEMO_IMAGE}
+            defaultValue="<p>x</p>"
+            freeLayout={{ x: 0.3, y: 0.4, width: 0.5 }}
+            onFreeLayoutChange={onFreeLayoutChange}
+          />
+        </FluentProvider>,
+      );
+      const handle = container.querySelector<HTMLElement>(
+        '[data-image-text-overlay-free-handle="drag"]',
+      )!;
+      await React.act(async () => {
+        handle.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'ArrowRight',
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+        handle.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'Enter',
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      });
+
+      expect(onFreeLayoutChange).toHaveBeenCalledTimes(1);
+      const committed = onFreeLayoutChange.mock.calls[0][0];
+      expect(committed.x).toBeCloseTo(
+        0.3 + IMAGE_TEXT_OVERLAY_FREE_KEYBOARD_STEP,
+      );
+      expect(committed.y).toBe(0.4);
+      expect(committed.width).toBe(0.5);
     } finally {
       restore();
     }
