@@ -1255,6 +1255,22 @@ export const eu: ILibraryStrings = {
       "Double": "Bikoitza"
     }
   },
+  "callToActionGroup": {
+    "add": "Gehitu ekintza",
+    "edit": "Editatu ekintza",
+    "remove": "Kendu ekintza",
+    "label": "Etiketa",
+    "type": "Mota",
+    "typeButton": "Botoia",
+    "typeLink": "Esteka",
+    "size": "Tamaina",
+    "appearance": "Itxura",
+    "url": "Estekaren URL-a (aukerakoa)",
+    "openInNewWindow": "Ireki leiho berri batean",
+    "icon": "Ikonoa",
+    "confirm": "Berretsi",
+    "invalidUrl": "Sartu baliozko http(s), mailto edo tel esteka bat",
+  },
   "heatMap": {
     "ariaLabel": "Jardueraren bero-mapa"
   },

@@ -1255,6 +1255,22 @@ export const pl: ILibraryStrings = {
       "Double": "Podwójne"
     }
   },
+  "callToActionGroup": {
+    "add": "Dodaj działanie",
+    "edit": "Edytuj działanie",
+    "remove": "Usuń działanie",
+    "label": "Etykieta",
+    "type": "Typ",
+    "typeButton": "Przycisk",
+    "typeLink": "Link",
+    "size": "Rozmiar",
+    "appearance": "Wygląd",
+    "url": "Adres URL linku (opcjonalnie)",
+    "openInNewWindow": "Otwórz w nowym oknie",
+    "icon": "Ikona",
+    "confirm": "Potwierdź",
+    "invalidUrl": "Wprowadź poprawny link http(s), mailto lub tel",
+  },
   "heatMap": {
     "ariaLabel": "Mapa cieplna aktywności"
   },

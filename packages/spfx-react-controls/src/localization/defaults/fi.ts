@@ -1255,6 +1255,22 @@ export const fi: ILibraryStrings = {
       "Double": "Kaksinkertainen"
     }
   },
+  "callToActionGroup": {
+    "add": "Lisää toiminto",
+    "edit": "Muokkaa toimintoa",
+    "remove": "Poista toiminto",
+    "label": "Etiketti",
+    "type": "Tyyppi",
+    "typeButton": "Painike",
+    "typeLink": "Linkki",
+    "size": "Koko",
+    "appearance": "Ulkoasu",
+    "url": "Linkin URL (valinnainen)",
+    "openInNewWindow": "Avaa uudessa ikkunassa",
+    "icon": "Kuvake",
+    "confirm": "Vahvista",
+    "invalidUrl": "Syötä kelvollinen http(s)-, mailto- tai tel-linkki",
+  },
   "heatMap": {
     "ariaLabel": "Toiminnan lämpökartta"
   },

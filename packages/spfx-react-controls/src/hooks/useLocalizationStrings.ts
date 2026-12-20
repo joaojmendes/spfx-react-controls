@@ -192,6 +192,8 @@ export const useTextControlStrings = () => useMergedComponentStrings('textContro
 export const useHeatMapStrings = () => useMergedComponentStrings('heatMap');
 
 /** Hook for Progress strings */
+export const useCallToActionGroupStrings = () => useMergedComponentStrings('callToActionGroup');
+
 export const useProgressStrings = () => useMergedComponentStrings('progress');
 
 /** Hook for Survey strings */

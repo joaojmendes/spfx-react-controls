@@ -1255,6 +1255,22 @@ export const vi: ILibraryStrings = {
       "Double": "Nét đôi"
     }
   },
+  "callToActionGroup": {
+    "add": "Thêm hành động",
+    "edit": "Sửa hành động",
+    "remove": "Xóa hành động",
+    "label": "Nhãn",
+    "type": "Loại",
+    "typeButton": "Nút",
+    "typeLink": "Liên kết",
+    "size": "Kích thước",
+    "appearance": "Ngoại hình",
+    "url": "URL liên kết (tùy chọn)",
+    "openInNewWindow": "Mở trong cửa sổ mới",
+    "icon": "Biểu tượng",
+    "confirm": "Xác nhận",
+    "invalidUrl": "Nhập liên kết http(s), mailto hoặc tel hợp lệ",
+  },
   "heatMap": {
     "ariaLabel": "Bản đồ nhiệt hoạt động"
   },

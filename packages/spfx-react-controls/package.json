@@ -84,6 +84,12 @@
       "require": "./dist/image-text-overlay.cjs",
       "default": "./dist/image-text-overlay.mjs"
     },
+    "./call-to-action-group": {
+      "types": "./dist/call-to-action-group.d.ts",
+      "import": "./dist/call-to-action-group.mjs",
+      "require": "./dist/call-to-action-group.cjs",
+      "default": "./dist/call-to-action-group.mjs"
+    },
     "./components/QRCode/engine/components/background": {
       "types": "./dist/components/QRCode/engine/components/Background.d.ts",
       "require": "./dist/components/QRCode/engine/components/Background.cjs",

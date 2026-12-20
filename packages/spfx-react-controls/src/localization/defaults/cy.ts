@@ -1255,6 +1255,22 @@ export const cy: ILibraryStrings = {
       "Double": "Dwbl"
     }
   },
+  "callToActionGroup": {
+    "add": "Ychwanegweithred",
+    "edit": "Golygu gweithred",
+    "remove": "Tynnu gweithred",
+    "label": "Label",
+    "type": "Math",
+    "typeButton": "Botwm",
+    "typeLink": "Dolen",
+    "size": "Maint",
+    "appearance": "Ymddangosiad",
+    "url": "URL dolen (dewisol)",
+    "openInNewWindow": "Agor mewn ffenestr newydd",
+    "icon": "Eicon",
+    "confirm": "Cadarnhau",
+    "invalidUrl": "Rhowch ddolen http(s), mailto neu tel dilys",
+  },
   "heatMap": {
     "ariaLabel": "Map gwres gweithgarwch"
   },

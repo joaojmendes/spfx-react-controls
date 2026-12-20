@@ -1255,6 +1255,22 @@ export const lt: ILibraryStrings = {
       "Double": "Dviguba"
     }
   },
+  "callToActionGroup": {
+    "add": "Pridėti veiksmą",
+    "edit": "Redaguoti veiksmą",
+    "remove": "Šalinti veiksmą",
+    "label": "Etiketė",
+    "type": "Tipas",
+    "typeButton": "Mygtukas",
+    "typeLink": "Nuoroda",
+    "size": "Dydis",
+    "appearance": "Išvaizda",
+    "url": "Nuorodos URL (nebūtina)",
+    "openInNewWindow": "Atverti naujame lange",
+    "icon": "Piktograma",
+    "confirm": "Patvirtinti",
+    "invalidUrl": "Įveskite galiojančią http(s), mailto arba tel nuorodą",
+  },
   "heatMap": {
     "ariaLabel": "Veiklos šilumos žemėlapis"
   },

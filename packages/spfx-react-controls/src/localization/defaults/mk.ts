@@ -1255,6 +1255,22 @@ export const mk: ILibraryStrings = {
       "Double": "Двојна"
     }
   },
+  "callToActionGroup": {
+    "add": "Додај дејство",
+    "edit": "Уреди дејство",
+    "remove": "Отстрани дејство",
+    "label": "Ознака",
+    "type": "Тип",
+    "typeButton": "Копче",
+    "typeLink": "Линк",
+    "size": "Големини",
+    "appearance": "Изглед",
+    "url": "URL на линкот (опционално)",
+    "openInNewWindow": "Отвори во нов прозорец",
+    "icon": "Икона",
+    "confirm": "Потврди",
+    "invalidUrl": "Внесете важечки http(s), mailto или tel линк",
+  },
   "heatMap": {
     "ariaLabel": "Топлинска карта на активност"
   },

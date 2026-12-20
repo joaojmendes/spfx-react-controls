@@ -1255,6 +1255,22 @@ export const ru: ILibraryStrings = {
       "Double": "Двойная"
     }
   },
+  "callToActionGroup": {
+    "add": "Добавить действие",
+    "edit": "Изменить действие",
+    "remove": "Удалить действие",
+    "label": "Метка",
+    "type": "Тип",
+    "typeButton": "Кнопка",
+    "typeLink": "Ссылка",
+    "size": "Размер",
+    "appearance": "Вид",
+    "url": "URL ссылки (необязательно)",
+    "openInNewWindow": "Открыть в новом окне",
+    "icon": "Значок",
+    "confirm": "Подтвердить",
+    "invalidUrl": "Введите корректную ссылку http(s), mailto или tel",
+  },
   "heatMap": {
     "ariaLabel": "Тепловая карта активности"
   },

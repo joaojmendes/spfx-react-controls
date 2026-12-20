@@ -1,0 +1,47 @@
+import type * as React from 'react';
+import type { ICallToActionItem } from './ICallToActionItem';
+
+/** Horizontal alignment of the action group inside the measured container. */
+export type CallToActionGroupAlignment = 'start' | 'center' | 'end';
+
+/**
+ * Props for the CallToActionGroup control.
+ *
+ * The control renders an ordered, serializable set of actions (buttons/links)
+ * composed with Fluent UI v9 primitives. It is container-aware: narrow
+ * containers are detected by observing the rendered element width (not the
+ * viewport), and items stretch to full width when `fullWidthWhenNarrow` is
+ * enabled.
+ */
+export interface ICallToActionGroupProps {
+  /** Ordered items to render. Sanitized on entry (protocols, limits, defaults). */
+  items: ICallToActionItem[];
+  /**
+   * Called in edit mode after add/edit/remove, with the new ordered array.
+   * Never fires in view mode; the consumer owns persistence.
+   */
+  onChange?: (items: ICallToActionItem[]) => void;
+  /**
+   * Edit mode: exposes accessible add/edit/remove chrome and never fires
+   * actions by accident (item activation is disabled while editing).
+   */
+  editable?: boolean;
+  /** Horizontal alignment. Default `start`. */
+  alignment?: CallToActionGroupAlignment;
+  /**
+   * Stretch every item to the full container width when the observed
+   * container width drops below `narrowThreshold` pixels.
+   */
+  fullWidthWhenNarrow?: boolean;
+  /** Container width in pixels below which items go full width. Default 480. */
+  narrowThreshold?: number;
+  /**
+   * Host action resolver: `actionId` → authorized handler. Authorization
+   * always stays on the host; the control only forwards the opaque id.
+   */
+  onAction?: (actionId: string, item: ICallToActionItem) => void | Promise<void>;
+  /** Optional class name appended to the root element. */
+  className?: string;
+  /** Optional inline style for the root element. */
+  style?: React.CSSProperties;
+}

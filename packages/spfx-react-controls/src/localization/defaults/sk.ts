@@ -1255,6 +1255,22 @@ export const sk: ILibraryStrings = {
       "Double": "Dvojité"
     }
   },
+  "callToActionGroup": {
+    "add": "Pridať akciu",
+    "edit": "Upraviť akciu",
+    "remove": "Odstrániť akciu",
+    "label": "Popisok",
+    "type": "Typ",
+    "typeButton": "Tlačidlo",
+    "typeLink": "Odkaz",
+    "size": "Veľkosť",
+    "appearance": "Vzhľad",
+    "url": "URL odkazu (voliteľné)",
+    "openInNewWindow": "Otvoriť v novom okne",
+    "icon": "Ikona",
+    "confirm": "Potvrdiť",
+    "invalidUrl": "Zadajte platný odkaz http(s), mailto alebo tel",
+  },
   "heatMap": {
     "ariaLabel": "Heatmapa aktivity"
   },

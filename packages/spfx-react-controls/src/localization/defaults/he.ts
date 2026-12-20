@@ -1255,6 +1255,22 @@ export const he: ILibraryStrings = {
       "Double": "כפול"
     }
   },
+  "callToActionGroup": {
+    "add": "הוספת פעולה",
+    "edit": "עריכת פעולה",
+    "remove": "הסרת פעולה",
+    "label": "תווית",
+    "type": "סוג",
+    "typeButton": "כפתור",
+    "typeLink": "קישור",
+    "size": "גודל",
+    "appearance": "מראה",
+    "url": "כתובת קישור (אופציונלי)",
+    "openInNewWindow": "פתיחה בחלון חדש",
+    "icon": "סמל",
+    "confirm": "אישור",
+    "invalidUrl": "הזן קישור http(s), mailto או tel תקין",
+  },
   "heatMap": {
     "ariaLabel": "מפת חום של פעילות"
   },

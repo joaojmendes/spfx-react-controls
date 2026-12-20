@@ -1255,6 +1255,22 @@ export const ca: ILibraryStrings = {
       "Double": "Doble"
     }
   },
+  "callToActionGroup": {
+    "add": "Afegeix acció",
+    "edit": "Edita acció",
+    "remove": "Suprimeix acció",
+    "label": "Etiqueta",
+    "type": "Tipus",
+    "typeButton": "Botó",
+    "typeLink": "Enllaç",
+    "size": "Mida",
+    "appearance": "Aparença",
+    "url": "URL de l'enllaç (opcional)",
+    "openInNewWindow": "Obre en una finestra nova",
+    "icon": "Icona",
+    "confirm": "Confirma",
+    "invalidUrl": "Introduïu un enllaç http(s), mailto o tel vàlid",
+  },
   "heatMap": {
     "ariaLabel": "Mapa de calor d'activitat"
   },

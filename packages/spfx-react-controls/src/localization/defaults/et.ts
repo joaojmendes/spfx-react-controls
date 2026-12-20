@@ -1255,6 +1255,22 @@ export const et: ILibraryStrings = {
       "Double": "Kahekordne"
     }
   },
+  "callToActionGroup": {
+    "add": "Lisa toiming",
+    "edit": "Muuda toimingut",
+    "remove": "Eemalda toiming",
+    "label": "Silt",
+    "type": "Tüüp",
+    "typeButton": "Nupp",
+    "typeLink": "Link",
+    "size": "Suurus",
+    "appearance": "Välimus",
+    "url": "Lingi URL (valikuline)",
+    "openInNewWindow": "Ava uues aknas",
+    "icon": "Ikoon",
+    "confirm": "Kinnita",
+    "invalidUrl": "Sisestage kehtiv http(s), mailto või tel link",
+  },
   "heatMap": {
     "ariaLabel": "Tegevuse soojuskaart"
   },

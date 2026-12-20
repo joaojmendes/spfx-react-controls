@@ -1255,6 +1255,22 @@ export const kk: ILibraryStrings = {
       "Double": "Қос"
     }
   },
+  "callToActionGroup": {
+    "add": "Әрекет қосу",
+    "edit": "Әрекетті өңдеу",
+    "remove": "Әрекетті өшіру",
+    "label": "Белгі",
+    "type": "Түрі",
+    "typeButton": "Батырма",
+    "typeLink": "Сілтөтеме",
+    "size": "Өлшемі",
+    "appearance": "Пайда",
+    "url": "Сілтөтеме URL (қалау бойынша)",
+    "openInNewWindow": "Жаңа терезеде ашу",
+    "icon": "Таңбаша",
+    "confirm": "Растау",
+    "invalidUrl": "Жарамды http(s), mailto немесе tel сілтөтемесін енгізіңіз",
+  },
   "heatMap": {
     "ariaLabel": "Белсенділік жылу картасы"
   },

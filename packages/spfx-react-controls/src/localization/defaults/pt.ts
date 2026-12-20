@@ -1276,6 +1276,22 @@ export const pt: ILibraryStrings = {
       "Double": "Duplo"
     }
   },
+  "callToActionGroup": {
+    "add": "Adicionar ação",
+    "edit": "Editar ação",
+    "remove": "Remover ação",
+    "label": "Etiqueta",
+    "type": "Tipo",
+    "typeButton": "Botão",
+    "typeLink": "Ligação",
+    "size": "Tamanho",
+    "appearance": "Aparência",
+    "url": "URL da ligação (opcional)",
+    "openInNewWindow": "Abrir noutra janela",
+    "icon": "Ícone",
+    "confirm": "Confirmar",
+    "invalidUrl": "Introduza uma ligação http(s), mailto ou tel válida",
+  },
   "progress": {
     "overallProgress": "Progresso geral",
     "actions": "Ações de progresso",

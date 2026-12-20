@@ -1721,6 +1721,8 @@ export interface ILibraryStrings {
   textControl?: ITextControlStrings;
   /** HeatMap strings */
   heatMap?: IHeatMapStrings;
+  /** CallToActionGroup strings */
+  callToActionGroup?: ICallToActionGroupStrings;
   /** Progress strings */
   progress?: IProgressStrings;
   /** Survey strings */
@@ -1882,4 +1884,37 @@ export interface ITrendingInsightsStrings {
   trendingScore: string;
   /** Column header for the item name/title column */
   nameColumn?: string;
+}
+
+// ─── CallToActionGroup Strings ───────────────────────────────────────────────
+
+export interface ICallToActionGroupStrings {
+  /** Edit-mode button that appends a new action item */
+  add: string;
+  /** Accessible label of the per-item edit button */
+  edit: string;
+  /** Accessible label of the per-item remove button */
+  remove: string;
+  /** Label of the item text field in the editor form */
+  label: string;
+  /** Label of the action type selector (button/link) */
+  type: string;
+  /** Option label for button items in the type selector */
+  typeButton: string;
+  /** Option label for link items in the type selector */
+  typeLink: string;
+  /** Label of the Fluent size selector */
+  size: string;
+  /** Label of the Fluent appearance selector */
+  appearance: string;
+  /** Label of the destination URL field (link items) */
+  url: string;
+  /** Checkbox label for opening links in a new window */
+  openInNewWindow: string;
+  /** Label of the icon editor trigger */
+  icon: string;
+  /** Confirmation button in the editor form */
+  confirm: string;
+  /** Validation error when the destination URL fails the protocol allowlist */
+  invalidUrl: string;
 }

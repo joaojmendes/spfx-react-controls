@@ -889,6 +889,22 @@ export const en: ILibraryStrings = {
       Double: 'Double',
     },
   },
+  callToActionGroup: {
+    add: 'Add action',
+    edit: 'Edit action',
+    remove: 'Remove action',
+    label: 'Label',
+    type: 'Type',
+    typeButton: 'Button',
+    typeLink: 'Link',
+    size: 'Size',
+    appearance: 'Appearance',
+    url: 'Link URL (optional)',
+    openInNewWindow: 'Open in new window',
+    icon: 'Icon',
+    confirm: 'Confirm',
+    invalidUrl: 'Enter a valid http(s), mailto or tel link',
+  },
 
   heatMap: {
     ariaLabel: 'Activity heat map',

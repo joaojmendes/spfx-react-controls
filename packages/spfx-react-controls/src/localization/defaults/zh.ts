@@ -1255,6 +1255,22 @@ export const zh: ILibraryStrings = {
       "Double": "双线"
     }
   },
+  "callToActionGroup": {
+    "add": "添加操作",
+    "edit": "编辑操作",
+    "remove": "移除操作",
+    "label": "标签",
+    "type": "类型",
+    "typeButton": "按钮",
+    "typeLink": "链接",
+    "size": "大小",
+    "appearance": "外观",
+    "url": "链接 URL(可选)",
+    "openInNewWindow": "在新窗口中打开",
+    "icon": "图标",
+    "confirm": "确认",
+    "invalidUrl": "请输入有效的 http(s)、mailto 或 tel 链接",
+  },
   "heatMap": {
     "ariaLabel": "活动热图"
   },

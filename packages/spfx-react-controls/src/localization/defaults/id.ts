@@ -1255,6 +1255,22 @@ export const id: ILibraryStrings = {
       "Double": "Ganda"
     }
   },
+  "callToActionGroup": {
+    "add": "Tambah aksi",
+    "edit": "Edit aksi",
+    "remove": "Hapus aksi",
+    "label": "Label",
+    "type": "Tipe",
+    "typeButton": "Tombol",
+    "typeLink": "Tautan",
+    "size": "Ukuran",
+    "appearance": "Tampilan",
+    "url": "URL tautan (opsional)",
+    "openInNewWindow": "Buka di jendela baru",
+    "icon": "Ikon",
+    "confirm": "Konfirmasi",
+    "invalidUrl": "Masukkan tautan http(s), mailto, atau tel yang valid",
+  },
   "heatMap": {
     "ariaLabel": "Peta panas aktivitas"
   },

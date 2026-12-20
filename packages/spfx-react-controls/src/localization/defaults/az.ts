@@ -1255,6 +1255,22 @@ export const az: ILibraryStrings = {
       "Double": "İkiqat"
     }
   },
+  "callToActionGroup": {
+    "add": "Hərəkət əlavə et",
+    "edit": "Hərəkəti redaktə et",
+    "remove": "Hərəkəti sil",
+    "label": "Etiket",
+    "type": "Növ",
+    "typeButton": "Düymə",
+    "typeLink": "Keçid",
+    "size": "Ölçü",
+    "appearance": "Görünüş",
+    "url": "Keçid URL (isteğe bağlı)",
+    "openInNewWindow": "Yeni pəncərədə aç",
+    "icon": "İkon",
+    "confirm": "Təsdiqlə",
+    "invalidUrl": "Düzgün http(s), mailto və ya tel keçidi daxil edin",
+  },
   "heatMap": {
     "ariaLabel": "Fəaliyyət istilik xəritəsi"
   },

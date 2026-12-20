@@ -1255,6 +1255,22 @@ export const bg: ILibraryStrings = {
       "Double": "Двойна"
     }
   },
+  "callToActionGroup": {
+    "add": "Добавяне на действие",
+    "edit": "Редактиране на действие",
+    "remove": "Премахване на действие",
+    "label": "Етикет",
+    "type": "Тип",
+    "typeButton": "Бутон",
+    "typeLink": "Връзка",
+    "size": "Размер",
+    "appearance": "Вид",
+    "url": "URL на връзката (по избор)",
+    "openInNewWindow": "Отваряне в нов прозорец",
+    "icon": "Икона",
+    "confirm": "Потвърждаване",
+    "invalidUrl": "Въведете валиден http(s), mailto или tel линк",
+  },
   "heatMap": {
     "ariaLabel": "Топлинна карта на активността"
   },

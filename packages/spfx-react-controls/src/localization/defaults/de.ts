@@ -1255,6 +1255,22 @@ export const de: ILibraryStrings = {
       "Double": "Doppelt"
     }
   },
+  "callToActionGroup": {
+    "add": "Aktion hinzufügen",
+    "edit": "Aktion bearbeiten",
+    "remove": "Aktion entfernen",
+    "label": "Beschriftung",
+    "type": "Typ",
+    "typeButton": "Schaltfläche",
+    "typeLink": "Link",
+    "size": "Größe",
+    "appearance": "Erscheinungsbild",
+    "url": "Link-URL (optional)",
+    "openInNewWindow": "In neuem Fenster öffnen",
+    "icon": "Symbol",
+    "confirm": "Bestätigen",
+    "invalidUrl": "Geben Sie einen gültigen http(s)-, mailto- oder tel-Link ein",
+  },
   "heatMap": {
     "ariaLabel": "Aktivitäts-Heatmap"
   },

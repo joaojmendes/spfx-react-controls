@@ -1255,6 +1255,22 @@ export const it: ILibraryStrings = {
       "Double": "Doppio"
     }
   },
+  "callToActionGroup": {
+    "add": "Aggiungi azione",
+    "edit": "Modifica azione",
+    "remove": "Rimuovi azione",
+    "label": "Etichetta",
+    "type": "Tipo",
+    "typeButton": "Pulsante",
+    "typeLink": "Collegamento",
+    "size": "Dimensione",
+    "appearance": "Aspetto",
+    "url": "URL del collegamento (facoltativo)",
+    "openInNewWindow": "Apri in una nuova finestra",
+    "icon": "Icona",
+    "confirm": "Conferma",
+    "invalidUrl": "Inserisci un collegamento http(s), mailto o tel valido",
+  },
   "heatMap": {
     "ariaLabel": "Mappa di calore delle attività"
   },

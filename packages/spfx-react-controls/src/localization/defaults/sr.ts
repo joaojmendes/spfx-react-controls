@@ -1255,6 +1255,22 @@ export const sr: ILibraryStrings = {
       "Double": "Двострука"
     }
   },
+  "callToActionGroup": {
+    "add": "Додај радњу",
+    "edit": "Измени радњу",
+    "remove": "Уклони радњу",
+    "label": "Ознака",
+    "type": "Врста",
+    "typeButton": "Дугме",
+    "typeLink": "Линк",
+    "size": "Величина",
+    "appearance": "Изглед",
+    "url": "УРЛ линка (опционо)",
+    "openInNewWindow": "Отвори у новом прозору",
+    "icon": "Икона",
+    "confirm": "Потврди",
+    "invalidUrl": "Унесите исправан http(s), mailto или tel линк",
+  },
   "heatMap": {
     "ariaLabel": "Топлотна мапа активности"
   },

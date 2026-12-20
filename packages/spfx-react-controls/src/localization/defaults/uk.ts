@@ -1255,6 +1255,22 @@ export const uk: ILibraryStrings = {
       "Double": "Подвійна"
     }
   },
+  "callToActionGroup": {
+    "add": "Додати дію",
+    "edit": "Регувати дію",
+    "remove": "Вилучити дію",
+    "label": "Мітка",
+    "type": "Тип",
+    "typeButton": "Кнопка",
+    "typeLink": "Посилання",
+    "size": "Розмір",
+    "appearance": "Вигляд",
+    "url": "URL посилання (необовʼязково)",
+    "openInNewWindow": "Відкрити в новому вікні",
+    "icon": "Ікона",
+    "confirm": "Підтвердити",
+    "invalidUrl": "Введіть дійсне посилання http(s), mailto або tel",
+  },
   "heatMap": {
     "ariaLabel": "Теплова карта активності"
   },

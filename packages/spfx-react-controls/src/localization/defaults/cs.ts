@@ -1255,6 +1255,22 @@ export const cs: ILibraryStrings = {
       "Double": "Dvojité"
     }
   },
+  "callToActionGroup": {
+    "add": "Přidat akci",
+    "edit": "Upravit akci",
+    "remove": "Odebrat akci",
+    "label": "Popisek",
+    "type": "Typ",
+    "typeButton": "Tlačítko",
+    "typeLink": "Odkaz",
+    "size": "Velikost",
+    "appearance": "Vzhled",
+    "url": "URL odkazu (volitelné)",
+    "openInNewWindow": "Otevřít v novém okně",
+    "icon": "Ikona",
+    "confirm": "Potvrdit",
+    "invalidUrl": "Zadejte platný odkaz http(s), mailto nebo tel",
+  },
   "heatMap": {
     "ariaLabel": "Heatmapa aktivity"
   },

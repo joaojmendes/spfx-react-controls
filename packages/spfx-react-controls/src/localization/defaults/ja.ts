@@ -1255,6 +1255,22 @@ export const ja: ILibraryStrings = {
       "Double": "二重線"
     }
   },
+  "callToActionGroup": {
+    "add": "アクションを追加",
+    "edit": "アクションを編集",
+    "remove": "アクションを削除",
+    "label": "ラベル",
+    "type": "種類",
+    "typeButton": "ボタン",
+    "typeLink": "リンク",
+    "size": "サイズ",
+    "appearance": "外観",
+    "url": "リンクURL（任意）",
+    "openInNewWindow": "新しいウィンドウで開く",
+    "icon": "アイコン",
+    "confirm": "確認",
+    "invalidUrl": "有効なhttp(s)、mailto、telリンクを入力してください",
+  },
   "heatMap": {
     "ariaLabel": "アクティビティ ヒート マップ"
   },

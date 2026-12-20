@@ -1255,6 +1255,22 @@ export const ga: ILibraryStrings = {
       "Double": "Dúbailte"
     }
   },
+  "callToActionGroup": {
+    "add": "Gníomh a chur leis",
+    "edit": "Cuir gníomh in eagar",
+    "remove": "Bain gníomh",
+    "label": "Lipéad",
+    "type": "Cineál",
+    "typeButton": "Cnaipe",
+    "typeLink": "Nasc",
+    "size": "Méid",
+    "appearance": "Cuma",
+    "url": "URL an naisc (roghnach)",
+    "openInNewWindow": "Oscail i bhfuinneog nua",
+    "icon": "Deilbhín",
+    "confirm": "Deimhnigh",
+    "invalidUrl": "Cuir isteach nasc http(s), mailto nó tel bailí",
+  },
   "heatMap": {
     "ariaLabel": "Léarscáil teasa gníomhaíochta"
   },

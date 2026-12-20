@@ -456,6 +456,8 @@ export * from "./components/PdfViewer";
 export * from "./components/TextControl";
 // Rich text content composed over a background image (TextControl contract)
 export * from "./components/ImageTextOverlay";
+// Ordered, serializable group of call-to-action buttons and links
+export * from "./components/CallToActionGroup";
 export * from "./components/PhotoAlbum";
 export * from "./components/QRCode";
 export * from "./components/HeatMap";

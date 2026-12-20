@@ -1255,6 +1255,22 @@ export const hi: ILibraryStrings = {
       "Double": "दोहरा"
     }
   },
+  "callToActionGroup": {
+    "add": "क्रिया जोड़ें",
+    "edit": "क्रिया संपादित करें",
+    "remove": "क्रिया हटाएं",
+    "label": "लेबल",
+    "type": "प्रकार",
+    "typeButton": "बटन",
+    "typeLink": "लिंक",
+    "size": "आकार",
+    "appearance": "दिखावट",
+    "url": "लिंक URL (वैकल्पिक)",
+    "openInNewWindow": "नई विंडो में खोलें",
+    "icon": "आइकन",
+    "confirm": "पुष्टि करें",
+    "invalidUrl": "मान्य http(s), mailto या tel लिंक दर्ज करें",
+  },
   "heatMap": {
     "ariaLabel": "गतिविधि हीट मैप"
   },
