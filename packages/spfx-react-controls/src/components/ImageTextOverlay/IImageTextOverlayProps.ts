@@ -76,6 +76,14 @@ export interface IImageTextOverlayProps extends Omit<IBaseProps, 'styles'> {
   contentWidth?: string | number;
   /** Padding inside the content surface. @default '1.5rem' */
   contentPadding?: string | number;
+  /**
+   * Optional content rendered inside the content block, directly below the
+   * rich text surface (e.g. a call-to-action button group). It follows the
+   * content position and the free-layout block, is never part of the
+   * serialized document, and stays out of the editing surface.
+   * @default undefined
+   */
+  footer?: React.ReactNode;
 
   // ── Free positioning (Phase I2) ──────────────────────────────────────────
   /**

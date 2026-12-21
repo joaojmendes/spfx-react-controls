@@ -75,5 +75,23 @@ export const useImageTextOverlayStyles = ({
           },
     );
 
-    return { root, frame: css(frame as CSSObject), imageLayer, contentLayer };
+    // Optional footer rendered inside the content block, directly below the
+    // rich text surface. It keeps the button group inside the content surface
+    // width and inherits the block stacking (preset placement and free mode).
+    const contentFooter = css({
+      position: 'relative',
+      zIndex: 1,
+      width: '100%',
+      minWidth: 0,
+      maxWidth: '100%',
+      boxSizing: 'border-box',
+    });
+
+    return {
+      root,
+      frame: css(frame as CSSObject),
+      imageLayer,
+      contentLayer,
+      contentFooter,
+    };
   }, [placement.vertical, placement.horizontal, free]);

@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `useBrandCenterFonts`: session-scoped font cache (`brandCenterFontCache`) with a typed `IBrandCenterFontsCacheEntry` model, so repeated hook consumers reuse one validated Brand Center fetch per session instead of refetching on every mount (cache and regression test suites cover the new behavior).
 - `useBrandCenterFonts`: hardened font metadata validation that defensively parses `FontFaces` values (including the non-array shape returned by some tenants) and guards against late responses after unmount or authorization errors, preventing corrupted or post-teardown state updates.
 
+- `ImageTextOverlay`: new optional `footer` prop — content rendered inside the overlay's content block, directly below the rich text surface (e.g. a call-to-action button group). The footer follows the content position and the free-layout block, is never serialized into the document and never enters the editing surface.
+
 ### Fixed
 
 - `CallToActionGroup`: sanitizer regression — an explicitly supplied invalid, malformed, non-string, blank or oversized `url` now rejects the item even when a valid `actionId` exists, so navigation is never silently converted into a host action. Only an absent `url` (`undefined`/`null`) falls back to a button's host `actionId`.

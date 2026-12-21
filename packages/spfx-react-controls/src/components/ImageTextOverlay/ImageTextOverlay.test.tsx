@@ -169,6 +169,76 @@ describe("ImageTextOverlay", () => {
     expect(toolbar.style.position ?? "").not.toBe("fixed");
   });
 
+  it("renders the optional footer inside the content block, below the text surface", async () => {
+    await render(
+      <FluentProvider theme={webLightTheme}>
+        <ImageTextOverlay
+          src={DEMO_IMAGE}
+          defaultValue="<p>Body text</p>"
+          footer={<button type="button">Open guide</button>}
+        />
+      </FluentProvider>,
+    );
+
+    const footer = container.querySelector(
+      "[data-image-text-overlay-content-footer]",
+    ) as HTMLElement;
+    const surface = container.querySelector(
+      "[data-text-control-appearance]",
+    ) as HTMLElement;
+    expect(footer).toBeTruthy();
+    expect(footer.textContent).toContain("Open guide");
+    // The footer sits directly below the text surface within the same
+    // content layer (DOM order: surface first, footer after).
+    expect(
+      surface.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    const contentLayer = container.querySelector(
+      "[data-image-text-overlay-content-layer]",
+    ) as HTMLElement;
+    expect(contentLayer.contains(footer)).toBe(true);
+  });
+
+  it("keeps the footer out of the serialized document and renders it read-only", async () => {
+    let lastHtml = "";
+    await render(
+      <FluentProvider theme={webLightTheme}>
+        <ImageTextOverlay
+          src={DEMO_IMAGE}
+          defaultValue="<p>Body text</p>"
+          editable={false}
+          onChange={(change) => {
+            lastHtml = change.html;
+          }}
+          footer={<span data-test="cta-footer">Docs</span>}
+        />
+      </FluentProvider>,
+    );
+
+    const footer = container.querySelector(
+      '[data-image-text-overlay-content-footer] [data-test="cta-footer"]',
+    ) as HTMLElement;
+    expect(footer).toBeTruthy();
+    // The footer is never part of the ProseMirror document.
+    expect(
+      container.querySelector(".ProseMirror")?.textContent,
+    ).not.toContain("Docs");
+    // No editor interaction happened, so nothing was persisted.
+    expect(lastHtml).toBe("");
+  });
+
+  it("renders no footer wrapper when the footer prop is omitted", async () => {
+    await render(
+      <FluentProvider theme={webLightTheme}>
+        <ImageTextOverlay src={DEMO_IMAGE} defaultValue="<p>Hi</p>" />
+      </FluentProvider>,
+    );
+
+    expect(
+      container.querySelector("[data-image-text-overlay-content-footer]"),
+    ).toBeFalsy();
+  });
+
   it("hides the toolbar in read-only mode but keeps the content visible", async () => {
     await render(
       <FluentProvider theme={webLightTheme}>

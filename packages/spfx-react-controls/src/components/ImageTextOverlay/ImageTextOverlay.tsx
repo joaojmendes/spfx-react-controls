@@ -81,6 +81,7 @@ export const ImageTextOverlay: React.FC<IImageTextOverlayProps> = function Image
   contentPosition = "bottom-left",
   contentWidth,
   contentPadding = "1.5rem",
+  footer,
   freeLayout,
   defaultFreeLayout,
   onFreeLayoutChange,
@@ -272,6 +273,14 @@ export const ImageTextOverlay: React.FC<IImageTextOverlayProps> = function Image
         padding={contentPadding}
         style={(editor && editable && toolbar?.enabled === false) ? {} : undefined}
       />
+      {footer ? (
+        <div
+          className={styles.contentFooter}
+          data-image-text-overlay-content-footer=""
+        >
+          {footer}
+        </div>
+      ) : null}
     </div>
   );
 

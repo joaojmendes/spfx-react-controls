@@ -57,6 +57,7 @@ import { ImageTextOverlay } from '@spteck/spfx-react-controls/image-text-overlay
 | `contentPosition` | `ImageTextOverlayContentPosition` | One of nine positions: `top-left`, `top-center`, `top-right`, `center-left`, `center`, `center-right`, `bottom-left`, `bottom-center`, `bottom-right`. Default `bottom-left`. |
 | `contentWidth` | `string \| number` | Preferred width. Default: `65%` on frames ≥ 480px, `100%` on narrow frames, always clamped with `max-width: 100%`. |
 | `contentPadding` | `string \| number` | Inner padding of the content surface. Default `1.5rem`. |
+| `footer` | `React.ReactNode` | Optional content rendered inside the content block, directly below the rich text surface (e.g. a call-to-action button group). Follows the content position and the free-layout block, is never part of the serialized document, and stays out of the editing surface. |
 | `minHeight` | `string \| number` | Minimum frame height (image geometry). Default `16rem`. The frame grows with its content. |
 | `freeLayout` | `IImageTextOverlayFreeLayout` | Controlled free-layout config — enables drag/resize positioning and replaces the nine presets. See [Free positioning](#free-positioning). |
 | `defaultFreeLayout` | `IImageTextOverlayFreeLayout` | Initial free layout for uncontrolled usage. Default `{ x: 0, y: 0, width: 1 }`. |
