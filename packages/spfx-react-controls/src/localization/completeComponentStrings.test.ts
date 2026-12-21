@@ -30,6 +30,17 @@ describe('completeComponentStrings', () => {
     expect(strings.spFilePicker?.selectFile).toBeTruthy();
   });
 
+  it.each(AVAILABLE_LOCALES)('provides the CallToActionGroup editor strings for %s', async (locale) => {
+    const provider = new DefaultLocalizationProvider(locale);
+    await provider.loadBundle(locale);
+    const strings = provider.getStrings();
+
+    expect(strings.callToActionGroup?.add).toBeTruthy();
+    expect(strings.callToActionGroup?.url).toBeTruthy();
+    expect(strings.callToActionGroup?.invalidUrl).toBeTruthy();
+    expect(strings.callToActionGroup?.destinationRequired).toBeTruthy();
+  });
+
   it('keeps explicit locale translations ahead of generated completion', async () => {
     const provider = new DefaultLocalizationProvider('pt');
     await provider.loadBundle('pt');

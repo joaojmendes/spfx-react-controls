@@ -1255,6 +1255,23 @@ export const tr: ILibraryStrings = {
       "Double": "Çift"
     }
   },
+  "callToActionGroup": {
+    "add": "Eylem ekle",
+    "edit": "Eylemi düzenle",
+    "remove": "Eylemi kaldır",
+    "label": "Etiket",
+    "type": "Tür",
+    "typeButton": "Düğme",
+    "typeLink": "Bağlantı",
+    "size": "Boyut",
+    "appearance": "Görünüm",
+    "url": "Hedef URL",
+    "openInNewWindow": "Yeni pencerede aç",
+    "icon": "Simge",
+    "confirm": "Onayla",
+    "invalidUrl": "Geçerli bir http(s), mailto veya tel bağlantısı girin",
+    "destinationRequired": "Bir hedef URL girin"
+  },
   "heatMap": {
     "ariaLabel": "Etkinlik ısı haritası"
   },

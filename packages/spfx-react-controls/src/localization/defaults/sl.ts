@@ -1255,6 +1255,23 @@ export const sl: ILibraryStrings = {
       "Double": "Dvojna"
     }
   },
+  "callToActionGroup": {
+    "add": "Dodaj dejanje",
+    "edit": "Uredi dejanje",
+    "remove": "Odstrani dejanje",
+    "label": "Oznaka",
+    "type": "Vrsta",
+    "typeButton": "Gumb",
+    "typeLink": "Povezava",
+    "size": "Velikost",
+    "appearance": "Videz",
+    "url": "Ciljni URL",
+    "openInNewWindow": "Odpri v novem oknu",
+    "icon": "Ikona",
+    "confirm": "Potrdi",
+    "invalidUrl": "Vnesite veljavno povezavo http(s), mailto ali tel",
+    "destinationRequired": "Vnesite ciljni URL"
+  },
   "heatMap": {
     "ariaLabel": "Toplotni zemljevid aktivnosti"
   },

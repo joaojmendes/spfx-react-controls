@@ -1255,6 +1255,23 @@ export const ms: ILibraryStrings = {
       "Double": "Berganda"
     }
   },
+  "callToActionGroup": {
+    "add": "Tambah tindakan",
+    "edit": "Edit tindakan",
+    "remove": "Buang tindakan",
+    "label": "Label",
+    "type": "Jenis",
+    "typeButton": "Butang",
+    "typeLink": "Pautan",
+    "size": "Saiz",
+    "appearance": "Penampilan",
+    "url": "URL destinasi",
+    "openInNewWindow": "Buka dalam tetingkap baharu",
+    "icon": "Ikon",
+    "confirm": "Sahkan",
+    "invalidUrl": "Masukkan pautan http(s), mailto atau tel yang sah",
+    "destinationRequired": "Masukkan URL destinasi"
+  },
   "heatMap": {
     "ariaLabel": "Peta haba aktiviti"
   },

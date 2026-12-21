@@ -1255,6 +1255,23 @@ export const gl: ILibraryStrings = {
       "Double": "Dobre"
     }
   },
+  "callToActionGroup": {
+    "add": "Engadir acción",
+    "edit": "Editar acción",
+    "remove": "Quitar acción",
+    "label": "Etiqueta",
+    "type": "Tipo",
+    "typeButton": "Botón",
+    "typeLink": "Ligazón",
+    "size": "Tamaño",
+    "appearance": "Aparencia",
+    "url": "URL de destino",
+    "openInNewWindow": "Abrir nunha xanela nova",
+    "icon": "Icona",
+    "confirm": "Confirmar",
+    "invalidUrl": "Introduza unha ligazón http(s), mailto ou tel válida",
+    "destinationRequired": "Introduza un URL de destino"
+  },
   "heatMap": {
     "ariaLabel": "Mapa de calor de actividade"
   },

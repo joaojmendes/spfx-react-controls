@@ -1255,6 +1255,23 @@ export const sv: ILibraryStrings = {
       "Double": "Dubbel"
     }
   },
+  "callToActionGroup": {
+    "add": "Lägg till åtgärd",
+    "edit": "Redigera åtgärd",
+    "remove": "Ta bort åtgärd",
+    "label": "Etikett",
+    "type": "Typ",
+    "typeButton": "Knapp",
+    "typeLink": "Länk",
+    "size": "Storlek",
+    "appearance": "Utseende",
+    "url": "Destinations-URL",
+    "openInNewWindow": "Öppna i ett nytt fönster",
+    "icon": "Ikon",
+    "confirm": "Bekräfta",
+    "invalidUrl": "Ange en giltig http(s)-, mailto- eller tel-länk",
+    "destinationRequired": "Ange en destinations-URL"
+  },
   "heatMap": {
     "ariaLabel": "Aktivitetsvärmekarta"
   },

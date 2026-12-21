@@ -1255,6 +1255,23 @@ export const fr: ILibraryStrings = {
       "Double": "Double"
     }
   },
+  "callToActionGroup": {
+    "add": "Ajouter une action",
+    "edit": "Modifier l'action",
+    "remove": "Supprimer l'action",
+    "label": "Libellé",
+    "type": "Type",
+    "typeButton": "Bouton",
+    "typeLink": "Lien",
+    "size": "Taille",
+    "appearance": "Apparence",
+    "url": "URL de destination",
+    "openInNewWindow": "Ouvrir dans une nouvelle fenêtre",
+    "icon": "Icône",
+    "confirm": "Confirmer",
+    "invalidUrl": "Saisissez un lien http(s), mailto ou tel valide",
+    "destinationRequired": "Saisissez une URL de destination"
+  },
   "heatMap": {
     "ariaLabel": "Carte de chaleur d'activité"
   },

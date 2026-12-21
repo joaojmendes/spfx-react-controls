@@ -1255,6 +1255,23 @@ export const hr: ILibraryStrings = {
       "Double": "Dvostruka"
     }
   },
+  "callToActionGroup": {
+    "add": "Dodaj radnju",
+    "edit": "Uredi radnju",
+    "remove": "Ukloni radnju",
+    "label": "Oznaka",
+    "type": "Vrsta",
+    "typeButton": "Gumb",
+    "typeLink": "Poveznica",
+    "size": "Veličina",
+    "appearance": "Izgled",
+    "url": "URL odredišta",
+    "openInNewWindow": "Otvori u novom prozoru",
+    "icon": "Ikona",
+    "confirm": "Potvrdi",
+    "invalidUrl": "Unesite valjanu http(s), mailto ili tel poveznicu",
+    "destinationRequired": "Unesite URL odredišta"
+  },
   "heatMap": {
     "ariaLabel": "Toplinska karta aktivnosti"
   },

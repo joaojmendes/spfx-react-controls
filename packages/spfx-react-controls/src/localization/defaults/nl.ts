@@ -1255,6 +1255,23 @@ export const nl: ILibraryStrings = {
       "Double": "Dubbel"
     }
   },
+  "callToActionGroup": {
+    "add": "Actie toevoegen",
+    "edit": "Actie bewerken",
+    "remove": "Actie verwijderen",
+    "label": "Label",
+    "type": "Type",
+    "typeButton": "Knop",
+    "typeLink": "Link",
+    "size": "Grootte",
+    "appearance": "Weergave",
+    "url": "Doel-URL",
+    "openInNewWindow": "Openen in nieuw venster",
+    "icon": "Pictogram",
+    "confirm": "Bevestigen",
+    "invalidUrl": "Voer een geldige http(s)-, mailto- of tel-link in",
+    "destinationRequired": "Voer een doel-URL in"
+  },
   "heatMap": {
     "ariaLabel": "Activiteitenheatmap"
   },

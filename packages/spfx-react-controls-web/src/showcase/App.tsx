@@ -80,6 +80,7 @@ import { PdfViewerShowcase } from './pages/PdfViewerShowcase';
 import { TextControlE2EPage } from './pages/TextControlE2EPage';
 import { ImageTextOverlayShowcase } from './pages/ImageTextOverlayShowcase';
 import { ImageTextOverlayE2EPage } from './pages/ImageTextOverlayE2EPage';
+import { CallToActionGroupShowcase } from './pages/CallToActionGroupShowcase';
 import { DashboardE2EPage } from './pages/DashboardE2EPage';
 import { PhotoAlbumShowcase } from './pages/PhotoAlbumShowcase';
 import { QRCodeShowcase } from './pages/QRCodeShowcase';
@@ -158,6 +159,7 @@ export const App: React.FC<IAppProps> = ({
         <Route path="/richtext" element={<RichTextEditorShowcase />} />
         <Route path="/textcontrol" element={<TextControlShowcase />} />
         <Route path="/image-text-overlay" element={<ImageTextOverlayShowcase />} />
+        <Route path="/call-to-action-group" element={<CallToActionGroupShowcase />} />
         <Route path="/__e2e__/textcontrol" element={<TextControlE2EPage />} />
         <Route
           path="/__e2e__/image-text-overlay"

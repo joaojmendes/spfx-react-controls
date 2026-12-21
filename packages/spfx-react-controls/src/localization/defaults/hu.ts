@@ -1255,6 +1255,23 @@ export const hu: ILibraryStrings = {
       "Double": "Dupla"
     }
   },
+  "callToActionGroup": {
+    "add": "Művelet hozzáadása",
+    "edit": "Művelet szerkesztése",
+    "remove": "Művelet eltávolítása",
+    "label": "Címke",
+    "type": "Típus",
+    "typeButton": "Gomb",
+    "typeLink": "Hivatkozás",
+    "size": "Méret",
+    "appearance": "Megjelenés",
+    "url": "Célállomás URL-je",
+    "openInNewWindow": "Megnyitás új ablakban",
+    "icon": "Ikon",
+    "confirm": "Megerősítés",
+    "invalidUrl": "Adjon meg érvényes http(s), mailto vagy tel hivatkozást",
+    "destinationRequired": "Adja meg a célállomás URL-jét"
+  },
   "heatMap": {
     "ariaLabel": "Tevékenység-hőtérkép"
   },

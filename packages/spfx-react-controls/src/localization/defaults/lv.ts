@@ -1255,6 +1255,23 @@ export const lv: ILibraryStrings = {
       "Double": "Dubulta"
     }
   },
+  "callToActionGroup": {
+    "add": "Pievienot darbību",
+    "edit": "Rediģēt darbību",
+    "remove": "Noņemt darbību",
+    "label": "Etiķete",
+    "type": "Tips",
+    "typeButton": "Poga",
+    "typeLink": "Saipe",
+    "size": "Izmērs",
+    "appearance": "Izskats",
+    "url": "Galamērķa URL",
+    "openInNewWindow": "Atvērt jaunā logā",
+    "icon": "Ikona",
+    "confirm": "Apstiprināt",
+    "invalidUrl": "Ievadiet derīgu http(s), mailto vai tel saiti",
+    "destinationRequired": "Ievadiet galamērķa URL"
+  },
   "heatMap": {
     "ariaLabel": "Aktivitātes siltuma karte"
   },

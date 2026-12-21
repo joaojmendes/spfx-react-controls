@@ -1255,6 +1255,23 @@ export const ko: ILibraryStrings = {
       "Double": "이중선"
     }
   },
+  "callToActionGroup": {
+    "add": "동작 추가",
+    "edit": "동작 편집",
+    "remove": "동작 제거",
+    "label": "레이블",
+    "type": "유형",
+    "typeButton": "버튼",
+    "typeLink": "링크",
+    "size": "크기",
+    "appearance": "모양",
+    "url": "대상 URL",
+    "openInNewWindow": "새 창에서 열기",
+    "icon": "아이콘",
+    "confirm": "확인",
+    "invalidUrl": "유효한 http(s), mailto 또는 tel 링크를 입력하세요",
+    "destinationRequired": "대상 URL을 입력하세요"
+  },
   "heatMap": {
     "ariaLabel": "활동 히트 맵"
   },

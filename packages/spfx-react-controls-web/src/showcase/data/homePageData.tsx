@@ -124,6 +124,16 @@ export const categories = [
   },
   {
     container: 'components',
+    path: '/call-to-action-group',
+    title: 'CallToActionGroup',
+    description:
+      'An ordered, serializable group of call-to-action buttons and links — theme-only colors, safe URL validation, icons via IconPicker, container-aware layout, and host-owned action resolution.',
+    icon: <People24Regular />,
+    count: 3,
+    color: tokens.colorPaletteForestBorderActive,
+  },
+  {
+    container: 'components',
     path: '/blockquote',
     title: 'Blockquote',
     description:

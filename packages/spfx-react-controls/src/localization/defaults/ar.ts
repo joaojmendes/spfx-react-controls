@@ -1255,6 +1255,23 @@ export const ar: ILibraryStrings = {
       "Double": "مزدوج"
     }
   },
+  "callToActionGroup": {
+    "add": "إجراء جديد",
+    "edit": "تحرير الإجراء",
+    "remove": "إزالة الإجراء",
+    "label": "التسمية",
+    "type": "النوع",
+    "typeButton": "زر",
+    "typeLink": "رابط",
+    "size": "الحجم",
+    "appearance": "المظهر",
+    "url": "عنوان URL للوجهة",
+    "openInNewWindow": "فتح في نافذة جديدة",
+    "icon": "أيقونة",
+    "confirm": "تأكيد",
+    "invalidUrl": "أدخل رابطًا صالحًا http(s) أو mailto أو tel",
+    "destinationRequired": "أدخل عنوان URL للوجهة"
+  },
   "heatMap": {
     "ariaLabel": "خريطة حرارية للنشاط"
   },

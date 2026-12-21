@@ -1255,6 +1255,23 @@ export const th: ILibraryStrings = {
       "Double": "เส้นคู่"
     }
   },
+  "callToActionGroup": {
+    "add": "เพิ่มการกระทำ",
+    "edit": "แก้ไขการกระทำ",
+    "remove": "ลบการกระทำ",
+    "label": "ป้ายชื่อ",
+    "type": "ประเภท",
+    "typeButton": "ปุ่ม",
+    "typeLink": "ลิงก์",
+    "size": "ขนาด",
+    "appearance": "รูปลักษณ์",
+    "url": "URL ปลายทาง",
+    "openInNewWindow": "เปิดในหน้าต่างใหม่",
+    "icon": "ไอคอน",
+    "confirm": "ยืนยัน",
+    "invalidUrl": "ระบุลิงก์ http(s), mailto หรือ tel ที่ถูกต้อง",
+    "destinationRequired": "ป้อน URL ปลายทาง"
+  },
   "heatMap": {
     "ariaLabel": "แผนที่ความร้อนของกิจกรรม"
   },

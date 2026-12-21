@@ -1255,6 +1255,23 @@ export const nb: ILibraryStrings = {
       "Double": "Dobbel"
     }
   },
+  "callToActionGroup": {
+    "add": "Legg til handling",
+    "edit": "Rediger handling",
+    "remove": "Fjern handling",
+    "label": "Etikett",
+    "type": "Type",
+    "typeButton": "Knapp",
+    "typeLink": "Lenke",
+    "size": "Størrelse",
+    "appearance": "Utseende",
+    "url": "Destinasjons-URL",
+    "openInNewWindow": "Åpne i nytt vindu",
+    "icon": "Ikon",
+    "confirm": "Bekreft",
+    "invalidUrl": "Skriv inn en gyldig http(s)-, mailto- eller tel-lenke",
+    "destinationRequired": "Angi et destinasjons-URL"
+  },
   "heatMap": {
     "ariaLabel": "Aktivitets-heatmap"
   },
