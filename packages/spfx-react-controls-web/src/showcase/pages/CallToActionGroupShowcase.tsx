@@ -4,6 +4,8 @@ import { ShowcaseSection } from '../components/ShowcaseSection';
 import { CallToActionGroupViewSample } from '../samples/callToActionGroup/CallToActionGroupViewSample';
 import { CallToActionGroupEditableSample } from '../samples/callToActionGroup/CallToActionGroupEditableSample';
 import { CallToActionGroupNarrowSample } from '../samples/callToActionGroup/CallToActionGroupNarrowSample';
+import { CallToActionGroupAlignmentSample } from '../samples/callToActionGroup/CallToActionGroupAlignmentSample';
+import { CallToActionGroupLimitsSample } from '../samples/callToActionGroup/CallToActionGroupLimitsSample';
 
 export const CallToActionGroupShowcase: React.FC = () => (
   <React.Fragment>
@@ -34,6 +36,22 @@ export const CallToActionGroupShowcase: React.FC = () => (
       previewStyle={{ width: '100%' }}
     >
       <CallToActionGroupNarrowSample />
+    </ShowcaseSection>
+
+    <ShowcaseSection
+      title="Alignments, sizes and new windows"
+      description="Start, center and end alignments with mixed sizes and appearances. New-window links render semantic anchors with target=_blank and safe rel. Colors come only from theme tokens — toggle the dark/light switch above to verify both themes."
+      previewStyle={{ width: '100%' }}
+    >
+      <CallToActionGroupAlignmentSample />
+    </ShowcaseSection>
+
+    <ShowcaseSection
+      title="Limits and hostile payloads"
+      description="The collection is capped at 12 actions, and sanitized persisted entries never embed scripts: oversized URLs, javascript: links, missing destinations and malformed JSON are dropped at load without throwing. Edit this sample to feel the limit."
+      previewStyle={{ width: '100%' }}
+    >
+      <CallToActionGroupLimitsSample />
     </ShowcaseSection>
   </React.Fragment>
 );
