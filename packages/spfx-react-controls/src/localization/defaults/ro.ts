@@ -1256,6 +1256,7 @@ export const ro: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Îndemnuri la acțiune",
     "add": "Adaugă acțiune",
     "edit": "Editează acțiune",
     "remove": "Elimină acțiune",

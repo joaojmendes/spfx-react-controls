@@ -890,6 +890,7 @@ export const en: ILibraryStrings = {
     },
   },
   callToActionGroup: {
+    groupTitle: 'Call actions',
     add: 'Add action',
     edit: 'Edit action',
     remove: 'Remove action',

@@ -1256,6 +1256,7 @@ export const nl: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Actieoproepen",
     "add": "Actie toevoegen",
     "edit": "Actie bewerken",
     "remove": "Actie verwijderen",

@@ -1256,6 +1256,7 @@ export const lv: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Aicinājumi uz darbību",
     "add": "Pievienot darbību",
     "edit": "Rediģēt darbību",
     "remove": "Noņemt darbību",

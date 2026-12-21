@@ -1256,6 +1256,7 @@ export const fi: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Toimintakutsut",
     "add": "Lisää toiminto",
     "edit": "Muokkaa toimintoa",
     "remove": "Poista toiminto",

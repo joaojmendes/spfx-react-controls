@@ -1256,6 +1256,7 @@ export const sl: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Pozivi h dejanju",
     "add": "Dodaj dejanje",
     "edit": "Uredi dejanje",
     "remove": "Odstrani dejanje",

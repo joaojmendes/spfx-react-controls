@@ -1256,6 +1256,7 @@ export const ar: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "إجراءات دعوة للعمل",
     "add": "إجراء جديد",
     "edit": "تحرير الإجراء",
     "remove": "إزالة الإجراء",

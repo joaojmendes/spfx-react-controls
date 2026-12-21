@@ -1256,6 +1256,7 @@ export const ja: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "アクションへの呼びかけ",
     "add": "アクションを追加",
     "edit": "アクションを編集",
     "remove": "アクションを削除",

@@ -1256,6 +1256,7 @@ export const hu: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Cselekvésre ösztönzés",
     "add": "Művelet hozzáadása",
     "edit": "Művelet szerkesztése",
     "remove": "Művelet eltávolítása",

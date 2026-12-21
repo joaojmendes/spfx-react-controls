@@ -158,10 +158,19 @@ test('editable mode shows the labeled Add button and the editor Save/Cancel flow
   await openHarness(page, 'containerWidth=280&editable=true');
   await expect(group(page)).toHaveAttribute('data-call-to-action-group', 'editable');
 
+  // Section layout: one header row with the localized title on the start
+  // edge and the labeled Add button on the end edge.
+  const header = page.locator('[data-test-id="call-to-action-group-header"]');
+  await expect(header).toBeVisible();
+  await expect(header).toContainText('Call actions');
+
   // Visible localized label with icon, left-aligned and full width safe.
   const addButton = page.getByRole('button', { name: 'Add action' });
   await expect(addButton).toBeVisible();
   await expect(addButton).toHaveCount(1);
+
+  // The defined actions list renders below the header.
+  await expect(group(page).locator('[role="listitem"]')).toHaveCount(3);
 
   const before = await page.evaluate(
     () =>

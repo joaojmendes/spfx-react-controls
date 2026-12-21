@@ -1256,6 +1256,7 @@ export const cs: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Výzvy k akci",
     "add": "Přidat akci",
     "edit": "Upravit akci",
     "remove": "Odebrat akci",

@@ -1256,6 +1256,7 @@ export const bs: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Pozivi na akciju",
     "add": "Dodaj radnju",
     "edit": "Uredi radnju",
     "remove": "Ukloni radnju",

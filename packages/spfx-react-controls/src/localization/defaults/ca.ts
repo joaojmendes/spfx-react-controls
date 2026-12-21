@@ -1256,6 +1256,7 @@ export const ca: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Crides a l’acció",
     "add": "Afegeix acció",
     "edit": "Edita acció",
     "remove": "Suprimeix acció",

@@ -1256,6 +1256,7 @@ export const cy: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Galwadau i weithredu",
     "add": "Ychwanegweithred",
     "edit": "Golygu gweithred",
     "remove": "Tynnu gweithred",

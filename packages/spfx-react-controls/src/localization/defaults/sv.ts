@@ -1256,6 +1256,7 @@ export const sv: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Uppmaningar till handling",
     "add": "Lägg till åtgärd",
     "edit": "Redigera åtgärd",
     "remove": "Ta bort åtgärd",

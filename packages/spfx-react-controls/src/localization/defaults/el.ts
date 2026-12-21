@@ -1256,6 +1256,7 @@ export const el: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Προτροπές ενέργειας",
     "add": "Προσθήκη ενέργειας",
     "edit": "Επεξεργασία ενέργειας",
     "remove": "Κατάργηση ενέργειας",

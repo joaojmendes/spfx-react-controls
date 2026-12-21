@@ -1256,6 +1256,7 @@ export const tr: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Eylem çağrıları",
     "add": "Eylem ekle",
     "edit": "Eylemi düzenle",
     "remove": "Eylemi kaldır",

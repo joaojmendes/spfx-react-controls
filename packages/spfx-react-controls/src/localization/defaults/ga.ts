@@ -1256,6 +1256,7 @@ export const ga: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Guthanna gníomha",
     "add": "Gníomh a chur leis",
     "edit": "Cuir gníomh in eagar",
     "remove": "Bain gníomh",

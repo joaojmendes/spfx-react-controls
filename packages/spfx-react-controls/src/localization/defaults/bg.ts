@@ -1256,6 +1256,7 @@ export const bg: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Призови за действие",
     "add": "Добавяне на действие",
     "edit": "Редактиране на действие",
     "remove": "Премахване на действие",

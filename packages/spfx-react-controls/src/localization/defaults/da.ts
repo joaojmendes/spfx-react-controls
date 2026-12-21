@@ -1256,6 +1256,7 @@ export const da: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Handlingsopfordringer",
     "add": "Tilføj handling",
     "edit": "Rediger handling",
     "remove": "Fjern handling",

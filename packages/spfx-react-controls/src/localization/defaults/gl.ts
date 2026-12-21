@@ -1256,6 +1256,7 @@ export const gl: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Chamadas á acción",
     "add": "Engadir acción",
     "edit": "Editar acción",
     "remove": "Quitar acción",

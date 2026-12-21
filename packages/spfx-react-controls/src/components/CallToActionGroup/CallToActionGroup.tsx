@@ -31,8 +31,11 @@ import { duplicateCallToActionItem } from './CallToActionGroupEditorOperations';
  *
  * The control is container-aware (ResizeObserver on the rendered element,
  * not the viewport) and never embeds HTML, scripts, or callbacks in items.
- * In edit mode it exposes accessible add/edit/remove chrome, suppresses
- * navigation, and never fires host actions.
+ * In edit mode it renders a section layout — a header with the localized
+ * group title on the start edge and the labeled Add button on the end edge,
+ * with the reorder/remove/duplicate item list below — suppresses navigation,
+ * never fires host actions, and scrolls the newly opened editor form into
+ * view inside scrollable hosts.
  */
 export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
   items,
@@ -51,6 +54,7 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
   const { rootRef, containerWidth } = useCallToActionGroupContainerWidth();
   const [editingIndex, setEditingIndex] = React.useState<number | null>(null);
   const [adding, setAdding] = React.useState(false);
+  const editorRef = React.useRef<HTMLDivElement>(null);
 
   const sanitized = React.useMemo(
     () => sanitizeCallToActionItems(items),
@@ -125,6 +129,16 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
     [editable, interactionDisabled, onAction],
   );
 
+  // Bring the inline editor form into view when it opens: hosts render the
+  // control inside scrollable containers (property drawers/panes, cards)
+  // where a newly opened form below the fold would otherwise stay hidden.
+  // `block: 'nearest'` scrolls every scrollable ancestor only as far as
+  // needed and never moves the page when the form is already visible.
+  React.useEffect(() => {
+    if (!formOpen) return;
+    editorRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [formOpen]);
+
   return (
     <div
       ref={rootRef}
@@ -135,19 +149,13 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
       }
       data-narrow={narrow ? 'true' : 'false'}
     >
-      <div className={styles.group(narrow, fullWidthWhenNarrow)} role="group">
-        {sanitized.map((item) => (
-          <CallToActionGroupItemView
-            key={item.id}
-            item={item}
-            editable={editable}
-            interactionDisabled={interactionDisabled}
-            actionClassName={actionClassName}
-            iconClassName={styles.icon}
-            onDispatch={handleDispatch}
-          />
-        ))}
-        {editable ? (
+      {editable ? (
+        // Edit-mode section layout: one header row with the group title on
+        // the start edge and the labeled Add button on the end edge; the
+        // defined actions list renders below the header. The action button
+        // row is not rendered in edit mode — the list is the surface.
+        <div className={styles.editorHeader} data-test-id="call-to-action-group-header">
+          <span className={styles.editorHeaderTitle}>{strings.groupTitle}</span>
           <Button
             className={styles.addButton}
             appearance="primary"
@@ -161,8 +169,23 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
           >
             {strings.add}
           </Button>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
+      {!editable ? (
+        <div className={styles.group(narrow, fullWidthWhenNarrow)} role="group">
+          {sanitized.map((item) => (
+            <CallToActionGroupItemView
+              key={item.id}
+              item={item}
+              editable={editable}
+              interactionDisabled={interactionDisabled}
+              actionClassName={actionClassName}
+              iconClassName={styles.icon}
+              onDispatch={handleDispatch}
+            />
+          ))}
+        </div>
+      ) : null}
       {editable ? (
         <CallToActionGroupEditorList
           items={sanitized}
@@ -184,15 +207,17 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
         />
       ) : null}
       {editable && formOpen ? (
-        <CallToActionGroupEditor
-          strings={strings}
-          initialItem={editingIndex !== null ? sanitized[editingIndex] : undefined}
-          onCancel={() => {
-            setAdding(false);
-            setEditingIndex(null);
-          }}
-          onConfirm={handleConfirm}
-        />
+        <div ref={editorRef}>
+          <CallToActionGroupEditor
+            strings={strings}
+            initialItem={editingIndex !== null ? sanitized[editingIndex] : undefined}
+            onCancel={() => {
+              setAdding(false);
+              setEditingIndex(null);
+            }}
+            onConfirm={handleConfirm}
+          />
+        </div>
       ) : null}
     </div>
   );

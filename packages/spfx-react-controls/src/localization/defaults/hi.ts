@@ -1256,6 +1256,7 @@ export const hi: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "कार्रवाई आमंत्रण",
     "add": "क्रिया जोड़ें",
     "edit": "क्रिया संपादित करें",
     "remove": "क्रिया हटाएं",

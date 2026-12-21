@@ -1256,6 +1256,7 @@ export const sr: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Позиви на акцију",
     "add": "Додај радњу",
     "edit": "Измени радњу",
     "remove": "Уклони радњу",

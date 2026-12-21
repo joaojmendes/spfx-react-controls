@@ -1256,6 +1256,7 @@ export const zh: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "行动号召",
     "add": "添加操作",
     "edit": "编辑操作",
     "remove": "移除操作",

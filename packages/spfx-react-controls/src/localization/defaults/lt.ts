@@ -1256,6 +1256,7 @@ export const lt: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Kvietimai į veiksmą",
     "add": "Pridėti veiksmą",
     "edit": "Redaguoti veiksmą",
     "remove": "Šalinti veiksmą",

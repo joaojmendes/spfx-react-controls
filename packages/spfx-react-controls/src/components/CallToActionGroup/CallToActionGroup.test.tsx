@@ -395,20 +395,20 @@ describe('<CallToActionGroup /> edit mode', () => {
         onAction={onAction}
       />,
     );
-    const plainButton = container.querySelector<HTMLElement>('button:not([aria-label])')!;
-    await React.act(async () => {
-      plainButton.click();
-    });
+    // Edit mode renders the section layout (header + item list), never the
+    // view surface: no anchors or item action buttons exist to activate.
+    expect(container.querySelector('a')).toBeNull();
+    const chromeButtons = [...container.querySelectorAll('button')];
+    expect(chromeButtons.length).toBeGreaterThan(0);
+    for (const button of chromeButtons) {
+      await React.act(async () => {
+        button.click();
+      });
+    }
     expect(onAction).not.toHaveBeenCalled();
 
-    // Navigating items render as inert non-interactive text while editing:
-    // no anchor, no control, no host action.
-    expect(onAction).not.toHaveBeenCalled();
-    expect(container.querySelector('a')).toBeNull();
-    const inertLink = container.querySelector('[data-call-to-action-inert="link"]');
-    expect(inertLink).not.toBeNull();
-    expect(inertLink!.textContent).toContain('Docs');
-    expect(inertLink!.tagName).toBe('SPAN');
+    // Both defined actions are listed below the header.
+    expect(container.querySelectorAll('[role="listitem"]')).toHaveLength(2);
     await unmount();
   });
 
@@ -894,6 +894,59 @@ describe('<CallToActionGroup /> visible Add button', () => {
       ),
     ).toBe(false);
     await unmount();
+  });
+});
+
+describe('<CallToActionGroup /> edit-mode section layout', () => {
+  it('renders one header row with the group title and the labeled Add button, list below', async () => {
+    await render(
+      <CallToActionGroup
+        items={[baseItem(), baseItem({ id: 'cta-2', label: 'Other' })]}
+        editable
+        onChange={vi.fn()}
+      />,
+    );
+    const header = container.querySelector<HTMLElement>(
+      '[data-test-id="call-to-action-group-header"]',
+    );
+    expect(header).not.toBeNull();
+    // Title on the start edge, labeled Add button on the end edge.
+    expect(header!.textContent).toContain('Call actions');
+    expect(header!.querySelector('button')!.textContent).toContain('Add action');
+    // The view action-button row is not rendered in edit mode.
+    expect(container.querySelector('[role="group"]')).toBeNull();
+    // The defined actions list renders below the header.
+    expect(container.querySelectorAll('[role="listitem"]')).toHaveLength(2);
+    await unmount();
+  });
+
+  it('never renders the header or list chrome in view-only mode', async () => {
+    await render(<CallToActionGroup items={[baseItem()]} onChange={vi.fn()} />);
+    expect(
+      container.querySelector('[data-test-id="call-to-action-group-header"]'),
+    ).toBeNull();
+    expect(container.querySelectorAll('[role="listitem"]')).toHaveLength(0);
+    await unmount();
+  });
+
+  it('scrolls the opened editor form into view inside a scrollable host', async () => {
+    const scrollIntoView = vi.fn();
+    const originalScrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      await render(
+        <CallToActionGroup items={[baseItem()]} editable onChange={vi.fn()} />,
+      );
+      expect(scrollIntoView).not.toHaveBeenCalled();
+      const addButton = buttonByText(container, 'Add action');
+      await React.act(async () => {
+        addButton.click();
+      });
+      expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+      await unmount();
+    } finally {
+      Element.prototype.scrollIntoView = originalScrollIntoView;
+    }
   });
 });
 

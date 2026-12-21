@@ -20,8 +20,13 @@ from what an item **does**:
   **host-owned** `actionId` exactly once per activation. The control never
   derives an `actionId` from the item id or the URL; authorization stays with
   the host.
-- **Edit mode (`editable`)** — items render as inert, non-interactive text:
-  nothing navigates and no host action fires while editing.
+- **Edit mode (`editable`)** — section layout: one header row with the
+  localized group title ("Call actions") on the start edge and the labeled
+  primary **Add action** button on the end edge, with the reorder/remove/
+  duplicate item list below. The view button row is not rendered in edit
+  mode, so nothing navigates or fires while editing. When the editor form
+  opens inside a scrollable host (`.fui-PanelContent`), it is scrolled into
+  view automatically.
 - **Suppressed interaction (`interactionDisabled`)** — view presentation is
   kept but navigation and host action execution are blocked, with no editing
   controls. Independent of `editable`; use for preview or locked contexts.

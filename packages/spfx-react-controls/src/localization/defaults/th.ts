@@ -1256,6 +1256,7 @@ export const th: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "คำเชิญลงมือทำ",
     "add": "เพิ่มการกระทำ",
     "edit": "แก้ไขการกระทำ",
     "remove": "ลบการกระทำ",

@@ -1256,6 +1256,7 @@ export const uk: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Заклики до дії",
     "add": "Додати дію",
     "edit": "Регувати дію",
     "remove": "Вилучити дію",

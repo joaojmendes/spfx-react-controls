@@ -1256,6 +1256,7 @@ export const eu: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Ekintz-deiak",
     "add": "Gehitu ekintza",
     "edit": "Editatu ekintza",
     "remove": "Kendu ekintza",

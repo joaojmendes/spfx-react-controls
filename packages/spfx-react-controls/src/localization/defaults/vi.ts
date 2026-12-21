@@ -1256,6 +1256,7 @@ export const vi: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Lời kêu gọi hành động",
     "add": "Thêm hành động",
     "edit": "Sửa hành động",
     "remove": "Xóa hành động",

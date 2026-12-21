@@ -1256,6 +1256,7 @@ export const ru: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Призывы к действию",
     "add": "Добавить действие",
     "edit": "Изменить действие",
     "remove": "Удалить действие",

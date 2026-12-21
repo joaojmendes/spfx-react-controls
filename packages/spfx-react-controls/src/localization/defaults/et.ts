@@ -1256,6 +1256,7 @@ export const et: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Tegevuskutsed",
     "add": "Lisa toiming",
     "edit": "Muuda toimingut",
     "remove": "Eemalda toiming",

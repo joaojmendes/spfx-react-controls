@@ -1256,6 +1256,7 @@ export const ko: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "액션 호출",
     "add": "동작 추가",
     "edit": "동작 편집",
     "remove": "동작 제거",

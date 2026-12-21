@@ -38,6 +38,14 @@ export interface IUseCallToActionGroupStylesResult {
    * it stays usable at narrow widths.
    */
   addButton: string;
+  /**
+   * Edit-mode section header: one row with the group title on the start
+   * edge and the Add button on the end edge; the defined actions list
+   * renders below it.
+   */
+  editorHeader: string;
+  /** Title text of the edit-mode section header. */
+  editorHeaderTitle: string;
 }
 
 const JUSTIFICATIONS: Record<CallToActionGroupAlignment, string> = {
@@ -227,6 +235,26 @@ export const useCallToActionGroupStyles = (
       color: tokens.colorNeutralForeground3,
     });
 
+    const editorHeader = css({
+      display: 'flex',
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: tokens.spacingHorizontalS,
+      width: '100%',
+      maxWidth: '100%',
+      marginBottom: tokens.spacingVerticalS,
+      flexWrap: 'wrap',
+    });
+
+    const editorHeaderTitle = css({
+      fontSize: tokens.fontSizeBase400,
+      fontWeight: tokens.fontWeightSemibold,
+      color: tokens.colorNeutralForeground1,
+      minWidth: 0,
+      overflowWrap: 'anywhere',
+    });
+
     const addButton = css({
       // Anchor to the start edge so the button stays left-aligned even in
       // the narrow (column-stretch) layout; RTL-aware logical property.
@@ -308,6 +336,8 @@ export const useCallToActionGroupStyles = (
       editorLabel,
       editorHint,
       addButton,
+      editorHeader,
+      editorHeaderTitle,
       icon,
     };
   }, [alignment]);

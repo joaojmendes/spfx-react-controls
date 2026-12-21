@@ -1256,6 +1256,7 @@ export const ms: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Seruan tindakan",
     "add": "Tambah tindakan",
     "edit": "Edit tindakan",
     "remove": "Buang tindakan",

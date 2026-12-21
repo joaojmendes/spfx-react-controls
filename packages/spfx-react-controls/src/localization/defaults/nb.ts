@@ -1256,6 +1256,7 @@ export const nb: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Handlingsoppfordringer",
     "add": "Legg til handling",
     "edit": "Rediger handling",
     "remove": "Fjern handling",

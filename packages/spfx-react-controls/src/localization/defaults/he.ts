@@ -1256,6 +1256,7 @@ export const he: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "קריאות לפעולה",
     "add": "הוספת פעולה",
     "edit": "עריכת פעולה",
     "remove": "הסרת פעולה",

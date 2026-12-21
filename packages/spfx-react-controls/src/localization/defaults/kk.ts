@@ -1256,6 +1256,7 @@ export const kk: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Әрекетке шақыру",
     "add": "Әрекет қосу",
     "edit": "Әрекетті өңдеу",
     "remove": "Әрекетті өшіру",

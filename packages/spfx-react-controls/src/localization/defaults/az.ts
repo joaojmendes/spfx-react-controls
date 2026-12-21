@@ -1256,6 +1256,7 @@ export const az: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Hərəkət çağırışları",
     "add": "Hərəkət əlavə et",
     "edit": "Hərəkəti redaktə et",
     "remove": "Hərəkəti sil",
