@@ -33,10 +33,12 @@ export const CallToActionGroupItemView: React.FC<
   if (item.url) {
     if (editable) {
       // Edit mode: render inert, non-interactive text — never a focusable
-      // control and never a navigable anchor.
+      // control and never a navigable anchor. Keeps the same inline-flex
+      // alignment as the rendered action so the icon stays centered with
+      // the label instead of dropping to the text baseline.
       return (
         <span
-          className={actionClassName}
+          className={`${actionClassName} ${styles.inertAction}`}
           data-call-to-action-inert={item.type}
           aria-hidden={true}
         >

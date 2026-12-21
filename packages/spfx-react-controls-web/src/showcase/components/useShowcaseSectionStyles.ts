@@ -9,6 +9,11 @@ export const useShowcaseSectionStyles = () => {
         marginBottom: tokens.spacingVerticalXXL,
         boxShadow: tokens.shadow4,
         overflow: 'visible',
+        // The scrolling <main> is a flex column: without this the Card
+        // (which defaults to overflow hidden, so min-height resolves to
+        // auto → 0) gets shrunk by flex instead of growing the scroll
+        // area, clipping its content and making the page unreachable.
+        flexShrink: 0,
       }),
       header: css({
         '@media (max-width: 767px)': {

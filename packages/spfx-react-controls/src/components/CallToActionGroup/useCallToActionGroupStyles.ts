@@ -15,6 +15,8 @@ export interface IUseCallToActionGroupStylesResult {
     appearance: CallToActionAppearance,
     size: CallToActionSize,
   ) => string;
+  /** Non-interactive placeholder shown for navigating items in edit mode. */
+  inertAction: string;
   editorForm: string;
   editorActions: string;
   editorList: string;
@@ -219,10 +221,22 @@ export const useCallToActionGroupStyles = (
       flexShrink: 0,
     });
 
+    const inertAction = css({
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: tokens.spacingHorizontalXS,
+      maxWidth: '100%',
+      minWidth: 0,
+      cursor: 'default',
+      whiteSpace: 'normal',
+      textAlign: 'center' as const,
+    });
+
     return {
       group,
       action,
       buttonAnchor,
+      inertAction,
       editorForm,
       editorActions,
       editorList,
