@@ -54,3 +54,6 @@ packages/*/jest-output
 *.sppkg
 *.etag
 *.heft
+
+# Local planning documents (not part of the public repository)
+docs/pleaneamento/
