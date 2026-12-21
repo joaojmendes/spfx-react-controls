@@ -1259,6 +1259,8 @@ export const ro: ILibraryStrings = {
     "add": "Adaugă acțiune",
     "edit": "Editează acțiune",
     "remove": "Elimină acțiune",
+    "duplicate": "Dublează",
+    "dragHandle": "Trage pentru a reordona: {0}",
     "label": "Etichetă",
     "type": "Tip",
     "typeButton": "Buton",

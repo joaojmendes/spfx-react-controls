@@ -1,11 +1,7 @@
 // @refresh reset
 import * as React from 'react';
 import { Button } from '@fluentui/react-components';
-import {
-  AddRegular,
-  DeleteRegular,
-  EditRegular,
-} from '@fluentui/react-icons';
+import { AddRegular } from '@fluentui/react-icons';
 import type { ICallToActionItem } from './ICallToActionItem';
 import type { ICallToActionGroupProps } from './ICallToActionGroupProps';
 import {
@@ -17,7 +13,9 @@ import { useCallToActionGroupContainerWidth } from './useCallToActionGroupContai
 import { useCallToActionGroupStyles } from './useCallToActionGroupStyles';
 import { useCallToActionGroupStrings } from '../../hooks/useLocalizationStrings';
 import { CallToActionGroupEditor } from './CallToActionGroupEditor';
+import { CallToActionGroupEditorList } from './CallToActionGroupEditorList';
 import { CallToActionGroupItemView } from './CallToActionGroupItemView';
+import { duplicateCallToActionItem } from './CallToActionGroupEditorOperations';
 
 /**
  * CallToActionGroup — an ordered, serializable set of call-to-action
@@ -72,6 +70,26 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
       setEditingIndex(null);
       setAdding(false);
       onChange?.(sanitized.filter((_, i) => i !== index));
+    },
+    [onChange, sanitized],
+  );
+
+  const handleReorder = React.useCallback(
+    (nextItems: ICallToActionItem[]) => {
+      setEditingIndex(null);
+      setAdding(false);
+      onChange?.(nextItems);
+    },
+    [onChange],
+  );
+
+  const handleDuplicate = React.useCallback(
+    (index: number) => {
+      setEditingIndex(null);
+      setAdding(false);
+      // Never exceed the collection limit while editing.
+      if (sanitized.length >= CALL_TO_ACTION_GROUP_MAX_ITEMS) return;
+      onChange?.(duplicateCallToActionItem(sanitized, index));
     },
     [onChange, sanitized],
   );
@@ -138,32 +156,24 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
         ) : null}
       </div>
       {editable ? (
-        <div className={styles.editorList} role="list">
-          {sanitized.map((item, index) => (
-            <div key={item.id} className={styles.editorRow} role="listitem">
-              <span className={styles.editorLabel}>{item.label}</span>
-              <Button
-                appearance="subtle"
-                size="small"
-                icon={<EditRegular />}
-                aria-label={`${strings.edit}: ${item.label}`}
-                disabled={formOpen && editingIndex !== index}
-                onClick={() => {
-                  setAdding(false);
-                  setEditingIndex(index);
-                }}
-              />
-              <Button
-                appearance="subtle"
-                size="small"
-                icon={<DeleteRegular />}
-                aria-label={`${strings.remove}: ${item.label}`}
-                disabled={formOpen && editingIndex !== index}
-                onClick={() => handleRemove(index)}
-              />
-            </div>
-          ))}
-        </div>
+        <CallToActionGroupEditorList
+          items={sanitized}
+          editingIndex={editingIndex}
+          formOpen={formOpen}
+          dragLabel={(label) =>
+            strings.dragHandle.replace('{0}', label)
+          }
+          duplicateLabel={(label) => `${strings.duplicate}: ${label}`}
+          editLabel={(label) => `${strings.edit}: ${label}`}
+          removeLabel={(label) => `${strings.remove}: ${label}`}
+          onReorder={handleReorder}
+          onDuplicate={handleDuplicate}
+          onEdit={(index) => {
+            setAdding(false);
+            setEditingIndex(index);
+          }}
+          onRemove={handleRemove}
+        />
       ) : null}
       {editable && formOpen ? (
         <CallToActionGroupEditor

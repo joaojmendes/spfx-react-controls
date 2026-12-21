@@ -1259,6 +1259,8 @@ export const ko: ILibraryStrings = {
     "add": "동작 추가",
     "edit": "동작 편집",
     "remove": "동작 제거",
+    "duplicate": "복제",
+    "dragHandle": "드래그하여 순서 변경: {0}",
     "label": "레이블",
     "type": "유형",
     "typeButton": "버튼",

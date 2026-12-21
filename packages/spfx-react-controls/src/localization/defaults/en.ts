@@ -893,6 +893,8 @@ export const en: ILibraryStrings = {
     add: 'Add action',
     edit: 'Edit action',
     remove: 'Remove action',
+    duplicate: 'Duplicate',
+    dragHandle: 'Drag to reorder: {0}',
     label: 'Label',
     type: 'Type',
     typeButton: 'Button',

@@ -1259,6 +1259,8 @@ export const id: ILibraryStrings = {
     "add": "Tambah aksi",
     "edit": "Edit aksi",
     "remove": "Hapus aksi",
+    "duplicate": "Duplikat",
+    "dragHandle": "Seret untuk mengubah urutan: {0}",
     "label": "Label",
     "type": "Tipe",
     "typeButton": "Tombol",

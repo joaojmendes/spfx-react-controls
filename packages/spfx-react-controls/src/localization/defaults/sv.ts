@@ -1259,6 +1259,8 @@ export const sv: ILibraryStrings = {
     "add": "Lägg till åtgärd",
     "edit": "Redigera åtgärd",
     "remove": "Ta bort åtgärd",
+    "duplicate": "Duplicera",
+    "dragHandle": "Dra för att sortera om: {0}",
     "label": "Etikett",
     "type": "Typ",
     "typeButton": "Knapp",

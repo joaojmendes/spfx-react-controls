@@ -1259,6 +1259,8 @@ export const ga: ILibraryStrings = {
     "add": "Gníomh a chur leis",
     "edit": "Cuir gníomh in eagar",
     "remove": "Bain gníomh",
+    "duplicate": "Déileála",
+    "dragHandle": "Tarraing le athordú: {0}",
     "label": "Lipéad",
     "type": "Cineál",
     "typeButton": "Cnaipe",

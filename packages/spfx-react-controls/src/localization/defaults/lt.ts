@@ -1259,6 +1259,8 @@ export const lt: ILibraryStrings = {
     "add": "Pridėti veiksmą",
     "edit": "Redaguoti veiksmą",
     "remove": "Šalinti veiksmą",
+    "duplicate": "Dublikuoti",
+    "dragHandle": "Vilkti, kad pervarikuotumėte: {0}",
     "label": "Etiketė",
     "type": "Tipas",
     "typeButton": "Mygtukas",

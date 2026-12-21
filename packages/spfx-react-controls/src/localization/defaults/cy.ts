@@ -1259,6 +1259,8 @@ export const cy: ILibraryStrings = {
     "add": "Ychwanegweithred",
     "edit": "Golygu gweithred",
     "remove": "Tynnu gweithred",
+    "duplicate": "Dybliegu",
+    "dragHandle": "Llusgo iail aildrefn io: {0}",
     "label": "Label",
     "type": "Math",
     "typeButton": "Botwm",

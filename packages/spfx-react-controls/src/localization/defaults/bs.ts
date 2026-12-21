@@ -1259,6 +1259,8 @@ export const bs: ILibraryStrings = {
     "add": "Dodaj radnju",
     "edit": "Uredi radnju",
     "remove": "Ukloni radnju",
+    "duplicate": "Dupliraj",
+    "dragHandle": "Povuci za preslagivanje: {0}",
     "label": "Oznaka",
     "type": "Vrsta",
     "typeButton": "Dugme",

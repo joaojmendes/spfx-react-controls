@@ -1259,6 +1259,8 @@ export const de: ILibraryStrings = {
     "add": "Aktion hinzufügen",
     "edit": "Aktion bearbeiten",
     "remove": "Aktion entfernen",
+    "duplicate": "Duplizieren",
+    "dragHandle": "Ziehen zum Neusortieren: {0}",
     "label": "Beschriftung",
     "type": "Typ",
     "typeButton": "Schaltfläche",

@@ -1259,6 +1259,8 @@ export const sl: ILibraryStrings = {
     "add": "Dodaj dejanje",
     "edit": "Uredi dejanje",
     "remove": "Odstrani dejanje",
+    "duplicate": "Podvoji",
+    "dragHandle": "Povleci za prerazporeditev: {0}",
     "label": "Oznaka",
     "type": "Vrsta",
     "typeButton": "Gumb",

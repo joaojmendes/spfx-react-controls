@@ -1259,6 +1259,8 @@ export const th: ILibraryStrings = {
     "add": "เพิ่มการกระทำ",
     "edit": "แก้ไขการกระทำ",
     "remove": "ลบการกระทำ",
+    "duplicate": "ทำสำเนา",
+    "dragHandle": "ลากเพื่อเรียงลำดับใหม่: {0}",
     "label": "ป้ายชื่อ",
     "type": "ประเภท",
     "typeButton": "ปุ่ม",

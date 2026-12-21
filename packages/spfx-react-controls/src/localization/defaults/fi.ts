@@ -1259,6 +1259,8 @@ export const fi: ILibraryStrings = {
     "add": "Lisää toiminto",
     "edit": "Muokkaa toimintoa",
     "remove": "Poista toiminto",
+    "duplicate": "Kopioi",
+    "dragHandle": "Raahaa järjestääksesi uudelleen: {0}",
     "label": "Etiketti",
     "type": "Tyyppi",
     "typeButton": "Painike",

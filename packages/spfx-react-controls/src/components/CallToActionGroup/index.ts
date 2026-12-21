@@ -10,6 +10,11 @@ export {
   sanitizeCallToActionItem,
   sanitizeCallToActionItems,
 } from './CallToActionGroupValidation';
+export {
+  duplicateCallToActionItem,
+  moveCallToActionItem,
+  reorderCallToActionItemsById,
+} from './CallToActionGroupEditorOperations';
 export { useCallToActionGroupContainerWidth } from './useCallToActionGroupContainerWidth';
 export type { IUseCallToActionGroupContainerWidthResult } from './useCallToActionGroupContainerWidth';
 export { useCallToActionGroupStyles } from './useCallToActionGroupStyles';

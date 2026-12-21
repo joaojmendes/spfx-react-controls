@@ -1280,6 +1280,8 @@ export const pt: ILibraryStrings = {
     "add": "Adicionar ação",
     "edit": "Editar ação",
     "remove": "Remover ação",
+    "duplicate": "Duplicar",
+    "dragHandle": "Arraste para reordenar: {0}",
     "label": "Etiqueta",
     "type": "Tipo",
     "typeButton": "Botão",

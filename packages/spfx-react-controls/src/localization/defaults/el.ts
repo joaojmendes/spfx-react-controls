@@ -1259,6 +1259,8 @@ export const el: ILibraryStrings = {
     "add": "Προσθήκη ενέργειας",
     "edit": "Επεξεργασία ενέργειας",
     "remove": "Κατάργηση ενέργειας",
+    "duplicate": "Διπλασιασμός",
+    "dragHandle": "Σύρετε για αναδιάταξη: {0}",
     "label": "Ετικέτα",
     "type": "Τύπος",
     "typeButton": "Κουμπί",

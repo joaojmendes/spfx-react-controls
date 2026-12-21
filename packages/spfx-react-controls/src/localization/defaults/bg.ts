@@ -1259,6 +1259,8 @@ export const bg: ILibraryStrings = {
     "add": "Добавяне на действие",
     "edit": "Редактиране на действие",
     "remove": "Премахване на действие",
+    "duplicate": "Дублирай",
+    "dragHandle": "Плъзнете за пренареждане: {0}",
     "label": "Етикет",
     "type": "Тип",
     "typeButton": "Бутон",

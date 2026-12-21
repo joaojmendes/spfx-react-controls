@@ -1259,6 +1259,8 @@ export const et: ILibraryStrings = {
     "add": "Lisa toiming",
     "edit": "Muuda toimingut",
     "remove": "Eemalda toiming",
+    "duplicate": "Dupleeri",
+    "dragHandle": "Lohista ümberjärjestamiseks: {0}",
     "label": "Silt",
     "type": "Tüüp",
     "typeButton": "Nupp",

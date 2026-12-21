@@ -1259,6 +1259,8 @@ export const ar: ILibraryStrings = {
     "add": "إجراء جديد",
     "edit": "تحرير الإجراء",
     "remove": "إزالة الإجراء",
+    "duplicate": "تكرار",
+    "dragHandle": "اسحب لإعادة الترتيب: {0}",
     "label": "التسمية",
     "type": "النوع",
     "typeButton": "زر",

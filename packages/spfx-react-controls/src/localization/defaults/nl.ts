@@ -1259,6 +1259,8 @@ export const nl: ILibraryStrings = {
     "add": "Actie toevoegen",
     "edit": "Actie bewerken",
     "remove": "Actie verwijderen",
+    "duplicate": "Dupliceren",
+    "dragHandle": "Sleepen om te herordenen: {0}",
     "label": "Label",
     "type": "Type",
     "typeButton": "Knop",

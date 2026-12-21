@@ -1259,6 +1259,8 @@ export const hr: ILibraryStrings = {
     "add": "Dodaj radnju",
     "edit": "Uredi radnju",
     "remove": "Ukloni radnju",
+    "duplicate": "Dupliciraj",
+    "dragHandle": "Povuci za promjenu redoslijeda: {0}",
     "label": "Oznaka",
     "type": "Vrsta",
     "typeButton": "Gumb",

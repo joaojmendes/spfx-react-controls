@@ -1259,6 +1259,8 @@ export const cs: ILibraryStrings = {
     "add": "Přidat akci",
     "edit": "Upravit akci",
     "remove": "Odebrat akci",
+    "duplicate": "Duplikovat",
+    "dragHandle": "Přetážením změníte pořadí: {0}",
     "label": "Popisek",
     "type": "Typ",
     "typeButton": "Tlačítko",

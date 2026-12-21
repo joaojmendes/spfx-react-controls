@@ -1259,6 +1259,8 @@ export const ms: ILibraryStrings = {
     "add": "Tambah tindakan",
     "edit": "Edit tindakan",
     "remove": "Buang tindakan",
+    "duplicate": "Pendua",
+    "dragHandle": "Seret untuk susun semula: {0}",
     "label": "Label",
     "type": "Jenis",
     "typeButton": "Butang",

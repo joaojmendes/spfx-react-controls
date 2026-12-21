@@ -1259,6 +1259,8 @@ export const hu: ILibraryStrings = {
     "add": "Művelet hozzáadása",
     "edit": "Művelet szerkesztése",
     "remove": "Művelet eltávolítása",
+    "duplicate": "Duplikálás",
+    "dragHandle": "Húzd az újrarendezéshez: {0}",
     "label": "Címke",
     "type": "Típus",
     "typeButton": "Gomb",

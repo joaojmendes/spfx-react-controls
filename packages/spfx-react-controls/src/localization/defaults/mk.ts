@@ -1259,6 +1259,8 @@ export const mk: ILibraryStrings = {
     "add": "Додај дејство",
     "edit": "Уреди дејство",
     "remove": "Отстрани дејство",
+    "duplicate": "Дуплирај",
+    "dragHandle": "Повлечете за преуредување: {0}",
     "label": "Ознака",
     "type": "Тип",
     "typeButton": "Копче",

@@ -43,7 +43,11 @@ from what an item **does**:
   480px) with `fullWidthWhenNarrow`, items stack and stretch to full width.
   No horizontal overflow.
 - **Controlled edit mode** — `editable` exposes accessible add/edit/remove
-  chrome; the editor form (label, type, size, appearance, destination URL,
+  chrome plus **reorder** (drag handle with pointer and keyboard support via
+  the repository's dnd-kit pattern) and **duplicate** (a copy with a fresh
+  stable id inserted right after the original; capped at the collection
+  limit). None of this chrome exists in view-only mode. The editor form
+  (label, type, size, appearance, destination URL,
   new-window, icon via `IconPicker`) commits sanitized items through
   `onChange`, preserves stable ids and the host `actionId`, clears
   button-only presentation when the type switches to link, and never fires
@@ -96,7 +100,7 @@ const [items, setItems] = React.useState<ICallToActionItem[]>([
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `items` | `ICallToActionItem[]` | — | Ordered items. Sanitized on entry (limits, protocols, defaults, destination required, duplicate ids dropped, malformed entries tolerated). Max `CALL_TO_ACTION_GROUP_MAX_ITEMS` (12) kept. |
-| `onChange` | `(items: ICallToActionItem[]) => void` | — | Edit mode only. Fires after add/edit/remove with the new array; the consumer owns persistence. Never fires in view mode. |
+| `onChange` | `(items: ICallToActionItem[]) => void` | — | Edit mode only. Fires after add/edit/remove/reorder/duplicate with the new array; the consumer owns persistence. Never fires in view mode. |
 | `editable` | `boolean` | `false` | Shows add/edit/remove chrome; items render inert so nothing navigates or executes while editing. |
 | `alignment` | `'start' \| 'center' \| 'end'` | `'start'` | Justification of the group. |
 | `fullWidthWhenNarrow` | `boolean` | `true` | Stack and stretch items when the container is narrower than `narrowThreshold`. |

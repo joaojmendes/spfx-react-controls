@@ -1259,6 +1259,8 @@ export const tr: ILibraryStrings = {
     "add": "Eylem ekle",
     "edit": "Eylemi düzenle",
     "remove": "Eylemi kaldır",
+    "duplicate": "Çoğalt",
+    "dragHandle": "Yeniden sıralamak için sürükleyin: {0}",
     "label": "Etiket",
     "type": "Tür",
     "typeButton": "Düğme",

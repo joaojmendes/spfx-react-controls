@@ -1259,6 +1259,8 @@ export const kk: ILibraryStrings = {
     "add": "Әрекет қосу",
     "edit": "Әрекетті өңдеу",
     "remove": "Әрекетті өшіру",
+    "duplicate": "Көшіру",
+    "dragHandle": "Қайта реттеу үшін сүйреңіз: {0}",
     "label": "Белгі",
     "type": "Түрі",
     "typeButton": "Батырма",

@@ -1259,6 +1259,8 @@ export const vi: ILibraryStrings = {
     "add": "Thêm hành động",
     "edit": "Sửa hành động",
     "remove": "Xóa hành động",
+    "duplicate": "Nhân bản",
+    "dragHandle": "Kéo để sắp xếp lại: {0}",
     "label": "Nhãn",
     "type": "Loại",
     "typeButton": "Nút",

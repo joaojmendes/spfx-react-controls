@@ -1259,6 +1259,8 @@ export const gl: ILibraryStrings = {
     "add": "Engadir acción",
     "edit": "Editar acción",
     "remove": "Quitar acción",
+    "duplicate": "Duplicar",
+    "dragHandle": "Arrastra para reordenar: {0}",
     "label": "Etiqueta",
     "type": "Tipo",
     "typeButton": "Botón",

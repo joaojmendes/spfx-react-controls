@@ -1259,6 +1259,8 @@ export const ru: ILibraryStrings = {
     "add": "Добавить действие",
     "edit": "Изменить действие",
     "remove": "Удалить действие",
+    "duplicate": "Дублировать",
+    "dragHandle": "Перетащите для сортировки: {0}",
     "label": "Метка",
     "type": "Тип",
     "typeButton": "Кнопка",

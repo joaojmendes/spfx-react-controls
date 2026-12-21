@@ -1259,6 +1259,8 @@ export const he: ILibraryStrings = {
     "add": "הוספת פעולה",
     "edit": "עריכת פעולה",
     "remove": "הסרת פעולה",
+    "duplicate": "שכפול",
+    "dragHandle": "גרור לשינוי סדר: {0}",
     "label": "תווית",
     "type": "סוג",
     "typeButton": "כפתור",

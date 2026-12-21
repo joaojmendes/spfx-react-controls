@@ -1259,6 +1259,8 @@ export const eu: ILibraryStrings = {
     "add": "Gehitu ekintza",
     "edit": "Editatu ekintza",
     "remove": "Kendu ekintza",
+    "duplicate": "Bikoizdu",
+    "dragHandle": "Arrastatu berrordenatzeko: {0}",
     "label": "Etiketa",
     "type": "Mota",
     "typeButton": "Botoia",

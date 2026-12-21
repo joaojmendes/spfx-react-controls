@@ -1895,6 +1895,10 @@ export interface ICallToActionGroupStrings {
   edit: string;
   /** Accessible label of the per-item remove button */
   remove: string;
+  /** Accessible label of the per-item duplicate button */
+  duplicate: string;
+  /** Accessible label template of the per-item reorder drag handle, with {0}=label */
+  dragHandle: string;
   /** Label of the item text field in the editor form */
   label: string;
   /** Label of the action type selector (button/link) */

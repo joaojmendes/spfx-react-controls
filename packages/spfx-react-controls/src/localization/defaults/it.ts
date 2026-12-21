@@ -1259,6 +1259,8 @@ export const it: ILibraryStrings = {
     "add": "Aggiungi azione",
     "edit": "Modifica azione",
     "remove": "Rimuovi azione",
+    "duplicate": "Duplica",
+    "dragHandle": "Trascina per riordinare: {0}",
     "label": "Etichetta",
     "type": "Tipo",
     "typeButton": "Pulsante",

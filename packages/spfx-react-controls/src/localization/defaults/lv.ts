@@ -1259,6 +1259,8 @@ export const lv: ILibraryStrings = {
     "add": "Pievienot darbību",
     "edit": "Rediģēt darbību",
     "remove": "Noņemt darbību",
+    "duplicate": "Dublēt",
+    "dragHandle": "Velciet, lai pārkārtotu: {0}",
     "label": "Etiķete",
     "type": "Tips",
     "typeButton": "Poga",

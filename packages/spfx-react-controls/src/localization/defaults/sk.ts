@@ -1259,6 +1259,8 @@ export const sk: ILibraryStrings = {
     "add": "Pridať akciu",
     "edit": "Upraviť akciu",
     "remove": "Odstrániť akciu",
+    "duplicate": "Duplikovať",
+    "dragHandle": "Potiahnutím zmeníte poradie: {0}",
     "label": "Popisok",
     "type": "Typ",
     "typeButton": "Tlačidlo",

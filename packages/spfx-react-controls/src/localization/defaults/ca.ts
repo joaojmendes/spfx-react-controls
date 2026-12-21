@@ -1259,6 +1259,8 @@ export const ca: ILibraryStrings = {
     "add": "Afegeix acció",
     "edit": "Edita acció",
     "remove": "Suprimeix acció",
+    "duplicate": "Duplica",
+    "dragHandle": "Arrossega per reordenar: {0}",
     "label": "Etiqueta",
     "type": "Tipus",
     "typeButton": "Botó",

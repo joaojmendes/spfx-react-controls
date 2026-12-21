@@ -21,6 +21,8 @@ export interface IUseCallToActionGroupStylesResult {
   editorActions: string;
   editorList: string;
   editorRow: string;
+  /** Editable row while it is being dragged. */
+  editorRowDragging: string;
   editorLabel: string;
   icon: string;
   editorHint: string;
@@ -196,11 +198,20 @@ export const useCallToActionGroupStyles = (
       width: '100%',
     });
 
-    const editorRow = css({
-      display: 'flex',
-      alignItems: 'center',
+    const editorRowBase = () => ({
+      display: 'flex' as const,
+      alignItems: 'center' as const,
       gap: tokens.spacingHorizontalXS,
       maxWidth: '100%',
+    });
+
+    const editorRow = css(editorRowBase());
+
+    const editorRowDragging = css({
+      ...editorRowBase(),
+      opacity: 0.6,
+      borderRadius: tokens.borderRadiusMedium,
+      backgroundColor: tokens.colorNeutralBackground2,
     });
 
     const editorLabel = css({
@@ -241,6 +252,7 @@ export const useCallToActionGroupStyles = (
       editorActions,
       editorList,
       editorRow,
+      editorRowDragging,
       editorLabel,
       editorHint,
       icon,

@@ -1259,6 +1259,8 @@ export const hi: ILibraryStrings = {
     "add": "क्रिया जोड़ें",
     "edit": "क्रिया संपादित करें",
     "remove": "क्रिया हटाएं",
+    "duplicate": "डुप्लिकेट करें",
+    "dragHandle": "पुनः क्रमित करने के लिए खींचें: {0}",
     "label": "लेबल",
     "type": "प्रकार",
     "typeButton": "बटन",

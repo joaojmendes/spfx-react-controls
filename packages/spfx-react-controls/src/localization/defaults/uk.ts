@@ -1259,6 +1259,8 @@ export const uk: ILibraryStrings = {
     "add": "Додати дію",
     "edit": "Регувати дію",
     "remove": "Вилучити дію",
+    "duplicate": "Дублювати",
+    "dragHandle": "Перетягніть для сортування: {0}",
     "label": "Мітка",
     "type": "Тип",
     "typeButton": "Кнопка",

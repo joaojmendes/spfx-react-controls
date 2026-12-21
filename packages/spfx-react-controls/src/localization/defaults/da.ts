@@ -1259,6 +1259,8 @@ export const da: ILibraryStrings = {
     "add": "Tilføj handling",
     "edit": "Rediger handling",
     "remove": "Fjern handling",
+    "duplicate": "Duplikér",
+    "dragHandle": "Træk for at omordne: {0}",
     "label": "Etiket",
     "type": "Type",
     "typeButton": "Knap",

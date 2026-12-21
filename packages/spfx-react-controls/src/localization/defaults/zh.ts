@@ -1259,6 +1259,8 @@ export const zh: ILibraryStrings = {
     "add": "添加操作",
     "edit": "编辑操作",
     "remove": "移除操作",
+    "duplicate": "复制",
+    "dragHandle": "拖动以重新排序：{0}",
     "label": "标签",
     "type": "类型",
     "typeButton": "按钮",
