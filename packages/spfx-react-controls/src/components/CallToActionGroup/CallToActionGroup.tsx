@@ -38,6 +38,7 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
   items,
   onChange,
   editable = false,
+  interactionDisabled = false,
   alignment = 'start',
   fullWidthWhenNarrow = true,
   narrowThreshold = CALL_TO_ACTION_GROUP_NARROW_THRESHOLD,
@@ -115,11 +116,13 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
    */
   const handleDispatch = React.useCallback(
     (item: ICallToActionItem) => {
-      if (editable) return; // Never fire actions by accident while editing.
+      // Never fire actions by accident while editing or when interaction is
+      // suppressed — even if a caller bypasses the disabled rendering.
+      if (editable || interactionDisabled) return;
       if (!item.actionId || item.url) return;
       onAction?.(item.actionId, item);
     },
-    [editable, onAction],
+    [editable, interactionDisabled, onAction],
   );
 
   return (
@@ -127,7 +130,9 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
       ref={rootRef}
       className={className}
       style={style}
-      data-call-to-action-group={editable ? 'editable' : 'view'}
+      data-call-to-action-group={
+        editable ? 'editable' : interactionDisabled ? 'disabled' : 'view'
+      }
       data-narrow={narrow ? 'true' : 'false'}
     >
       <div className={styles.group(narrow, fullWidthWhenNarrow)} role="group">
@@ -136,6 +141,7 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
             key={item.id}
             item={item}
             editable={editable}
+            interactionDisabled={interactionDisabled}
             actionClassName={actionClassName}
             iconClassName={styles.icon}
             onDispatch={handleDispatch}
@@ -143,16 +149,18 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
         ))}
         {editable ? (
           <Button
-            appearance="transparent"
-            size="small"
+            className={styles.addButton}
+            appearance="primary"
+            size="medium"
             icon={<AddRegular />}
-            aria-label={strings.add}
             disabled={formOpen || sanitized.length >= CALL_TO_ACTION_GROUP_MAX_ITEMS}
             onClick={() => {
               setEditingIndex(null);
               setAdding(true);
             }}
-          />
+          >
+            {strings.add}
+          </Button>
         ) : null}
       </div>
       {editable ? (

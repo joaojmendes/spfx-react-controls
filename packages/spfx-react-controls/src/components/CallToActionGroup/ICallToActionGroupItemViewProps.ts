@@ -13,6 +13,12 @@ export interface ICallToActionGroupItemViewProps {
   item: ICallToActionItem;
   /** Edit mode: navigation is suppressed and host actions never dispatch. */
   editable: boolean;
+  /**
+   * Interaction suppressed (propagation of `interactionDisabled`): the item
+   * keeps its normal presentation but never navigates and never dispatches
+   * the host action.
+   */
+  interactionDisabled: boolean;
   /** Applies the narrow-container stretch class to the rendered action. */
   actionClassName: string;
   /** Icon class name shared by the leading icon of every action. */

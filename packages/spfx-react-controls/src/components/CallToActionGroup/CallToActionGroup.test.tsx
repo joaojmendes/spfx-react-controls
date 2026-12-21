@@ -63,9 +63,8 @@ const baseItem = (overrides: Partial<ICallToActionItem> = {}): ICallToActionItem
 });
 
 const openAddForm = async (): Promise<HTMLElement> => {
-  const addButton = container.querySelector<HTMLElement>(
-    'button[aria-label="Add action"]',
-  )!;
+  // The Add control is a primary Button with a visible localized label.
+  const addButton = buttonByText(container, 'Add action');
   await React.act(async () => {
     addButton.click();
   });
@@ -727,6 +726,173 @@ describe('<CallToActionGroup /> A2 reorder and duplicate', () => {
     expect(
       container.querySelector('button[aria-label^="Duplicate"]'),
     ).toBeNull();
+    await unmount();
+  });
+});
+
+describe('<CallToActionGroup /> URL rejection regressions (A2/A3 review)', () => {
+  it('rejects a button with an unsafe URL even when a valid actionId exists', () => {
+    // An explicitly supplied invalid URL must never be silently converted
+    // into a host action by falling back to the actionId.
+    expect(
+      sanitizeCallToActionItem(
+        baseItem({ url: 'javascript:alert(1)', actionId: 'cta-action' }),
+      ),
+    ).toBeNull();
+    expect(
+      sanitizeCallToActionItem(
+        baseItem({ url: 'file:///etc/passwd', actionId: 'cta-action' }),
+      ),
+    ).toBeNull();
+  });
+
+  it('rejects malformed or wrongly typed URLs even with a valid actionId', () => {
+    expect(
+      sanitizeCallToActionItem(baseItem({ url: 'not a url', actionId: 'cta-action' })),
+    ).toBeNull();
+    expect(
+      sanitizeCallToActionItem(baseItem({ url: '   ', actionId: 'cta-action' })),
+    ).toBeNull();
+    expect(
+      sanitizeCallToActionItem(
+        baseItem({ url: 42 as never, actionId: 'cta-action' }),
+      ),
+    ).toBeNull();
+    expect(
+      sanitizeCallToActionItem(
+        baseItem({ url: '', actionId: 'cta-action' }),
+      ),
+    ).toBeNull();
+  });
+
+  it('still falls back to the host actionId when no URL is supplied', () => {
+    const missing = sanitizeCallToActionItem(
+      baseItem({ url: undefined, actionId: 'cta-action' }),
+    );
+    expect(missing).not.toBeNull();
+    expect(missing!.actionId).toBe('cta-action');
+    expect(missing!.url).toBeUndefined();
+
+    const explicitNull = sanitizeCallToActionItem(
+      baseItem({ url: null as never, actionId: 'cta-action' }),
+    );
+    expect(explicitNull).not.toBeNull();
+    expect(explicitNull!.actionId).toBe('cta-action');
+  });
+
+  it('drops hostile entries at group level while keeping valid neighbors', () => {
+    const result = sanitizeCallToActionItems([
+      baseItem({ id: 'cta-ok', label: 'Ok' }),
+      baseItem({ id: 'cta-bad', label: 'Bad', url: 'javascript:x()', actionId: 'host' }),
+      baseItem({ id: 'cta-bad2', label: 'Bad2', url: 'https://ok.example.com' }),
+    ]);
+    expect(result.map((item) => item.id)).toEqual(['cta-ok', 'cta-bad2']);
+  });
+});
+
+describe('<CallToActionGroup /> interactionDisabled', () => {
+  it('keeps the view rendering but suppresses host action dispatch', async () => {
+    const onAction = vi.fn();
+    await render(
+      <CallToActionGroup
+        items={[baseItem({ actionId: 'save-record' })]}
+        interactionDisabled
+        onAction={onAction}
+      />,
+    );
+    expect(
+      container.querySelector('[data-call-to-action-group="disabled"]'),
+    ).not.toBeNull();
+    // No editing controls are shown.
+    expect(container.querySelector('button[aria-label^="Drag to reorder"]')).toBeNull();
+    expect(container.querySelector('button[aria-label^="Duplicate"]')).toBeNull();
+    const button = container.querySelector<HTMLButtonElement>('button')!;
+    expect(button.disabled).toBe(true);
+    await React.act(async () => {
+      button.click();
+    });
+    expect(onAction).not.toHaveBeenCalled();
+    await unmount();
+  });
+
+  it('blocks navigation on URL anchors without removing the presentation', async () => {
+    const onAction = vi.fn();
+    await render(
+      <CallToActionGroup
+        items={[
+          baseItem({
+            id: 'cta-nav',
+            label: 'Open guide',
+            url: 'https://example.com/guide',
+            actionId: 'cta-action',
+          }),
+          baseItem({
+            id: 'cta-link',
+            type: 'link',
+            label: 'Docs',
+            url: 'https://example.com',
+          }),
+        ]}
+        interactionDisabled
+        onAction={onAction}
+      />,
+    );
+    const anchors = [...container.querySelectorAll<HTMLAnchorElement>('a')];
+    expect(anchors).toHaveLength(2);
+    // Normal presentation survives: semantic anchors with the target href.
+    expect(anchors[0].getAttribute('href')).toBe('https://example.com/guide');
+    expect(anchors[1].getAttribute('href')).toBe('https://example.com');
+    // Control-rendered anchors carry the explicit disabled semantics.
+    expect(anchors[0].getAttribute('aria-disabled')).toBe('true');
+    for (const anchor of anchors) {
+      // Use a cancelable event: `HTMLElement.click()` creates a
+      // non-cancelable one, on which preventDefault() is a no-op.
+      const prevented = await React.act(async () => {
+        const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+        anchor.dispatchEvent(event);
+        return event.defaultPrevented;
+      });
+      expect(prevented).toBe(true);
+    }
+    // Enter on a disabled anchor is blocked too.
+    await React.act(async () => {
+      const event = new KeyboardEvent('keydown', {
+        key: 'Enter',
+        bubbles: true,
+        cancelable: true,
+      });
+      anchors[0].dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+    });
+    expect(onAction).not.toHaveBeenCalled();
+    await unmount();
+  });
+
+});
+
+describe('<CallToActionGroup /> visible Add button', () => {
+  it('renders a primary medium Add button with the visible localized label', async () => {
+    await render(<CallToActionGroup items={[baseItem()]} editable onChange={vi.fn()} />);
+    const addButton = buttonByText(container, 'Add action');
+    expect(addButton.querySelector('svg')).not.toBeNull(); // AddRegular icon
+    await React.act(async () => {
+      addButton.click();
+    });
+    expect(
+      container.querySelector('[data-test-id="call-to-action-group-editor"]'),
+    ).not.toBeNull();
+    // Restrictions preserved while the form is open.
+    expect(addButton.disabled).toBe(true);
+    await unmount();
+  });
+
+  it('never renders the Add button in view-only mode', async () => {
+    await render(<CallToActionGroup items={[baseItem()]} onChange={vi.fn()} />);
+    expect(
+      [...container.querySelectorAll('button')].some((button) =>
+        button.textContent?.includes('Add action'),
+      ),
+    ).toBe(false);
     await unmount();
   });
 });

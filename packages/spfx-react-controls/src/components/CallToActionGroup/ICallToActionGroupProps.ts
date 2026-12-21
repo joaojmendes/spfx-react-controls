@@ -26,6 +26,13 @@ export interface ICallToActionGroupProps {
    * actions by accident (item activation is disabled while editing).
    */
   editable?: boolean;
+  /**
+   * Suppressed interaction mode, independent of `editable`. When enabled the
+   * group renders its normal view presentation but never navigates and never
+   * dispatches host actions (no editing controls are shown). Use for preview
+   * or locked contexts; takes precedence over view-mode activation.
+   */
+  interactionDisabled?: boolean;
   /** Horizontal alignment. Default `start`. */
   alignment?: CallToActionGroupAlignment;
   /**

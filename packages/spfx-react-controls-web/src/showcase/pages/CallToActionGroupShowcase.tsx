@@ -24,7 +24,7 @@ export const CallToActionGroupShowcase: React.FC = () => (
 
     <ShowcaseSection
       title="Editable mode"
-      description="Accessible add/edit/remove chrome with an inline editor form: label, type, size and appearance (buttons), destination URL with the shared protocol allowlist (both types), new-window option and icon via IconPicker (both types). A valid destination is required before saving; editing preserves the stable id and the host actionId; nothing navigates or fires while editing."
+      description="Accessible add/edit/remove chrome with a labeled primary Add action button and an inline editor form: label, type, size and appearance (buttons), destination URL with the shared protocol allowlist (both types), new-window option and icon via IconPicker (both types). A valid destination is required before saving; editing preserves the stable id and the host actionId; nothing navigates or fires while editing."
       previewStyle={{ width: '100%' }}
     >
       <CallToActionGroupEditableSample />
@@ -32,7 +32,7 @@ export const CallToActionGroupShowcase: React.FC = () => (
 
     <ShowcaseSection
       title="Container-aware layout"
-      description="Measured with a ResizeObserver on the rendered container (never the viewport). Shrink the container below 480px and items stack and stretch to full width with no horizontal overflow — the same behavior a small widget gets inside a wide desktop page."
+      description="Measured with a ResizeObserver on the rendered container (never the viewport). Shrink the container below 480px and items stack and stretch to full width with no horizontal overflow — long labels wrap and buttons grow vertically instead of clipping. The same behavior a small widget gets inside a wide desktop page."
       previewStyle={{ width: '100%' }}
     >
       <CallToActionGroupNarrowSample />
@@ -48,7 +48,7 @@ export const CallToActionGroupShowcase: React.FC = () => (
 
     <ShowcaseSection
       title="Limits and hostile payloads"
-      description="The collection is capped at 12 actions, and sanitized persisted entries never embed scripts: oversized URLs, javascript: links, missing destinations and malformed JSON are dropped at load without throwing. Edit this sample to feel the limit."
+      description="The collection is capped at 12 actions, and sanitized persisted entries never embed scripts: oversized URLs, javascript: links, missing destinations and malformed JSON are dropped at load without throwing. An item with an explicitly invalid URL is rejected even when it also carries a valid actionId — navigation is never converted into a host action. Edit this sample to feel the limit."
       previewStyle={{ width: '100%' }}
     >
       <CallToActionGroupLimitsSample />

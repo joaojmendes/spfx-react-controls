@@ -15,6 +15,12 @@ export interface IUseCallToActionGroupStylesResult {
     appearance: CallToActionAppearance,
     size: CallToActionSize,
   ) => string;
+  /**
+   * Inline style that lets the Fluent `Button` grow vertically (min-height
+   * instead of a fixed height) so long labels wrap to multiple lines
+   * instead of clipping at narrow container widths.
+   */
+  hostActionButtonStyle: (size: CallToActionSize) => React.CSSProperties;
   /** Non-interactive placeholder shown for navigating items in edit mode. */
   inertAction: string;
   editorForm: string;
@@ -26,6 +32,12 @@ export interface IUseCallToActionGroupStylesResult {
   editorLabel: string;
   icon: string;
   editorHint: string;
+  /**
+   * Left-aligned, wrap-safe layout for the visible-labeled Add button:
+   * anchored to the start edge (RTL-aware) and capped to the container so
+   * it stays usable at narrow widths.
+   */
+  addButton: string;
 }
 
 const JUSTIFICATIONS: Record<CallToActionGroupAlignment, string> = {
@@ -110,10 +122,20 @@ export const useCallToActionGroupStyles = (
       },
     };
 
+    // Buttons carry these as a **minimum** height: long labels wrap to
+    // multiple lines and the button grows vertically instead of clipping.
     const BUTTON_HEIGHTS: Record<CallToActionSize, string> = {
       small: '24px',
       medium: '32px',
       large: '40px',
+    };
+
+    // Vertical breathing room for wrapped host-action (Fluent Button) labels
+    // once the fixed Fluent height is lifted via `height: 'auto'`.
+    const HOST_BUTTON_WRAP_PADDING: Record<CallToActionSize, string> = {
+      small: tokens.spacingVerticalXXS,
+      medium: tokens.spacingVerticalXS,
+      large: tokens.spacingVerticalS,
     };
 
     const BUTTON_FONT_SIZES: Record<CallToActionSize, string> = {
@@ -136,8 +158,10 @@ export const useCallToActionGroupStyles = (
         maxWidth: '100%',
         minWidth: 0,
         boxSizing: 'border-box',
-        height: BUTTON_HEIGHTS[size] ?? BUTTON_HEIGHTS.medium,
-        padding: `0 ${tokens.spacingHorizontalM}`,
+        // Grow vertically for multiline labels instead of clipping them.
+        minHeight: BUTTON_HEIGHTS[size] ?? BUTTON_HEIGHTS.medium,
+        height: 'auto',
+        padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalM}`,
         borderRadius: tokens.borderRadiusMedium,
         border: palette.border
           ? `1px solid ${palette.border}`
@@ -147,7 +171,7 @@ export const useCallToActionGroupStyles = (
         fontSize: BUTTON_FONT_SIZES[size] ?? BUTTON_FONT_SIZES.medium,
         fontFamily: 'inherit',
         fontWeight: tokens.fontWeightMedium,
-        lineHeight: 1,
+        lineHeight: tokens.lineHeightBase200,
         textDecoration: 'none',
         cursor: 'pointer',
         whiteSpace: 'normal',
@@ -165,6 +189,19 @@ export const useCallToActionGroupStyles = (
         },
       });
     };
+
+    const hostActionButtonStyle = (size: CallToActionSize): React.CSSProperties => ({
+      // Lift the Fluent fixed-height button so long labels wrap to multiple
+      // lines; the button grows vertically instead of clipping.
+      height: 'auto',
+      minHeight: BUTTON_HEIGHTS[size] ?? BUTTON_HEIGHTS.medium,
+      paddingTop: HOST_BUTTON_WRAP_PADDING[size] ?? HOST_BUTTON_WRAP_PADDING.medium,
+      paddingBottom: HOST_BUTTON_WRAP_PADDING[size] ?? HOST_BUTTON_WRAP_PADDING.medium,
+      whiteSpace: 'normal',
+      lineHeight: tokens.lineHeightBase200,
+      maxWidth: '100%',
+      minWidth: 0,
+    });
 
     const editorForm = css({
       display: 'flex',
@@ -188,6 +225,20 @@ export const useCallToActionGroupStyles = (
     const editorHint = css({
       fontSize: tokens.fontSizeBase200,
       color: tokens.colorNeutralForeground3,
+    });
+
+    const addButton = css({
+      // Anchor to the start edge so the button stays left-aligned even in
+      // the narrow (column-stretch) layout; RTL-aware logical property.
+      alignSelf: 'flex-start',
+      marginInlineStart: 0,
+      maxWidth: '100%',
+      minWidth: 0,
+      // Long localized labels wrap instead of forcing horizontal overflow.
+      height: 'auto',
+      minHeight: '32px',
+      whiteSpace: 'normal',
+      textAlign: 'start',
     });
 
     const editorList = css({
@@ -247,6 +298,7 @@ export const useCallToActionGroupStyles = (
       group,
       action,
       buttonAnchor,
+      hostActionButtonStyle,
       inertAction,
       editorForm,
       editorActions,
@@ -255,6 +307,7 @@ export const useCallToActionGroupStyles = (
       editorRowDragging,
       editorLabel,
       editorHint,
+      addButton,
       icon,
     };
   }, [alignment]);

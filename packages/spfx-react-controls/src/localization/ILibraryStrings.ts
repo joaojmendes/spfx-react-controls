@@ -1889,7 +1889,7 @@ export interface ITrendingInsightsStrings {
 // ─── CallToActionGroup Strings ───────────────────────────────────────────────
 
 export interface ICallToActionGroupStrings {
-  /** Edit-mode button that appends a new action item */
+  /** Visible label of the edit-mode button that appends a new action item */
   add: string;
   /** Accessible label of the per-item edit button */
   edit: string;

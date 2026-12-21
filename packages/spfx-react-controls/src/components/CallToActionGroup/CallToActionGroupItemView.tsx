@@ -16,19 +16,42 @@ import { useCallToActionGroupStyles } from './useCallToActionGroupStyles';
  *   derives an actionId from the item id or URL.
  * - In edit mode navigation is suppressed and host actions never dispatch,
  *   preventing accidental navigation or execution while editing.
+ * - With `interactionDisabled` the item keeps its normal presentation but
+ *   never navigates (click and Enter are both blocked) and never dispatches
+ *   the host action.
  */
 export const CallToActionGroupItemView: React.FC<
   ICallToActionGroupItemViewProps
-> = ({ item, editable, actionClassName, iconClassName, onDispatch }) => {
+> = ({
+  item,
+  editable,
+  interactionDisabled,
+  actionClassName,
+  iconClassName,
+  onDispatch,
+}) => {
   const styles = useCallToActionGroupStyles();
   const iconElement = item.icon ? (
     <Icon icon={item.icon} className={iconClassName} aria-hidden={true} />
   ) : undefined;
 
   const navigate = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    // Belt-and-braces: edit mode must never activate a navigation.
-    if (editable) event.preventDefault();
+    // Belt-and-braces: edit mode and suppressed interaction must never
+    // activate a navigation.
+    if (editable || interactionDisabled) event.preventDefault();
   };
+
+  const suppressEnterNavigation = (event: React.KeyboardEvent<HTMLAnchorElement>) => {
+    if (interactionDisabled && event.key === 'Enter') event.preventDefault();
+  };
+
+  const inertAnchorProps = interactionDisabled
+    ? {
+        'aria-disabled': true as const,
+        onClick: navigate,
+        onKeyDown: suppressEnterNavigation,
+      }
+    : {};
 
   if (item.url) {
     if (editable) {
@@ -58,6 +81,7 @@ export const CallToActionGroupItemView: React.FC<
           target={item.openInNewWindow ? '_blank' : undefined}
           rel={item.openInNewWindow ? 'noopener noreferrer' : undefined}
           onClick={navigate}
+          {...inertAnchorProps}
         >
           {iconElement}
           {item.label}
@@ -71,6 +95,7 @@ export const CallToActionGroupItemView: React.FC<
         target={item.openInNewWindow ? '_blank' : undefined}
         rel={item.openInNewWindow ? 'noopener noreferrer' : undefined}
         onClick={navigate}
+        {...inertAnchorProps}
       >
         {iconElement}
         {item.label}
@@ -82,10 +107,14 @@ export const CallToActionGroupItemView: React.FC<
   return (
     <Button
       className={actionClassName}
+      style={styles.hostActionButtonStyle(item.size ?? 'medium')}
       appearance={item.appearance ?? 'primary'}
       size={item.size ?? 'medium'}
+      disabled={interactionDisabled ? true : undefined}
       onClick={() => {
-        if (editable) return; // Never fire actions by accident while editing.
+        // Never fire actions by accident while editing or when interaction
+        // is suppressed.
+        if (editable || interactionDisabled) return;
         // Exactly one dispatch per activation, only with a host-owned id.
         if (item.actionId) onDispatch(item);
       }}
