@@ -1265,11 +1265,12 @@ export const sl: ILibraryStrings = {
     "typeLink": "Povezava",
     "size": "Velikost",
     "appearance": "Videz",
-    "url": "URL povezave (izbirno)",
+    "url": "Ciljni URL",
     "openInNewWindow": "Odpri v novem oknu",
     "icon": "Ikona",
     "confirm": "Potrdi",
     "invalidUrl": "Vnesite veljavno povezavo http(s), mailto ali tel",
+    "destinationRequired": "Vnesite ciljni URL"
   },
   "heatMap": {
     "ariaLabel": "Toplotni zemljevid aktivnosti"

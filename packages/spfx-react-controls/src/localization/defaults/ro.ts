@@ -1265,11 +1265,12 @@ export const ro: ILibraryStrings = {
     "typeLink": "Legătură",
     "size": "Dimensiune",
     "appearance": "Aspect",
-    "url": "URL legătură (opțional)",
+    "url": "URL-ul destinație",
     "openInNewWindow": "Deschide într-o fereastră nouă",
     "icon": "Pictogramă",
     "confirm": "Confirmă",
     "invalidUrl": "Introdu un link http(s), mailto sau tel valid",
+    "destinationRequired": "Introduceți un URL de destinație"
   },
   "heatMap": {
     "ariaLabel": "Hartă termică a activității"

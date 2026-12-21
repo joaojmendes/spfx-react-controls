@@ -1907,9 +1907,9 @@ export interface ICallToActionGroupStrings {
   size: string;
   /** Label of the Fluent appearance selector */
   appearance: string;
-  /** Label of the destination URL field (link items) */
+  /** Label of the destination URL field (both buttons and links) */
   url: string;
-  /** Checkbox label for opening links in a new window */
+  /** Checkbox label for opening the destination in a new window */
   openInNewWindow: string;
   /** Label of the icon editor trigger */
   icon: string;
@@ -1917,4 +1917,6 @@ export interface ICallToActionGroupStrings {
   confirm: string;
   /** Validation error when the destination URL fails the protocol allowlist */
   invalidUrl: string;
+  /** Validation error when no valid destination (URL or host action) is set */
+  destinationRequired: string;
 }

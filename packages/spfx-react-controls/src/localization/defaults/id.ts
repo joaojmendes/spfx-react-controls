@@ -1265,11 +1265,12 @@ export const id: ILibraryStrings = {
     "typeLink": "Tautan",
     "size": "Ukuran",
     "appearance": "Tampilan",
-    "url": "URL tautan (opsional)",
+    "url": "URL tujuan",
     "openInNewWindow": "Buka di jendela baru",
     "icon": "Ikon",
     "confirm": "Konfirmasi",
     "invalidUrl": "Masukkan tautan http(s), mailto, atau tel yang valid",
+    "destinationRequired": "Masukkan URL tujuan"
   },
   "heatMap": {
     "ariaLabel": "Peta panas aktivitas"

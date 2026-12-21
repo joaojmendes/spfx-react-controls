@@ -1265,11 +1265,12 @@ export const hr: ILibraryStrings = {
     "typeLink": "Poveznica",
     "size": "Veličina",
     "appearance": "Izgled",
-    "url": "URL poveznice (neobavezno)",
+    "url": "URL odredišta",
     "openInNewWindow": "Otvori u novom prozoru",
     "icon": "Ikona",
     "confirm": "Potvrdi",
     "invalidUrl": "Unesite valjanu http(s), mailto ili tel poveznicu",
+    "destinationRequired": "Unesite URL odredišta"
   },
   "heatMap": {
     "ariaLabel": "Toplinska karta aktivnosti"

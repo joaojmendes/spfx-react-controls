@@ -1265,11 +1265,12 @@ export const ko: ILibraryStrings = {
     "typeLink": "링크",
     "size": "크기",
     "appearance": "모양",
-    "url": "링크 URL(선택 사항)",
+    "url": "대상 URL",
     "openInNewWindow": "새 창에서 열기",
     "icon": "아이콘",
     "confirm": "확인",
     "invalidUrl": "유효한 http(s), mailto 또는 tel 링크를 입력하세요",
+    "destinationRequired": "대상 URL을 입력하세요"
   },
   "heatMap": {
     "ariaLabel": "활동 히트 맵"

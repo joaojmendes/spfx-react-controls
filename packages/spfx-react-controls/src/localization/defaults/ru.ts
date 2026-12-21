@@ -1265,11 +1265,12 @@ export const ru: ILibraryStrings = {
     "typeLink": "Ссылка",
     "size": "Размер",
     "appearance": "Вид",
-    "url": "URL ссылки (необязательно)",
+    "url": "Целевой URL",
     "openInNewWindow": "Открыть в новом окне",
     "icon": "Значок",
     "confirm": "Подтвердить",
     "invalidUrl": "Введите корректную ссылку http(s), mailto или tel",
+    "destinationRequired": "Введите целевой URL"
   },
   "heatMap": {
     "ariaLabel": "Тепловая карта активности"

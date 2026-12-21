@@ -1265,11 +1265,12 @@ export const nb: ILibraryStrings = {
     "typeLink": "Lenke",
     "size": "Størrelse",
     "appearance": "Utseende",
-    "url": "Lenke-URL (valgfri)",
+    "url": "Destinasjons-URL",
     "openInNewWindow": "Åpne i nytt vindu",
     "icon": "Ikon",
     "confirm": "Bekreft",
     "invalidUrl": "Skriv inn en gyldig http(s)-, mailto- eller tel-lenke",
+    "destinationRequired": "Angi et destinasjons-URL"
   },
   "heatMap": {
     "ariaLabel": "Aktivitets-heatmap"

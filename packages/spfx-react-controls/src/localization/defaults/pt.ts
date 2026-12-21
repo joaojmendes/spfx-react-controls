@@ -1286,11 +1286,12 @@ export const pt: ILibraryStrings = {
     "typeLink": "Ligação",
     "size": "Tamanho",
     "appearance": "Aparência",
-    "url": "URL da ligação (opcional)",
+    "url": "URL de destino",
     "openInNewWindow": "Abrir noutra janela",
     "icon": "Ícone",
     "confirm": "Confirmar",
     "invalidUrl": "Introduza uma ligação http(s), mailto ou tel válida",
+    "destinationRequired": "Introduza um URL de destino"
   },
   "progress": {
     "overallProgress": "Progresso geral",

@@ -1265,11 +1265,12 @@ export const gl: ILibraryStrings = {
     "typeLink": "Ligazón",
     "size": "Tamaño",
     "appearance": "Aparencia",
-    "url": "URL da ligazón (opcional)",
+    "url": "URL de destino",
     "openInNewWindow": "Abrir nunha xanela nova",
     "icon": "Icona",
     "confirm": "Confirmar",
     "invalidUrl": "Introduza unha ligazón http(s), mailto ou tel válida",
+    "destinationRequired": "Introduza un URL de destino"
   },
   "heatMap": {
     "ariaLabel": "Mapa de calor de actividade"

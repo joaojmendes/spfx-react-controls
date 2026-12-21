@@ -1265,11 +1265,12 @@ export const sv: ILibraryStrings = {
     "typeLink": "Länk",
     "size": "Storlek",
     "appearance": "Utseende",
-    "url": "Länk-URL (valfritt)",
+    "url": "Destinations-URL",
     "openInNewWindow": "Öppna i ett nytt fönster",
     "icon": "Ikon",
     "confirm": "Bekräfta",
     "invalidUrl": "Ange en giltig http(s)-, mailto- eller tel-länk",
+    "destinationRequired": "Ange en destinations-URL"
   },
   "heatMap": {
     "ariaLabel": "Aktivitetsvärmekarta"

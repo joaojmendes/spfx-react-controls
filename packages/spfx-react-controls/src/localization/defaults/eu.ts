@@ -1265,11 +1265,12 @@ export const eu: ILibraryStrings = {
     "typeLink": "Esteka",
     "size": "Tamaina",
     "appearance": "Itxura",
-    "url": "Estekaren URL-a (aukerakoa)",
+    "url": "Helmugoaren URL-a",
     "openInNewWindow": "Ireki leiho berri batean",
     "icon": "Ikonoa",
     "confirm": "Berretsi",
     "invalidUrl": "Sartu baliozko http(s), mailto edo tel esteka bat",
+    "destinationRequired": "Sartu helmugoaren URL bat"
   },
   "heatMap": {
     "ariaLabel": "Jardueraren bero-mapa"

@@ -1265,11 +1265,12 @@ export const el: ILibraryStrings = {
     "typeLink": "Σύνδεσμος",
     "size": "Μέγεθος",
     "appearance": "Εμφάνιση",
-    "url": "URL συνδέσμου (προαιρετικά)",
+    "url": "URL προορισμού",
     "openInNewWindow": "Άνοιγμα σε νέο παράθυρο",
     "icon": "Εικονίδιο",
     "confirm": "Επιβεβαίωση",
     "invalidUrl": "Εισάγετε έγκυρο σύνδεσμο http(s), mailto ή tel",
+    "destinationRequired": "Εισαγάγετε URL προορισμού"
   },
   "heatMap": {
     "ariaLabel": "Χάρτης θερμότητας δραστηριότητας"

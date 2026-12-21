@@ -56,7 +56,7 @@ Most also have a focused entry point, for example
 | --- | --- |
 | [`IconButton`](../packages/spfx-react-controls/src/components/IconButton/README.md) | Borderless icon-only button with hover state. |
 | [`ButtonMenu`](../packages/spfx-react-controls/src/components/ButtonMenu/README.md) | Button that opens a dropdown of actions or selections. |
-| [`CallToActionGroup`](../packages/spfx-react-controls/src/components/CallToActionGroup/README.md) | Ordered, serializable group of call-to-action buttons and links with safe URL validation and host-owned actions. |
+| [`CallToActionGroup`](../packages/spfx-react-controls/src/components/CallToActionGroup/README.md) | Ordered, serializable group of call-to-action buttons and links — semantic-anchor URL navigation or host-owned actions, safe URL validation, IconPicker icons for both types. |
 | [`Breadcrumb`](../packages/spfx-react-controls/src/components/Breadcrumb/README.md) | Breadcrumb with overflow menu. |
 | [`Navigation`](../packages/spfx-react-controls/src/components/Navigation/README.md) | Data-driven side navigation on the Fluent `NavDrawer`. |
 | [`MegaMenu`](../packages/spfx-react-controls/src/components/MegaMenu/README.md) | Responsive, composable mega menu. |

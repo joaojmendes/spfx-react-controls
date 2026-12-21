@@ -1265,11 +1265,12 @@ export const it: ILibraryStrings = {
     "typeLink": "Collegamento",
     "size": "Dimensione",
     "appearance": "Aspetto",
-    "url": "URL del collegamento (facoltativo)",
+    "url": "URL di destinazione",
     "openInNewWindow": "Apri in una nuova finestra",
     "icon": "Icona",
     "confirm": "Conferma",
     "invalidUrl": "Inserisci un collegamento http(s), mailto o tel valido",
+    "destinationRequired": "Immetti un URL di destinazione"
   },
   "heatMap": {
     "ariaLabel": "Mappa di calore delle attività"

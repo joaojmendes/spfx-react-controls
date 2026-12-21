@@ -1265,11 +1265,12 @@ export const sr: ILibraryStrings = {
     "typeLink": "Линк",
     "size": "Величина",
     "appearance": "Изглед",
-    "url": "УРЛ линка (опционо)",
+    "url": "URL одредишта",
     "openInNewWindow": "Отвори у новом прозору",
     "icon": "Икона",
     "confirm": "Потврди",
     "invalidUrl": "Унесите исправан http(s), mailto или tel линк",
+    "destinationRequired": "Унесите URL одредишта"
   },
   "heatMap": {
     "ariaLabel": "Топлотна мапа активности"

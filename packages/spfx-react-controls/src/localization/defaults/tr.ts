@@ -1265,11 +1265,12 @@ export const tr: ILibraryStrings = {
     "typeLink": "Bağlantı",
     "size": "Boyut",
     "appearance": "Görünüm",
-    "url": "Bağlantı URL'si (isteğe bağlı)",
+    "url": "Hedef URL",
     "openInNewWindow": "Yeni pencerede aç",
     "icon": "Simge",
     "confirm": "Onayla",
     "invalidUrl": "Geçerli bir http(s), mailto veya tel bağlantısı girin",
+    "destinationRequired": "Bir hedef URL girin"
   },
   "heatMap": {
     "ariaLabel": "Etkinlik ısı haritası"

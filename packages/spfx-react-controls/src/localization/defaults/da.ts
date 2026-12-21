@@ -1265,11 +1265,12 @@ export const da: ILibraryStrings = {
     "typeLink": "Link",
     "size": "Størrelse",
     "appearance": "Udseende",
-    "url": "Link-URL (valgfri)",
+    "url": "Destinations-URL",
     "openInNewWindow": "Åbn i nyt vindue",
     "icon": "Ikon",
     "confirm": "Bekræft",
     "invalidUrl": "Indtast et gyldigt http(s)-, mailto- eller tel-link",
+    "destinationRequired": "Indtast en destinations-URL"
   },
   "heatMap": {
     "ariaLabel": "Aktivitets-heatmap"

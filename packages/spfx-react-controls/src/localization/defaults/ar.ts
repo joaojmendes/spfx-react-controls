@@ -1265,11 +1265,12 @@ export const ar: ILibraryStrings = {
     "typeLink": "رابط",
     "size": "الحجم",
     "appearance": "المظهر",
-    "url": "عنوان الرابط (اختياري)",
+    "url": "عنوان URL للوجهة",
     "openInNewWindow": "فتح في نافذة جديدة",
     "icon": "أيقونة",
     "confirm": "تأكيد",
     "invalidUrl": "أدخل رابطًا صالحًا http(s) أو mailto أو tel",
+    "destinationRequired": "أدخل عنوان URL للوجهة"
   },
   "heatMap": {
     "ariaLabel": "خريطة حرارية للنشاط"

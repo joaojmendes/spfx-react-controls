@@ -1265,11 +1265,12 @@ export const de: ILibraryStrings = {
     "typeLink": "Link",
     "size": "Größe",
     "appearance": "Erscheinungsbild",
-    "url": "Link-URL (optional)",
+    "url": "Ziel-URL",
     "openInNewWindow": "In neuem Fenster öffnen",
     "icon": "Symbol",
     "confirm": "Bestätigen",
     "invalidUrl": "Geben Sie einen gültigen http(s)-, mailto- oder tel-Link ein",
+    "destinationRequired": "Geben Sie eine Ziel-URL ein"
   },
   "heatMap": {
     "ariaLabel": "Aktivitäts-Heatmap"

@@ -1265,11 +1265,12 @@ export const nl: ILibraryStrings = {
     "typeLink": "Link",
     "size": "Grootte",
     "appearance": "Weergave",
-    "url": "Link-URL (optioneel)",
+    "url": "Doel-URL",
     "openInNewWindow": "Openen in nieuw venster",
     "icon": "Pictogram",
     "confirm": "Bevestigen",
     "invalidUrl": "Voer een geldige http(s)-, mailto- of tel-link in",
+    "destinationRequired": "Voer een doel-URL in"
   },
   "heatMap": {
     "ariaLabel": "Activiteitenheatmap"

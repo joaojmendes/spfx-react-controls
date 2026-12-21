@@ -1265,11 +1265,12 @@ export const ja: ILibraryStrings = {
     "typeLink": "リンク",
     "size": "サイズ",
     "appearance": "外観",
-    "url": "リンクURL（任意）",
+    "url": "移動先URL",
     "openInNewWindow": "新しいウィンドウで開く",
     "icon": "アイコン",
     "confirm": "確認",
     "invalidUrl": "有効なhttp(s)、mailto、telリンクを入力してください",
+    "destinationRequired": "移動先URLを入力してください"
   },
   "heatMap": {
     "ariaLabel": "アクティビティ ヒート マップ"

@@ -2,16 +2,26 @@ import * as React from 'react';
 import { css } from '@emotion/css';
 import { tokens } from '@fluentui/react-components';
 import type { CallToActionGroupAlignment } from './ICallToActionGroupProps';
+import type {
+  CallToActionAppearance,
+  CallToActionSize,
+} from './ICallToActionItem';
 
 export interface IUseCallToActionGroupStylesResult {
   group: (narrow: boolean, fullWidthWhenNarrow: boolean | undefined) => string;
   action: (narrow: boolean, fullWidthWhenNarrow: boolean | undefined) => string;
+  /** Semantic-anchor classes that present navigation as a Fluent button. */
+  buttonAnchor: (
+    appearance: CallToActionAppearance,
+    size: CallToActionSize,
+  ) => string;
   editorForm: string;
   editorActions: string;
   editorList: string;
   editorRow: string;
   editorLabel: string;
   icon: string;
+  editorHint: string;
 }
 
 const JUSTIFICATIONS: Record<CallToActionGroupAlignment, string> = {
@@ -53,6 +63,105 @@ export const useCallToActionGroupStyles = (
         textAlign: narrow && fullWidthWhenNarrow ? ('center' as const) : undefined,
       });
 
+    /**
+     * Presents a navigation anchor with the Fluent button look. Colors,
+     * radii and spacing come exclusively from the Fluent `tokens` object
+     * (never CSS variables directly), including the hover/pressed states.
+     */
+    const BUTTON_APPEARANCES: Record<
+      CallToActionAppearance,
+      { background: string; hover: string; pressed: string; foreground: string; border?: string }
+    > = {
+      primary: {
+        background: tokens.colorBrandBackground,
+        hover: tokens.colorBrandBackgroundHover,
+        pressed: tokens.colorBrandBackgroundPressed,
+        foreground: tokens.colorNeutralForegroundOnBrand,
+      },
+      secondary: {
+        background: tokens.colorNeutralBackground1,
+        hover: tokens.colorNeutralBackground2,
+        pressed: tokens.colorNeutralBackground3,
+        foreground: tokens.colorNeutralForeground1,
+        border: tokens.colorTransparentStroke,
+      },
+      outline: {
+        background: 'transparent',
+        hover: tokens.colorNeutralBackground2,
+        pressed: tokens.colorNeutralBackground3,
+        foreground: tokens.colorNeutralForeground1,
+        border: tokens.colorNeutralStroke2,
+      },
+      subtle: {
+        background: 'transparent',
+        hover: tokens.colorNeutralBackground2,
+        pressed: tokens.colorNeutralBackground3,
+        foreground: tokens.colorNeutralForeground1,
+      },
+      transparent: {
+        background: 'transparent',
+        hover: tokens.colorNeutralBackground2,
+        pressed: tokens.colorNeutralBackground3,
+        foreground: tokens.colorNeutralForeground1,
+      },
+    };
+
+    const BUTTON_HEIGHTS: Record<CallToActionSize, string> = {
+      small: '24px',
+      medium: '32px',
+      large: '40px',
+    };
+
+    const BUTTON_FONT_SIZES: Record<CallToActionSize, string> = {
+      small: tokens.fontSizeBase200,
+      medium: tokens.fontSizeBase300,
+      large: tokens.fontSizeBase400,
+    };
+
+    const buttonAnchor = (
+      appearance: CallToActionAppearance,
+      size: CallToActionSize,
+    ): string => {
+      const palette =
+        BUTTON_APPEARANCES[appearance] ?? BUTTON_APPEARANCES.primary;
+      return css({
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: tokens.spacingHorizontalXS,
+        maxWidth: '100%',
+        minWidth: 0,
+        boxSizing: 'border-box',
+        height: BUTTON_HEIGHTS[size] ?? BUTTON_HEIGHTS.medium,
+        padding: `0 ${tokens.spacingHorizontalM}`,
+        borderRadius: tokens.borderRadiusMedium,
+        border: palette.border
+          ? `1px solid ${palette.border}`
+          : '1px solid transparent',
+        backgroundColor: palette.background,
+        color: palette.foreground,
+        fontSize: BUTTON_FONT_SIZES[size] ?? BUTTON_FONT_SIZES.medium,
+        fontFamily: 'inherit',
+        fontWeight: tokens.fontWeightMedium,
+        lineHeight: 1,
+        textDecoration: 'none',
+        cursor: 'pointer',
+        whiteSpace: 'normal',
+        textAlign: 'center' as const,
+        '&:hover': {
+          backgroundColor: palette.hover,
+          textDecoration: 'none',
+        },
+        '&:active': {
+          backgroundColor: palette.pressed,
+        },
+        '&:focus-visible': {
+          outline: `2px solid ${tokens.colorStrokeFocus2}`,
+          outlineOffset: '2px',
+        },
+      });
+    };
+
     const editorForm = css({
       display: 'flex',
       flexDirection: 'column',
@@ -70,6 +179,11 @@ export const useCallToActionGroupStyles = (
       display: 'flex',
       justifyContent: 'flex-end',
       gap: tokens.spacingHorizontalS,
+    });
+
+    const editorHint = css({
+      fontSize: tokens.fontSizeBase200,
+      color: tokens.colorNeutralForeground3,
     });
 
     const editorList = css({
@@ -105,5 +219,16 @@ export const useCallToActionGroupStyles = (
       flexShrink: 0,
     });
 
-    return { group, action, editorForm, editorActions, editorList, editorRow, editorLabel, icon };
+    return {
+      group,
+      action,
+      buttonAnchor,
+      editorForm,
+      editorActions,
+      editorList,
+      editorRow,
+      editorLabel,
+      editorHint,
+      icon,
+    };
   }, [alignment]);

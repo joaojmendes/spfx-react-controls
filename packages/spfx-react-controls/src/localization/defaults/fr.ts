@@ -1265,11 +1265,12 @@ export const fr: ILibraryStrings = {
     "typeLink": "Lien",
     "size": "Taille",
     "appearance": "Apparence",
-    "url": "URL du lien (facultatif)",
+    "url": "URL de destination",
     "openInNewWindow": "Ouvrir dans une nouvelle fenêtre",
     "icon": "Icône",
     "confirm": "Confirmer",
     "invalidUrl": "Saisissez un lien http(s), mailto ou tel valide",
+    "destinationRequired": "Saisissez une URL de destination"
   },
   "heatMap": {
     "ariaLabel": "Carte de chaleur d'activité"

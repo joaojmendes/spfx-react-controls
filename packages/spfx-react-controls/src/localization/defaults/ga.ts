@@ -1265,11 +1265,12 @@ export const ga: ILibraryStrings = {
     "typeLink": "Nasc",
     "size": "Méid",
     "appearance": "Cuma",
-    "url": "URL an naisc (roghnach)",
+    "url": "URL ceannscríbe",
     "openInNewWindow": "Oscail i bhfuinneog nua",
     "icon": "Deilbhín",
     "confirm": "Deimhnigh",
     "invalidUrl": "Cuir isteach nasc http(s), mailto nó tel bailí",
+    "destinationRequired": "Cuir isteach URL ceannscríbe"
   },
   "heatMap": {
     "ariaLabel": "Léarscáil teasa gníomhaíochta"

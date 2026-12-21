@@ -1265,11 +1265,12 @@ export const fi: ILibraryStrings = {
     "typeLink": "Linkki",
     "size": "Koko",
     "appearance": "Ulkoasu",
-    "url": "Linkin URL (valinnainen)",
+    "url": "Määräkohteen URL",
     "openInNewWindow": "Avaa uudessa ikkunassa",
     "icon": "Kuvake",
     "confirm": "Vahvista",
     "invalidUrl": "Syötä kelvollinen http(s)-, mailto- tai tel-linkki",
+    "destinationRequired": "Anna määräkohteen URL"
   },
   "heatMap": {
     "ariaLabel": "Toiminnan lämpökartta"

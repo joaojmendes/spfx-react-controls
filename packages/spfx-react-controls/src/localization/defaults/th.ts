@@ -1265,11 +1265,12 @@ export const th: ILibraryStrings = {
     "typeLink": "ลิงก์",
     "size": "ขนาด",
     "appearance": "รูปลักษณ์",
-    "url": "URL ลิงก์ (ไม่บังคับ)",
+    "url": "URL ปลายทาง",
     "openInNewWindow": "เปิดในหน้าต่างใหม่",
     "icon": "ไอคอน",
     "confirm": "ยืนยัน",
     "invalidUrl": "ระบุลิงก์ http(s), mailto หรือ tel ที่ถูกต้อง",
+    "destinationRequired": "ป้อน URL ปลายทาง"
   },
   "heatMap": {
     "ariaLabel": "แผนที่ความร้อนของกิจกรรม"

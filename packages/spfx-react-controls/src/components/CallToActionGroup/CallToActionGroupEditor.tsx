@@ -41,7 +41,6 @@ export interface ICallToActionGroupEditorProps {
   onConfirm: (item: ICallToActionItem) => void;
 }
 
-
 const SIZES: CallToActionSize[] = ['small', 'medium', 'large'];
 const APPEARANCES: CallToActionAppearance[] = [
   'primary',
@@ -53,9 +52,15 @@ const APPEARANCES: CallToActionAppearance[] = [
 
 /**
  * Inline editor form for one CallToActionGroup item: label, type, Fluent
- * size/appearance, link URL with protocol validation, new-window option and
- * an icon picked through the library IconPicker. Emits one sanitized item
- * on confirm; never fires the host action.
+ * size/appearance (buttons only), destination URL with the shared protocol
+ * allowlist (both types), new-window option, and an icon picked through the
+ * library IconPicker (both types).
+ *
+ * A valid destination is required before saving: a safe URL for any type,
+ * or — for buttons already bound to a host action — the preserved
+ * `actionId`. The stable id and the host-owned `actionId` survive edits;
+ * switching the action type clears button-only presentation on commit.
+ * Never fires the host action.
  */
 export const CallToActionGroupEditor: React.FC<ICallToActionGroupEditorProps> = ({
   strings,
@@ -88,22 +93,45 @@ export const CallToActionGroupEditor: React.FC<ICallToActionGroupEditorProps> = 
   const trimmedUrl = url.trim();
   const labelInvalid =
     trimmedLabel === '' || trimmedLabel.length > CALL_TO_ACTION_GROUP_MAX_LABEL_LENGTH;
-  // An empty link URL is allowed (action-only link); a non-empty one must pass.
+  // The same predicate the runtime sanitizer uses: invalid or oversized URLs
+  // are rejected (never truncated).
   const urlInvalid =
-    type === 'link' && trimmedUrl !== '' && !isSafeCallToActionUrl(trimmedUrl);
+    trimmedUrl !== '' && !isSafeCallToActionUrl(trimmedUrl);
+  const hasButtonActionId =
+    initialItem?.type === 'button' && Boolean(initialItem.actionId);
+  // A destination is required: URL for any type, or the preserved host
+  // actionId when editing a button already bound to a host action.
+  const missingDestination =
+    trimmedUrl === '' && !(type === 'button' && hasButtonActionId);
+  const invalid = labelInvalid || urlInvalid || missingDestination;
+
+  const handleTypeChange = (value: string | undefined) => {
+    const nextType: CallToActionType = value === 'link' ? 'link' : 'button';
+    setType(nextType);
+    if (nextType === 'link') {
+      // Switching to link clears button-only presentation immediately.
+      setAppearance('primary');
+      setSize('medium');
+    }
+  };
 
   const handleConfirm = () => {
-    if (labelInvalid) return;
+    if (invalid) return;
     const item: ICallToActionItem = {
       id: initialItem?.id ?? createCallToActionItemId(),
       type,
-      label: trimmedLabel.slice(0, CALL_TO_ACTION_GROUP_MAX_LABEL_LENGTH),
-      size,
-      appearance,
+      label: trimmedLabel,
     };
+    if (type === 'button') {
+      item.size = size;
+      item.appearance = appearance;
+      // Preserve the host-owned actionId across edits; URL navigation, if
+      // configured, takes precedence at render time without dispatching.
+      if (initialItem?.actionId) item.actionId = initialItem.actionId;
+    }
     if (icon) item.icon = icon;
-    if (type === 'link') {
-      if (trimmedUrl) item.url = trimmedUrl;
+    if (trimmedUrl) {
+      item.url = trimmedUrl;
       item.openInNewWindow = openInNewWindow;
     }
     onConfirm(item);
@@ -125,88 +153,94 @@ export const CallToActionGroupEditor: React.FC<ICallToActionGroupEditorProps> = 
         <Dropdown
           value={type}
           selectedOptions={[type]}
-          onOptionSelect={(_, data) =>
-            setType(data.optionValue === 'link' ? 'link' : 'button')
-          }
+          onOptionSelect={(_, data) => handleTypeChange(data.optionValue)}
         >
           <Option value="button">{strings.typeButton}</Option>
           <Option value="link">{strings.typeLink}</Option>
         </Dropdown>
       </Field>
-      <Field label={strings.size}>
-        <Dropdown
-          value={size}
-          selectedOptions={[size]}
-          onOptionSelect={(_, data) =>
-            setSize((SIZES as string[]).includes(data.optionValue ?? '')
-              ? (data.optionValue as CallToActionSize)
-              : 'medium')
-          }
-        >
-          {SIZES.map((option) => (
-            <Option key={option} value={option}>
-              {option}
-            </Option>
-          ))}
-        </Dropdown>
-      </Field>
       {type === 'button' ? (
-        <Field label={strings.appearance}>
-          <Dropdown
-            value={appearance}
-            selectedOptions={[appearance]}
-            onOptionSelect={(_, data) =>
-              setAppearance((APPEARANCES as string[]).includes(data.optionValue ?? '')
-                ? (data.optionValue as CallToActionAppearance)
-                : 'primary')
-          }
-        >
-          {APPEARANCES.map((option) => (
-            <Option key={option} value={option}>
-              {option}
-            </Option>
-          ))}
-        </Dropdown>
-        </Field>
-      ) : (
         <React.Fragment>
-          <Field
-            label={strings.url}
-            id={urlId}
-            validationMessage={urlInvalid ? strings.invalidUrl : undefined}
-          >
-            <Input
-              value={url}
-              maxLength={CALL_TO_ACTION_GROUP_MAX_URL_LENGTH + 1}
-              onChange={(event) => setUrl(event.target.value)}
-            />
-          </Field>
-          <Checkbox
-            checked={openInNewWindow}
-            label={strings.openInNewWindow}
-            onChange={(_, data) => setOpenInNewWindow(Boolean(data.checked))}
-          />
-          <Field label={strings.icon}>
-            <IconPicker
-              onIconSelect={setIcon}
-              trigger={
-                <Button
-                  appearance="outline"
-                  icon={
-                    icon ? (
-                      <Icon icon={icon} aria-hidden={true} />
-                    ) : (
-                      <EditRegular aria-hidden={true} />
-                    )
-                  }
-                >
-                  {icon || strings.icon}
-                </Button>
+          <Field label={strings.size}>
+            <Dropdown
+              value={size}
+              selectedOptions={[size]}
+              onOptionSelect={(_, data) =>
+                setSize((SIZES as string[]).includes(data.optionValue ?? '')
+                  ? (data.optionValue as CallToActionSize)
+                  : 'medium')
               }
-            />
+            >
+              {SIZES.map((option) => (
+                <Option key={option} value={option}>
+                  {option}
+                </Option>
+              ))}
+            </Dropdown>
+          </Field>
+          <Field label={strings.appearance}>
+            <Dropdown
+              value={appearance}
+              selectedOptions={[appearance]}
+              onOptionSelect={(_, data) =>
+                setAppearance((APPEARANCES as string[]).includes(data.optionValue ?? '')
+                  ? (data.optionValue as CallToActionAppearance)
+                  : 'primary')
+              }
+            >
+              {APPEARANCES.map((option) => (
+                <Option key={option} value={option}>
+                  {option}
+                </Option>
+              ))}
+            </Dropdown>
           </Field>
         </React.Fragment>
-      )}
+      ) : null}
+      <Field
+        label={strings.url}
+        id={urlId}
+        validationMessage={
+          urlInvalid ? strings.invalidUrl : undefined
+        }
+      >
+        <Input
+          value={url}
+          maxLength={CALL_TO_ACTION_GROUP_MAX_URL_LENGTH}
+          onChange={(event) => setUrl(event.target.value)}
+        />
+      </Field>
+      {trimmedUrl !== '' ? (
+        <Checkbox
+          checked={openInNewWindow}
+          label={strings.openInNewWindow}
+          onChange={(_, data) => setOpenInNewWindow(Boolean(data.checked))}
+        />
+      ) : null}
+      <Field label={strings.icon}>
+        <IconPicker
+          onIconSelect={setIcon}
+          trigger={
+            <Button
+              appearance="outline"
+              icon={
+                icon ? (
+                  <Icon icon={icon} aria-hidden={true} />
+                ) : (
+                  <EditRegular aria-hidden={true} />
+                )
+              }
+            >
+              {icon || strings.icon}
+            </Button>
+          }
+        />
+      </Field>
+      {missingDestination ? (
+        <span className={styles.editorHint} role="alert">
+          {strings.destinationRequired}
+        </span>
+      ) : null}
       <div className={styles.editorActions}>
         <Button appearance="transparent" size="small" onClick={onCancel}>
           {common.cancel}
@@ -214,7 +248,7 @@ export const CallToActionGroupEditor: React.FC<ICallToActionGroupEditorProps> = 
         <Button
           appearance="primary"
           size="small"
-          disabled={labelInvalid || urlInvalid}
+          disabled={invalid}
           onClick={handleConfirm}
         >
           {strings.confirm}

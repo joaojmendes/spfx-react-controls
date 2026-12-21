@@ -1265,11 +1265,12 @@ export const zh: ILibraryStrings = {
     "typeLink": "链接",
     "size": "大小",
     "appearance": "外观",
-    "url": "链接 URL(可选)",
+    "url": "目标 URL",
     "openInNewWindow": "在新窗口中打开",
     "icon": "图标",
     "confirm": "确认",
     "invalidUrl": "请输入有效的 http(s)、mailto 或 tel 链接",
+    "destinationRequired": "请输入目标 URL"
   },
   "heatMap": {
     "ariaLabel": "活动热图"

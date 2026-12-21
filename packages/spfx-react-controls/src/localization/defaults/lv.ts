@@ -1265,11 +1265,12 @@ export const lv: ILibraryStrings = {
     "typeLink": "Saipe",
     "size": "Izmērs",
     "appearance": "Izskats",
-    "url": "Saites URL (neobligāti)",
+    "url": "Galamērķa URL",
     "openInNewWindow": "Atvērt jaunā logā",
     "icon": "Ikona",
     "confirm": "Apstiprināt",
     "invalidUrl": "Ievadiet derīgu http(s), mailto vai tel saiti",
+    "destinationRequired": "Ievadiet galamērķa URL"
   },
   "heatMap": {
     "ariaLabel": "Aktivitātes siltuma karte"

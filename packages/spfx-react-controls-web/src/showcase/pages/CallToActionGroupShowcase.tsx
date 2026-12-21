@@ -14,7 +14,7 @@ export const CallToActionGroupShowcase: React.FC = () => (
 
     <ShowcaseSection
       title="View mode"
-      description="Buttons forward their opaque actionId to the host resolver; links navigate semantically. Serialized items never embed HTML, scripts, or callbacks."
+      description="Buttons without a URL forward their host-owned actionId to the resolver — never derived from the id or URL. Items with a URL (button-styled or link) navigate through semantic anchors and never dispatch a host action. Serialized items never embed HTML, scripts, or callbacks."
       previewStyle={{ width: '100%' }}
     >
       <CallToActionGroupViewSample />
@@ -22,7 +22,7 @@ export const CallToActionGroupShowcase: React.FC = () => (
 
     <ShowcaseSection
       title="Editable mode"
-      description="Accessible add/edit/remove chrome with an inline editor form (label, type, size, appearance, URL with protocol allowlist, new window, icon). Item activation never fires host actions while editing."
+      description="Accessible add/edit/remove chrome with an inline editor form: label, type, size and appearance (buttons), destination URL with the shared protocol allowlist (both types), new-window option and icon via IconPicker (both types). A valid destination is required before saving; editing preserves the stable id and the host actionId; nothing navigates or fires while editing."
       previewStyle={{ width: '100%' }}
     >
       <CallToActionGroupEditableSample />

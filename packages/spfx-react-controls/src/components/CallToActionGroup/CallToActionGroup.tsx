@@ -1,12 +1,11 @@
 // @refresh reset
 import * as React from 'react';
-import { Button, Link } from '@fluentui/react-components';
+import { Button } from '@fluentui/react-components';
 import {
   AddRegular,
   DeleteRegular,
   EditRegular,
 } from '@fluentui/react-icons';
-import { Icon } from '@iconify/react';
 import type { ICallToActionItem } from './ICallToActionItem';
 import type { ICallToActionGroupProps } from './ICallToActionGroupProps';
 import {
@@ -18,16 +17,24 @@ import { useCallToActionGroupContainerWidth } from './useCallToActionGroupContai
 import { useCallToActionGroupStyles } from './useCallToActionGroupStyles';
 import { useCallToActionGroupStrings } from '../../hooks/useLocalizationStrings';
 import { CallToActionGroupEditor } from './CallToActionGroupEditor';
+import { CallToActionGroupItemView } from './CallToActionGroupItemView';
 
 /**
  * CallToActionGroup — an ordered, serializable set of call-to-action
  * buttons and links composed from Fluent UI v9 primitives.
  *
+ * Visual presentation is separate from action behavior:
+ * - items with a `url` navigate through semantic anchors (a Fluent-button
+ *   look does not turn navigation into a `<button>`) and never dispatch the
+ *   host action;
+ * - buttons without `url` dispatch their host-owned `actionId` exactly once
+ *   per activation; the control never derives an identifier from the item
+ *   id or the URL.
+ *
  * The control is container-aware (ResizeObserver on the rendered element,
- * not the viewport) and never embeds HTML, scripts, or callbacks in items;
- * the host resolves `actionId` values to authorized handlers. In edit mode
- * the control exposes accessible add/edit/remove chrome and never fires
- * actions by accident (activation is disabled while editing).
+ * not the viewport) and never embeds HTML, scripts, or callbacks in items.
+ * In edit mode it exposes accessible add/edit/remove chrome, suppresses
+ * navigation, and never fires host actions.
  */
 export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
   items,
@@ -58,6 +65,8 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
 
   const formOpen = adding || editingIndex !== null;
 
+  const actionClassName = styles.action(narrow, fullWidthWhenNarrow);
+
   const handleRemove = React.useCallback(
     (index: number) => {
       setEditingIndex(null);
@@ -82,11 +91,15 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
     [adding, editingIndex, onChange, sanitized],
   );
 
-  const handleAction = React.useCallback(
+  /**
+   * Host-owned action dispatch. Only called by button items that carry a
+   * host `actionId` and have no `url`; URL navigation never reaches here.
+   */
+  const handleDispatch = React.useCallback(
     (item: ICallToActionItem) => {
       if (editable) return; // Never fire actions by accident while editing.
-      const id = item.actionId ?? item.url ?? item.id;
-      onAction?.(id, item);
+      if (!item.actionId || item.url) return;
+      onAction?.(item.actionId, item);
     },
     [editable, onAction],
   );
@@ -100,53 +113,16 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
       data-narrow={narrow ? 'true' : 'false'}
     >
       <div className={styles.group(narrow, fullWidthWhenNarrow)} role="group">
-        {sanitized.map((item) => {
-          if (item.type === 'link') {
-            return (
-              <Link
-                key={item.id}
-                className={styles.action(narrow, fullWidthWhenNarrow)}
-                href={editable ? undefined : item.url}
-                target={item.openInNewWindow ? '_blank' : undefined}
-                rel={item.openInNewWindow ? 'noopener noreferrer' : undefined}
-                aria-disabled={editable || item.url === undefined}
-                onClick={(event) => {
-                  if (editable) event.preventDefault();
-                  handleAction(item);
-                }}
-              >
-                {item.icon ? (
-                  <Icon
-                    icon={item.icon}
-                    className={styles.icon}
-                    aria-hidden={true}
-                  />
-                ) : null}
-                {item.label}
-              </Link>
-            );
-          }
-          return (
-            <Button
-              key={item.id}
-              className={styles.action(narrow, fullWidthWhenNarrow)}
-              appearance={item.appearance}
-              size={item.size}
-              onClick={() => handleAction(item)}
-              icon={
-                item.icon ? (
-                  <Icon
-                    icon={item.icon}
-                    className={styles.icon}
-                    aria-hidden={true}
-                  />
-                ) : undefined
-              }
-            >
-              {item.label}
-            </Button>
-          );
-        })}
+        {sanitized.map((item) => (
+          <CallToActionGroupItemView
+            key={item.id}
+            item={item}
+            editable={editable}
+            actionClassName={actionClassName}
+            iconClassName={styles.icon}
+            onDispatch={handleDispatch}
+          />
+        ))}
         {editable ? (
           <Button
             appearance="transparent"

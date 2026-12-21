@@ -1265,11 +1265,12 @@ export const lt: ILibraryStrings = {
     "typeLink": "Nuoroda",
     "size": "Dydis",
     "appearance": "Išvaizda",
-    "url": "Nuorodos URL (nebūtina)",
+    "url": "Paskirties URL",
     "openInNewWindow": "Atverti naujame lange",
     "icon": "Piktograma",
     "confirm": "Patvirtinti",
     "invalidUrl": "Įveskite galiojančią http(s), mailto arba tel nuorodą",
+    "destinationRequired": "Įveskite paskirties URL"
   },
   "heatMap": {
     "ariaLabel": "Veiklos šilumos žemėlapis"

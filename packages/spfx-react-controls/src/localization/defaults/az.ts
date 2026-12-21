@@ -1265,11 +1265,12 @@ export const az: ILibraryStrings = {
     "typeLink": "Keçid",
     "size": "Ölçü",
     "appearance": "Görünüş",
-    "url": "Keçid URL (isteğe bağlı)",
+    "url": "Təyinat URL-i",
     "openInNewWindow": "Yeni pəncərədə aç",
     "icon": "İkon",
     "confirm": "Təsdiqlə",
     "invalidUrl": "Düzgün http(s), mailto və ya tel keçidi daxil edin",
+    "destinationRequired": "Təyinat URL-i daxil edin"
   },
   "heatMap": {
     "ariaLabel": "Fəaliyyət istilik xəritəsi"

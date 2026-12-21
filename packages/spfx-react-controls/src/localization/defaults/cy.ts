@@ -1265,11 +1265,12 @@ export const cy: ILibraryStrings = {
     "typeLink": "Dolen",
     "size": "Maint",
     "appearance": "Ymddangosiad",
-    "url": "URL dolen (dewisol)",
+    "url": "URL y gyrfaeth",
     "openInNewWindow": "Agor mewn ffenestr newydd",
     "icon": "Eicon",
     "confirm": "Cadarnhau",
     "invalidUrl": "Rhowch ddolen http(s), mailto neu tel dilys",
+    "destinationRequired": "Rhowch URL gyrfaeth"
   },
   "heatMap": {
     "ariaLabel": "Map gwres gweithgarwch"

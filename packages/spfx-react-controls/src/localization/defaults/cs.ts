@@ -1265,11 +1265,12 @@ export const cs: ILibraryStrings = {
     "typeLink": "Odkaz",
     "size": "Velikost",
     "appearance": "Vzhled",
-    "url": "URL odkazu (volitelné)",
+    "url": "Cílová URL",
     "openInNewWindow": "Otevřít v novém okně",
     "icon": "Ikona",
     "confirm": "Potvrdit",
     "invalidUrl": "Zadejte platný odkaz http(s), mailto nebo tel",
+    "destinationRequired": "Zadejte cílovou URL"
   },
   "heatMap": {
     "ariaLabel": "Heatmapa aktivity"

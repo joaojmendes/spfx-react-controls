@@ -1265,11 +1265,12 @@ export const et: ILibraryStrings = {
     "typeLink": "Link",
     "size": "Suurus",
     "appearance": "Välimus",
-    "url": "Lingi URL (valikuline)",
+    "url": "Sihtkoha URL",
     "openInNewWindow": "Ava uues aknas",
     "icon": "Ikoon",
     "confirm": "Kinnita",
     "invalidUrl": "Sisestage kehtiv http(s), mailto või tel link",
+    "destinationRequired": "Sisestage sihtkoha URL"
   },
   "heatMap": {
     "ariaLabel": "Tegevuse soojuskaart"

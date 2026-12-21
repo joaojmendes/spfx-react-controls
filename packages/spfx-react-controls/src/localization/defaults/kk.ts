@@ -1265,11 +1265,12 @@ export const kk: ILibraryStrings = {
     "typeLink": "Сілтөтеме",
     "size": "Өлшемі",
     "appearance": "Пайда",
-    "url": "Сілтөтеме URL (қалау бойынша)",
+    "url": "Мақсат URL-і",
     "openInNewWindow": "Жаңа терезеде ашу",
     "icon": "Таңбаша",
     "confirm": "Растау",
     "invalidUrl": "Жарамды http(s), mailto немесе tel сілтөтемесін енгізіңіз",
+    "destinationRequired": "Мақсат URL-ін енгізіңіз"
   },
   "heatMap": {
     "ariaLabel": "Белсенділік жылу картасы"

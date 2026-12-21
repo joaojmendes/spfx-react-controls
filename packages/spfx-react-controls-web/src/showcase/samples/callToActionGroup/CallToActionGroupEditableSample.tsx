@@ -1,8 +1,8 @@
 import * as React from 'react';
-import {
-  CallToActionGroup,
-  type ICallToActionItem,
-} from '@spteck/spfx-react-controls';
+// Explicit focused package entrypoint: consumes only the CallToActionGroup
+// slice of the library instead of the root barrel.
+import { CallToActionGroup } from '@spteck/spfx-react-controls/call-to-action-group';
+import type { ICallToActionItem } from '@spteck/spfx-react-controls/call-to-action-group';
 import { Text } from '@fluentui/react-components';
 
 const INITIAL_ITEMS: ICallToActionItem[] = [
@@ -12,6 +12,7 @@ const INITIAL_ITEMS: ICallToActionItem[] = [
     label: 'Save draft',
     appearance: 'primary',
     size: 'medium',
+    // Editing keeps the host-owned actionId; the control never infers it.
     actionId: 'save-draft',
   },
   {
@@ -25,6 +26,15 @@ const INITIAL_ITEMS: ICallToActionItem[] = [
   },
   {
     id: 'cta-docs',
+    type: 'button',
+    label: 'Install guide',
+    appearance: 'subtle',
+    icon: 'fluent:book-open-20-regular',
+    // URL navigation for a button renders a semantic anchor in Fluent-button clothing.
+    url: 'https://learn.microsoft.com/sharepoint/dev/spfx/toolchain/',
+  },
+  {
+    id: 'cta-toolchain',
     type: 'link',
     label: 'Read the docs',
     url: 'https://learn.microsoft.com/sharepoint/dev/spfx/toolchain/',
@@ -32,7 +42,7 @@ const INITIAL_ITEMS: ICallToActionItem[] = [
   },
 ];
 
-/** Editable group: add/edit/remove chrome with host-owned action resolution. */
+/** Editable group: host-owned action resolution plus URL navigation. */
 export const CallToActionGroupEditableSample: React.FC = () => {
   const [items, setItems] = React.useState<ICallToActionItem[]>(INITIAL_ITEMS);
   const [lastAction, setLastAction] = React.useState<string | null>(null);

@@ -899,11 +899,12 @@ export const en: ILibraryStrings = {
     typeLink: 'Link',
     size: 'Size',
     appearance: 'Appearance',
-    url: 'Link URL (optional)',
+    url: 'Destination URL',
     openInNewWindow: 'Open in new window',
     icon: 'Icon',
     confirm: 'Confirm',
     invalidUrl: 'Enter a valid http(s), mailto or tel link',
+    destinationRequired: 'Enter a destination URL',
   },
 
   heatMap: {

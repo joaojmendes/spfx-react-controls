@@ -36,8 +36,11 @@ export interface ICallToActionGroupProps {
   /** Container width in pixels below which items go full width. Default 480. */
   narrowThreshold?: number;
   /**
-   * Host action resolver: `actionId` → authorized handler. Authorization
-   * always stays on the host; the control only forwards the opaque id.
+   * Host action resolver: `actionId` → authorized handler, dispatched only
+   * for button items whose behavior is host-owned (no `url`). URL navigation
+   * never dispatches this callback, and the control never infers an
+   * `actionId` from the item id or URL. Authorization always stays on the
+   * host; the control only forwards the opaque id.
    */
   onAction?: (actionId: string, item: ICallToActionItem) => void | Promise<void>;
   /** Optional class name appended to the root element. */

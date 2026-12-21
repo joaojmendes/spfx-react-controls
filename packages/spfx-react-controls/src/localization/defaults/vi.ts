@@ -1265,11 +1265,12 @@ export const vi: ILibraryStrings = {
     "typeLink": "Liên kết",
     "size": "Kích thước",
     "appearance": "Ngoại hình",
-    "url": "URL liên kết (tùy chọn)",
+    "url": "URL đích",
     "openInNewWindow": "Mở trong cửa sổ mới",
     "icon": "Biểu tượng",
     "confirm": "Xác nhận",
     "invalidUrl": "Nhập liên kết http(s), mailto hoặc tel hợp lệ",
+    "destinationRequired": "Nhập URL đích"
   },
   "heatMap": {
     "ariaLabel": "Bản đồ nhiệt hoạt động"

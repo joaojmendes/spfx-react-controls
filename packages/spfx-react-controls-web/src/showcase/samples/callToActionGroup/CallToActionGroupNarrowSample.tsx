@@ -6,8 +6,20 @@ import {
 import { Field } from '@fluentui/react-components';
 
 const NARROW_ITEMS: ICallToActionItem[] = [
-  { id: 'cta-a', type: 'button', label: 'Confirm changes', appearance: 'primary' },
-  { id: 'cta-b', type: 'button', label: 'Discard', appearance: 'outline' },
+  {
+    id: 'cta-a',
+    type: 'button',
+    label: 'Confirm changes',
+    appearance: 'primary',
+    actionId: 'confirm-changes',
+  },
+  {
+    id: 'cta-b',
+    type: 'button',
+    label: 'Discard',
+    appearance: 'outline',
+    actionId: 'discard-changes',
+  },
   {
     id: 'cta-c',
     type: 'link',

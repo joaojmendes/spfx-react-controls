@@ -1265,11 +1265,12 @@ export const bg: ILibraryStrings = {
     "typeLink": "Връзка",
     "size": "Размер",
     "appearance": "Вид",
-    "url": "URL на връзката (по избор)",
+    "url": "URL на дестинацията",
     "openInNewWindow": "Отваряне в нов прозорец",
     "icon": "Икона",
     "confirm": "Потвърждаване",
     "invalidUrl": "Въведете валиден http(s), mailto или tel линк",
+    "destinationRequired": "Въведете URL на дестинацията"
   },
   "heatMap": {
     "ariaLabel": "Топлинна карта на активността"
