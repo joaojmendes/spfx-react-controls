@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { css } from '@emotion/css';
+import { tokens } from '@fluentui/react-components';
 import type { CSSObject } from '@emotion/react';
 
 interface ImageTextOverlayLayerOptions {
@@ -97,6 +98,9 @@ export const useImageTextOverlayStyles = ({
       minWidth: 0,
       maxWidth: '100%',
       boxSizing: 'border-box',
+      // Breathing room between the rich text and the footer content inside
+      // the shared IC6 surface, so buttons never sit flush against the text.
+      marginTop: tokens.spacingVerticalM,
     });
 
     return {
