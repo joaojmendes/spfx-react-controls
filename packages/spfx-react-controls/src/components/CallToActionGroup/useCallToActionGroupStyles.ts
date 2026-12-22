@@ -32,6 +32,16 @@ export interface IUseCallToActionGroupStylesResult {
   editorLabel: string;
   icon: string;
   editorHint: string;
+  /** Live preview container inside the editor form. */
+  editorPreview: string;
+  /** Caption above the preview surface. */
+  editorPreviewLabel: string;
+  /**
+   * Non-interactive surface rendering the preview item: dashed token border
+   * on a neutral surface, pointer input disabled (the container is also
+   * `inert` and `aria-hidden`).
+   */
+  editorPreviewSurface: string;
   /**
    * Left-aligned, wrap-safe layout for the visible-labeled Add button:
    * anchored to the start edge (RTL-aware) and capped to the container so
@@ -235,6 +245,37 @@ export const useCallToActionGroupStyles = (
       color: tokens.colorNeutralForeground3,
     });
 
+    const editorPreview = css({
+      display: 'flex',
+      flexDirection: 'column',
+      gap: tokens.spacingVerticalXS,
+      width: '100%',
+      minWidth: 0,
+    });
+
+    const editorPreviewLabel = css({
+      fontSize: tokens.fontSizeBase200,
+      fontWeight: tokens.fontWeightSemibold,
+      color: tokens.colorNeutralForeground2,
+    });
+
+    const editorPreviewSurface = css({
+      display: 'flex',
+      alignItems: 'center',
+      gap: tokens.spacingHorizontalXS,
+      padding: tokens.spacingVerticalS,
+      borderRadius: tokens.borderRadiusMedium,
+      backgroundColor: tokens.colorNeutralBackground1,
+      border: `1px dashed ${tokens.colorNeutralStroke1}`,
+      // Visual mock only: the container is additionally inert + aria-hidden
+      // and the editor blocks click/keyboard activation in capture phase.
+      pointerEvents: 'none',
+      boxSizing: 'border-box',
+      maxWidth: '100%',
+      minWidth: 0,
+      overflow: 'hidden',
+    });
+
     const editorHeader = css({
       display: 'flex',
       flexDirection: 'row',
@@ -335,6 +376,9 @@ export const useCallToActionGroupStyles = (
       editorRowDragging,
       editorLabel,
       editorHint,
+      editorPreview,
+      editorPreviewLabel,
+      editorPreviewSurface,
       addButton,
       editorHeader,
       editorHeaderTitle,

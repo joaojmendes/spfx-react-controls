@@ -1272,6 +1272,7 @@ export const hr: ILibraryStrings = {
     "openInNewWindow": "Otvori u novom prozoru",
     "icon": "Ikona",
     "confirm": "Potvrdi",
+    "preview": "Pretpregled",
     "invalidUrl": "Unesite valjanu http(s), mailto ili tel poveznicu",
     "destinationRequired": "Unesite URL odredišta"
   },

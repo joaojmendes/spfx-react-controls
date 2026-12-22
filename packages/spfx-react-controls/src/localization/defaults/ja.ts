@@ -1272,6 +1272,7 @@ export const ja: ILibraryStrings = {
     "openInNewWindow": "新しいウィンドウで開く",
     "icon": "アイコン",
     "confirm": "確認",
+    "preview": "プレビュー",
     "invalidUrl": "有効なhttp(s)、mailto、telリンクを入力してください",
     "destinationRequired": "移動先URLを入力してください"
   },

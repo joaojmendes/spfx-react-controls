@@ -1272,6 +1272,7 @@ export const ga: ILibraryStrings = {
     "openInNewWindow": "Oscail i bhfuinneog nua",
     "icon": "Deilbhín",
     "confirm": "Deimhnigh",
+    "preview": "Réamhamharc",
     "invalidUrl": "Cuir isteach nasc http(s), mailto nó tel bailí",
     "destinationRequired": "Cuir isteach URL ceannscríbe"
   },

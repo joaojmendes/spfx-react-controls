@@ -28,6 +28,7 @@ import {
   createCallToActionItemId,
   isSafeCallToActionUrl,
 } from './CallToActionGroupValidation';
+import { CallToActionGroupItemView } from './CallToActionGroupItemView';
 import { IconPicker } from '../IconPicker';
 
 export interface ICallToActionGroupEditorProps {
@@ -39,6 +40,19 @@ export interface ICallToActionGroupEditorProps {
   onCancel: () => void;
   /** Commits the edited item (host maps ids to authorized handlers). */
   onConfirm: (item: ICallToActionItem) => void;
+  /**
+   * Reports uncommitted field changes (dirty transitions) so hosts can
+   * guard their own primary actions — e.g. disable a drawer Save — while
+   * the form holds edits that were neither confirmed nor cancelled.
+   * Reset to `false` automatically when the form unmounts.
+   */
+  onDirtyChange?: (dirty: boolean) => void;
+  /**
+   * Action class the group applies to its rendered items. The live preview
+   * reuses it so the mock keeps the group's width/alignment behaviour at
+   * every container width. Defaults to the base (wide) action class.
+   */
+  actionClassName?: string;
 }
 
 const SIZES: CallToActionSize[] = ['small', 'medium', 'large'];
@@ -67,6 +81,8 @@ export const CallToActionGroupEditor: React.FC<ICallToActionGroupEditorProps> = 
   initialItem,
   onCancel,
   onConfirm,
+  onDirtyChange,
+  actionClassName,
 }) => {
   const labelId = useId();
   const urlId = useId();
@@ -91,6 +107,33 @@ export const CallToActionGroupEditor: React.FC<ICallToActionGroupEditorProps> = 
 
   const trimmedLabel = label.trim();
   const trimmedUrl = url.trim();
+
+  // Dirty = any raw field differs from the value the form was mounted with.
+  // The editor mounts fresh per session (the group unmounts it on every
+  // close), so comparing against `initialItem` is exact; reverting a change
+  // back to the original value clears the dirty flag again.
+  const dirty =
+    label !== (initialItem?.label ?? '') ||
+    type !== (initialItem?.type ?? 'button') ||
+    size !== (initialItem?.size ?? 'medium') ||
+    appearance !== (initialItem?.appearance ?? 'primary') ||
+    url !== (initialItem?.url ?? '') ||
+    openInNewWindow !== (initialItem?.openInNewWindow ?? false) ||
+    icon !== (initialItem?.icon ?? '');
+
+  React.useEffect(() => {
+    onDirtyChange?.(dirty);
+  }, [dirty, onDirtyChange]);
+
+  // The form unmount closes the session: never leave a host guarding a
+  // dirty state that no longer exists.
+  React.useEffect(
+    () => () => {
+      onDirtyChange?.(false);
+    },
+    [onDirtyChange],
+  );
+
   const labelInvalid =
     trimmedLabel === '' || trimmedLabel.length > CALL_TO_ACTION_GROUP_MAX_LABEL_LENGTH;
   // The same predicate the runtime sanitizer uses: invalid or oversized URLs
@@ -135,6 +178,57 @@ export const CallToActionGroupEditor: React.FC<ICallToActionGroupEditorProps> = 
       item.openInNewWindow = openInNewWindow;
     }
     onConfirm(item);
+  };
+
+  // ------------------------------------------------------------------
+  // Live preview: renders the item being edited through the exact same
+  // per-item renderer the view mode uses (CallToActionGroupItemView), so
+  // label, type, size, appearance and icon changes are reflected instantly
+  // with zero duplicated styling logic.
+  // ------------------------------------------------------------------
+  const previewItem = React.useMemo<ICallToActionItem>(() => {
+    const item: ICallToActionItem = {
+      id: initialItem?.id ?? 'call-to-action-preview',
+      type,
+      label: trimmedLabel,
+    };
+    if (type === 'button') {
+      item.size = size;
+      item.appearance = appearance;
+      if (initialItem?.actionId) item.actionId = initialItem.actionId;
+    }
+    if (icon) item.icon = icon;
+    // Mirrors the runtime rule: only a safe destination renders as
+    // navigation. An empty or unsafe URL falls back to the non-navigating
+    // presentation instead of embedding an unsafe href in the preview.
+    if (trimmedUrl !== '' && isSafeCallToActionUrl(trimmedUrl)) {
+      item.url = trimmedUrl;
+      item.openInNewWindow = openInNewWindow;
+    }
+    return item;
+  }, [type, trimmedLabel, size, appearance, icon, trimmedUrl, openInNewWindow, initialItem]);
+
+  const previewActionClassName = actionClassName ?? styles.action(false, false);
+
+  // The preview is a visual mock and must never be interactive. Four layers:
+  // `inert` removes focus and pointer behaviour for every descendant
+  // (all browsers SPFx supports), `pointer-events: none` (styles) blocks
+  // mouse input everywhere, `aria-hidden` keeps screen readers on the real
+  // form fields, and the capture handlers stop click/Enter activation in
+  // hypothetical browsers without `inert` support.
+  const previewSurfaceRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    const surface = previewSurfaceRef.current;
+    if (!surface) return;
+    surface.setAttribute('inert', '');
+    return () => {
+      surface.removeAttribute('inert');
+    };
+  }, []);
+
+  const blockPreviewActivation = (event: React.SyntheticEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
   };
 
   return (
@@ -241,6 +335,25 @@ export const CallToActionGroupEditor: React.FC<ICallToActionGroupEditorProps> = 
           {strings.destinationRequired}
         </span>
       ) : null}
+      <div className={styles.editorPreview} data-test-id="call-to-action-group-preview">
+        <span className={styles.editorPreviewLabel}>{strings.preview}</span>
+        <div
+          ref={previewSurfaceRef}
+          className={styles.editorPreviewSurface}
+          aria-hidden={true}
+          onClickCapture={blockPreviewActivation}
+          onKeyDownCapture={blockPreviewActivation}
+        >
+          <CallToActionGroupItemView
+            item={previewItem}
+            editable={false}
+            interactionDisabled={false}
+            actionClassName={previewActionClassName}
+            iconClassName={styles.icon}
+            onDispatch={() => undefined}
+          />
+        </div>
+      </div>
       <div className={styles.editorActions}>
         <Button appearance="transparent" size="small" onClick={onCancel}>
           {common.cancel}

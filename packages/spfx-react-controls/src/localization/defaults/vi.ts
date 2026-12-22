@@ -1272,6 +1272,7 @@ export const vi: ILibraryStrings = {
     "openInNewWindow": "Mở trong cửa sổ mới",
     "icon": "Biểu tượng",
     "confirm": "Xác nhận",
+    "preview": "Xem trước",
     "invalidUrl": "Nhập liên kết http(s), mailto hoặc tel hợp lệ",
     "destinationRequired": "Nhập URL đích"
   },

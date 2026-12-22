@@ -1272,6 +1272,7 @@ export const fr: ILibraryStrings = {
     "openInNewWindow": "Ouvrir dans une nouvelle fenêtre",
     "icon": "Icône",
     "confirm": "Confirmer",
+    "preview": "Aperçu",
     "invalidUrl": "Saisissez un lien http(s), mailto ou tel valide",
     "destinationRequired": "Saisissez une URL de destination"
   },

@@ -29,5 +29,6 @@ export type {
   CallToActionGroupAlignment,
   ICallToActionGroupProps,
 } from './ICallToActionGroupProps';
+export type { ICallToActionGroupEditorState } from './ICallToActionGroupEditorState';
 export { CallToActionGroupItemView } from './CallToActionGroupItemView';
 export type { ICallToActionGroupItemViewProps } from './ICallToActionGroupItemViewProps';

@@ -1272,6 +1272,7 @@ export const mk: ILibraryStrings = {
     "openInNewWindow": "Отвори во нов прозорец",
     "icon": "Икона",
     "confirm": "Потврди",
+    "preview": "Преглед",
     "invalidUrl": "Внесете важечки http(s), mailto или tel линк",
     "destinationRequired": "Внесете URL на дестинацијата"
   },

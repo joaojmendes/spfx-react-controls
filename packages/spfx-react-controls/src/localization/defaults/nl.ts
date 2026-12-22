@@ -1272,6 +1272,7 @@ export const nl: ILibraryStrings = {
     "openInNewWindow": "Openen in nieuw venster",
     "icon": "Pictogram",
     "confirm": "Bevestigen",
+    "preview": "Voorbeeld",
     "invalidUrl": "Voer een geldige http(s)-, mailto- of tel-link in",
     "destinationRequired": "Voer een doel-URL in"
   },

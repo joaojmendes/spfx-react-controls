@@ -1272,6 +1272,7 @@ export const gl: ILibraryStrings = {
     "openInNewWindow": "Abrir nunha xanela nova",
     "icon": "Icona",
     "confirm": "Confirmar",
+    "preview": "Vista previa",
     "invalidUrl": "Introduza unha ligazón http(s), mailto ou tel válida",
     "destinationRequired": "Introduza un URL de destino"
   },

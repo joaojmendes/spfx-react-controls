@@ -1272,6 +1272,7 @@ export const ro: ILibraryStrings = {
     "openInNewWindow": "Deschide într-o fereastră nouă",
     "icon": "Pictogramă",
     "confirm": "Confirmă",
+    "preview": "Previzualizare",
     "invalidUrl": "Introdu un link http(s), mailto sau tel valid",
     "destinationRequired": "Introduceți un URL de destinație"
   },

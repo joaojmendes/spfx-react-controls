@@ -1272,6 +1272,7 @@ export const he: ILibraryStrings = {
     "openInNewWindow": "פתיחה בחלון חדש",
     "icon": "סמל",
     "confirm": "אישור",
+    "preview": "תצוגה מקדימה",
     "invalidUrl": "הזן קישור http(s), mailto או tel תקין",
     "destinationRequired": "הזן כתובת יעד"
   },

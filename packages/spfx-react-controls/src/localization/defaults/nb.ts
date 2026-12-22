@@ -1272,6 +1272,7 @@ export const nb: ILibraryStrings = {
     "openInNewWindow": "Åpne i nytt vindu",
     "icon": "Ikon",
     "confirm": "Bekreft",
+    "preview": "Forhåndsvisning",
     "invalidUrl": "Skriv inn en gyldig http(s)-, mailto- eller tel-lenke",
     "destinationRequired": "Angi et destinasjons-URL"
   },

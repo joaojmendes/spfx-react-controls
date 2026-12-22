@@ -46,6 +46,7 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
   fullWidthWhenNarrow = true,
   narrowThreshold = CALL_TO_ACTION_GROUP_NARROW_THRESHOLD,
   onAction,
+  onEditorStateChange,
   className,
   style,
 }) => {
@@ -54,6 +55,14 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
   const { rootRef, containerWidth } = useCallToActionGroupContainerWidth();
   const [editingIndex, setEditingIndex] = React.useState<number | null>(null);
   const [adding, setAdding] = React.useState(false);
+  // Dirty flag of the open inline form, reported upward so hosts can guard
+  // their own primary actions (e.g. a drawer Save) against silently
+  // discarding unconfirmed edits.
+  const [editorDirty, setEditorDirty] = React.useState(false);
+  const handleEditorDirtyChange = React.useCallback(
+    (dirty: boolean) => setEditorDirty(dirty),
+    [],
+  );
   const editorRef = React.useRef<HTMLDivElement>(null);
 
   const sanitized = React.useMemo(
@@ -74,6 +83,7 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
     (index: number) => {
       setEditingIndex(null);
       setAdding(false);
+      setEditorDirty(false);
       onChange?.(sanitized.filter((_, i) => i !== index));
     },
     [onChange, sanitized],
@@ -83,6 +93,7 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
     (nextItems: ICallToActionItem[]) => {
       setEditingIndex(null);
       setAdding(false);
+      setEditorDirty(false);
       onChange?.(nextItems);
     },
     [onChange],
@@ -92,6 +103,7 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
     (index: number) => {
       setEditingIndex(null);
       setAdding(false);
+      setEditorDirty(false);
       // Never exceed the collection limit while editing.
       if (sanitized.length >= CALL_TO_ACTION_GROUP_MAX_ITEMS) return;
       onChange?.(duplicateCallToActionItem(sanitized, index));
@@ -109,6 +121,7 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
           : sanitized.map((current, i) => (i === editingIndex ? item : current));
       setEditingIndex(null);
       setAdding(false);
+      setEditorDirty(false);
       onChange?.(result);
     },
     [adding, editingIndex, onChange, sanitized],
@@ -138,6 +151,14 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
     if (!formOpen) return;
     editorRef.current?.scrollIntoView({ block: 'nearest' });
   }, [formOpen]);
+
+  // Report the inline editor session to the host on every transition
+  // (including the initial mount) so hosts can gate their own actions.
+  // View mode has no inline form, so nothing is ever reported there.
+  React.useEffect(() => {
+    if (!editable) return;
+    onEditorStateChange?.({ open: formOpen, dirty: editorDirty });
+  }, [formOpen, editorDirty, editable, onEditorStateChange]);
 
   return (
     <div
@@ -214,8 +235,11 @@ export const CallToActionGroup: React.FC<ICallToActionGroupProps> = ({
             onCancel={() => {
               setAdding(false);
               setEditingIndex(null);
+              setEditorDirty(false);
             }}
             onConfirm={handleConfirm}
+            onDirtyChange={handleEditorDirtyChange}
+            actionClassName={actionClassName}
           />
         </div>
       ) : null}

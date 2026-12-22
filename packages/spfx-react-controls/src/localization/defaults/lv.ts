@@ -1272,6 +1272,7 @@ export const lv: ILibraryStrings = {
     "openInNewWindow": "Atvērt jaunā logā",
     "icon": "Ikona",
     "confirm": "Apstiprināt",
+    "preview": "Priekšskatījums",
     "invalidUrl": "Ievadiet derīgu http(s), mailto vai tel saiti",
     "destinationRequired": "Ievadiet galamērķa URL"
   },

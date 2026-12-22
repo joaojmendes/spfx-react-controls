@@ -1272,6 +1272,7 @@ export const zh: ILibraryStrings = {
     "openInNewWindow": "在新窗口中打开",
     "icon": "图标",
     "confirm": "确认",
+    "preview": "预览",
     "invalidUrl": "请输入有效的 http(s)、mailto 或 tel 链接",
     "destinationRequired": "请输入目标 URL"
   },

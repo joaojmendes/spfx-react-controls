@@ -1272,6 +1272,7 @@ export const hi: ILibraryStrings = {
     "openInNewWindow": "नई विंडो में खोलें",
     "icon": "आइकन",
     "confirm": "पुष्टि करें",
+    "preview": "पूर्वावलोकन",
     "invalidUrl": "मान्य http(s), mailto या tel लिंक दर्ज करें",
     "destinationRequired": "डेस्टिनेशन URL दर्ज करें"
   },

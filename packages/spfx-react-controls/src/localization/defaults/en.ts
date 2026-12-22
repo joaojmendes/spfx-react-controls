@@ -906,6 +906,7 @@ export const en: ILibraryStrings = {
     openInNewWindow: 'Open in new window',
     icon: 'Icon',
     confirm: 'Confirm',
+    preview: 'Preview',
     invalidUrl: 'Enter a valid http(s), mailto or tel link',
     destinationRequired: 'Enter a destination URL',
   },

@@ -1272,6 +1272,7 @@ export const hu: ILibraryStrings = {
     "openInNewWindow": "Megnyitás új ablakban",
     "icon": "Ikon",
     "confirm": "Megerősítés",
+    "preview": "Előnézet",
     "invalidUrl": "Adjon meg érvényes http(s), mailto vagy tel hivatkozást",
     "destinationRequired": "Adja meg a célállomás URL-jét"
   },

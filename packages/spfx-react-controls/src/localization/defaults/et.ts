@@ -1272,6 +1272,7 @@ export const et: ILibraryStrings = {
     "openInNewWindow": "Ava uues aknas",
     "icon": "Ikoon",
     "confirm": "Kinnita",
+    "preview": "Eelvaade",
     "invalidUrl": "Sisestage kehtiv http(s), mailto või tel link",
     "destinationRequired": "Sisestage sihtkoha URL"
   },

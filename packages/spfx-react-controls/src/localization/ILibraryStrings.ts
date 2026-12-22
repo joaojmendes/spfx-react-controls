@@ -1921,6 +1921,8 @@ export interface ICallToActionGroupStrings {
   icon: string;
   /** Confirmation button in the editor form */
   confirm: string;
+  /** Caption of the live, non-interactive preview inside the editor form */
+  preview: string;
   /** Validation error when the destination URL fails the protocol allowlist */
   invalidUrl: string;
   /** Validation error when no valid destination (URL or host action) is set */

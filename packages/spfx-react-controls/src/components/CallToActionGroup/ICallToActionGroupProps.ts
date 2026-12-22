@@ -1,4 +1,5 @@
 import type * as React from 'react';
+import type { ICallToActionGroupEditorState } from './ICallToActionGroupEditorState';
 import type { ICallToActionItem } from './ICallToActionItem';
 
 /** Horizontal alignment of the action group inside the measured container. */
@@ -50,6 +51,15 @@ export interface ICallToActionGroupProps {
    * host; the control only forwards the opaque id.
    */
   onAction?: (actionId: string, item: ICallToActionItem) => void | Promise<void>;
+  /**
+   * Reports the inline editor session state whenever it changes (mount,
+   * open/close and every dirty transition). Hosts use this to guard their
+   * own primary actions — e.g. disabling a drawer Save while the form holds
+   * unconfirmed changes — so unconfirmed edits are never silently
+   * discarded. Keep the callback stable (e.g. `React.useCallback`); it
+   * never fires in view mode.
+   */
+  onEditorStateChange?: (state: ICallToActionGroupEditorState) => void;
   /** Optional class name appended to the root element. */
   className?: string;
   /** Optional inline style for the root element. */

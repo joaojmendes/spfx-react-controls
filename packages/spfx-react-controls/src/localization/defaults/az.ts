@@ -1272,6 +1272,7 @@ export const az: ILibraryStrings = {
     "openInNewWindow": "Yeni pəncərədə aç",
     "icon": "İkon",
     "confirm": "Təsdiqlə",
+    "preview": "Önizləmə",
     "invalidUrl": "Düzgün http(s), mailto və ya tel keçidi daxil edin",
     "destinationRequired": "Təyinat URL-i daxil edin"
   },

@@ -4,6 +4,7 @@ import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { describe, expect, it, vi } from 'vitest';
 import { CallToActionGroup } from './CallToActionGroup';
+import type { ICallToActionGroupEditorState } from './ICallToActionGroupEditorState';
 import type { ICallToActionItem } from './ICallToActionItem';
 import {
   duplicateCallToActionItem,
@@ -956,5 +957,380 @@ describe('focused package entrypoint', () => {
     expect(CallToActionGroupFromEntrypoint).toBe(CallToActionGroup);
     expect(typeof sanitizeFromEntrypoint).toBe('function');
     expect(sanitizeFromEntrypoint([baseItem()])).toEqual(sanitizeCallToActionItems([baseItem()]));
+  });
+});
+
+describe('<CallToActionGroup /> live preview (editor)', () => {
+  const openEditForm = async (itemLabel: string): Promise<HTMLElement> => {
+    const editButton = container.querySelector<HTMLElement>(
+      `button[aria-label="Edit action: ${itemLabel}"]`,
+    );
+    expect(editButton, `edit trigger for "${itemLabel}"`).not.toBeNull();
+    await React.act(async () => {
+      editButton!.click();
+    });
+    const editor = container.querySelector<HTMLElement>(
+      '[data-test-id="call-to-action-group-editor"]',
+    );
+    expect(editor).not.toBeNull();
+    return editor!;
+  };
+
+  const previewSurface = (): HTMLElement => {
+    const preview = container.querySelector(
+      '[data-test-id="call-to-action-group-preview"]',
+    );
+    expect(preview).not.toBeNull();
+    const surface = preview!.querySelector<HTMLElement>('[aria-hidden="true"]');
+    expect(surface).not.toBeNull();
+    return surface!;
+  };
+
+  const selectDropdownOption = async (
+    editor: HTMLElement,
+    comboboxIndex: number,
+    optionText: string,
+  ): Promise<void> => {
+    const comboboxes = [...editor.querySelectorAll('[role="combobox"]')] as HTMLElement[];
+    const box = comboboxes[comboboxIndex];
+    expect(box, `combobox #${comboboxIndex}`).toBeDefined();
+    await React.act(async () => {
+      box.click();
+    });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const option = ([...document.querySelectorAll('[role="option"]')] as HTMLElement[]).find(
+      (o) => o.textContent === optionText,
+    );
+    expect(option, `option "${optionText}"`).toBeDefined();
+    await React.act(async () => {
+      option!.click();
+    });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  };
+
+  it('renders a non-interactive preview initialized from the edited item', async () => {
+    await render(
+      <CallToActionGroup
+        items={[
+          baseItem({ url: 'https://example.com', size: 'small', appearance: 'secondary' }),
+        ]}
+        editable
+        onChange={vi.fn()}
+      />,
+    );
+    await openEditForm('Confirm');
+    const preview = container.querySelector(
+      '[data-test-id="call-to-action-group-preview"]',
+    )!;
+    expect(preview.textContent).toContain('Preview');
+    const surface = previewSurface();
+    // Non-interactive: inert + aria-hidden + pointer-events blocked.
+    expect(surface.getAttribute('inert')).not.toBeNull();
+    expect(surface.getAttribute('aria-hidden')).toBe('true');
+    expect(getComputedStyle(surface).pointerEvents).toBe('none');
+    // Initialized from the committed item: a button type with a URL renders
+    // the styled anchor with the item's label and small size height.
+    const anchor = surface.querySelector('a');
+    expect(anchor).not.toBeNull();
+    expect(anchor!.getAttribute('href')).toBe('https://example.com');
+    expect(anchor!.textContent).toBe('Confirm');
+    expect(getComputedStyle(anchor!).minHeight).toBe('24px');
+    await unmount();
+  });
+
+  it('never renders the preview in view-only mode', async () => {
+    await render(
+      <CallToActionGroup
+        items={[baseItem({ url: 'https://example.com' })]}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(
+      container.querySelector('[data-test-id="call-to-action-group-preview"]'),
+    ).toBeNull();
+    expect(
+      container.querySelector('[data-test-id="call-to-action-group-editor"]'),
+    ).toBeNull();
+    await unmount();
+  });
+
+  it('reflects label edits immediately in the preview', async () => {
+    await render(
+      <CallToActionGroup items={[baseItem()]} editable onChange={vi.fn()} />,
+    );
+    await openEditForm('Confirm');
+    expect(previewSurface().textContent).toBe('Confirm');
+    const editor = container.querySelector<HTMLElement>(
+      '[data-test-id="call-to-action-group-editor"]',
+    )!;
+    const labelInput = editor.querySelector('input') as HTMLInputElement;
+    await setInputValue(labelInput, 'Approve');
+    expect(previewSurface().textContent).toBe('Approve');
+    await unmount();
+  });
+
+  it('reflects type changes immediately between host button and link', async () => {
+    await render(
+      <CallToActionGroup
+        items={[
+          baseItem({
+            id: 'cta-link',
+            type: 'link',
+            label: 'Docs',
+            url: 'https://example.com',
+          }),
+        ]}
+        editable
+        onChange={vi.fn()}
+      />,
+    );
+    const editor = await openEditForm('Docs');
+    // Link type with a destination renders a plain link anchor in the
+    // preview — no button presentation, no button height.
+    const linkAnchor = previewSurface().querySelector('a');
+    expect(linkAnchor).not.toBeNull();
+    expect(previewSurface().querySelector('button')).toBeNull();
+    expect(getComputedStyle(linkAnchor!).minHeight).not.toBe('32px');
+    // Type dropdown is the first combobox; switch to Button: the preview
+    // re-renders through the shared view with the styled button anchor and
+    // the medium button height.
+    await selectDropdownOption(editor, 0, 'Button');
+    expect(getComputedStyle(previewSurface().querySelector('a')!).minHeight).toBe(
+      '32px',
+    );
+    await unmount();
+  });
+
+  it('reflects size changes immediately in the preview computed styles', async () => {
+    await render(
+      <CallToActionGroup
+        items={[baseItem({ url: 'https://example.com' })]}
+        editable
+        onChange={vi.fn()}
+      />,
+    );
+    const editor = await openEditForm('Confirm');
+    const anchor = () => previewSurface().querySelector('a')!;
+    // Default medium.
+    expect(getComputedStyle(anchor()).minHeight).toBe('32px');
+    // Size dropdown is the second combobox.
+    await selectDropdownOption(editor, 1, 'large');
+    expect(getComputedStyle(anchor()).minHeight).toBe('40px');
+    await selectDropdownOption(editor, 1, 'small');
+    expect(getComputedStyle(anchor()).minHeight).toBe('24px');
+    await unmount();
+  });
+
+  it('reflects appearance changes immediately in the preview styling', async () => {
+    await render(
+      <CallToActionGroup
+        items={[baseItem({ url: 'https://example.com' })]}
+        editable
+        onChange={vi.fn()}
+      />,
+    );
+    const editor = await openEditForm('Confirm');
+    const before = previewSurface().querySelector('a')!.className;
+    // Appearance dropdown is the third combobox; primary -> subtle swaps the
+    // brand palette for a transparent one, regenerating the style class.
+    await selectDropdownOption(editor, 2, 'subtle');
+    const after = previewSurface().querySelector('a')!.className;
+    expect(after).not.toBe(before);
+    await unmount();
+  });
+
+  it('reflects URL and open-in-new-window edits immediately', async () => {
+    await render(
+      <CallToActionGroup items={[baseItem()]} editable onChange={vi.fn()} />,
+    );
+    const editor = await openEditForm('Confirm');
+    const inputs = editor.querySelectorAll('input')!;
+    // No destination yet: host-action button presentation, no anchor.
+    expect(previewSurface().querySelector('a')).toBeNull();
+    await setInputValue(inputs[1] as HTMLInputElement, 'https://contoso.com/docs');
+    const anchor = previewSurface().querySelector('a')!;
+    expect(anchor).not.toBeNull();
+    expect(anchor.getAttribute('href')).toBe('https://contoso.com/docs');
+    expect(anchor.getAttribute('target')).toBeNull();
+    // The new-window checkbox appears once a destination is entered.
+    const checkbox = editor.querySelector('input[type="checkbox"]') as HTMLInputElement;
+    expect(checkbox).not.toBeNull();
+    await React.act(async () => {
+      checkbox.click();
+    });
+    expect(anchor.getAttribute('target')).toBe('_blank');
+    expect(anchor.getAttribute('rel')).toBe('noopener noreferrer');
+    // Unsafe destinations never embed an unsafe href in the preview: the
+    // presentation falls back to the non-navigating host-action button.
+    await setInputValue(inputs[1] as HTMLInputElement, 'javascript:alert(1)');
+    expect(previewSurface().querySelector('a')).toBeNull();
+    expect(previewSurface().querySelector('button')).not.toBeNull();
+    await unmount();
+  });
+
+  it('reflects icon selection immediately in the preview', async () => {
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ icons: ['mdi:star'] }),
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      await render(
+        <CallToActionGroup
+          items={[baseItem({ url: 'https://example.com' })]}
+          editable
+          onChange={vi.fn()}
+        />,
+      );
+      const editor = await openEditForm('Confirm');
+      const anchorBefore = previewSurface().querySelector('a')!;
+      const htmlBefore = anchorBefore.innerHTML;
+      const iconTrigger = [...editor.querySelectorAll('button')].find((b) =>
+        b.textContent?.includes('Icon'),
+      )!;
+      expect(iconTrigger).toBeDefined();
+      await React.act(async () => {
+        iconTrigger.click();
+      });
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      const search = [...document.querySelectorAll('input')].find((i) =>
+        i.placeholder?.includes('Search'),
+      ) as HTMLInputElement;
+      expect(search).toBeDefined();
+      await setInputValue(search, 'star');
+      // Past the 350ms search debounce plus the mocked fetch resolution.
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      const option = ([...document.querySelectorAll('[role="option"]')] as HTMLElement[]).find(
+        (o) => o.getAttribute('aria-label')?.includes('star'),
+      );
+      expect(option).toBeDefined();
+      await React.act(async () => {
+        option!.click();
+      });
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      // The trigger now shows the selected icon name and the preview re-rendered
+      // through the shared item view with the icon element.
+      expect(iconTrigger.textContent).toContain('mdi:star');
+      const anchorAfter = previewSurface().querySelector('a')!;
+      expect(anchorAfter.innerHTML).not.toBe(htmlBefore);
+      expect(anchorAfter.textContent).toBe('Confirm');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    await unmount();
+  });
+
+  it('never dispatches host actions from the preview', async () => {
+    const onAction = vi.fn();
+    await render(
+      <CallToActionGroup
+        items={[baseItem()]}
+        editable
+        onAction={onAction}
+        onChange={vi.fn()}
+      />,
+    );
+    await openEditForm('Confirm');
+    const previewButton = previewSurface().querySelector('button')!;
+    expect(previewButton).not.toBeNull();
+    await React.act(async () => {
+      previewButton.click();
+    });
+    expect(onAction).not.toHaveBeenCalled();
+    await unmount();
+  });
+});
+
+describe('<CallToActionGroup /> editor state reporting', () => {
+  it('reports mount, open, dirty transitions and closes on confirm or cancel', async () => {
+    const states: ICallToActionGroupEditorState[] = [];
+    const onEditorStateChange = (state: ICallToActionGroupEditorState) => {
+      states.push({ ...state });
+    };
+    const onChange = vi.fn();
+    await render(
+      <CallToActionGroup
+        items={[baseItem()]}
+        editable
+        onChange={onChange}
+        onEditorStateChange={onEditorStateChange}
+      />,
+    );
+    // Mount reports the closed, clean session.
+    expect(states.at(-1)).toEqual({ open: false, dirty: false });
+
+    // Opening the edit form reports open + clean.
+    const editButton = container.querySelector<HTMLElement>(
+      'button[aria-label="Edit action: Confirm"]',
+    )!;
+    await React.act(async () => {
+      editButton.click();
+    });
+    expect(states.at(-1)).toEqual({ open: true, dirty: false });
+
+    // Any field change flips dirty; reverting clears it again.
+    const editor = container.querySelector<HTMLElement>(
+      '[data-test-id="call-to-action-group-editor"]',
+    )!;
+    const labelInput = editor.querySelector('input') as HTMLInputElement;
+    await setInputValue(labelInput, 'Approve');
+    expect(states.at(-1)).toEqual({ open: true, dirty: true });
+    await setInputValue(labelInput, 'Confirm');
+    expect(states.at(-1)).toEqual({ open: true, dirty: false });
+
+    // Cancel closes the session and restores the committed state.
+    await setInputValue(labelInput, 'Approve');
+    expect(states.at(-1)).toEqual({ open: true, dirty: true });
+    await React.act(async () => {
+      buttonByText(editor, 'Cancel').click();
+    });
+    expect(states.at(-1)).toEqual({ open: false, dirty: false });
+    expect(onChange).not.toHaveBeenCalled();
+
+    // Reopen, edit and confirm: the host learns the session closed and the
+    // updated item keeps its stable id and host-owned actionId. The editor
+    // remounts per session, so the fresh form must be re-queried.
+    await React.act(async () => {
+      editButton.click();
+    });
+    expect(states.at(-1)).toEqual({ open: true, dirty: false });
+    const reopenedEditor = container.querySelector<HTMLElement>(
+      '[data-test-id="call-to-action-group-editor"]',
+    )!;
+    expect(reopenedEditor).not.toBe(editor);
+    const reopenedLabelInput = reopenedEditor.querySelector(
+      'input',
+    ) as HTMLInputElement;
+    await setInputValue(reopenedLabelInput, 'Approve');
+    expect(states.at(-1)).toEqual({ open: true, dirty: true });
+    await React.act(async () => {
+      buttonByText(reopenedEditor, 'Confirm').click();
+    });
+    expect(states.at(-1)).toEqual({ open: false, dirty: false });
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0][0]).toEqual([
+      {
+        id: 'cta-1',
+        type: 'button',
+        label: 'Approve',
+        size: 'medium',
+        appearance: 'primary',
+        actionId: 'cta-action',
+      },
+    ]);
+    await unmount();
+  });
+
+  it('never reports editor state in view-only mode', async () => {
+    const onEditorStateChange = vi.fn();
+    await render(
+      <CallToActionGroup
+        items={[baseItem()]}
+        onChange={vi.fn()}
+        onEditorStateChange={onEditorStateChange}
+      />,
+    );
+    expect(onEditorStateChange).not.toHaveBeenCalled();
+    await unmount();
   });
 });

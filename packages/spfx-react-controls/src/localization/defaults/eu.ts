@@ -1272,6 +1272,7 @@ export const eu: ILibraryStrings = {
     "openInNewWindow": "Ireki leiho berri batean",
     "icon": "Ikonoa",
     "confirm": "Berretsi",
+    "preview": "Aurrebista",
     "invalidUrl": "Sartu baliozko http(s), mailto edo tel esteka bat",
     "destinationRequired": "Sartu helmugoaren URL bat"
   },

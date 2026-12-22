@@ -1272,6 +1272,7 @@ export const bg: ILibraryStrings = {
     "openInNewWindow": "Отваряне в нов прозорец",
     "icon": "Икона",
     "confirm": "Потвърждаване",
+    "preview": "Преглед",
     "invalidUrl": "Въведете валиден http(s), mailto или tel линк",
     "destinationRequired": "Въведете URL на дестинацията"
   },

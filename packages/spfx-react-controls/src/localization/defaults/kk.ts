@@ -1272,6 +1272,7 @@ export const kk: ILibraryStrings = {
     "openInNewWindow": "Жаңа терезеде ашу",
     "icon": "Таңбаша",
     "confirm": "Растау",
+    "preview": "Алдын ала қарау",
     "invalidUrl": "Жарамды http(s), mailto немесе tel сілтөтемесін енгізіңіз",
     "destinationRequired": "Мақсат URL-ін енгізіңіз"
   },

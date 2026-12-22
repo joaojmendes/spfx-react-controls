@@ -1272,6 +1272,7 @@ export const ko: ILibraryStrings = {
     "openInNewWindow": "새 창에서 열기",
     "icon": "아이콘",
     "confirm": "확인",
+    "preview": "미리보기",
     "invalidUrl": "유효한 http(s), mailto 또는 tel 링크를 입력하세요",
     "destinationRequired": "대상 URL을 입력하세요"
   },

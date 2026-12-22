@@ -1272,6 +1272,7 @@ export const cs: ILibraryStrings = {
     "openInNewWindow": "Otevřít v novém okně",
     "icon": "Ikona",
     "confirm": "Potvrdit",
+    "preview": "Náhled",
     "invalidUrl": "Zadejte platný odkaz http(s), mailto nebo tel",
     "destinationRequired": "Zadejte cílovou URL"
   },

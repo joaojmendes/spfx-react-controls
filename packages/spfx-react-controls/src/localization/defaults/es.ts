@@ -1272,6 +1272,7 @@ export const es: ILibraryStrings = {
     "openInNewWindow": "Abrir en una ventana nueva",
     "icon": "Icono",
     "confirm": "Confirmar",
+    "preview": "Vista previa",
     "invalidUrl": "Introduzca un enlace http(s), mailto o tel válido",
     "destinationRequired": "Introduce una URL de destino"
   },

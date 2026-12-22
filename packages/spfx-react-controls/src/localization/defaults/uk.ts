@@ -1272,6 +1272,7 @@ export const uk: ILibraryStrings = {
     "openInNewWindow": "Відкрити в новому вікні",
     "icon": "Ікона",
     "confirm": "Підтвердити",
+    "preview": "Попередній перегляд",
     "invalidUrl": "Введіть дійсне посилання http(s), mailto або tel",
     "destinationRequired": "Введіть цільову URL-адресу"
   },

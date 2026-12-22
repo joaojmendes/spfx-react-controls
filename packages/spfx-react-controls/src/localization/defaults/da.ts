@@ -1272,6 +1272,7 @@ export const da: ILibraryStrings = {
     "openInNewWindow": "Åbn i nyt vindue",
     "icon": "Ikon",
     "confirm": "Bekræft",
+    "preview": "Forhåndsvisning",
     "invalidUrl": "Indtast et gyldigt http(s)-, mailto- eller tel-link",
     "destinationRequired": "Indtast en destinations-URL"
   },

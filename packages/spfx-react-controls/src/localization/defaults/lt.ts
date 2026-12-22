@@ -1272,6 +1272,7 @@ export const lt: ILibraryStrings = {
     "openInNewWindow": "Atverti naujame lange",
     "icon": "Piktograma",
     "confirm": "Patvirtinti",
+    "preview": "Peržiūra",
     "invalidUrl": "Įveskite galiojančią http(s), mailto arba tel nuorodą",
     "destinationRequired": "Įveskite paskirties URL"
   },

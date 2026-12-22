@@ -1272,6 +1272,7 @@ export const ca: ILibraryStrings = {
     "openInNewWindow": "Obre en una finestra nova",
     "icon": "Icona",
     "confirm": "Confirma",
+    "preview": "Previsualització",
     "invalidUrl": "Introduïu un enllaç http(s), mailto o tel vàlid",
     "destinationRequired": "Introduïu un URL de destinació"
   },

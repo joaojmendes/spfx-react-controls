@@ -1272,6 +1272,7 @@ export const fi: ILibraryStrings = {
     "openInNewWindow": "Avaa uudessa ikkunassa",
     "icon": "Kuvake",
     "confirm": "Vahvista",
+    "preview": "Esikatselu",
     "invalidUrl": "Syötä kelvollinen http(s)-, mailto- tai tel-linkki",
     "destinationRequired": "Anna määräkohteen URL"
   },

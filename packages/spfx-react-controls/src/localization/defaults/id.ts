@@ -1272,6 +1272,7 @@ export const id: ILibraryStrings = {
     "openInNewWindow": "Buka di jendela baru",
     "icon": "Ikon",
     "confirm": "Konfirmasi",
+    "preview": "Pratinjau",
     "invalidUrl": "Masukkan tautan http(s), mailto, atau tel yang valid",
     "destinationRequired": "Masukkan URL tujuan"
   },

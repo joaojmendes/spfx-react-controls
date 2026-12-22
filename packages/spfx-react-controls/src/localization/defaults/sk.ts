@@ -1272,6 +1272,7 @@ export const sk: ILibraryStrings = {
     "openInNewWindow": "Otvoriť v novom okne",
     "icon": "Ikona",
     "confirm": "Potvrdiť",
+    "preview": "Náhľad",
     "invalidUrl": "Zadajte platný odkaz http(s), mailto alebo tel",
     "destinationRequired": "Zadajte cieľovú URL"
   },

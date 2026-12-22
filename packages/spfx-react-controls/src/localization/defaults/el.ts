@@ -1272,6 +1272,7 @@ export const el: ILibraryStrings = {
     "openInNewWindow": "Άνοιγμα σε νέο παράθυρο",
     "icon": "Εικονίδιο",
     "confirm": "Επιβεβαίωση",
+    "preview": "Προεπισκόπηση",
     "invalidUrl": "Εισάγετε έγκυρο σύνδεσμο http(s), mailto ή tel",
     "destinationRequired": "Εισαγάγετε URL προορισμού"
   },

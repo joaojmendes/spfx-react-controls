@@ -1272,6 +1272,7 @@ export const ar: ILibraryStrings = {
     "openInNewWindow": "فتح في نافذة جديدة",
     "icon": "أيقونة",
     "confirm": "تأكيد",
+    "preview": "معاينة",
     "invalidUrl": "أدخل رابطًا صالحًا http(s) أو mailto أو tel",
     "destinationRequired": "أدخل عنوان URL للوجهة"
   },

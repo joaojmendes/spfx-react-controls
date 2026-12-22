@@ -1272,6 +1272,7 @@ export const ms: ILibraryStrings = {
     "openInNewWindow": "Buka dalam tetingkap baharu",
     "icon": "Ikon",
     "confirm": "Sahkan",
+    "preview": "Pratonton",
     "invalidUrl": "Masukkan pautan http(s), mailto atau tel yang sah",
     "destinationRequired": "Masukkan URL destinasi"
   },

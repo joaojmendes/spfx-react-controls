@@ -1272,6 +1272,7 @@ export const ru: ILibraryStrings = {
     "openInNewWindow": "Открыть в новом окне",
     "icon": "Значок",
     "confirm": "Подтвердить",
+    "preview": "Предпросмотр",
     "invalidUrl": "Введите корректную ссылку http(s), mailto или tel",
     "destinationRequired": "Введите целевой URL"
   },

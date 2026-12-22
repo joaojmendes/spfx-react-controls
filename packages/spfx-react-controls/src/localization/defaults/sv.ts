@@ -1272,6 +1272,7 @@ export const sv: ILibraryStrings = {
     "openInNewWindow": "Öppna i ett nytt fönster",
     "icon": "Ikon",
     "confirm": "Bekräfta",
+    "preview": "Förhandsvisning",
     "invalidUrl": "Ange en giltig http(s)-, mailto- eller tel-länk",
     "destinationRequired": "Ange en destinations-URL"
   },

@@ -1272,6 +1272,7 @@ export const cy: ILibraryStrings = {
     "openInNewWindow": "Agor mewn ffenestr newydd",
     "icon": "Eicon",
     "confirm": "Cadarnhau",
+    "preview": "Rhagolwg",
     "invalidUrl": "Rhowch ddolen http(s), mailto neu tel dilys",
     "destinationRequired": "Rhowch URL gyrfaeth"
   },
