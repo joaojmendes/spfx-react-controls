@@ -77,10 +77,15 @@ export interface IImageTextOverlayProps extends Omit<IBaseProps, 'styles'> {
   /** Padding inside the content surface. @default '1.5rem' */
   contentPadding?: string | number;
   /**
-   * Optional content rendered inside the content block, directly below the
-   * rich text surface (e.g. a call-to-action button group). It follows the
-   * content position and the free-layout block, is never part of the
-   * serialized document, and stays out of the editing surface.
+   * Optional content rendered inside the integrated content surface (IC6),
+   * directly below the rich text surface (e.g. a call-to-action button group).
+   * When present, the text surface and the footer share one painted block:
+   * `contentBackground` and `contentPadding` are applied to the wrapper that
+   * contains both, so they move, resize and adapt to the block width together.
+   * It follows the content position and the free-layout block, is never part
+   * of the serialized document, and stays out of the editing surface. Without
+   * a footer the surface renders `contentBackground`/`contentPadding`
+   * directly on the text surface, as before.
    * @default undefined
    */
   footer?: React.ReactNode;

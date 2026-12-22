@@ -1,11 +1,11 @@
-import * as React from 'react';
-import { css } from '@emotion/css';
-import { tokens } from '@fluentui/react-components';
-import type { CallToActionGroupAlignment } from './ICallToActionGroupProps';
+import * as React from "react";
+import { css } from "@emotion/css";
+import { tokens } from "@fluentui/react-components";
+import type { CallToActionGroupAlignment } from "./ICallToActionGroupProps";
 import type {
   CallToActionAppearance,
   CallToActionSize,
-} from './ICallToActionItem';
+} from "./ICallToActionItem";
 
 export interface IUseCallToActionGroupStylesResult {
   group: (narrow: boolean, fullWidthWhenNarrow: boolean | undefined) => string;
@@ -65,9 +65,9 @@ export interface IUseCallToActionGroupStylesResult {
 }
 
 const JUSTIFICATIONS: Record<CallToActionGroupAlignment, string> = {
-  start: 'flex-start',
-  center: 'center',
-  end: 'flex-end',
+  start: "flex-start",
+  center: "center",
+  end: "flex-end",
 };
 
 /**
@@ -75,40 +75,44 @@ const JUSTIFICATIONS: Record<CallToActionGroupAlignment, string> = {
  * from the Fluent UI v9 `tokens` object — never direct Fluent CSS variables.
  */
 export const useCallToActionGroupStyles = (
-  alignment: CallToActionGroupAlignment = 'start',
+  alignment: CallToActionGroupAlignment = "start",
 ): IUseCallToActionGroupStylesResult =>
   React.useMemo(() => {
     const group = (narrow: boolean, fullWidthWhenNarrow: boolean | undefined) =>
       css({
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
         justifyContent: JUSTIFICATIONS[alignment],
         gap: tokens.spacingVerticalS,
         columnGap: tokens.spacingHorizontalS,
-        width: '100%',
-        maxWidth: '100%',
+        width: "100%",
+        maxWidth: "100%",
         ...(narrow && fullWidthWhenNarrow
-          ? { flexDirection: 'column' as const, alignItems: 'stretch' as const }
+          ? { flexDirection: "column" as const, alignItems: "stretch" as const }
           : {}),
       });
 
-    const action = (narrow: boolean, fullWidthWhenNarrow: boolean | undefined) =>
+    const action = (
+      narrow: boolean,
+      fullWidthWhenNarrow: boolean | undefined,
+    ) =>
       css({
-        maxWidth: '100%',
+        maxWidth: "100%",
         minWidth: 0,
-        ...(narrow && fullWidthWhenNarrow ? { width: '100%' } : {}),
+        ...(narrow && fullWidthWhenNarrow ? { width: "100%" } : {}),
         // Labels wrap instead of forcing horizontal overflow.
-        whiteSpace: 'normal',
-        textAlign: narrow && fullWidthWhenNarrow ? ('center' as const) : undefined,
+        whiteSpace: "normal",
+        textAlign:
+          narrow && fullWidthWhenNarrow ? ("center" as const) : undefined,
       });
 
     // Buttons carry these as a **minimum** height: long labels wrap to
     // multiple lines and the button grows vertically instead of clipping.
     const BUTTON_HEIGHTS: Record<CallToActionSize, string> = {
-      small: '24px',
-      medium: '32px',
-      large: '40px',
+      small: "24px",
+      medium: "32px",
+      large: "40px",
     };
 
     // Vertical breathing room for wrapped host-action (Fluent Button) labels
@@ -126,7 +130,13 @@ export const useCallToActionGroupStyles = (
      */
     const BUTTON_APPEARANCES: Record<
       CallToActionAppearance,
-      { background: string; hover: string; pressed: string; foreground: string; border?: string }
+      {
+        background: string;
+        hover: string;
+        pressed: string;
+        foreground: string;
+        border?: string;
+      }
     > = {
       primary: {
         background: tokens.colorBrandBackground,
@@ -142,20 +152,20 @@ export const useCallToActionGroupStyles = (
         border: tokens.colorTransparentStroke,
       },
       outline: {
-        background: 'transparent',
+        background: "transparent",
         hover: tokens.colorNeutralBackground2,
         pressed: tokens.colorNeutralBackground3,
         foreground: tokens.colorNeutralForeground1,
         border: tokens.colorNeutralStroke2,
       },
       subtle: {
-        background: 'transparent',
+        background: "transparent",
         hover: tokens.colorNeutralBackground2,
         pressed: tokens.colorNeutralBackground3,
         foreground: tokens.colorNeutralForeground1,
       },
       transparent: {
-        background: 'transparent',
+        background: "transparent",
         hover: tokens.colorNeutralBackground2,
         pressed: tokens.colorNeutralBackground3,
         foreground: tokens.colorNeutralForeground1,
@@ -175,74 +185,78 @@ export const useCallToActionGroupStyles = (
       const palette =
         BUTTON_APPEARANCES[appearance] ?? BUTTON_APPEARANCES.primary;
       return css({
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
         gap: tokens.spacingHorizontalXS,
-        maxWidth: '100%',
+        maxWidth: "100%",
         minWidth: 0,
-        boxSizing: 'border-box',
+        boxSizing: "border-box",
         // Grow vertically for multiline labels instead of clipping them.
         minHeight: BUTTON_HEIGHTS[size] ?? BUTTON_HEIGHTS.medium,
-        height: 'auto',
+        height: "auto",
         padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalM}`,
         borderRadius: tokens.borderRadiusMedium,
         border: palette.border
           ? `1px solid ${palette.border}`
-          : '1px solid transparent',
+          : "1px solid transparent",
         backgroundColor: palette.background,
         color: palette.foreground,
         fontSize: BUTTON_FONT_SIZES[size] ?? BUTTON_FONT_SIZES.medium,
-        fontFamily: 'inherit',
+        fontFamily: "inherit",
         fontWeight: tokens.fontWeightMedium,
         lineHeight: tokens.lineHeightBase200,
-        textDecoration: 'none',
-        cursor: 'pointer',
-        whiteSpace: 'normal',
-        textAlign: 'center' as const,
-        '&:hover': {
+        textDecoration: "none",
+        cursor: "pointer",
+        whiteSpace: "normal",
+        textAlign: "center" as const,
+        "&:hover": {
           backgroundColor: palette.hover,
-          textDecoration: 'none',
+          textDecoration: "none",
         },
-        '&:active': {
+        "&:active": {
           backgroundColor: palette.pressed,
         },
-        '&:focus-visible': {
+        "&:focus-visible": {
           outline: `2px solid ${tokens.colorStrokeFocus2}`,
-          outlineOffset: '2px',
+          outlineOffset: "2px",
         },
       });
     };
 
-    const hostActionButtonStyle = (size: CallToActionSize): React.CSSProperties => ({
+    const hostActionButtonStyle = (
+      size: CallToActionSize,
+    ): React.CSSProperties => ({
       // Lift the Fluent fixed-height button so long labels wrap to multiple
       // lines; the button grows vertically instead of clipping.
-      height: 'auto',
+      height: "auto",
       minHeight: BUTTON_HEIGHTS[size] ?? BUTTON_HEIGHTS.medium,
-      paddingTop: HOST_BUTTON_WRAP_PADDING[size] ?? HOST_BUTTON_WRAP_PADDING.medium,
-      paddingBottom: HOST_BUTTON_WRAP_PADDING[size] ?? HOST_BUTTON_WRAP_PADDING.medium,
-      whiteSpace: 'normal',
+      paddingTop:
+        HOST_BUTTON_WRAP_PADDING[size] ?? HOST_BUTTON_WRAP_PADDING.medium,
+      paddingBottom:
+        HOST_BUTTON_WRAP_PADDING[size] ?? HOST_BUTTON_WRAP_PADDING.medium,
+      whiteSpace: "normal",
       lineHeight: tokens.lineHeightBase200,
-      maxWidth: '100%',
+      maxWidth: "100%",
       minWidth: 0,
     });
 
     const editorForm = css({
-      display: 'flex',
-      flexDirection: 'column',
+      display: "flex",
+      flexDirection: "column",
       gap: tokens.spacingVerticalS,
-      width: '100%',
+      width: "100%",
       padding: tokens.spacingHorizontalM,
       marginTop: tokens.spacingVerticalS,
       borderRadius: tokens.borderRadiusMedium,
       backgroundColor: tokens.colorNeutralBackground3,
       border: `1px solid ${tokens.colorNeutralStroke2}`,
-      boxSizing: 'border-box',
+      boxSizing: "border-box",
     });
 
     const editorActions = css({
-      display: 'flex',
-      justifyContent: 'flex-end',
+      display: "flex",
+      justifyContent: "flex-end",
       gap: tokens.spacingHorizontalS,
     });
 
@@ -252,10 +266,10 @@ export const useCallToActionGroupStyles = (
     });
 
     const editorPreview = css({
-      display: 'flex',
-      flexDirection: 'column',
+      display: "flex",
+      flexDirection: "column",
       gap: tokens.spacingVerticalXS,
-      width: '100%',
+      width: "100%",
       minWidth: 0,
     });
 
@@ -266,8 +280,8 @@ export const useCallToActionGroupStyles = (
     });
 
     const editorPreviewSurface = css({
-      display: 'flex',
-      alignItems: 'center',
+      display: "flex",
+      alignItems: "center",
       gap: tokens.spacingHorizontalXS,
       padding: tokens.spacingVerticalS,
       borderRadius: tokens.borderRadiusMedium,
@@ -275,23 +289,23 @@ export const useCallToActionGroupStyles = (
       border: `1px dashed ${tokens.colorNeutralStroke1}`,
       // Visual mock only: the container is additionally inert + aria-hidden
       // and the editor blocks click/keyboard activation in capture phase.
-      pointerEvents: 'none',
-      boxSizing: 'border-box',
-      maxWidth: '100%',
+      pointerEvents: "none",
+      boxSizing: "border-box",
+      maxWidth: "100%",
       minWidth: 0,
-      overflow: 'hidden',
+      overflow: "hidden",
     });
 
     const editorHeader = css({
-      display: 'flex',
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
+      display: "flex",
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
       gap: tokens.spacingHorizontalS,
-      width: '100%',
-      maxWidth: '100%',
+      width: "100%",
+      maxWidth: "100%",
       marginBottom: tokens.spacingVerticalS,
-      flexWrap: 'wrap',
+      flexWrap: "wrap",
     });
 
     const editorHeaderTitle = css({
@@ -299,36 +313,37 @@ export const useCallToActionGroupStyles = (
       fontWeight: tokens.fontWeightSemibold,
       color: tokens.colorNeutralForeground1,
       minWidth: 0,
-      overflowWrap: 'anywhere',
+      overflowWrap: "anywhere",
     });
 
     const addButton = css({
       // Anchor to the start edge so the button stays left-aligned even in
       // the narrow (column-stretch) layout; RTL-aware logical property.
-      alignSelf: 'flex-start',
+      alignSelf: "flex-start",
       marginInlineStart: 0,
-      maxWidth: '100%',
+      maxWidth: "100%",
       minWidth: 0,
       // Long localized labels wrap instead of forcing horizontal overflow.
-      height: 'auto',
-      minHeight: '32px',
-      whiteSpace: 'normal',
-      textAlign: 'start',
+      height: "auto",
+      minHeight: "32px",
+      whiteSpace: "normal",
+      textAlign: "start",
     });
 
     const editorList = css({
-      display: 'flex',
-      flexDirection: 'column',
+      display: "flex",
+      flexDirection: "column",
       gap: tokens.spacingVerticalXS,
-      marginTop: tokens.spacingVerticalS,
-      width: '100%',
+      marginTop: tokens.spacingVerticalM,
+      marginBottom: tokens.spacingVerticalM,
+      width: "100%",
     });
 
     const editorRowBase = () => ({
-      display: 'flex' as const,
-      alignItems: 'center' as const,
+      display: "flex" as const,
+      alignItems: "center" as const,
       gap: tokens.spacingHorizontalXS,
-      maxWidth: '100%',
+      maxWidth: "100%",
     });
 
     const editorRow = css(editorRowBase());
@@ -343,9 +358,9 @@ export const useCallToActionGroupStyles = (
     const editorLabel = css({
       flex: 1,
       minWidth: 0,
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
       fontSize: tokens.fontSizeBase200,
       color: tokens.colorNeutralForeground2,
     });
@@ -359,14 +374,14 @@ export const useCallToActionGroupStyles = (
     });
 
     const inertAction = css({
-      display: 'inline-flex',
-      alignItems: 'center',
+      display: "inline-flex",
+      alignItems: "center",
       gap: tokens.spacingHorizontalXS,
-      maxWidth: '100%',
+      maxWidth: "100%",
       minWidth: 0,
-      cursor: 'default',
-      whiteSpace: 'normal',
-      textAlign: 'center' as const,
+      cursor: "default",
+      whiteSpace: "normal",
+      textAlign: "center" as const,
     });
 
     return {
