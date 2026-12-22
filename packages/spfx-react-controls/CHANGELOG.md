@@ -7,9 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-22
+
 ### Added
 
+- `InputField`: new optional `maxLength` and `onChangeRaw` props (backward compatible), README documentation and dedicated tests.
+
+### Changed
+
+- Architecture-audit (AR2–AR4) compliance pass: `CallToActionGroup` editor now composes `InputField`/`DropDownField`/`RenderLabel`; `Skeleton` aligned with Fluent UI v9 theme tokens; inline interfaces extracted to dedicated `I*.ts` files across `TextControl` (31), `CompanyDirectory` (10), `OrganizationChart` (6), `PhotoAlbum` (8), `Dashboard` (3), `FieldCollectionData` (1) and `CallToActionGroup`, with backward-compatible re-exports keeping every existing contract unchanged.
 - `CallToActionGroup`: new optional `interactionDisabled` prop, independent of `editable`. When enabled, the group keeps its normal view presentation but blocks URL navigation (click and Enter) and host action execution, and shows no editing controls; the root element carries `data-call-to-action-group="disabled"`.
+
 - `CallToActionGroup`: the edit mode now renders a **section layout** — a header row with the localized group title ("Call actions") on the start edge and the labeled primary Add button on the end edge, with the item list (reorder/duplicate/edit/remove) below; the view action-button row is not rendered while editing. Opening the editor form inside a scrollable host (`.fui-PanelContent`) scrolls the form into view automatically. Adds one new localization string (`groupTitle`) to all 47 locales.
 - `CallToActionGroup`: edit-mode property management — accessible **reorder** via a dnd-kit drag handle (pointer drag plus keyboard: space to lift, arrows to move, space to drop, following the repository's FieldCollectionData pattern) and **duplicate** (a copy with a fresh stable id inserted immediately after the original, preserving every other field including the host `actionId`, capped at the collection limit). Reorder and duplicate emit through `onChange` with the new array and never exist in view-only rendering. Adds two localized strings (`duplicate`, `dragHandle` with a `{0}` label placeholder) to all 47 locales; the pure list operations (`moveCallToActionItem`, `reorderCallToActionItemsById`, `duplicateCallToActionItem`) are exported from the `call-to-action-group` entrypoint.
 - `CallToActionGroup`: new independent, reusable control — an ordered, serializable group of call-to-action buttons and links. Presentation is separated from action behavior: items with a `url` navigate through semantic anchors (same-window or new-window) and never dispatch a host action, while buttons with only a host-owned `actionId` dispatch it exactly once (never inferred from the id or URL). Includes strict URL sanitization (protocol allowlist, oversized URLs rejected rather than truncated, malformed persisted JSON handled without throwing), a required-destination validation in the inline editor (label, type, size and appearance for buttons, destination URL and IconPicker icon for both types), stable id/`actionId` preservation when editing, accessible add/edit/remove chrome, nothing navigates or fires in edit mode, container-aware full-width layout measured with a ResizeObserver (never the viewport), and themable styling built exclusively on Fluent UI v9 tokens. Exposed through the barrel export and the new `./call-to-action-group` entrypoint, with a new `destinationRequired` localization string (plus the updated `url` label) included in all 47 supported locales.
