@@ -100,7 +100,7 @@ export const useImageTextOverlayStyles = ({
       boxSizing: 'border-box',
       // Breathing room between the rich text and the footer content inside
       // the shared IC6 surface, so buttons never sit flush against the text.
-      marginTop: tokens.spacingVerticalM,
+      marginTop: tokens.spacingVerticalL,
     });
 
     return {
