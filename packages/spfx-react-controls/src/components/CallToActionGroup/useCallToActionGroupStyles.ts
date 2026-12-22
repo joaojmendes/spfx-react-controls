@@ -342,7 +342,7 @@ export const useCallToActionGroupStyles = (
     });
 
     const editorCard = css({
-      padding: tokens.spacingHorizontalXS,
+      padding: tokens.spacingHorizontalS,
     });
 
     const editorRowBase = () => ({
