@@ -1,5 +1,4 @@
 import * as React from "react";
-import type { Editor } from "@tiptap/core";
 import { cx } from "@emotion/css";
 import {
   Button,
@@ -46,36 +45,18 @@ import {
 import { useTextControlStyles } from "./useTextControlStyles";
 import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
-export interface TextControlTableCellAlignmentPickerProps {
-  editor: Editor;
-  horizontal: TextControlTableCellHorizontalAlignment;
-  vertical: TextControlTableCellVerticalAlignment;
-}
+export type { TextControlTableCellAlignmentPickerProps } from './ITextControlTableCellAlignmentPickerProps';
+import type { TextControlTableCellAlignmentPickerProps } from './ITextControlTableCellAlignmentPickerProps';
 
-export interface TextControlTableAlignmentMenuProps {
-  editor: Editor;
-  value: TextControlTableAlignment;
-}
+export type { TextControlTableAlignmentMenuProps } from './ITextControlTableAlignmentMenuProps';
+import type { TextControlTableAlignmentMenuProps } from './ITextControlTableAlignmentMenuProps';
 
-export interface TextControlTableAccessibilityMenuProps {
-  editor: Editor;
-  firstRowHeader: boolean;
-  firstColumnHeader: boolean;
-  onAlternativeText: () => void;
-}
+export type { TextControlTableAccessibilityMenuProps } from './ITextControlTableAccessibilityMenuProps';
+import type { TextControlTableAccessibilityMenuProps } from './ITextControlTableAccessibilityMenuProps';
 
-interface CellAlignmentOption {
-  horizontal: TextControlTableCellHorizontalAlignment;
-  vertical: TextControlTableCellVerticalAlignment;
-  label: string;
-  icon: React.ReactElement;
-}
+import type { CellAlignmentOption } from './ICellAlignmentOption';
 
-interface TableAlignmentOption {
-  value: TextControlTableAlignment;
-  label: string;
-  icon: React.ReactElement;
-}
+import type { TableAlignmentOption } from './ITableAlignmentOption';
 
 const TABLE_ALIGNMENT_GROUP = "table-alignment";
 const TABLE_ACCESSIBILITY_GROUP = "table-headers";

@@ -22,13 +22,8 @@ import { useDashboardStrings } from "../../localization";
 import { RenderLabel } from "../RenderLabel";
  
 
-export interface ISelectZoomProps {
-  IsOpen: boolean;
-  onChange?: (value: { spanCols: number; spanRows: number }) => void;
-  values: { spanCols: number; spanRows: number };
-  maxCols: number;
-  maxRows: number;
-}
+export type { ISelectZoomProps } from "./ISelectZoomProps";
+import type { ISelectZoomProps } from "./ISelectZoomProps";
 
 const useStyles = (): {
   gridContainer: string;

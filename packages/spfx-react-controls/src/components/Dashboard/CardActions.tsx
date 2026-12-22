@@ -4,23 +4,14 @@ import { Icon } from "@iconify/react/dist/iconify.js";
 import type {
   IDashboardCardAction,
   IDashboardCardActionState,
-  IDashboardCardSpan,
 } from "./IDashboardCard";
 import { Stack } from "../Stack";
 import { SelectZoom } from "./SelectZoom";
 import { useDashboardStyles } from "./useDashboardStyles";
 import { useLogging } from "../../hooks";
 
-export interface ICardActionsProps {
-  actions: IDashboardCardAction[];
-  cardId: string;
-  showZoom?: boolean;
-  span?: IDashboardCardSpan;
-  maxCols?: number;
-  maxSpanRows?: number;
-  onResize?: (cardId: string, span: IDashboardCardSpan) => void;
-  checkIfUserHasLicenseToRunActionFn?: (actionName: string) => Promise<boolean>;
-}
+export type { ICardActionsProps } from "./ICardActionsProps";
+import type { ICardActionsProps } from "./ICardActionsProps";
 
 const resolveActionIcon = (
   action: IDashboardCardAction,

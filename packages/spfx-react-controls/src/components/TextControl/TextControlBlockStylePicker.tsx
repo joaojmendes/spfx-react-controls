@@ -1,5 +1,4 @@
 import * as React from "react";
-import type { Editor } from "@tiptap/core";
 import { Dropdown, Option } from "@fluentui/react-components";
 import { TypographyControl } from "../TypographyControl";
 import {
@@ -12,10 +11,8 @@ import type { TextControlBlockStyle } from "./TextControl.types";
 import { useTextControlStyles } from "./useTextControlStyles";
 import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
-export interface TextControlBlockStylePickerProps {
-  editor: Editor;
-  value: TextControlBlockStyle;
-}
+export type { TextControlBlockStylePickerProps } from './ITextControlBlockStylePickerProps';
+import type { TextControlBlockStylePickerProps } from './ITextControlBlockStylePickerProps';
 
 export const TextControlBlockStylePicker: React.FC<
   TextControlBlockStylePickerProps

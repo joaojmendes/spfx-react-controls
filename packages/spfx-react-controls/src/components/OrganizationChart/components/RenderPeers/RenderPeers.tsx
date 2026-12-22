@@ -15,7 +15,8 @@ import { useOrganizationChartData } from "../../hooks/useOrganizationChartData";
 import { getCurrentUserId } from "../../hooks/getCurrentUserId";
 import { useRenderPeersStyles } from "./useRenderPeersStyles";
 
-export interface IRenderPeersProps {}
+export type { IRenderPeersProps } from './IRenderPeersProps';
+import type { IRenderPeersProps } from './IRenderPeersProps';
 
 export const RenderPeers: React.FunctionComponent<IRenderPeersProps> = () => {
   const appglobalstate = useAtomValue(appGlobalStateAtom);

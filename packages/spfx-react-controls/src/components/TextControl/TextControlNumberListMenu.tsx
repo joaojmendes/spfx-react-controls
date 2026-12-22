@@ -37,11 +37,7 @@ import type { TextControlNumberListMenuProps } from "./TextControlToolbarMenu.ty
 import { useTextControlStyles } from "./useTextControlStyles";
 import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
-interface NumberListOption {
-  value: TextControlNumberListStyle;
-  label: string;
-  icon: React.ReactElement;
-}
+import type { NumberListOption } from './INumberListOption';
 
 const NUMBER_STYLE_GROUP_NAME = "number-list-style";
 const NUMBER_LIST_OPTIONS: readonly NumberListOption[] = [

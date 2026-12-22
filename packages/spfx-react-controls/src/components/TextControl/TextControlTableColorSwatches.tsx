@@ -5,17 +5,11 @@ import {
   SwatchPickerRow,
   Tooltip,
 } from '@fluentui/react-components';
-import type { TextControlTableColorOption } from './textControlTableColors';
 import { useTextControlStyles } from './useTextControlStyles';
 import { useTextControlStrings } from '../../hooks/useLocalizationStrings';
 
-export interface TextControlTableColorSwatchesProps {
-  ariaLabel: string;
-  colors: readonly TextControlTableColorOption[];
-  columns: number;
-  selectedValue?: string;
-  onSelect: (value: string) => void;
-}
+export type { TextControlTableColorSwatchesProps } from './ITextControlTableColorSwatchesProps';
+import type { TextControlTableColorSwatchesProps } from './ITextControlTableColorSwatchesProps';
 
 export const TextControlTableColorSwatches: React.FC<TextControlTableColorSwatchesProps> = ({
   ariaLabel,

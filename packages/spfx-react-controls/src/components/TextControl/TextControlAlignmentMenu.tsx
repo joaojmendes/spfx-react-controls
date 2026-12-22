@@ -22,11 +22,7 @@ import type { TextControlAlignmentMenuProps } from "./TextControlToolbarMenu.typ
 import { useTextControlStyles } from "./useTextControlStyles";
 import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
-interface AlignmentOption {
-  value: TextControlAlignment;
-  label: string;
-  icon: React.ReactElement;
-}
+import type { AlignmentOption } from './IAlignmentOption';
 
 const ALIGNMENT_GROUP_NAME = "text-alignment";
 const ALIGNMENT_OPTIONS: readonly AlignmentOption[] = [

@@ -4,12 +4,8 @@ import { Image24Regular } from '@fluentui/react-icons';
 import { useTextControlStyles } from './useTextControlStyles';
 import { useTextControlStrings } from '../../hooks/useLocalizationStrings';
 
-export interface TextControlImagePickerTriggerProps extends Omit<
-  React.ButtonHTMLAttributes<HTMLButtonElement>,
-  'disabled'
-> {
-  disabled: boolean;
-}
+export type { TextControlImagePickerTriggerProps } from './ITextControlImagePickerTriggerProps';
+import type { TextControlImagePickerTriggerProps } from './ITextControlImagePickerTriggerProps';
 
 export const TextControlImagePickerTrigger = React.forwardRef<
 HTMLButtonElement,

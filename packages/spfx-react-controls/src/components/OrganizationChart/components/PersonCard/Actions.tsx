@@ -28,9 +28,8 @@ import { useSPFxTheme } from '../../../../spfx';
 
 const MoreIcon = bundleIcon(MoreVertical24Filled, MoreVertical24Regular);
 
-export interface IActionsProps {
-  onActionClick?: (action: string) => void;
-}
+export type { IActionsProps } from './IActionsProps';
+import type { IActionsProps } from './IActionsProps';
 
 export const Actions: React.FunctionComponent<IActionsProps> = (
   props: React.PropsWithChildren<IActionsProps>

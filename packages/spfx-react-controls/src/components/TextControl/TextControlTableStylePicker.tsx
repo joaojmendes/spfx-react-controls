@@ -1,5 +1,4 @@
 import * as React from "react";
-import type { Editor } from "@tiptap/core";
 import { cx } from "@emotion/css";
 import {
   Menu,
@@ -23,16 +22,10 @@ import { applyTextControlTableStyle } from "./textControlTableHelpers";
 import { useTextControlStyles } from "./useTextControlStyles";
 import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
-interface TextControlTableStyleOption {
-  value: TextControlTableStyle;
-  label: string;
-  icon: React.ReactElement;
-}
+import type { TextControlTableStyleOption } from './ITextControlTableStyleOption';
 
-export interface TextControlTableStylePickerProps {
-  editor: Editor;
-  value: TextControlTableStyle;
-}
+export type { TextControlTableStylePickerProps } from './ITextControlTableStylePickerProps';
+import type { TextControlTableStylePickerProps } from './ITextControlTableStylePickerProps';
 
 const TABLE_STYLE_GROUP = "table-style";
 const TABLE_STYLE_OPTIONS: readonly TextControlTableStyleOption[] = [

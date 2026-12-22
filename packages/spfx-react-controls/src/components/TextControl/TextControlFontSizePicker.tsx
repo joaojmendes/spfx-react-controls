@@ -1,5 +1,4 @@
 import * as React from "react";
-import type { Editor } from "@tiptap/core";
 import { Combobox, Option } from "@fluentui/react-components";
 import { TypographyControl } from "../TypographyControl";
 import {
@@ -10,10 +9,8 @@ import {
 import { useTextControlStyles } from "./useTextControlStyles";
 import { useTextControlStrings } from "../../localization";
 
-export interface TextControlFontSizePickerProps {
-  editor: Editor;
-  value: string;
-}
+export type { TextControlFontSizePickerProps } from './ITextControlFontSizePickerProps';
+import type { TextControlFontSizePickerProps } from './ITextControlFontSizePickerProps';
 
 export const TextControlFontSizePicker: React.FC<
   TextControlFontSizePickerProps

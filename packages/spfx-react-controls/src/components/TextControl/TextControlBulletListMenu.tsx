@@ -26,11 +26,7 @@ import type { TextControlBulletListMenuProps } from "./TextControlToolbarMenu.ty
 import { useTextControlStyles } from "./useTextControlStyles";
 import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
-interface BulletListOption {
-  value: TextControlBulletListStyle;
-  label: string;
-  icon: React.ReactElement;
-}
+import type { BulletListOption } from './IBulletListOption';
 
 const BULLET_STYLE_GROUP_NAME = "bullet-list-style";
 const BULLET_LIST_OPTIONS: readonly BulletListOption[] = [

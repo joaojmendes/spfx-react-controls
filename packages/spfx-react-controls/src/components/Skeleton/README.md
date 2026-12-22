@@ -124,8 +124,8 @@ the smallest breakpoint is used.
 
 ## Requirements
 
-- The default bone colors are Fluent UI CSS variables (`--colorNeutralStencil1`,
-  `--colorNeutralStencil2`). Render inside `SPFxControlsProvider` (see
+- The default bone colors are Fluent UI v9 theme tokens (`tokens.colorNeutralStencil1`,
+  `tokens.colorNeutralStencil2`). Render inside `SPFxControlsProvider` (see
   [SPFx context and theme](../../spfx/README.md)) or a Fluent UI `FluentProvider`, or set `color`.
 
 ## Props
@@ -138,7 +138,7 @@ the smallest breakpoint is used.
 | `children` | `React.ReactNode` | — | **Required.** The component to render. It stays mounted (hidden) while loading. |
 | `name` | `string` | — | Key used to look up bones registered with `registerBones`. Also written to the `data-skeleton` attribute. |
 | `initialBones` | `SkeletonResult \| ResponsiveBones` | — | Pre-generated bones. Takes precedence over registered and automatic bones. |
-| `color` | `string` | `var(--colorNeutralStencil1)` | Bone fill color. Overrides the global `color`. |
+| `color` | `string` | `tokens.colorNeutralStencil1` | Bone fill color. Overrides the global `color`. |
 | `darkColor` | `string` | — | Bone fill color used in a dark theme. Falls back to `color` when not set. |
 | `animate` | `AnimationStyle` | `'pulse'` | Animation style. `true` means `'pulse'` and `false` means `'solid'`. Falls back to the global `animate`. |
 | `stagger` | `number \| boolean` | `false` | Fades bones in one after another with this delay in ms. `true` means 80 ms. |
@@ -165,14 +165,14 @@ the smallest breakpoint is used.
 
 | Property | Type | Default | Description |
 | --- | --- | --- | --- |
-| `color` | `string` | `var(--colorNeutralStencil1)` | Bone fill color. |
+| `color` | `string` | `tokens.colorNeutralStencil1` | Bone fill color. |
 | `darkColor` | `string` | — | Bone fill color in a dark theme. |
 | `animate` | `AnimationStyle` | `'pulse'` | Animation style. |
 | `stagger` | `number \| boolean` | — | Not applied currently: the `stagger` prop defaults to `false`, which takes precedence. |
 | `transition` | `number \| boolean` | — | Not applied currently: the `transition` prop defaults to `false`, which takes precedence. |
 | `boneClass` | `string` | — | CSS class applied to every bone. |
-| `shimmerColor` | `string` | `var(--colorNeutralStencil2)` | Shimmer highlight color. Used only when `color` or `darkColor` is set. |
-| `darkShimmerColor` | `string` | `var(--colorNeutralStencil2)` | Shimmer highlight color in a dark theme. Used only when `color` or `darkColor` is set. |
+| `shimmerColor` | `string` | `tokens.colorNeutralStencil2` | Shimmer highlight color. Used only when `color` or `darkColor` is set. |
+| `darkShimmerColor` | `string` | `tokens.colorNeutralStencil2` | Shimmer highlight color in a dark theme. Used only when `color` or `darkColor` is set. |
 | `speed` | `string` | `'1.5s'` (pulse), `'1.8s'` (shimmer) | Animation duration as a CSS time value. |
 | `shimmerAngle` | `number` | `110` | Shimmer gradient angle in degrees. |
 

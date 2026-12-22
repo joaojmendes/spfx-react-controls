@@ -1,23 +1,12 @@
 import * as React from 'react';
-import type { Editor } from '@tiptap/core';
 import { RichTextEditorImageCropDialog } from '../RichTextEditor/RichTextEditorImageCropDialog';
-import type { TextControlImageOptions } from './TextControl.types';
-import type {
-  TextControlImageUploadHandler,
-  TextControlRenderImagePicker,
-} from './TextControlImagePicker.types';
 import { TextControlImagePickerTrigger } from './TextControlImagePickerTrigger';
 import { TextControlLocalImagePicker } from './TextControlLocalImagePicker';
 import { DEFAULT_TEXT_CONTROL_IMAGE_ACCEPT } from './textControlImageHelpers';
 import { useTextControlImageInsertion } from './useTextControlImageInsertion';
 
-export interface TextControlImageUploadProps {
-  editor: Editor;
-  editable: boolean;
-  options?: TextControlImageOptions;
-  onImageUpload?: TextControlImageUploadHandler;
-  renderImagePicker?: TextControlRenderImagePicker;
-}
+export type { TextControlImageUploadProps } from './ITextControlImageUploadProps';
+import type { TextControlImageUploadProps } from './ITextControlImageUploadProps';
 
 export const TextControlImageUpload: React.FC<TextControlImageUploadProps> = ({
   editor,

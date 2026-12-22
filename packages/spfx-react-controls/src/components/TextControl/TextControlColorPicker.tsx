@@ -1,6 +1,5 @@
 import * as React from "react";
 import { cx } from "@emotion/css";
-import type { Editor } from "@tiptap/core";
 import {
   Button,
   ColorSwatch,
@@ -37,11 +36,8 @@ import {
 } from "./textControlHelpers";
 import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
-export interface TextControlColorPickerProps {
-  editor: Editor;
-  mode: "font" | "highlight";
-  selectedColor: string | null;
-}
+export type { TextControlColorPickerProps } from './ITextControlColorPickerProps';
+import type { TextControlColorPickerProps } from './ITextControlColorPickerProps';
 
 type PickerView = "palette" | "custom";
 

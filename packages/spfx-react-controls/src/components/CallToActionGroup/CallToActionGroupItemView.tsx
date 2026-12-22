@@ -10,7 +10,9 @@ import { useCallToActionGroupStyles } from './useCallToActionGroupStyles';
  * host-owned actions strictly separate:
  *
  * - Items with a `url` render a **semantic anchor** — even when presented
- *   with the Fluent button look — and never dispatch the host action.
+ *   with the Fluent button look (Fluent `Button as="a"`, which keeps the
+ *   anchor element and its link semantics) — and never dispatch the host
+ *   action.
  * - Buttons without `url` render a Fluent `Button` and dispatch the host-
  *   owned `actionId` exactly once per activation. The control never
  *   derives an actionId from the item id or URL.
@@ -71,6 +73,16 @@ export const CallToActionGroupItemView: React.FC<
       );
     }
     if (item.type === 'button') {
+      // NOTE (architecture audit): a Fluent `Button as="a"` was evaluated
+      // here and rejected — in @fluentui/react-button 9.74.x,
+      // useARIAButtonProps strips `href` whenever the anchor is disabled
+      // (`aria-disabled`), while this control's established, tested
+      // behaviour keeps the navigable href on suppressed items and blocks
+      // activation via handlers instead. The anchor is a **semantic
+      // native link**, not a recreated Fluent button: all button
+      // appearance/size/icon handling comes from Fluent `Button` below and
+      // for link items (`Link`), and this branch carries only the Fluent
+      // token-based presentation from useCallToActionGroupStyles.
       return (
         <a
           className={`${actionClassName} ${styles.buttonAnchor(

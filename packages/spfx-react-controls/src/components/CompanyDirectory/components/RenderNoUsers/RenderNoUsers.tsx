@@ -4,9 +4,8 @@ import { Icon } from "@iconify/react";
 import { Text } from "@fluentui/react-components";
 import { useRenderNoUsersStyles } from "./useRenderNoUsersStyles";
 
-export interface IRenderNoUsersProps {
-  isSearchMode: boolean;
-}
+export type { IRenderNoUsersProps } from './IRenderNoUsersProps';
+import type { IRenderNoUsersProps } from './IRenderNoUsersProps';
 
 export const RenderNoUsers: React.FunctionComponent<IRenderNoUsersProps> = (
   props: React.PropsWithChildren<IRenderNoUsersProps>

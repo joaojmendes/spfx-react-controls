@@ -49,24 +49,9 @@ import type { TextControlToolbarProps } from "./TextControl.types";
 import { useTextControlToolbarState } from "./useTextControlToolbarState";
 import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
-interface FormatSnapshot {
-  bold: boolean;
-  italic: boolean;
-  underline: boolean;
-  strike: boolean;
-  color: string | null;
-  highlight: string | null;
-  fontSize: string | null;
-  fontFamily: string | null;
-}
+import type { FormatSnapshot } from './IFormatSnapshot';
 
-interface ToolbarIconButtonProps {
-  label: string;
-  icon: React.ReactElement;
-  active?: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-}
+import type { ToolbarIconButtonProps } from './IToolbarIconButtonProps';
 
 const ToolbarIconButton: React.FC<ToolbarIconButtonProps> = ({
   label,

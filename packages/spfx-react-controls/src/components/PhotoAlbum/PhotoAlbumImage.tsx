@@ -1,17 +1,9 @@
 import * as React from 'react';
 import { Image, mergeClasses } from '@fluentui/react-components';
-import type {
-  PhotoAlbumPhoto,
-  PhotoAlbumPhotoContext,
-  PhotoAlbumRenderers,
-} from './PhotoAlbum.types';
+import type { PhotoAlbumPhoto } from './PhotoAlbum.types';
+import type { PhotoAlbumImageProps } from './IPhotoAlbumImageProps';
 
-export interface PhotoAlbumImageProps<TPhoto extends PhotoAlbumPhoto = PhotoAlbumPhoto> {
-  context: PhotoAlbumPhotoContext<TPhoto>;
-  imageProps: React.ImgHTMLAttributes<HTMLImageElement> & { src: string };
-  renderImage?: PhotoAlbumRenderers<TPhoto>['image'];
-  className?: string;
-}
+export type { PhotoAlbumImageProps } from './IPhotoAlbumImageProps';
 
 export function PhotoAlbumImage<TPhoto extends PhotoAlbumPhoto>({
   context,

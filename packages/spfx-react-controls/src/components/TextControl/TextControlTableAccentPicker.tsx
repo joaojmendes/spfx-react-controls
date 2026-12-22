@@ -1,5 +1,4 @@
 import * as React from "react";
-import type { Editor } from "@tiptap/core";
 import { cx } from "@emotion/css";
 import {
   Popover,
@@ -13,7 +12,6 @@ import { Stack } from "../Stack";
 import { TypographyControl } from "../TypographyControl";
 import { TextControlTableColorSwatches } from "./TextControlTableColorSwatches";
 import { TEXT_CONTROL_TABLE_ACCENT_COLORS } from "./textControlTableColors";
-import type { TextControlTableAccent } from "./TextControl.types";
 import {
   applyTextControlTableAccent,
   normalizeTextControlTableAccent,
@@ -21,10 +19,8 @@ import {
 import { useTextControlStyles } from "./useTextControlStyles";
 import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
-export interface TextControlTableAccentPickerProps {
-  editor: Editor;
-  value: TextControlTableAccent;
-}
+export type { TextControlTableAccentPickerProps } from './ITextControlTableAccentPickerProps';
+import type { TextControlTableAccentPickerProps } from './ITextControlTableAccentPickerProps';
 
 export const TextControlTableAccentPicker: React.FC<
   TextControlTableAccentPickerProps

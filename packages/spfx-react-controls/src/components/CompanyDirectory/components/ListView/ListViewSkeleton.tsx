@@ -2,10 +2,8 @@ import * as React from "react";
 import { css } from "@emotion/css";
 import { tokens } from "@fluentui/react-components";
 
-export interface IListViewSkeletonProps {
-  rows?: number;
-  hasTeamsContext?: boolean;
-}
+export type { IListViewSkeletonProps } from './IListViewSkeletonProps';
+import type { IListViewSkeletonProps } from './IListViewSkeletonProps';
 
 export const ListViewSkeleton: React.FunctionComponent<IListViewSkeletonProps> = ({
   rows = 10,

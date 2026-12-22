@@ -1,5 +1,6 @@
 // Shared utilities hook for SkeletonLoader
 import { useMemo } from 'react';
+import { tokens } from '@fluentui/react-components';
 import type {
   AnyBone,
   Bone,
@@ -22,9 +23,11 @@ const PULSE = {
   speed: '1.5s',
 } as const;
 
+// Fluent theme tokens via the tokens object — never direct Fluent CSS
+// variable references (architecture standard).
 const DEFAULTS = {
-  bone: 'var(--colorNeutralStencil1)',
-  shimmerHighlight: 'var(--colorNeutralStencil2)',
+  bone: tokens.colorNeutralStencil1,
+  shimmerHighlight: tokens.colorNeutralStencil2,
 } as const;
 
 // Registry

@@ -10,7 +10,13 @@ import type {
 export interface IUseCallToActionGroupStylesResult {
   group: (narrow: boolean, fullWidthWhenNarrow: boolean | undefined) => string;
   action: (narrow: boolean, fullWidthWhenNarrow: boolean | undefined) => string;
-  /** Semantic-anchor classes that present navigation as a Fluent button. */
+  /**
+   * Semantic-anchor classes that present URL navigation with the Fluent
+   * button look. JUSTIFIED (architecture audit): Fluent `Button as="a"`
+   * was evaluated and rejected for this branch — in @fluentui/react-button
+   * 9.74.x it strips `href` from disabled anchors, while this control's
+   * tested behaviour keeps the navigable href on suppressed items.
+   */
   buttonAnchor: (
     appearance: CallToActionAppearance,
     size: CallToActionSize,
@@ -97,6 +103,22 @@ export const useCallToActionGroupStyles = (
         textAlign: narrow && fullWidthWhenNarrow ? ('center' as const) : undefined,
       });
 
+    // Buttons carry these as a **minimum** height: long labels wrap to
+    // multiple lines and the button grows vertically instead of clipping.
+    const BUTTON_HEIGHTS: Record<CallToActionSize, string> = {
+      small: '24px',
+      medium: '32px',
+      large: '40px',
+    };
+
+    // Vertical breathing room for wrapped host-action (Fluent Button) labels
+    // once the fixed Fluent height is lifted via `height: 'auto'`.
+    const HOST_BUTTON_WRAP_PADDING: Record<CallToActionSize, string> = {
+      small: tokens.spacingVerticalXXS,
+      medium: tokens.spacingVerticalXS,
+      large: tokens.spacingVerticalS,
+    };
+
     /**
      * Presents a navigation anchor with the Fluent button look. Colors,
      * radii and spacing come exclusively from the Fluent `tokens` object
@@ -138,22 +160,6 @@ export const useCallToActionGroupStyles = (
         pressed: tokens.colorNeutralBackground3,
         foreground: tokens.colorNeutralForeground1,
       },
-    };
-
-    // Buttons carry these as a **minimum** height: long labels wrap to
-    // multiple lines and the button grows vertically instead of clipping.
-    const BUTTON_HEIGHTS: Record<CallToActionSize, string> = {
-      small: '24px',
-      medium: '32px',
-      large: '40px',
-    };
-
-    // Vertical breathing room for wrapped host-action (Fluent Button) labels
-    // once the fixed Fluent height is lifted via `height: 'auto'`.
-    const HOST_BUTTON_WRAP_PADDING: Record<CallToActionSize, string> = {
-      small: tokens.spacingVerticalXXS,
-      medium: tokens.spacingVerticalXS,
-      large: tokens.spacingVerticalS,
     };
 
     const BUTTON_FONT_SIZES: Record<CallToActionSize, string> = {

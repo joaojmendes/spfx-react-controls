@@ -16,23 +16,14 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 
  
-import type { BaseComponentContext } from "@microsoft/sp-component-base";
 
 import { IUserProfile } from "../../models/IUserData";
 import { UserCard } from "../../../UserCard";
 import { useUserPickerStyles } from "./useUserPickerStyles";
 import { useOrganizationChartStrings } from "../../../../hooks/useLocalizationStrings";
 
-export interface IUserPickerProps {
-  context: BaseComponentContext;
-  selectedUsers?: IUserProfile[];
-  onSelectionChange?: (selectedUsers: IUserProfile[]) => void;
-  placeholder?: string;
-  disabled?: boolean;
-  maxSelectedOptions?: number;
-  width?: string | number;
-  className?: string;
-}
+export type { IUserPickerProps } from './IUserPickerProps';
+import type { IUserPickerProps } from './IUserPickerProps';
 
 export const UserPicker: React.FunctionComponent<IUserPickerProps> = ({
   context,

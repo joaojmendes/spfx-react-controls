@@ -20,13 +20,8 @@ import { PersonCard } from '../../PersonCard';
 import { RenderNoUsers } from '../RenderNoUsers/RenderNoUsers';
 import { useCompanyDirectoryStrings } from '../../../../hooks/useLocalizationStrings';
 
-export interface IGridViewProps {
-  onUserSelect?: (user: IUserProfile) => void;
-  searchQuery?: string;
-  isSearchMode?: boolean;
-  onSearchModeChange?: (isSearchMode: boolean) => void;
-  onSearchStartedChange?: (isSearchStarted: boolean) => void;
-}
+export type { IGridViewProps } from './IGridViewProps';
+import type { IGridViewProps } from './IGridViewProps';
 
 export const GridView: React.FunctionComponent<IGridViewProps> = ({
   searchQuery: externalSearchQuery,

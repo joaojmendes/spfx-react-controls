@@ -21,6 +21,7 @@ export const InputField: React.FC<IInputFieldProps> = ({
   type = 'text',
   shape = 'normal',
   onChange,
+  onChangeRaw,
   validate,
   label,
   placeholder,
@@ -34,6 +35,7 @@ export const InputField: React.FC<IInputFieldProps> = ({
   min,
   max,
   step,
+  maxLength,
   contentBefore,
   contentAfter,
 }) => {
@@ -120,13 +122,19 @@ export const InputField: React.FC<IInputFieldProps> = ({
       const validationError = runValidation(raw);
       setError(validationError);
 
+      // Raw reporting fires for every change, valid or not, so consumers can
+      // track invalid intermediate input (dirty state, live previews).
+      if (onChangeRaw) {
+        onChangeRaw(raw);
+      }
+
       // Call onChange if valid
       if (!validationError && onChange) {
         const outputValue = type === 'number' && raw.trim() !== '' ? Number(raw) : raw;
         onChange(outputValue);
       }
     },
-    [type, runValidation, onChange]
+    [type, runValidation, onChange, onChangeRaw]
   );
 
   /**
@@ -176,6 +184,7 @@ export const InputField: React.FC<IInputFieldProps> = ({
     >
       <Input
         value={displayValue}
+        maxLength={maxLength}
         placeholder={placeholder}
         onChange={handleChange}
         onBlur={handleBlur}

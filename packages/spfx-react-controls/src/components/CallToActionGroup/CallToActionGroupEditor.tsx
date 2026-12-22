@@ -1,14 +1,6 @@
 // @refresh reset
 import * as React from 'react';
-import {
-  Button,
-  Checkbox,
-  Dropdown,
-  Field,
-  Input,
-  Option,
-  useId,
-} from '@fluentui/react-components';
+import { Button, Checkbox } from '@fluentui/react-components';
 import { EditRegular } from '@fluentui/react-icons';
 import { Icon } from '@iconify/react';
 import type {
@@ -17,10 +9,7 @@ import type {
   CallToActionType,
   ICallToActionItem,
 } from './ICallToActionItem';
-import type { ICallToActionGroupStrings } from '../../localization/ILibraryStrings';
-import {
-  useCallToActionGroupStyles,
-} from './useCallToActionGroupStyles';
+import { useCallToActionGroupStyles } from './useCallToActionGroupStyles';
 import { useCommonStrings } from '../../hooks/useLocalizationStrings';
 import {
   CALL_TO_ACTION_GROUP_MAX_LABEL_LENGTH,
@@ -29,31 +18,12 @@ import {
   isSafeCallToActionUrl,
 } from './CallToActionGroupValidation';
 import { CallToActionGroupItemView } from './CallToActionGroupItemView';
+import type { ICallToActionGroupEditorProps } from './ICallToActionGroupEditorProps';
+import { InputField } from '../InputField';
+import { DropdownField } from '../DropDownField';
+import type { IOption } from '../DropDownField';
+import { RenderLabel } from '../RenderLabel';
 import { IconPicker } from '../IconPicker';
-
-export interface ICallToActionGroupEditorProps {
-  /** Localized editor strings. */
-  strings: ICallToActionGroupStrings;
-  /** Item being edited; omit to create a new item. */
-  initialItem?: ICallToActionItem;
-  /** Discards the form without emitting changes. */
-  onCancel: () => void;
-  /** Commits the edited item (host maps ids to authorized handlers). */
-  onConfirm: (item: ICallToActionItem) => void;
-  /**
-   * Reports uncommitted field changes (dirty transitions) so hosts can
-   * guard their own primary actions — e.g. disable a drawer Save — while
-   * the form holds edits that were neither confirmed nor cancelled.
-   * Reset to `false` automatically when the form unmounts.
-   */
-  onDirtyChange?: (dirty: boolean) => void;
-  /**
-   * Action class the group applies to its rendered items. The live preview
-   * reuses it so the mock keeps the group's width/alignment behaviour at
-   * every container width. Defaults to the base (wide) action class.
-   */
-  actionClassName?: string;
-}
 
 const SIZES: CallToActionSize[] = ['small', 'medium', 'large'];
 const APPEARANCES: CallToActionAppearance[] = [
@@ -62,6 +32,11 @@ const APPEARANCES: CallToActionAppearance[] = [
   'outline',
   'subtle',
   'transparent',
+];
+
+const TYPE_OPTIONS = (buttonText: string, linkText: string): IOption[] => [
+  { value: 'button', text: buttonText },
+  { value: 'link', text: linkText },
 ];
 
 /**
@@ -84,8 +59,6 @@ export const CallToActionGroupEditor: React.FC<ICallToActionGroupEditorProps> = 
   onDirtyChange,
   actionClassName,
 }) => {
-  const labelId = useId();
-  const urlId = useId();
   const common = useCommonStrings();
   const styles = useCallToActionGroupStyles();
 
@@ -236,74 +209,53 @@ export const CallToActionGroupEditor: React.FC<ICallToActionGroupEditorProps> = 
       className={styles.editorForm}
       data-test-id="call-to-action-group-editor"
     >
-      <Field label={strings.label} id={labelId}>
-        <Input
-          value={label}
-          maxLength={CALL_TO_ACTION_GROUP_MAX_LABEL_LENGTH + 1}
-          onChange={(event) => setLabel(event.target.value)}
-        />
-      </Field>
-      <Field label={strings.type}>
-        <Dropdown
-          value={type}
-          selectedOptions={[type]}
-          onOptionSelect={(_, data) => handleTypeChange(data.optionValue)}
-        >
-          <Option value="button">{strings.typeButton}</Option>
-          <Option value="link">{strings.typeLink}</Option>
-        </Dropdown>
-      </Field>
+      <InputField
+        label={strings.label}
+        value={label}
+        maxLength={CALL_TO_ACTION_GROUP_MAX_LABEL_LENGTH + 1}
+        onChangeRaw={setLabel}
+      />
+      <DropdownField
+        label={strings.type}
+        value={type}
+        options={TYPE_OPTIONS(strings.typeButton, strings.typeLink)}
+        onChange={handleTypeChange}
+      />
       {type === 'button' ? (
         <React.Fragment>
-          <Field label={strings.size}>
-            <Dropdown
-              value={size}
-              selectedOptions={[size]}
-              onOptionSelect={(_, data) =>
-                setSize((SIZES as string[]).includes(data.optionValue ?? '')
-                  ? (data.optionValue as CallToActionSize)
-                  : 'medium')
-              }
-            >
-              {SIZES.map((option) => (
-                <Option key={option} value={option}>
-                  {option}
-                </Option>
-              ))}
-            </Dropdown>
-          </Field>
-          <Field label={strings.appearance}>
-            <Dropdown
-              value={appearance}
-              selectedOptions={[appearance]}
-              onOptionSelect={(_, data) =>
-                setAppearance((APPEARANCES as string[]).includes(data.optionValue ?? '')
-                  ? (data.optionValue as CallToActionAppearance)
-                  : 'primary')
-              }
-            >
-              {APPEARANCES.map((option) => (
-                <Option key={option} value={option}>
-                  {option}
-                </Option>
-              ))}
-            </Dropdown>
-          </Field>
+          <DropdownField
+            label={strings.size}
+            value={size}
+            options={SIZES.map((option) => ({ value: option, text: option }))}
+            onChange={(value) =>
+              setSize((SIZES as string[]).includes(value)
+                ? (value as CallToActionSize)
+                : 'medium')
+            }
+          />
+          <DropdownField
+            label={strings.appearance}
+            value={appearance}
+            options={APPEARANCES.map((option) => ({
+              value: option,
+              text: option,
+            }))}
+            onChange={(value) =>
+              setAppearance((APPEARANCES as string[]).includes(value)
+                ? (value as CallToActionAppearance)
+                : 'primary')
+            }
+          />
         </React.Fragment>
       ) : null}
-      <Field
+      <InputField
         label={strings.url}
-        id={urlId}
-        validationMessage={
-          urlInvalid ? strings.invalidUrl : undefined
-        }
-      >
-        <Input
-          value={url}
-          maxLength={CALL_TO_ACTION_GROUP_MAX_URL_LENGTH}
-          onChange={(event) => setUrl(event.target.value)}
-        />
-      </Field>
+        value={url}
+        maxLength={CALL_TO_ACTION_GROUP_MAX_URL_LENGTH}
+        onChangeRaw={setUrl}
+        message={urlInvalid ? strings.invalidUrl : undefined}
+        messageType={urlInvalid ? 'error' : undefined}
+      />
       {trimmedUrl !== '' ? (
         <Checkbox
           checked={openInNewWindow}
@@ -311,7 +263,8 @@ export const CallToActionGroupEditor: React.FC<ICallToActionGroupEditorProps> = 
           onChange={(_, data) => setOpenInNewWindow(Boolean(data.checked))}
         />
       ) : null}
-      <Field label={strings.icon}>
+      <div>
+        <RenderLabel label={strings.icon} />
         <IconPicker
           onIconSelect={setIcon}
           trigger={
@@ -329,7 +282,7 @@ export const CallToActionGroupEditor: React.FC<ICallToActionGroupEditorProps> = 
             </Button>
           }
         />
-      </Field>
+      </div>
       {missingDestination ? (
         <span className={styles.editorHint} role="alert">
           {strings.destinationRequired}

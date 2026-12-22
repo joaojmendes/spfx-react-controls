@@ -10,26 +10,12 @@ import {
 } from "./photoAlbumUtils";
 import { usePhotoAlbumStyles } from "./usePhotoAlbumStyles";
 import type {
-  PhotoAlbumComponentProps,
-  PhotoAlbumLayoutModel,
   PhotoAlbumPhoto,
   PhotoAlbumPhotoContext,
-  PhotoAlbumRenderers,
-  PhotoAlbumResponsiveSizes,
 } from "./PhotoAlbum.types";
 
-export interface PhotoAlbumPhotoItemProps<
-  TPhoto extends PhotoAlbumPhoto = PhotoAlbumPhoto,
-> {
-  context: PhotoAlbumPhotoContext<TPhoto>;
-  model: PhotoAlbumLayoutModel<TPhoto>;
-  photosCount: number;
-  sizes?: PhotoAlbumResponsiveSizes;
-  renderers?: PhotoAlbumRenderers<TPhoto>;
-  componentsProps?: PhotoAlbumComponentProps<TPhoto>;
-  onClick?: React.MouseEventHandler<HTMLElement>;
-  wrapperStyle?: React.CSSProperties;
-}
+export type { PhotoAlbumPhotoItemProps } from './IPhotoAlbumPhotoItemProps';
+import type { PhotoAlbumPhotoItemProps } from './IPhotoAlbumPhotoItemProps';
 
 export function PhotoAlbumPhotoItem<TPhoto extends PhotoAlbumPhoto>({
   context: rawContext,

@@ -1,5 +1,4 @@
 import * as React from "react";
-import type { Editor } from "@tiptap/core";
 import { cx } from "@emotion/css";
 import {
   Button,
@@ -25,15 +24,12 @@ import {
   TEXT_CONTROL_TABLE_HIGHLIGHT_FILL_COLORS,
   TEXT_CONTROL_TABLE_THEME_FILL_COLORS,
 } from "./textControlTableColors";
-import type { TextControlTableCellFill } from "./TextControl.types";
 import { useTextControlStyles } from "./useTextControlStyles";
 import { useTextControlTableCellFillPicker } from "./useTextControlTableCellFillPicker";
 import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
-export interface TextControlTableCellFillPickerProps {
-  editor: Editor;
-  value: TextControlTableCellFill;
-}
+export type { TextControlTableCellFillPickerProps } from './ITextControlTableCellFillPickerProps';
+import type { TextControlTableCellFillPickerProps } from './ITextControlTableCellFillPickerProps';
 
 const CUSTOM_COLOR_PICKER_WIDTH = 256;
 

@@ -8,26 +8,12 @@ import {
 } from "./photoAlbumUtils";
 import { usePhotoAlbumStyles } from "./usePhotoAlbumStyles";
 import type {
-  PhotoAlbumComponentProps,
-  PhotoAlbumLayoutModel,
-  PhotoAlbumLayoutTrack,
   PhotoAlbumPhoto,
-  PhotoAlbumRenderers,
-  PhotoAlbumResponsiveSizes,
   PhotoAlbumTrackContext,
 } from "./PhotoAlbum.types";
 
-export interface PhotoAlbumTrackProps<
-  TPhoto extends PhotoAlbumPhoto = PhotoAlbumPhoto,
-> {
-  track: PhotoAlbumLayoutTrack<TPhoto>;
-  trackIndex: number;
-  model: PhotoAlbumLayoutModel<TPhoto>;
-  sizes?: PhotoAlbumResponsiveSizes;
-  renderers?: PhotoAlbumRenderers<TPhoto>;
-  componentsProps?: PhotoAlbumComponentProps<TPhoto>;
-  onPhotoClick?: (event: React.MouseEvent<HTMLElement>, index: number) => void;
-}
+export type { PhotoAlbumTrackProps } from './IPhotoAlbumTrackProps';
+import type { PhotoAlbumTrackProps } from './IPhotoAlbumTrackProps';
 
 export function PhotoAlbumTrack<TPhoto extends PhotoAlbumPhoto>({
   track,

@@ -1,13 +1,9 @@
 import * as React from 'react';
-import type { TextControlImagePickerResult } from './TextControlImagePicker.types';
 import { TextControlImagePickerTrigger } from './TextControlImagePickerTrigger';
 import { useTextControlStyles } from './useTextControlStyles';
 
-export interface TextControlLocalImagePickerProps {
-  accept: string;
-  disabled: boolean;
-  onPick: (result: TextControlImagePickerResult) => void;
-}
+export type { TextControlLocalImagePickerProps } from './ITextControlLocalImagePickerProps';
+import type { TextControlLocalImagePickerProps } from './ITextControlLocalImagePickerProps';
 
 export const TextControlLocalImagePicker: React.FC<TextControlLocalImagePickerProps> = ({
   accept,
