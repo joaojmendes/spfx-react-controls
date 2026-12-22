@@ -1256,9 +1256,12 @@ export const ja: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "アクションへの呼びかけ",
     "add": "アクションを追加",
     "edit": "アクションを編集",
     "remove": "アクションを削除",
+    "duplicate": "複製",
+    "dragHandle": "ドラッグで並べ替え：{0}",
     "label": "ラベル",
     "type": "種類",
     "typeButton": "ボタン",
@@ -1269,6 +1272,7 @@ export const ja: ILibraryStrings = {
     "openInNewWindow": "新しいウィンドウで開く",
     "icon": "アイコン",
     "confirm": "確認",
+    "preview": "プレビュー",
     "invalidUrl": "有効なhttp(s)、mailto、telリンクを入力してください",
     "destinationRequired": "移動先URLを入力してください"
   },

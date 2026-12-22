@@ -1256,9 +1256,12 @@ export const cy: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Galwadau i weithredu",
     "add": "Ychwanegweithred",
     "edit": "Golygu gweithred",
     "remove": "Tynnu gweithred",
+    "duplicate": "Dybliegu",
+    "dragHandle": "Llusgo iail aildrefn io: {0}",
     "label": "Label",
     "type": "Math",
     "typeButton": "Botwm",
@@ -1269,6 +1272,7 @@ export const cy: ILibraryStrings = {
     "openInNewWindow": "Agor mewn ffenestr newydd",
     "icon": "Eicon",
     "confirm": "Cadarnhau",
+    "preview": "Rhagolwg",
     "invalidUrl": "Rhowch ddolen http(s), mailto neu tel dilys",
     "destinationRequired": "Rhowch URL gyrfaeth"
   },

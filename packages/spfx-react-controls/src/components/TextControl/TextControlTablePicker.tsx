@@ -1,5 +1,4 @@
 import * as React from "react";
-import type { Editor } from "@tiptap/core";
 import { cx } from "@emotion/css";
 import {
   Menu,
@@ -11,18 +10,12 @@ import {
 import { ChevronDownRegular, Table24Regular } from "@fluentui/react-icons";
 import { Stack } from "../Stack";
 import { TypographyControl } from "../TypographyControl";
-import type { TextControlTableBorderStyle } from "./TextControl.types";
 import { insertTextControlTable } from "./textControlTableHelpers";
 import { useTextControlStyles } from "./useTextControlStyles";
 import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
-export interface TextControlTablePickerProps {
-  editor: Editor;
-  disabled?: boolean;
-  maxRows?: number;
-  maxColumns?: number;
-  defaultBorderStyle?: TextControlTableBorderStyle;
-}
+export type { TextControlTablePickerProps } from './ITextControlTablePickerProps';
+import type { TextControlTablePickerProps } from './ITextControlTablePickerProps';
 
 export const TextControlTablePicker: React.FC<TextControlTablePickerProps> = ({
   editor,

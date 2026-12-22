@@ -4,9 +4,8 @@ import BusinessReportIcon from "../SvgImages/BusinessReportIcon";
 import { Stack } from "../Stack";
 import { TypographyControl } from "../TypographyControl";
 
-export interface IDashboardEmptyStateProps {
-  height?: React.CSSProperties["height"];
-}
+export type { IDashboardEmptyStateProps } from "./IDashboardEmptyStateProps";
+import type { IDashboardEmptyStateProps } from "./IDashboardEmptyStateProps";
 
 export const DashboardEmptyState: React.FC<
   IDashboardEmptyStateProps

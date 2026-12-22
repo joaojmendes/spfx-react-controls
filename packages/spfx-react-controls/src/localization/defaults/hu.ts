@@ -1256,9 +1256,12 @@ export const hu: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Cselekvésre ösztönzés",
     "add": "Művelet hozzáadása",
     "edit": "Művelet szerkesztése",
     "remove": "Művelet eltávolítása",
+    "duplicate": "Duplikálás",
+    "dragHandle": "Húzd az újrarendezéshez: {0}",
     "label": "Címke",
     "type": "Típus",
     "typeButton": "Gomb",
@@ -1269,6 +1272,7 @@ export const hu: ILibraryStrings = {
     "openInNewWindow": "Megnyitás új ablakban",
     "icon": "Ikon",
     "confirm": "Megerősítés",
+    "preview": "Előnézet",
     "invalidUrl": "Adjon meg érvényes http(s), mailto vagy tel hivatkozást",
     "destinationRequired": "Adja meg a célállomás URL-jét"
   },

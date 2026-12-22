@@ -80,6 +80,7 @@ import { PdfViewerShowcase } from './pages/PdfViewerShowcase';
 import { TextControlE2EPage } from './pages/TextControlE2EPage';
 import { ImageTextOverlayShowcase } from './pages/ImageTextOverlayShowcase';
 import { ImageTextOverlayE2EPage } from './pages/ImageTextOverlayE2EPage';
+import { CallToActionGroupE2EPage } from './pages/CallToActionGroupE2EPage';
 import { CallToActionGroupShowcase } from './pages/CallToActionGroupShowcase';
 import { DashboardE2EPage } from './pages/DashboardE2EPage';
 import { PhotoAlbumShowcase } from './pages/PhotoAlbumShowcase';
@@ -166,6 +167,10 @@ export const App: React.FC<IAppProps> = ({
           element={<ImageTextOverlayE2EPage />}
         />
         <Route path="/__e2e__/dashboard" element={<DashboardE2EPage />} />
+        <Route
+          path="/__e2e__/call-to-action-group"
+          element={<CallToActionGroupE2EPage />}
+        />
         <Route path="/emojipicker" element={<EmojiPickerShowcase />} />
         <Route path="/iconpicker" element={<IconPickerShowcase />} />
         <Route path="/inlinesvg" element={<InlineSVGShowcase />} />

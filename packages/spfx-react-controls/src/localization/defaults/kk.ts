@@ -1256,9 +1256,12 @@ export const kk: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Әрекетке шақыру",
     "add": "Әрекет қосу",
     "edit": "Әрекетті өңдеу",
     "remove": "Әрекетті өшіру",
+    "duplicate": "Көшіру",
+    "dragHandle": "Қайта реттеу үшін сүйреңіз: {0}",
     "label": "Белгі",
     "type": "Түрі",
     "typeButton": "Батырма",
@@ -1269,6 +1272,7 @@ export const kk: ILibraryStrings = {
     "openInNewWindow": "Жаңа терезеде ашу",
     "icon": "Таңбаша",
     "confirm": "Растау",
+    "preview": "Алдын ала қарау",
     "invalidUrl": "Жарамды http(s), mailto немесе tel сілтөтемесін енгізіңіз",
     "destinationRequired": "Мақсат URL-ін енгізіңіз"
   },

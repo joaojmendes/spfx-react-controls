@@ -1256,9 +1256,12 @@ export const et: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Tegevuskutsed",
     "add": "Lisa toiming",
     "edit": "Muuda toimingut",
     "remove": "Eemalda toiming",
+    "duplicate": "Dupleeri",
+    "dragHandle": "Lohista ümberjärjestamiseks: {0}",
     "label": "Silt",
     "type": "Tüüp",
     "typeButton": "Nupp",
@@ -1269,6 +1272,7 @@ export const et: ILibraryStrings = {
     "openInNewWindow": "Ava uues aknas",
     "icon": "Ikoon",
     "confirm": "Kinnita",
+    "preview": "Eelvaade",
     "invalidUrl": "Sisestage kehtiv http(s), mailto või tel link",
     "destinationRequired": "Sisestage sihtkoha URL"
   },

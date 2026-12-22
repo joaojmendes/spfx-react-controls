@@ -1256,9 +1256,12 @@ export const fr: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Appels à l’action",
     "add": "Ajouter une action",
     "edit": "Modifier l'action",
     "remove": "Supprimer l'action",
+    "duplicate": "Dupliquer",
+    "dragHandle": "Faire glisser pour réordonner : {0}",
     "label": "Libellé",
     "type": "Type",
     "typeButton": "Bouton",
@@ -1269,6 +1272,7 @@ export const fr: ILibraryStrings = {
     "openInNewWindow": "Ouvrir dans une nouvelle fenêtre",
     "icon": "Icône",
     "confirm": "Confirmer",
+    "preview": "Aperçu",
     "invalidUrl": "Saisissez un lien http(s), mailto ou tel valide",
     "destinationRequired": "Saisissez une URL de destination"
   },

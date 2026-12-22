@@ -80,6 +80,11 @@ const parseUrl = (value: string): URL | null => {
  * malformed input (null, wrong types, missing id/label/destination):
  *
  * - Oversized URLs are **rejected**, never truncated.
+ * - An explicitly supplied but invalid or malformed `url` (unsafe
+ *   protocol, unparseable, non-string, blank) rejects the item **even
+ *   when a valid `actionId` exists** — navigation is never silently
+ *   converted into a host action. An absent `url` (`undefined`/`null`)
+ *   still falls back to a button's host `actionId`.
  * - Items must carry a destination: a safe (possibly protocol-only) `url`
  *   for any type, or a host-owned `actionId` for buttons.
  * - Button-only presentation (`size`, `appearance`) is cleared on links.
@@ -103,10 +108,23 @@ export const sanitizeCallToActionItem = (
 
   const type: CallToActionType = source.type === 'link' ? 'link' : DEFAULT_TYPE;
 
-  // Reject (never truncate) an oversized URL instead of silently shortening it.
-  const rawUrl = trimOrUndefined(source.url);
-  if (rawUrl && rawUrl.length > CALL_TO_ACTION_GROUP_MAX_URL_LENGTH) return null;
-  const url = rawUrl && isSafeCallToActionUrl(rawUrl) ? rawUrl : undefined;
+  // A URL is either absent (undefined/null) or an explicitly supplied
+  // destination. An explicitly supplied but invalid or malformed URL
+  // (unsafe protocol, unparseable, non-string, blank, oversized) rejects
+  // the item — even when a valid actionId exists — so navigation is never
+  // silently converted into a host action. Oversized URLs are rejected,
+  // never truncated.
+  const rawUrl = source.url;
+  const url =
+    rawUrl === undefined || rawUrl === null
+      ? undefined
+      : trimOrUndefined(rawUrl);
+  if (rawUrl !== undefined && rawUrl !== null) {
+    if (!isString(rawUrl)) return null;
+    if (url === undefined) return null; // blank / whitespace-only
+    if (url.length > CALL_TO_ACTION_GROUP_MAX_URL_LENGTH) return null;
+    if (!isSafeCallToActionUrl(url)) return null;
+  }
 
   const icon = trimOrUndefined(source.icon);
   if (icon && icon.length > CALL_TO_ACTION_GROUP_MAX_ACTION_ID_LENGTH) return null;

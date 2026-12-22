@@ -1256,9 +1256,12 @@ export const az: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Hərəkət çağırışları",
     "add": "Hərəkət əlavə et",
     "edit": "Hərəkəti redaktə et",
     "remove": "Hərəkəti sil",
+    "duplicate": "Köçür",
+    "dragHandle": "Yenidən sıralamaq üçün sürüşdürün: {0}",
     "label": "Etiket",
     "type": "Növ",
     "typeButton": "Düymə",
@@ -1269,6 +1272,7 @@ export const az: ILibraryStrings = {
     "openInNewWindow": "Yeni pəncərədə aç",
     "icon": "İkon",
     "confirm": "Təsdiqlə",
+    "preview": "Önizləmə",
     "invalidUrl": "Düzgün http(s), mailto və ya tel keçidi daxil edin",
     "destinationRequired": "Təyinat URL-i daxil edin"
   },

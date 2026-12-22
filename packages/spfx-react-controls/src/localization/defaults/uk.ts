@@ -1256,9 +1256,12 @@ export const uk: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Заклики до дії",
     "add": "Додати дію",
     "edit": "Регувати дію",
     "remove": "Вилучити дію",
+    "duplicate": "Дублювати",
+    "dragHandle": "Перетягніть для сортування: {0}",
     "label": "Мітка",
     "type": "Тип",
     "typeButton": "Кнопка",
@@ -1269,6 +1272,7 @@ export const uk: ILibraryStrings = {
     "openInNewWindow": "Відкрити в новому вікні",
     "icon": "Ікона",
     "confirm": "Підтвердити",
+    "preview": "Попередній перегляд",
     "invalidUrl": "Введіть дійсне посилання http(s), mailto або tel",
     "destinationRequired": "Введіть цільову URL-адресу"
   },

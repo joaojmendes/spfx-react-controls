@@ -1256,9 +1256,12 @@ export const da: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Handlingsopfordringer",
     "add": "Tilføj handling",
     "edit": "Rediger handling",
     "remove": "Fjern handling",
+    "duplicate": "Duplikér",
+    "dragHandle": "Træk for at omordne: {0}",
     "label": "Etiket",
     "type": "Type",
     "typeButton": "Knap",
@@ -1269,6 +1272,7 @@ export const da: ILibraryStrings = {
     "openInNewWindow": "Åbn i nyt vindue",
     "icon": "Ikon",
     "confirm": "Bekræft",
+    "preview": "Forhåndsvisning",
     "invalidUrl": "Indtast et gyldigt http(s)-, mailto- eller tel-link",
     "destinationRequired": "Indtast en destinations-URL"
   },

@@ -1,19 +1,14 @@
 import * as React from "react";
 
 import { Body1, Caption1, InfoLabel } from "@fluentui/react-components";
-import { IRenderLabelProps, RenderLabel } from '../../RenderLabel';
+import { RenderLabel } from '../../RenderLabel';
 import { Stack as Stack } from '../../Stack';
 
 import { Info16Regular } from "@fluentui/react-icons";
 import { useRenderAttributeStyles } from "./useRenderAttributeStyles";
 
-export interface IRenderAttributeProps extends IRenderLabelProps {
-  value?: string | number | JSX.Element;
-  infoLabel?: string;
-  showInfoIcon?: boolean;
-  variant?: "body1" | "caption1";
-  multiline?: boolean;
-}
+export type { IRenderAttributeProps } from './IRenderAttributeProps';
+import type { IRenderAttributeProps } from './IRenderAttributeProps';
 
 export const RenderAttribute: React.FunctionComponent<IRenderAttributeProps> = (
   props: React.PropsWithChildren<IRenderAttributeProps>

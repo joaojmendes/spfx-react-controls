@@ -1256,9 +1256,12 @@ export const ga: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Guthanna gníomha",
     "add": "Gníomh a chur leis",
     "edit": "Cuir gníomh in eagar",
     "remove": "Bain gníomh",
+    "duplicate": "Déileála",
+    "dragHandle": "Tarraing le athordú: {0}",
     "label": "Lipéad",
     "type": "Cineál",
     "typeButton": "Cnaipe",
@@ -1269,6 +1272,7 @@ export const ga: ILibraryStrings = {
     "openInNewWindow": "Oscail i bhfuinneog nua",
     "icon": "Deilbhín",
     "confirm": "Deimhnigh",
+    "preview": "Réamhamharc",
     "invalidUrl": "Cuir isteach nasc http(s), mailto nó tel bailí",
     "destinationRequired": "Cuir isteach URL ceannscríbe"
   },

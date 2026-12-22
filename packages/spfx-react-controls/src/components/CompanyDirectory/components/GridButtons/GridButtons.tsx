@@ -20,11 +20,8 @@ export enum Elayout {
   List = "list"
 }
 
-export interface IGridButtonsProps {
-  currentLayout: Elayout;
-  onLayoutChange: (layout: Elayout) => void;
-  className?: string;
-}
+export type { IGridButtonsProps } from './IGridButtonsProps';
+import type { IGridButtonsProps } from './IGridButtonsProps';
 
 export const GridButtons: React.FunctionComponent<IGridButtonsProps> = React.memo(({
   currentLayout,

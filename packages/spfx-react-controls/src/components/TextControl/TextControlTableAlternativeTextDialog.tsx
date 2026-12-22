@@ -1,5 +1,4 @@
 import * as React from "react";
-import type { Editor } from "@tiptap/core";
 import {
   Button,
   Dialog,
@@ -18,12 +17,8 @@ import { applyTextControlTableAlternativeText } from "./textControlTableHelpers"
 import { useTextControlStyles } from "./useTextControlStyles";
 import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
-export interface TextControlTableAlternativeTextDialogProps {
-  editor: Editor;
-  open: boolean;
-  value: string;
-  onClose: () => void;
-}
+export type { TextControlTableAlternativeTextDialogProps } from './ITextControlTableAlternativeTextDialogProps';
+import type { TextControlTableAlternativeTextDialogProps } from './ITextControlTableAlternativeTextDialogProps';
 
 export const TextControlTableAlternativeTextDialog: React.FC<
   TextControlTableAlternativeTextDialogProps

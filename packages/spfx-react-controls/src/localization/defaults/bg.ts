@@ -1256,9 +1256,12 @@ export const bg: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Призови за действие",
     "add": "Добавяне на действие",
     "edit": "Редактиране на действие",
     "remove": "Премахване на действие",
+    "duplicate": "Дублирай",
+    "dragHandle": "Плъзнете за пренареждане: {0}",
     "label": "Етикет",
     "type": "Тип",
     "typeButton": "Бутон",
@@ -1269,6 +1272,7 @@ export const bg: ILibraryStrings = {
     "openInNewWindow": "Отваряне в нов прозорец",
     "icon": "Икона",
     "confirm": "Потвърждаване",
+    "preview": "Преглед",
     "invalidUrl": "Въведете валиден http(s), mailto или tel линк",
     "destinationRequired": "Въведете URL на дестинацията"
   },

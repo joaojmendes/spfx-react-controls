@@ -1256,9 +1256,12 @@ export const zh: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "行动号召",
     "add": "添加操作",
     "edit": "编辑操作",
     "remove": "移除操作",
+    "duplicate": "复制",
+    "dragHandle": "拖动以重新排序：{0}",
     "label": "标签",
     "type": "类型",
     "typeButton": "按钮",
@@ -1269,6 +1272,7 @@ export const zh: ILibraryStrings = {
     "openInNewWindow": "在新窗口中打开",
     "icon": "图标",
     "confirm": "确认",
+    "preview": "预览",
     "invalidUrl": "请输入有效的 http(s)、mailto 或 tel 链接",
     "destinationRequired": "请输入目标 URL"
   },

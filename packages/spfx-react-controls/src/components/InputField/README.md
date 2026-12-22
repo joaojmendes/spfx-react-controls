@@ -9,6 +9,12 @@ validation message. Use it for single-line text or numeric form fields.
   on touch devices, and checks `min` and `max`.
 - Required check and a custom `validate` function. Errors appear while typing and on blur.
 - `onChange` is only called with valid values; numbers are returned as `number`.
+- `onChangeRaw` is optional and fires with the raw value on **every** change,
+  including invalid intermediate input — use it when you must track dirty state
+  or render live previews of not-yet-valid values. `onChange` keeps its
+  valid-only behavior.
+- `maxLength` optionally caps the number of characters (forwarded to the
+  native input's `maxLength`).
 - Custom message with warning or info styling.
 - Rounded (`circular`) or normal shape, and elements before or after the text.
 - Validation messages come from the library localization strings and fall back to English.

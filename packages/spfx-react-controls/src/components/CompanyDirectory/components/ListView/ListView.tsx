@@ -23,13 +23,8 @@ import { useCardActions, RenderPersonHeader, Actions } from "../../PersonCard";
 import { useCompanyDirectoryStrings } from "../../../../hooks/useLocalizationStrings";
 import { CustomTooltip } from "../../../CustomTooltip";
 
-export interface IListViewProps {
-  onUserSelect?: (user: IUserProfile) => void;
-  searchQuery?: string;
-  isSearchMode?: boolean;
-  onSearchModeChange?: (isSearchMode: boolean) => void;
-  onSearchStartedChange?: (isSearchStarted: boolean) => void;
-}
+export type { IListViewProps } from './IListViewProps';
+import type { IListViewProps } from './IListViewProps';
 
 export const ListView: React.FunctionComponent<IListViewProps> = ({
   onUserSelect,

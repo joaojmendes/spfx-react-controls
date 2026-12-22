@@ -1,5 +1,4 @@
 import * as React from "react";
-import type { Editor } from "@tiptap/core";
 import { cx } from "@emotion/css";
 import {
   Menu,
@@ -40,18 +39,14 @@ import {
 import { useTextControlStyles } from "./useTextControlStyles";
 import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
-export interface TextControlTableCommandProps {
-  editor: Editor;
-}
+export type { TextControlTableCommandProps } from './ITextControlTableCommandProps';
+import type { TextControlTableCommandProps } from './ITextControlTableCommandProps';
 
-export interface TextControlTableSplitMenuProps extends TextControlTableCommandProps {
-  horizontalDisabled: boolean;
-  verticalDisabled: boolean;
-}
+export type { TextControlTableSplitMenuProps } from './ITextControlTableSplitMenuProps';
+import type { TextControlTableSplitMenuProps } from './ITextControlTableSplitMenuProps';
 
-export interface TextControlTableMergeButtonProps extends TextControlTableCommandProps {
-  disabled: boolean;
-}
+export type { TextControlTableMergeButtonProps } from './ITextControlTableMergeButtonProps';
+import type { TextControlTableMergeButtonProps } from './ITextControlTableMergeButtonProps';
 
 const renderTableMenuTrigger = (
   styles: ReturnType<typeof useTextControlStyles>,

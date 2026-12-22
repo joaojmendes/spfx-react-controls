@@ -1,5 +1,4 @@
 import * as React from "react";
-import type { Editor } from "@tiptap/core";
 import { cx } from "@emotion/css";
 import {
   Button,
@@ -55,35 +54,14 @@ import {
 import { useTextControlStyles } from "./useTextControlStyles";
 import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
-export interface TextControlTableBordersMenuProps {
-  editor: Editor;
-  value: TextControlTableBorderStyle;
-  weight: TextControlTableBorderWeight;
-  lineStyle: TextControlTableBorderLineStyle;
-  color: TextControlTableBorderColor;
-}
+export type { TextControlTableBordersMenuProps } from './ITextControlTableBordersMenuProps';
+import type { TextControlTableBordersMenuProps } from './ITextControlTableBordersMenuProps';
 
-interface TextControlTableBorderPresetOption {
-  value: TextControlTableBorderStyle;
-  label: string;
-  icon: React.ReactElement;
-}
+import type { TextControlTableBorderPresetOption } from './ITextControlTableBorderPresetOption';
 
-interface TextControlTableBorderPropertyOption<T extends string> {
-  value: T;
-  label: string;
-  icon?: React.ReactElement;
-}
+import type { TextControlTableBorderPropertyOption } from './ITextControlTableBorderPropertyOption';
 
-interface TextControlTableBorderPropertyMenuProps<T extends string> {
-  group: string;
-  label: string;
-  value: T;
-  valueLabel: string;
-  icon: React.ReactElement;
-  options: readonly TextControlTableBorderPropertyOption<T>[];
-  onSelect: (value: T) => void;
-}
+import type { TextControlTableBorderPropertyMenuProps } from './ITextControlTableBorderPropertyMenuProps';
 
 const BORDER_WEIGHT_GROUP = "table-border-weight";
 const BORDER_LINE_STYLE_GROUP = "table-border-line-style";

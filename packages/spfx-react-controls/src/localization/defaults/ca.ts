@@ -1256,9 +1256,12 @@ export const ca: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Crides a l’acció",
     "add": "Afegeix acció",
     "edit": "Edita acció",
     "remove": "Suprimeix acció",
+    "duplicate": "Duplica",
+    "dragHandle": "Arrossega per reordenar: {0}",
     "label": "Etiqueta",
     "type": "Tipus",
     "typeButton": "Botó",
@@ -1269,6 +1272,7 @@ export const ca: ILibraryStrings = {
     "openInNewWindow": "Obre en una finestra nova",
     "icon": "Icona",
     "confirm": "Confirma",
+    "preview": "Previsualització",
     "invalidUrl": "Introduïu un enllaç http(s), mailto o tel vàlid",
     "destinationRequired": "Introduïu un URL de destinació"
   },

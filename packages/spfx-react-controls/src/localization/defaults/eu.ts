@@ -1256,9 +1256,12 @@ export const eu: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Ekintz-deiak",
     "add": "Gehitu ekintza",
     "edit": "Editatu ekintza",
     "remove": "Kendu ekintza",
+    "duplicate": "Bikoizdu",
+    "dragHandle": "Arrastatu berrordenatzeko: {0}",
     "label": "Etiketa",
     "type": "Mota",
     "typeButton": "Botoia",
@@ -1269,6 +1272,7 @@ export const eu: ILibraryStrings = {
     "openInNewWindow": "Ireki leiho berri batean",
     "icon": "Ikonoa",
     "confirm": "Berretsi",
+    "preview": "Aurrebista",
     "invalidUrl": "Sartu baliozko http(s), mailto edo tel esteka bat",
     "destinationRequired": "Sartu helmugoaren URL bat"
   },

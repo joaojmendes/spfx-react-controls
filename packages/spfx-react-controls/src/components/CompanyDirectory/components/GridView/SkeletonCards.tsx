@@ -5,9 +5,8 @@ import { Card, CardHeader, SkeletonItem } from "@fluentui/react-components";
 import { Stack as Stack } from '../../../Stack';
 import { useSkeletonCardStyles } from "./useSkeletonCardStyles";
 
-export interface ISkeletonCardProps {
-  count?: number;
-}
+export type { ISkeletonCardProps } from './ISkeletonCardProps';
+import type { ISkeletonCardProps } from './ISkeletonCardProps';
 
 const SkeletonCard: React.FunctionComponent = () => {
   const { cardStyles, headerStyles, bodyStyles, avatarStyles, textLineStyles } =

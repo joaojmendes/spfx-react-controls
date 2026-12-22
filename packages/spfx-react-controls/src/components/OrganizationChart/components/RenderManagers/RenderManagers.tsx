@@ -7,7 +7,8 @@ import { appGlobalStateAtom } from "../../atoms/appGlobalState";
 import { useAtomValue } from "jotai";
 import { getCurrentUserId } from "../../hooks/getCurrentUserId";
 
-export interface IRenderManagersProps {}
+export type { IRenderManagersProps } from './IRenderManagersProps';
+import type { IRenderManagersProps } from './IRenderManagersProps';
 
 export const RenderManagers: React.FunctionComponent<
   IRenderManagersProps

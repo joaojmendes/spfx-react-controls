@@ -1256,9 +1256,12 @@ export const tr: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Eylem çağrıları",
     "add": "Eylem ekle",
     "edit": "Eylemi düzenle",
     "remove": "Eylemi kaldır",
+    "duplicate": "Çoğalt",
+    "dragHandle": "Yeniden sıralamak için sürükleyin: {0}",
     "label": "Etiket",
     "type": "Tür",
     "typeButton": "Düğme",
@@ -1269,6 +1272,7 @@ export const tr: ILibraryStrings = {
     "openInNewWindow": "Yeni pencerede aç",
     "icon": "Simge",
     "confirm": "Onayla",
+    "preview": "Önizleme",
     "invalidUrl": "Geçerli bir http(s), mailto veya tel bağlantısı girin",
     "destinationRequired": "Bir hedef URL girin"
   },

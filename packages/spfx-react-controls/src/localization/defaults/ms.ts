@@ -1256,9 +1256,12 @@ export const ms: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Seruan tindakan",
     "add": "Tambah tindakan",
     "edit": "Edit tindakan",
     "remove": "Buang tindakan",
+    "duplicate": "Pendua",
+    "dragHandle": "Seret untuk susun semula: {0}",
     "label": "Label",
     "type": "Jenis",
     "typeButton": "Butang",
@@ -1269,6 +1272,7 @@ export const ms: ILibraryStrings = {
     "openInNewWindow": "Buka dalam tetingkap baharu",
     "icon": "Ikon",
     "confirm": "Sahkan",
+    "preview": "Pratonton",
     "invalidUrl": "Masukkan pautan http(s), mailto atau tel yang sah",
     "destinationRequired": "Masukkan URL destinasi"
   },

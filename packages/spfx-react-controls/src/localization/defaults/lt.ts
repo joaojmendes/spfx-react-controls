@@ -1256,9 +1256,12 @@ export const lt: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Kvietimai į veiksmą",
     "add": "Pridėti veiksmą",
     "edit": "Redaguoti veiksmą",
     "remove": "Šalinti veiksmą",
+    "duplicate": "Dublikuoti",
+    "dragHandle": "Vilkti, kad pervarikuotumėte: {0}",
     "label": "Etiketė",
     "type": "Tipas",
     "typeButton": "Mygtukas",
@@ -1269,6 +1272,7 @@ export const lt: ILibraryStrings = {
     "openInNewWindow": "Atverti naujame lange",
     "icon": "Piktograma",
     "confirm": "Patvirtinti",
+    "preview": "Peržiūra",
     "invalidUrl": "Įveskite galiojančią http(s), mailto arba tel nuorodą",
     "destinationRequired": "Įveskite paskirties URL"
   },

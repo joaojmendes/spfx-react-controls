@@ -1,7 +1,6 @@
 import * as React from "react";
 
 import { Card, CardHeader, mergeClasses } from "@fluentui/react-components";
-import { IManager, IOrganizationNode } from "../../models/IUserData";
 
 import { Actions } from "./Actions";
 import { Details } from "./Details";
@@ -12,14 +11,8 @@ import { useAtom } from "jotai";
 import { useCardActions } from "../../hooks/useCardActions";
 import { usePersonCardStyles } from "./usePersonCardStyles";
 
-export interface IPersonCardProps {
-  person: IOrganizationNode | IManager;
-  isCurrentUser?: boolean;
-  isManager?: boolean;
-  showDetails?: boolean;
-  totalDirectReports?: number;
-  isSelectedUser?: boolean;
-}
+export type { IPersonCardProps } from './IPersonCardProps';
+import type { IPersonCardProps } from './IPersonCardProps';
 
 export const PersonCard: React.FunctionComponent<IPersonCardProps> = (
   props: React.PropsWithChildren<IPersonCardProps>,

@@ -1256,9 +1256,12 @@ export const he: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "קריאות לפעולה",
     "add": "הוספת פעולה",
     "edit": "עריכת פעולה",
     "remove": "הסרת פעולה",
+    "duplicate": "שכפול",
+    "dragHandle": "גרור לשינוי סדר: {0}",
     "label": "תווית",
     "type": "סוג",
     "typeButton": "כפתור",
@@ -1269,6 +1272,7 @@ export const he: ILibraryStrings = {
     "openInNewWindow": "פתיחה בחלון חדש",
     "icon": "סמל",
     "confirm": "אישור",
+    "preview": "תצוגה מקדימה",
     "invalidUrl": "הזן קישור http(s), mailto או tel תקין",
     "destinationRequired": "הזן כתובת יעד"
   },

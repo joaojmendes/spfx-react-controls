@@ -5,7 +5,6 @@ import {
   Caption1,
   tokens,
 } from "@fluentui/react-components";
-import { IManager, IOrganizationNode } from "../../models/IUserData";
 
 import { Stack as Stack } from "../../../Stack";
 import { UserCard } from "../../../UserCard";
@@ -14,13 +13,8 @@ import { useAtomValue } from "jotai";
 import { usePersonCardStyles } from "./usePersonCardStyles";
 import { CustomTooltip } from "../../../CustomTooltip";
 
-export interface IRenderPersonHeaderProps {
-  person: IOrganizationNode | IManager;
-  avatarSize?: number  ;
-  isManager?: boolean;
-  totalDirectReports?: number;
-  isCurrentUser?: boolean;
-}
+export type { IRenderPersonHeaderProps } from './IRenderPersonHeaderProps';
+import type { IRenderPersonHeaderProps } from './IRenderPersonHeaderProps';
 
 export const RenderPersonHeader: React.FunctionComponent<
   IRenderPersonHeaderProps

@@ -9,7 +9,8 @@ import { css } from "@emotion/css";
 import { useAtomValue } from "jotai";
 import { getCurrentUserId } from "../../hooks/getCurrentUserId";
 
-export interface IRenderSelectedUserProps {}
+export type { IRenderSelectedUserProps } from './IRenderSelectedUserProps';
+import type { IRenderSelectedUserProps } from './IRenderSelectedUserProps';
 
 export const RenderSelectedUser: React.FunctionComponent<IRenderSelectedUserProps> = () => {
   

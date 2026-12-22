@@ -1256,9 +1256,12 @@ export const nl: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Actieoproepen",
     "add": "Actie toevoegen",
     "edit": "Actie bewerken",
     "remove": "Actie verwijderen",
+    "duplicate": "Dupliceren",
+    "dragHandle": "Sleepen om te herordenen: {0}",
     "label": "Label",
     "type": "Type",
     "typeButton": "Knop",
@@ -1269,6 +1272,7 @@ export const nl: ILibraryStrings = {
     "openInNewWindow": "Openen in nieuw venster",
     "icon": "Pictogram",
     "confirm": "Bevestigen",
+    "preview": "Voorbeeld",
     "invalidUrl": "Voer een geldige http(s)-, mailto- of tel-link in",
     "destinationRequired": "Voer een doel-URL in"
   },

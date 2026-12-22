@@ -1889,12 +1889,18 @@ export interface ITrendingInsightsStrings {
 // ─── CallToActionGroup Strings ───────────────────────────────────────────────
 
 export interface ICallToActionGroupStrings {
-  /** Edit-mode button that appends a new action item */
+  /** Title of the edit-mode section header that lists the group's actions */
+  groupTitle: string;
+  /** Visible label of the edit-mode button that appends a new action item */
   add: string;
   /** Accessible label of the per-item edit button */
   edit: string;
   /** Accessible label of the per-item remove button */
   remove: string;
+  /** Accessible label of the per-item duplicate button */
+  duplicate: string;
+  /** Accessible label template of the per-item reorder drag handle, with {0}=label */
+  dragHandle: string;
   /** Label of the item text field in the editor form */
   label: string;
   /** Label of the action type selector (button/link) */
@@ -1915,6 +1921,8 @@ export interface ICallToActionGroupStrings {
   icon: string;
   /** Confirmation button in the editor form */
   confirm: string;
+  /** Caption of the live, non-interactive preview inside the editor form */
+  preview: string;
   /** Validation error when the destination URL fails the protocol allowlist */
   invalidUrl: string;
   /** Validation error when no valid destination (URL or host action) is set */

@@ -1256,9 +1256,12 @@ export const sv: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Uppmaningar till handling",
     "add": "Lägg till åtgärd",
     "edit": "Redigera åtgärd",
     "remove": "Ta bort åtgärd",
+    "duplicate": "Duplicera",
+    "dragHandle": "Dra för att sortera om: {0}",
     "label": "Etikett",
     "type": "Typ",
     "typeButton": "Knapp",
@@ -1269,6 +1272,7 @@ export const sv: ILibraryStrings = {
     "openInNewWindow": "Öppna i ett nytt fönster",
     "icon": "Ikon",
     "confirm": "Bekräfta",
+    "preview": "Förhandsvisning",
     "invalidUrl": "Ange en giltig http(s)-, mailto- eller tel-länk",
     "destinationRequired": "Ange en destinations-URL"
   },

@@ -1256,9 +1256,12 @@ export const cs: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Výzvy k akci",
     "add": "Přidat akci",
     "edit": "Upravit akci",
     "remove": "Odebrat akci",
+    "duplicate": "Duplikovat",
+    "dragHandle": "Přetážením změníte pořadí: {0}",
     "label": "Popisek",
     "type": "Typ",
     "typeButton": "Tlačítko",
@@ -1269,6 +1272,7 @@ export const cs: ILibraryStrings = {
     "openInNewWindow": "Otevřít v novém okně",
     "icon": "Ikona",
     "confirm": "Potvrdit",
+    "preview": "Náhled",
     "invalidUrl": "Zadejte platný odkaz http(s), mailto nebo tel",
     "destinationRequired": "Zadejte cílovou URL"
   },

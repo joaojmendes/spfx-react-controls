@@ -19,12 +19,10 @@ import { appGlobalStateAtom } from '../../atoms/appGlobalState';
 import { useAtom } from 'jotai';
 import { useEmployeesViewStyles } from './useEmployeesViewStyles';
 
-import { IUserProfile } from '../../model/IUserData';
 import { useCompanyDirectoryStrings } from '../../../../hooks/useLocalizationStrings';
 
-export interface IEmployeesViewProps {
-  onUserSelect?: (user: IUserProfile) => void;
-}
+export type { IEmployeesViewProps } from './IEmployeesViewProps';
+import type { IEmployeesViewProps } from './IEmployeesViewProps';
 
 export const EmployeesView: React.FunctionComponent<IEmployeesViewProps> = ({
   onUserSelect,

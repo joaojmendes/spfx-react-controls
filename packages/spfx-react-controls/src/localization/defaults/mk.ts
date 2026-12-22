@@ -1256,9 +1256,12 @@ export const mk: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Повици за дејство",
     "add": "Додај дејство",
     "edit": "Уреди дејство",
     "remove": "Отстрани дејство",
+    "duplicate": "Дуплирај",
+    "dragHandle": "Повлечете за преуредување: {0}",
     "label": "Ознака",
     "type": "Тип",
     "typeButton": "Копче",
@@ -1269,6 +1272,7 @@ export const mk: ILibraryStrings = {
     "openInNewWindow": "Отвори во нов прозорец",
     "icon": "Икона",
     "confirm": "Потврди",
+    "preview": "Преглед",
     "invalidUrl": "Внесете важечки http(s), mailto или tel линк",
     "destinationRequired": "Внесете URL на дестинацијата"
   },

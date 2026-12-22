@@ -1256,9 +1256,12 @@ export const th: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "คำเชิญลงมือทำ",
     "add": "เพิ่มการกระทำ",
     "edit": "แก้ไขการกระทำ",
     "remove": "ลบการกระทำ",
+    "duplicate": "ทำสำเนา",
+    "dragHandle": "ลากเพื่อเรียงลำดับใหม่: {0}",
     "label": "ป้ายชื่อ",
     "type": "ประเภท",
     "typeButton": "ปุ่ม",
@@ -1269,6 +1272,7 @@ export const th: ILibraryStrings = {
     "openInNewWindow": "เปิดในหน้าต่างใหม่",
     "icon": "ไอคอน",
     "confirm": "ยืนยัน",
+    "preview": "ตัวอย่าง",
     "invalidUrl": "ระบุลิงก์ http(s), mailto หรือ tel ที่ถูกต้อง",
     "destinationRequired": "ป้อน URL ปลายทาง"
   },

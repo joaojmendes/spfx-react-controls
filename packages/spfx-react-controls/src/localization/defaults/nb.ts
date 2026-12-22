@@ -1256,9 +1256,12 @@ export const nb: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Handlingsoppfordringer",
     "add": "Legg til handling",
     "edit": "Rediger handling",
     "remove": "Fjern handling",
+    "duplicate": "Dupliser",
+    "dragHandle": "Dra for å omordne: {0}",
     "label": "Etikett",
     "type": "Type",
     "typeButton": "Knapp",
@@ -1269,6 +1272,7 @@ export const nb: ILibraryStrings = {
     "openInNewWindow": "Åpne i nytt vindu",
     "icon": "Ikon",
     "confirm": "Bekreft",
+    "preview": "Forhåndsvisning",
     "invalidUrl": "Skriv inn en gyldig http(s)-, mailto- eller tel-lenke",
     "destinationRequired": "Angi et destinasjons-URL"
   },

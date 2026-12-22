@@ -1256,9 +1256,12 @@ export const sk: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Výzvy na akciu",
     "add": "Pridať akciu",
     "edit": "Upraviť akciu",
     "remove": "Odstrániť akciu",
+    "duplicate": "Duplikovať",
+    "dragHandle": "Potiahnutím zmeníte poradie: {0}",
     "label": "Popisok",
     "type": "Typ",
     "typeButton": "Tlačidlo",
@@ -1269,6 +1272,7 @@ export const sk: ILibraryStrings = {
     "openInNewWindow": "Otvoriť v novom okne",
     "icon": "Ikona",
     "confirm": "Potvrdiť",
+    "preview": "Náhľad",
     "invalidUrl": "Zadajte platný odkaz http(s), mailto alebo tel",
     "destinationRequired": "Zadajte cieľovú URL"
   },

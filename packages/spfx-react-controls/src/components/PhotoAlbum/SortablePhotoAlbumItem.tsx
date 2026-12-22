@@ -7,22 +7,10 @@ import { useSortable } from "@dnd-kit/sortable";
 import { Stack } from "../Stack";
 import { mergePhotoAlbumStyles } from "./photoAlbumUtils";
 import { usePhotoAlbumStyles } from "./usePhotoAlbumStyles";
-import type {
-  PhotoAlbumPhoto,
-  PhotoAlbumPhotoContext,
-  PhotoAlbumRenderers,
-} from "./PhotoAlbum.types";
+import type { PhotoAlbumPhoto } from "./PhotoAlbum.types";
 
-export interface SortablePhotoAlbumItemProps<
-  TPhoto extends PhotoAlbumPhoto = PhotoAlbumPhoto,
-> {
-  id: string;
-  context: PhotoAlbumPhotoContext<TPhoto>;
-  wrapperProps: React.HTMLAttributes<HTMLDivElement>;
-  renderWrapper?: PhotoAlbumRenderers<TPhoto>["wrapper"];
-  disabled?: boolean;
-  label: string;
-}
+export type { SortablePhotoAlbumItemProps } from './ISortablePhotoAlbumItemProps';
+import type { SortablePhotoAlbumItemProps } from './ISortablePhotoAlbumItemProps';
 
 export function SortablePhotoAlbumItem<TPhoto extends PhotoAlbumPhoto>({
   id,

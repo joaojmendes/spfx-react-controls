@@ -1256,9 +1256,12 @@ export const fi: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Toimintakutsut",
     "add": "Lisää toiminto",
     "edit": "Muokkaa toimintoa",
     "remove": "Poista toiminto",
+    "duplicate": "Kopioi",
+    "dragHandle": "Raahaa järjestääksesi uudelleen: {0}",
     "label": "Etiketti",
     "type": "Tyyppi",
     "typeButton": "Painike",
@@ -1269,6 +1272,7 @@ export const fi: ILibraryStrings = {
     "openInNewWindow": "Avaa uudessa ikkunassa",
     "icon": "Kuvake",
     "confirm": "Vahvista",
+    "preview": "Esikatselu",
     "invalidUrl": "Syötä kelvollinen http(s)-, mailto- tai tel-linkki",
     "destinationRequired": "Anna määräkohteen URL"
   },

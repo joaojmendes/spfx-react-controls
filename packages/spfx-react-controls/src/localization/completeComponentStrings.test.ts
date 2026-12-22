@@ -39,6 +39,9 @@ describe('completeComponentStrings', () => {
     expect(strings.callToActionGroup?.url).toBeTruthy();
     expect(strings.callToActionGroup?.invalidUrl).toBeTruthy();
     expect(strings.callToActionGroup?.destinationRequired).toBeTruthy();
+    expect(strings.callToActionGroup?.duplicate).toBeTruthy();
+    expect(strings.callToActionGroup?.dragHandle).toBeTruthy();
+    expect(strings.callToActionGroup?.preview).toBeTruthy();
   });
 
   it('keeps explicit locale translations ahead of generated completion', async () => {

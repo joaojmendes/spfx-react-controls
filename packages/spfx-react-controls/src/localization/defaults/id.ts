@@ -1256,9 +1256,12 @@ export const id: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Ajakan bertindak",
     "add": "Tambah aksi",
     "edit": "Edit aksi",
     "remove": "Hapus aksi",
+    "duplicate": "Duplikat",
+    "dragHandle": "Seret untuk mengubah urutan: {0}",
     "label": "Label",
     "type": "Tipe",
     "typeButton": "Tombol",
@@ -1269,6 +1272,7 @@ export const id: ILibraryStrings = {
     "openInNewWindow": "Buka di jendela baru",
     "icon": "Ikon",
     "confirm": "Konfirmasi",
+    "preview": "Pratinjau",
     "invalidUrl": "Masukkan tautan http(s), mailto, atau tel yang valid",
     "destinationRequired": "Masukkan URL tujuan"
   },

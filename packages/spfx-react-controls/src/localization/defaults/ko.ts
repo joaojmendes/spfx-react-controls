@@ -1256,9 +1256,12 @@ export const ko: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "액션 호출",
     "add": "동작 추가",
     "edit": "동작 편집",
     "remove": "동작 제거",
+    "duplicate": "복제",
+    "dragHandle": "드래그하여 순서 변경: {0}",
     "label": "레이블",
     "type": "유형",
     "typeButton": "버튼",
@@ -1269,6 +1272,7 @@ export const ko: ILibraryStrings = {
     "openInNewWindow": "새 창에서 열기",
     "icon": "아이콘",
     "confirm": "확인",
+    "preview": "미리보기",
     "invalidUrl": "유효한 http(s), mailto 또는 tel 링크를 입력하세요",
     "destinationRequired": "대상 URL을 입력하세요"
   },

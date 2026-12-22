@@ -1,5 +1,4 @@
 import * as React from "react";
-import type { Editor } from "@tiptap/core";
 import {
   Button,
   Checkbox,
@@ -16,15 +15,10 @@ import { Stack } from "../Stack";
 import { TypographyControl } from "../TypographyControl";
 import { useTextControlStyles } from "./useTextControlStyles";
 import { insertLink, isSafeLink } from "./textControlHelpers";
-import type { TextControlLinkOptions } from "./TextControl.types";
 import { useTextControlStrings } from "../../hooks/useLocalizationStrings";
 
-export interface TextControlLinkDialogProps {
-  open: boolean;
-  editor: Editor;
-  options?: TextControlLinkOptions;
-  onClose: () => void;
-}
+export type { TextControlLinkDialogProps } from './ITextControlLinkDialogProps';
+import type { TextControlLinkDialogProps } from './ITextControlLinkDialogProps';
 
 export const TextControlLinkDialog: React.FC<TextControlLinkDialogProps> = ({
   open,

@@ -16,7 +16,8 @@ import { useOrganizationChartData } from "../../hooks/useOrganizationChartData";
 import { getCurrentUserId } from "../../hooks/getCurrentUserId";
 import { useRenderDirectReportsStyles } from "./useRenderDirectReportsStyles";
 
-export interface IRenderDirectReportsProps {}
+export type { IRenderDirectReportsProps } from "./IRenderDirectReportsProps";
+import type { IRenderDirectReportsProps } from "./IRenderDirectReportsProps";
 
 export const RenderDirectReports: React.FunctionComponent<
   IRenderDirectReportsProps

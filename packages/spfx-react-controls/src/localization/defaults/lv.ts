@@ -1256,9 +1256,12 @@ export const lv: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Aicinājumi uz darbību",
     "add": "Pievienot darbību",
     "edit": "Rediģēt darbību",
     "remove": "Noņemt darbību",
+    "duplicate": "Dublēt",
+    "dragHandle": "Velciet, lai pārkārtotu: {0}",
     "label": "Etiķete",
     "type": "Tips",
     "typeButton": "Poga",
@@ -1269,6 +1272,7 @@ export const lv: ILibraryStrings = {
     "openInNewWindow": "Atvērt jaunā logā",
     "icon": "Ikona",
     "confirm": "Apstiprināt",
+    "preview": "Priekšskatījums",
     "invalidUrl": "Ievadiet derīgu http(s), mailto vai tel saiti",
     "destinationRequired": "Ievadiet galamērķa URL"
   },

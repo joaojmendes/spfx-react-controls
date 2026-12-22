@@ -1256,9 +1256,12 @@ export const ar: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "إجراءات دعوة للعمل",
     "add": "إجراء جديد",
     "edit": "تحرير الإجراء",
     "remove": "إزالة الإجراء",
+    "duplicate": "تكرار",
+    "dragHandle": "اسحب لإعادة الترتيب: {0}",
     "label": "التسمية",
     "type": "النوع",
     "typeButton": "زر",
@@ -1269,6 +1272,7 @@ export const ar: ILibraryStrings = {
     "openInNewWindow": "فتح في نافذة جديدة",
     "icon": "أيقونة",
     "confirm": "تأكيد",
+    "preview": "معاينة",
     "invalidUrl": "أدخل رابطًا صالحًا http(s) أو mailto أو tel",
     "destinationRequired": "أدخل عنوان URL للوجهة"
   },

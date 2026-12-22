@@ -1256,9 +1256,12 @@ export const sr: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Позиви на акцију",
     "add": "Додај радњу",
     "edit": "Измени радњу",
     "remove": "Уклони радњу",
+    "duplicate": "Дуплирај",
+    "dragHandle": "Превуци за промену редоследа: {0}",
     "label": "Ознака",
     "type": "Врста",
     "typeButton": "Дугме",
@@ -1269,6 +1272,7 @@ export const sr: ILibraryStrings = {
     "openInNewWindow": "Отвори у новом прозору",
     "icon": "Икона",
     "confirm": "Потврди",
+    "preview": "Преглед",
     "invalidUrl": "Унесите исправан http(s), mailto или tel линк",
     "destinationRequired": "Унесите URL одредишта"
   },

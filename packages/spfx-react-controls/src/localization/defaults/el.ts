@@ -1256,9 +1256,12 @@ export const el: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Προτροπές ενέργειας",
     "add": "Προσθήκη ενέργειας",
     "edit": "Επεξεργασία ενέργειας",
     "remove": "Κατάργηση ενέργειας",
+    "duplicate": "Διπλασιασμός",
+    "dragHandle": "Σύρετε για αναδιάταξη: {0}",
     "label": "Ετικέτα",
     "type": "Τύπος",
     "typeButton": "Κουμπί",
@@ -1269,6 +1272,7 @@ export const el: ILibraryStrings = {
     "openInNewWindow": "Άνοιγμα σε νέο παράθυρο",
     "icon": "Εικονίδιο",
     "confirm": "Επιβεβαίωση",
+    "preview": "Προεπισκόπηση",
     "invalidUrl": "Εισάγετε έγκυρο σύνδεσμο http(s), mailto ή tel",
     "destinationRequired": "Εισαγάγετε URL προορισμού"
   },

@@ -1256,9 +1256,12 @@ export const ru: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Призывы к действию",
     "add": "Добавить действие",
     "edit": "Изменить действие",
     "remove": "Удалить действие",
+    "duplicate": "Дублировать",
+    "dragHandle": "Перетащите для сортировки: {0}",
     "label": "Метка",
     "type": "Тип",
     "typeButton": "Кнопка",
@@ -1269,6 +1272,7 @@ export const ru: ILibraryStrings = {
     "openInNewWindow": "Открыть в новом окне",
     "icon": "Значок",
     "confirm": "Подтвердить",
+    "preview": "Предпросмотр",
     "invalidUrl": "Введите корректную ссылку http(s), mailto или tel",
     "destinationRequired": "Введите целевой URL"
   },

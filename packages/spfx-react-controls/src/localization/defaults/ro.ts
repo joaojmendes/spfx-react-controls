@@ -1256,9 +1256,12 @@ export const ro: ILibraryStrings = {
     }
   },
   "callToActionGroup": {
+    "groupTitle": "Îndemnuri la acțiune",
     "add": "Adaugă acțiune",
     "edit": "Editează acțiune",
     "remove": "Elimină acțiune",
+    "duplicate": "Dublează",
+    "dragHandle": "Trage pentru a reordona: {0}",
     "label": "Etichetă",
     "type": "Tip",
     "typeButton": "Buton",
@@ -1269,6 +1272,7 @@ export const ro: ILibraryStrings = {
     "openInNewWindow": "Deschide într-o fereastră nouă",
     "icon": "Pictogramă",
     "confirm": "Confirmă",
+    "preview": "Previzualizare",
     "invalidUrl": "Introdu un link http(s), mailto sau tel valid",
     "destinationRequired": "Introduceți un URL de destinație"
   },
