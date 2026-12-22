@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Button } from "@fluentui/react-components";
 import { CopyRegular, DeleteRegular, EditRegular } from "@fluentui/react-icons";
+import { Card } from "@fluentui/react-components";
 import type { ICallToActionGroupEditorListProps } from "./ICallToActionGroupEditorListProps";
 import { reorderCallToActionItemsById } from "./CallToActionGroupEditorOperations";
 import { CallToActionGroupItemsDragContext } from "./CallToActionGroupItemsDragContext";
@@ -47,6 +48,7 @@ export const CallToActionGroupEditorList = React.memo(
           onReorder={handleReorder}
         >
           {items.map((item, index) => (
+            <Card key={item.id}>
               <CallToActionGroupSortableRow
                 key={item.id}
                 rowId={item.id}
@@ -80,6 +82,7 @@ export const CallToActionGroupEditorList = React.memo(
                   onClick={() => onRemove(index)}
                 />
               </CallToActionGroupSortableRow>
+            </Card>
           ))}
         </CallToActionGroupItemsDragContext>
       </div>
