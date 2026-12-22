@@ -7,6 +7,7 @@ import { CallToActionGroupItemsDragContext } from "./CallToActionGroupItemsDragC
 import { CallToActionGroupSortableRow } from "./CallToActionGroupSortableRow";
 import { useCallToActionGroupStyles } from "./useCallToActionGroupStyles";
 import { TypographyControl } from "../TypographyControl";
+import { Stack } from "../Stack";
 
 /**
  * Editable item list chrome for CallToActionGroup: drag reorder (pointer +
@@ -48,40 +49,64 @@ export const CallToActionGroupEditorList = React.memo(
           onReorder={handleReorder}
         >
           {items.map((item, index) => (
-            <Card key={item.id} role="presentation">
+            <Card key={item.id} role="presentation" className={styles.editorCard}>
               <CallToActionGroupSortableRow
                 rowId={item.id}
                 dragDisabled={formOpen}
                 dragLabel={dragLabel(item.label)}
                 styles={styles}
               >
-                <TypographyControl fontSize="m" truncate>
-                  {item.label}
-                </TypographyControl>
-                <Button
-                  appearance="subtle"
-                  size="small"
-                  icon={<CopyRegular aria-hidden={true} />}
-                  aria-label={duplicateLabel(item.label)}
-                  disabled={formOpen && editingIndex !== index}
-                  onClick={() => onDuplicate(index)}
-                />
-                <Button
-                  appearance="subtle"
-                  size="small"
-                  icon={<EditRegular aria-hidden={true} />}
-                  aria-label={editLabel(item.label)}
-                  disabled={formOpen && editingIndex !== index}
-                  onClick={() => onEdit(index)}
-                />
-                <Button
-                  appearance="subtle"
-                  size="small"
-                  icon={<DeleteRegular aria-hidden={true} />}
-                  aria-label={removeLabel(item.label)}
-                  disabled={formOpen && editingIndex !== index}
-                  onClick={() => onRemove(index)}
-                />
+                {/* The row is a flex container, so the outer Stack must claim
+                    the full width for space-between to push the action
+                    buttons to the trailing edge. */}
+                <Stack
+                  direction="horizontal"
+                  justifyContent="space-between"
+                  alignItems="center"
+                  width="100%"
+                  gap="xs"
+                >
+                  {/* flex:1 + minWidth:0 let truncate ellipsize instead of
+                      growing the label and shoving the buttons off-row. */}
+                  <TypographyControl
+                    fontSize="m"
+                    truncate
+                    style={{ flex: 1, minWidth: 0 }}
+                  >
+                    {item.label}
+                  </TypographyControl>
+                  <Stack
+                    direction="horizontal"
+                    justifyContent="flex-end"
+                    alignItems="center"
+                    gap="xs"
+                  >
+                    <Button
+                      appearance="subtle"
+                      size="small"
+                      icon={<CopyRegular aria-hidden={true} />}
+                      aria-label={duplicateLabel(item.label)}
+                      disabled={formOpen && editingIndex !== index}
+                      onClick={() => onDuplicate(index)}
+                    />
+                    <Button
+                      appearance="subtle"
+                      size="small"
+                      icon={<EditRegular aria-hidden={true} />}
+                      aria-label={editLabel(item.label)}
+                      disabled={formOpen && editingIndex !== index}
+                      onClick={() => onEdit(index)}
+                    />
+                    <Button
+                      appearance="subtle"
+                      size="small"
+                      icon={<DeleteRegular aria-hidden={true} />}
+                      aria-label={removeLabel(item.label)}
+                      disabled={formOpen && editingIndex !== index}
+                      onClick={() => onRemove(index)}
+                    />
+                  </Stack>
+                </Stack>
               </CallToActionGroupSortableRow>
             </Card>
           ))}

@@ -32,6 +32,8 @@ export interface IUseCallToActionGroupStylesResult {
   editorForm: string;
   editorActions: string;
   editorList: string;
+  /** Card surface wrapping each editable row in the editor list. */
+  editorCard: string;
   editorRow: string;
   /** Editable row while it is being dragged. */
   editorRowDragging: string;
@@ -339,6 +341,10 @@ export const useCallToActionGroupStyles = (
       width: "100%",
     });
 
+    const editorCard = css({
+      padding: tokens.spacingHorizontalXS,
+    });
+
     const editorRowBase = () => ({
       display: "flex" as const,
       alignItems: "center" as const,
@@ -393,6 +399,7 @@ export const useCallToActionGroupStyles = (
       editorForm,
       editorActions,
       editorList,
+      editorCard,
       editorRow,
       editorRowDragging,
       editorLabel,
