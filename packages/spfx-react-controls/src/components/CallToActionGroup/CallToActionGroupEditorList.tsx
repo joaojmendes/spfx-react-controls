@@ -1,12 +1,12 @@
 import * as React from "react";
-import { Button } from "@fluentui/react-components";
+import { Button, Card } from "@fluentui/react-components";
 import { CopyRegular, DeleteRegular, EditRegular } from "@fluentui/react-icons";
-import { Card } from "@fluentui/react-components";
 import type { ICallToActionGroupEditorListProps } from "./ICallToActionGroupEditorListProps";
 import { reorderCallToActionItemsById } from "./CallToActionGroupEditorOperations";
 import { CallToActionGroupItemsDragContext } from "./CallToActionGroupItemsDragContext";
 import { CallToActionGroupSortableRow } from "./CallToActionGroupSortableRow";
 import { useCallToActionGroupStyles } from "./useCallToActionGroupStyles";
+import { TypographyControl } from "../TypographyControl";
 
 /**
  * Editable item list chrome for CallToActionGroup: drag reorder (pointer +
@@ -48,15 +48,16 @@ export const CallToActionGroupEditorList = React.memo(
           onReorder={handleReorder}
         >
           {items.map((item, index) => (
-            <Card key={item.id}>
+            <Card key={item.id} role="presentation">
               <CallToActionGroupSortableRow
-                key={item.id}
                 rowId={item.id}
                 dragDisabled={formOpen}
                 dragLabel={dragLabel(item.label)}
                 styles={styles}
               >
-                <span className={styles.editorLabel}>{item.label}</span>
+                <TypographyControl fontSize="m" truncate>
+                  {item.label}
+                </TypographyControl>
                 <Button
                   appearance="subtle"
                   size="small"
