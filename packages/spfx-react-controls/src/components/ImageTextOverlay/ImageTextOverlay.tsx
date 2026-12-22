@@ -262,25 +262,54 @@ export const ImageTextOverlay: React.FC<IImageTextOverlayProps> = function Image
           />
         </>
       )}
-      <TextControlContent
-        editor={editor}
-        editable={editable}
-        appearance="overlay"
-        placeholder={placeholder}
-        contentBackground={contentBackground}
-        contentColor={contentColor}
-        fontFamily={fontFamily}
-        padding={contentPadding}
-        style={(editor && editable && toolbar?.enabled === false) ? {} : undefined}
-      />
       {footer ? (
+        // IC6 integrated content surface: with a footer present the text
+        // surface and the footer share one painted block — the wrapper owns
+        // the background and padding, the rich text surface becomes
+        // transparent and un-padded, so both move, resize and adapt to the
+        // block width together. Without a footer the surface keeps rendering
+        // background and padding directly (byte-identical legacy path).
         <div
-          className={styles.contentFooter}
-          data-image-text-overlay-content-footer=""
+          className={styles.contentSurface}
+          data-image-text-overlay-content-surface=""
+          style={{
+            backgroundColor: contentBackground,
+            padding:
+              typeof contentPadding === "number"
+                ? `${contentPadding}px`
+                : contentPadding,
+          }}
         >
-          {footer}
+          <TextControlContent
+            editor={editor}
+            editable={editable}
+            appearance="overlay"
+            placeholder={placeholder}
+            contentColor={contentColor}
+            fontFamily={fontFamily}
+            padding={0}
+            style={(editor && editable && toolbar?.enabled === false) ? {} : undefined}
+          />
+          <div
+            className={styles.contentFooter}
+            data-image-text-overlay-content-footer=""
+          >
+            {footer}
+          </div>
         </div>
-      ) : null}
+      ) : (
+        <TextControlContent
+          editor={editor}
+          editable={editable}
+          appearance="overlay"
+          placeholder={placeholder}
+          contentBackground={contentBackground}
+          contentColor={contentColor}
+          fontFamily={fontFamily}
+          padding={contentPadding}
+          style={(editor && editable && toolbar?.enabled === false) ? {} : undefined}
+        />
+      )}
     </div>
   );
 

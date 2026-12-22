@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `ImageTextOverlay` (IC6 integrated content surface): when the `footer` prop is present, the text surface and the footer now share one painted block — `contentBackground` and `contentPadding` move to a shared wrapper (`data-image-text-overlay-content-surface`) that contains both, the rich text surface becomes transparent and un-padded, and buttons/footers move, resize and adapt to the block width together with the text. The no-footer rendering path is unchanged.
+
 ## [1.3.2] - 2026-12-22
 
 ### Added

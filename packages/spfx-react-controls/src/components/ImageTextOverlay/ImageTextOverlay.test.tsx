@@ -227,6 +227,68 @@ describe("ImageTextOverlay", () => {
     expect(lastHtml).toBe("");
   });
 
+  it("shares background and padding across text and footer via the IC6 content surface", async () => {
+    await render(
+      <FluentProvider theme={webLightTheme}>
+        <ImageTextOverlay
+          src={DEMO_IMAGE}
+          defaultValue="<p>Body text</p>"
+          contentBackground="rgba(20, 20, 20, 0.6)"
+          contentPadding={24}
+          footer={<button type="button">View more</button>}
+        />
+      </FluentProvider>,
+    );
+
+    const surfaceWrapper = container.querySelector(
+      "[data-image-text-overlay-content-surface]",
+    ) as HTMLElement;
+    expect(surfaceWrapper).toBeTruthy();
+    // The wrapper owns the shared background and padding.
+    expect(surfaceWrapper.style.backgroundColor).toBe("rgba(20, 20, 20, 0.6)");
+    expect(surfaceWrapper.style.padding).toBe("24px");
+    // Both the text surface and the footer live inside the shared wrapper.
+    const textSurface = surfaceWrapper.querySelector(
+      "[data-text-control-appearance]",
+    ) as HTMLElement;
+    const footer = surfaceWrapper.querySelector(
+      "[data-image-text-overlay-content-footer]",
+    ) as HTMLElement;
+    expect(textSurface).toBeTruthy();
+    expect(footer).toBeTruthy();
+    // DOM order inside the shared surface: text surface first, footer after.
+    expect(
+      textSurface.compareDocumentPosition(footer) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("keeps the legacy direct surface when no footer is present", async () => {
+    await render(
+      <FluentProvider theme={webLightTheme}>
+        <ImageTextOverlay
+          src={DEMO_IMAGE}
+          defaultValue="<p>Body text</p>"
+          contentBackground="rgba(20, 20, 20, 0.6)"
+          contentPadding="2rem"
+        />
+      </FluentProvider>,
+    );
+
+    // Legacy path: no shared wrapper — the text surface renders directly
+    // inside the content layer exactly as before IC6.
+    expect(
+      container.querySelector("[data-image-text-overlay-content-surface]"),
+    ).toBeFalsy();
+    const contentLayer = container.querySelector(
+      "[data-image-text-overlay-content-layer]",
+    ) as HTMLElement;
+    const textSurface = container.querySelector(
+      "[data-text-control-appearance]",
+    ) as HTMLElement;
+    expect(contentLayer.contains(textSurface)).toBe(true);
+  });
+
   it("renders no footer wrapper when the footer prop is omitted", async () => {
     await render(
       <FluentProvider theme={webLightTheme}>

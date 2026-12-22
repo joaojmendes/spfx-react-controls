@@ -75,7 +75,19 @@ export const useImageTextOverlayStyles = ({
           },
     );
 
-    // Optional footer rendered inside the content block, directly below the
+    // IC6 integrated content surface: when a footer is present this wrapper
+    // owns the shared background and padding for the text surface and the
+    // footer, so both paint as one block and follow the block geometry.
+    const contentSurface = css({
+      position: 'relative',
+      zIndex: 1,
+      width: '100%',
+      minWidth: 0,
+      maxWidth: '100%',
+      boxSizing: 'border-box',
+    });
+
+    // Optional footer rendered inside the content surface, directly below the
     // rich text surface. It keeps the button group inside the content surface
     // width and inherits the block stacking (preset placement and free mode).
     const contentFooter = css({
@@ -92,6 +104,7 @@ export const useImageTextOverlayStyles = ({
       frame: css(frame as CSSObject),
       imageLayer,
       contentLayer,
+      contentSurface,
       contentFooter,
     };
   }, [placement.vertical, placement.horizontal, free]);
