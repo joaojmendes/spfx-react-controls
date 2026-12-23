@@ -90,6 +90,12 @@
       "require": "./dist/call-to-action-group.cjs",
       "default": "./dist/call-to-action-group.mjs"
     },
+    "./flexible-layout": {
+      "types": "./dist/flexible-layout.d.ts",
+      "import": "./dist/flexible-layout.mjs",
+      "require": "./dist/flexible-layout.cjs",
+      "default": "./dist/flexible-layout.mjs"
+    },
     "./components/QRCode/engine/components/background": {
       "types": "./dist/components/QRCode/engine/components/Background.d.ts",
       "require": "./dist/components/QRCode/engine/components/Background.cjs",
