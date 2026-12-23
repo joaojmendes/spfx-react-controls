@@ -13,15 +13,23 @@ describe("generateBrandRamp", () => {
     }
   });
 
-  it("anchors the seed at step 80 (normalized to lowercase) and ramps toward black/white", () => {
+  it("matches the official Fluent Theme Designer palette (golden values)", () => {
+    // Goldens produced by @fluentui theme-designer getBrandTokensFromPalette
+    // (microsoft/fluentui master). The port must stay bitwise identical.
     const ramp = generateBrandRamp("#0067B8");
-    expect(ramp[80]).toBe("#0067b8");
-    // Darker steps move toward black, lighter steps toward white; the
-    // endpoints keep a trace of the hue (step 10 mixes 70/80 toward black).
-    expect(ramp[10]).toBe("#000d17");
-    expect(ramp[160]).toBe("#ffffff");
-    expect(ramp[40] < ramp[80]).toBe(true);
-    expect(generateBrandRamp("#000000")[80]).toBe("#000000");
+    expect(ramp[10]).toBe("#00030a");
+    expect(ramp[40]).toBe("#003360");
+    expect(ramp[80]).toBe("#0167b9");
+    expect(ramp[160]).toBe("#cad9f9");
+    const blue = generateBrandRamp("#0078D4");
+    expect(blue[80]).toBe("#0067b8");
+    expect(blue[160]).toBe("#c6d9ff");
+  });
+
+  it("moves darker steps toward black and lighter steps toward white", () => {
+    const ramp = generateBrandRamp("#0067B8");
+    expect(ramp[10] < ramp[40]).toBe(true);
+    expect(ramp[160] > ramp[100]).toBe(true);
   });
 
   it("is deterministic: the same seed always produces the same ramp", () => {

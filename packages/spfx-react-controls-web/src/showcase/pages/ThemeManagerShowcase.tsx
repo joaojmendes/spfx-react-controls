@@ -17,7 +17,7 @@ export const ThemeManagerShowcase: React.FC = () => (
 
     <ShowcaseSection
       title="Editable gallery with draft semantics"
-      description="Every interaction emits a draft through onChange; the host owns Apply/Cancel. The dark toggle previews the dark variant without changing the committed configuration. Custom theme authoring and JSON import/export arrive in T3; SharePoint persistence in T4."
+      description="Every interaction emits a draft through onChange; the host owns Apply/Cancel. The dark toggle previews the dark variant without changing the committed configuration. Custom themes can be created, edited, duplicated, deleted, imported and exported as JSON; SharePoint persistence arrives in T4."
       code={draftSampleCode}
       previewStyle={{ width: '100%' }}
     >

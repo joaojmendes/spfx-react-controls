@@ -10,6 +10,7 @@ import {
   Text,
   tokens,
 } from "@fluentui/react-components";
+import { CustomThemeSection } from "./CustomThemeSection";
 import { DetailsList } from "../DetailsList/DetailsList";
 import type { IColumn } from "../DetailsList/DetailsList.types";
 import { ItemPicker } from "../ItemPicker/ItemPicker";
@@ -261,6 +262,10 @@ export const ThemeManager: React.FC<IThemeManagerProps> = ({
           );
         })}
       </div>
+
+      {/* T3 authoring: editors create, edit, duplicate, delete, import and
+          export custom palettes; every mutation emits a draft via onChange. */}
+      {canEdit && <CustomThemeSection value={value} onChange={onChange} />}
 
       <Text className={styles.sectionLabel} as="span">
         Preview
