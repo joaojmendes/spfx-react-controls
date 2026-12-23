@@ -1,23 +1,9 @@
 import * as React from "react";
 import { Button } from "@fluentui/react-components";
 import { ResizeRegular } from "@fluentui/react-icons";
-import type { IFlexibleLayoutItem } from "./IFlexibleLayoutItem";
 import type { IFlexibleLayoutResizeEdge } from "./IFlexibleLayoutResizeEdge";
 import { useFlexibleLayoutStyles } from "./useFlexibleLayoutStyles";
-
-export interface IFlexibleLayoutResizeHandlesProps<T> {
-  item: IFlexibleLayoutItem<T>;
-  onStartResize: (
-    event: React.PointerEvent<HTMLElement>,
-    item: IFlexibleLayoutItem<T>,
-    edge: IFlexibleLayoutResizeEdge,
-  ) => void;
-  onHandleKeyDown: (
-    event: React.KeyboardEvent<HTMLElement>,
-    item: IFlexibleLayoutItem<T>,
-    edge: IFlexibleLayoutResizeEdge | "move",
-  ) => void;
-}
+import type { IFlexibleLayoutResizeHandlesProps } from "./IFlexibleLayoutResizeHandlesProps";
 
 interface IResizeHandleDescriptor {
   edge: IFlexibleLayoutResizeEdge;

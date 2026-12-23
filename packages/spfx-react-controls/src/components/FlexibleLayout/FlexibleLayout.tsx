@@ -114,16 +114,20 @@ export const FlexibleLayout = <T,>({
       ref={containerRef}
       data-flexible-layout-canvas=""
       data-flexible-layout-editing={editMode && !isProjected ? "" : undefined}
-      className={
-        className
-          ? `${styles.canvas({ columns: canvasColumns, rowHeight: grid.rowHeight, rowGap: grid.rowGap, columnGap: grid.columnGap })} ${className}`
-          : styles.canvas({
-            columns: canvasColumns,
-            rowHeight: grid.rowHeight,
-            rowGap: grid.rowGap,
-            columnGap: grid.columnGap,
-          })
-      }
+      className={[
+        styles.canvas({
+          columns: canvasColumns,
+          rowHeight: grid.rowHeight,
+          rowGap: grid.rowGap,
+          columnGap: grid.columnGap,
+        }),
+        // Suppress native text selection while a drag/resize is in flight.
+        gestures.gesture ? styles.dragging : undefined,
+        styles.reducedMotion,
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
       {items.map((item) => {
         const { geometry } = geometryFor(item);

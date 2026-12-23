@@ -55,6 +55,8 @@ export const FlexibleLayoutEditableSample: React.FC = () => {
   const [useSeparateGaps, setUseSeparateGaps] = React.useState(false);
   const [rowGap, setRowGap] = React.useState(12);
   const [columnGap, setColumnGap] = React.useState(12);
+  // Mirrors the canvas to exercise RTL placement and mirrored gesture math.
+  const [rtl, setRtl] = React.useState(false);
 
   const addItem = (): void => {
     const geometry = findFreeRect(4, 4, undefined, { columns: 12, rowHeight: 40, gap, rowGap: gap, columnGap: gap }, items);
@@ -93,6 +95,7 @@ export const FlexibleLayoutEditableSample: React.FC = () => {
         <Button size="small" onClick={() => setItems(cloneItems())}>
           Reset layout
         </Button>
+        <Switch checked={rtl} onChange={(_, data) => setRtl(data.checked)} label="RTL canvas" />
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalL }}>
@@ -123,7 +126,8 @@ export const FlexibleLayoutEditableSample: React.FC = () => {
         )}
       </div>
 
-      <FlexibleLayout<IWidgetData>
+      <div dir={rtl ? 'rtl' : 'ltr'}>
+        <FlexibleLayout<IWidgetData>
         items={items}
         grid={{ gap, rowGap: useSeparateGaps ? rowGap : gap, columnGap: useSeparateGaps ? columnGap : gap }}
         editMode={editMode}
@@ -157,7 +161,8 @@ export const FlexibleLayoutEditableSample: React.FC = () => {
             onClick={() => removeItem(item.id)}
           />
         )}
-      />
+        />
+      </div>
     </div>
   );
 };

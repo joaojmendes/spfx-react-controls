@@ -29,6 +29,7 @@ Most also have a focused entry point, for example
 | [`Space`](../packages/spfx-react-controls/src/components/Space/README.md) | Renders a block of whitespace. |
 | [`AspectRatio`](../packages/spfx-react-controls/src/components/AspectRatio/README.md) | Constrains children to a fixed aspect ratio. |
 | [`SplitPane`](../packages/spfx-react-controls/src/components/SplitPane/README.md) | Two panes with a draggable divider. |
+| [`FlexibleLayout`](../packages/spfx-react-controls/src/components/FlexibleLayout/README.md) | Controlled dashboard canvas: drag/resize widgets with swap-or-push displacement, keyboard gestures, RTL, responsive projection and accessibility (forced colors, reduced motion). |
 | [`Popup`](../packages/spfx-react-controls/src/components/Popup/README.md) | Floating popup anchored to a screen coordinate. |
 
 ## Typography and content

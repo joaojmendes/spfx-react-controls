@@ -209,6 +209,23 @@ describe("FlexibleLayout edit mode (Phase 2, Step 2)", () => {
     expect(onSelectionChange).toHaveBeenCalledWith("a");
   });
 
+  it("selects the focused item with Enter and Space keys in edit mode", async () => {
+    const onSelectionChange = vi.fn();
+    await renderLayout({ editMode: true, onSelectionChange });
+    await React.act(async () => {
+      itemElement("b")!.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }),
+      );
+    });
+    expect(onSelectionChange).toHaveBeenCalledWith("b");
+    await React.act(async () => {
+      itemElement("c")!.dispatchEvent(
+        new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true }),
+      );
+    });
+    expect(onSelectionChange).toHaveBeenCalledWith("c");
+  });
+
   it("never commits during pointer moves; a valid drop commits once", async () => {
     const onLayoutChange = vi.fn();
     await renderLayout({ editMode: true, selectedItemId: "b", onLayoutChange });

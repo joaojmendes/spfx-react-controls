@@ -253,11 +253,24 @@ describe("projectLayout", () => {
     expect(projected.map((p) => p.geometry)).toEqual([geom(0, 0, 12, 4), geom(0, 4, 4, 4)]);
   });
 
-  it("clamps spans and x offsets to the projected column count", () => {
+  it("stacks every widget full width on projected rungs", () => {
     const items = [item("a", geom(9, 0, 12, 4)), item("b", geom(0, 8, 8, 2))];
     const projected = projectLayout(items, grid, 4);
-    expect(projected[0].geometry).toEqual(geom(0, 0, 4, 4)); // width clamped 12→4, x clamped
-    expect(projected[1].geometry).toEqual(geom(0, 8, 4, 2)); // width clamped 8→4
+    // Projected widths always fill the full projected grid — no half-width
+    // widgets or holes on narrow canvases.
+    expect(projected[0].geometry).toEqual(geom(0, 0, 4, 4));
+    expect(projected[1].geometry).toEqual(geom(0, 4, 4, 2));
+  });
+
+  it("stacks partial-span widgets full width in reading order", () => {
+    // b keeps a partial span on the canonical 12 columns; projected to 8 it
+    // must fill the full width and stack below a.
+    const items = [
+      item("a", geom(0, 0, 4, 2)),
+      item("b", geom(4, 2, 4, 2)),
+    ];
+    const projected = projectLayout(items, grid, 8);
+    expect(projected.map((p) => p.geometry)).toEqual([geom(0, 0, 8, 2), geom(0, 2, 8, 2)]);
   });
 
   it("keeps reading order (y, x, id) and resolves collisions by moving down", () => {

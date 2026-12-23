@@ -204,11 +204,12 @@ export const sortInReadingOrder = <T extends Pick<IFlexibleLayoutItem, "id" | "g
   );
 
 /**
- * Deterministic responsive projection (ADR-3). Projects canonical geometry
- * onto `targetColumns` (fewer than the canonical grid) by clamping spans and
- * horizontal offsets, then resolving any overlap by moving items down in
- * stable reading order (y, x, id). Purely visual: the canonical geometry is
- * never rewritten into storage by this function.
+ * Deterministic responsive projection (ADR-3). On projected rungs
+ * (targetColumns < canonical columns) every widget fills the FULL projected
+ * width and items stack in stable reading order (y, x, id) — no partial
+ * spans, so a narrow canvas never shows holes or half-width widgets. At the
+ * canonical column count the geometry passes through unchanged. Purely
+ * visual: the canonical geometry is never rewritten into storage.
  */
 export const projectLayout = <T extends Pick<IFlexibleLayoutItem, "id" | "geometry">>(
   items: readonly T[],
@@ -217,18 +218,23 @@ export const projectLayout = <T extends Pick<IFlexibleLayoutItem, "id" | "geomet
 ): Array<{ item: T; geometry: IFlexibleLayoutGeometry }> => {
   const columns =
     Number.isInteger(targetColumns) && targetColumns >= 1 ? Math.min(targetColumns, grid.columns) : grid.columns;
+  const isProjection = columns < grid.columns;
   const placed: Array<{ item: T; geometry: IFlexibleLayoutGeometry }> = [];
   for (const item of sortInReadingOrder(items)) {
-    const width = Math.min(Math.max(item.geometry.width, 1), columns);
+    const width = isProjection
+      ? columns
+      : Math.min(Math.max(item.geometry.width, 1), columns);
     const height = Math.max(item.geometry.height, 1);
-    const x = Math.min(Math.max(item.geometry.x, 0), columns - width);
-    let y = Math.max(item.geometry.y, 0);
-    // Resolve collisions with already-placed items by moving down; the
-    // result is deterministic because reading order is total (y, x, id).
-    while (placed.some((p) => rectanglesOverlap({ x, y, width, height }, p.geometry))) {
-      y += 1;
+    // Greedy first-fit: topmost row, then leftmost free column. Deterministic
+    // because reading order is total (y, x, id) and the scan order is fixed.
+    search: for (let y = 0; ; y += 1) {
+      for (let x = 0; x <= columns - width; x += 1) {
+        const candidate: IFlexibleLayoutGeometry = { x, y, width, height };
+        if (placed.some((p) => rectanglesOverlap(candidate, p.geometry))) continue;
+        placed.push({ item, geometry: candidate });
+        break search;
+      }
     }
-    placed.push({ item, geometry: { x, y, width, height } });
   }
   return placed;
 };

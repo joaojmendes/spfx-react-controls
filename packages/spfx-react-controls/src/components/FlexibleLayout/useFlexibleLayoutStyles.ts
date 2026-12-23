@@ -20,6 +20,10 @@ export const useFlexibleLayoutStyles = (): {
   previewGhostValid: string;
   previewGhostInvalid: string;
   content: string;
+  /** Reduced-motion guard applied to the canvas (disables inner transitions). */
+  reducedMotion: string;
+  /** Applied to the canvas while a drag/resize gesture is in flight. */
+  dragging: string;
   /** Shared surface for the floating gesture handles. */
   handleSlot: string;
   handleSlotDrag: string;
@@ -56,6 +60,25 @@ export const useFlexibleLayoutStyles = (): {
       minHeight: 0,
       position: "relative",
     }),
+  /**
+   * Reduced-motion guard: Fluent controls animate hover/appearance changes;
+   * users who opt out get instant chrome instead.
+   */
+  reducedMotion: css({
+    "@media (prefers-reduced-motion: reduce)": {
+      "*": {
+        transition: "none",
+        animation: "none",
+      },
+    },
+  }),
+  /**
+   * Suppresses native text selection while dragging from a handle so the
+   * pointer sweep does not highlight widget content.
+   */
+  dragging: css({
+    userSelect: "none",
+  }),
   itemSelected: css({
     outline: `2px solid ${tokens.colorBrandStroke2}`,
     outlineOffset: "2px",
