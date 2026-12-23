@@ -134,6 +134,16 @@ export const categories = [
   },
   {
     container: 'components',
+    path: '/flexiblelayout',
+    title: 'FlexibleLayout',
+    description:
+      'Generic controlled dashboard canvas on a 12-column grid — drag/resize widget chrome with snapped previews, overlap rejection, first-free-rectangle placement, and deterministic responsive projection in read mode.',
+    icon: <GridDots24Regular />,
+    count: 2,
+    color: tokens.colorPaletteForestBorderActive,
+  },
+  {
+    container: 'components',
     path: '/blockquote',
     title: 'Blockquote',
     description:
