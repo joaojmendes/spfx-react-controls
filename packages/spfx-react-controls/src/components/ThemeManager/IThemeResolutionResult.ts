@@ -12,4 +12,11 @@ export interface IThemeResolutionResult {
   appearance: "light" | "dark";
   /** Recoverable warning text when a fallback was applied; undefined when clean. */
   warning?: string;
+  /**
+   * Resolved canvas fill for the effective appearance (hex). Painted behind
+   * neutral content surfaces: the muted surface seed for `canvasVariant`
+   * "neutral", or the brand color (ramp 80 light / 40 dark) for "brand".
+   * Undefined for the host source, which has no canvas variants.
+   */
+  canvasColor?: string;
 }

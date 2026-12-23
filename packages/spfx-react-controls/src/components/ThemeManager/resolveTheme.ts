@@ -1,9 +1,34 @@
-import { webDarkTheme, webLightTheme, type Theme } from "@fluentui/react-components";
+import { webDarkTheme, webLightTheme, type BrandVariants, type Theme } from "@fluentui/react-components";
 import { createDarkTheme, createLightTheme } from "@fluentui/react-theme";
+import { adaptBrandCanvasTheme } from "./adaptBrandCanvasTheme";
 import type { IThemeConfiguration } from "./IThemeConfiguration";
 import type { IThemeDefinition } from "./IThemeDefinition";
 import type { IThemeResolutionResult } from "./IThemeResolutionResult";
-import { THEME_MANAGER_PRESETS } from "./themeRamp";
+import { THEME_MANAGER_DEFAULT_BRAND_SEED } from "./ThemeManager.constants";
+import { generateBrandRamp, THEME_MANAGER_PRESETS } from "./themeRamp";
+
+/** Brand canvas steps: the primary at light, a darker step for dark mode. */
+const BRAND_CANVAS_LIGHT_STEP = 80;
+const BRAND_CANVAS_DARK_STEP = 40;
+
+
+/**
+ * Resolves the canvas fill for a branded ramp. `brand` paints the canvas with
+ * the brand color (SharePoint classic variant); `neutral` uses the curated
+ * surface seeds with a ramp-derived fallback.
+ */
+const resolveCanvasColor = (
+  ramp: BrandVariants,
+  surfaces: IThemeDefinition["surfaces"],
+  variant: IThemeConfiguration["canvasVariant"],
+  dark: boolean,
+): string => {
+  if (variant === "brand") {
+    return dark ? ramp[BRAND_CANVAS_DARK_STEP] : ramp[BRAND_CANVAS_LIGHT_STEP];
+  }
+  const fallback = dark ? ramp[20] : ramp[140];
+  return dark ? surfaces?.darkCanvas ?? fallback : surfaces?.lightCanvas ?? fallback;
+};
 
 export interface IResolveThemeOptions {
   /** The shared theme document to resolve. */
@@ -50,12 +75,32 @@ export const resolveTheme = (options: IResolveThemeOptions): IThemeResolutionRes
     };
   }
 
-  const { themeId, appearance } = configuration.selection;
+  const { appearance } = configuration.selection;
   const dark =
     appearance === "dark" ||
     (appearance === "system" && systemPrefersDark === true) ||
     (appearance === "host" && hostIsDark === true);
 
+  if (configuration.selection.source === "default") {
+    const base = dark ? webDarkTheme : webLightTheme;
+    const ramp = generateBrandRamp(THEME_MANAGER_DEFAULT_BRAND_SEED);
+    const canvas = resolveCanvasColor(
+      ramp,
+      undefined,
+      configuration.canvasVariant,
+      dark,
+    );
+    return {
+      theme:
+        configuration.canvasVariant === "brand"
+          ? adaptBrandCanvasTheme(base, ramp, canvas)
+          : base,
+      appearance: dark ? "dark" : "light",
+      canvasColor: canvas,
+    };
+  }
+
+  const { themeId } = configuration.selection;
   const definition = findDefinition(configuration, configuration.selection.source, themeId);
   if (!definition) {
     return {
@@ -65,5 +110,19 @@ export const resolveTheme = (options: IResolveThemeOptions): IThemeResolutionRes
     };
   }
 
-  return { theme: buildTheme(definition, dark), appearance: dark ? "dark" : "light" };
+  const canvas = resolveCanvasColor(
+    definition.brandRamp,
+    definition.surfaces,
+    configuration.canvasVariant,
+    dark,
+  );
+  const base = buildTheme(definition, dark);
+  return {
+    theme:
+      configuration.canvasVariant === "brand"
+        ? adaptBrandCanvasTheme(base, definition.brandRamp, canvas)
+        : base,
+    appearance: dark ? "dark" : "light",
+    canvasColor: canvas,
+  };
 };

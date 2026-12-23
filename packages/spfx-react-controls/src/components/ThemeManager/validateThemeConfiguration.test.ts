@@ -96,4 +96,27 @@ describe("validateThemeConfiguration", () => {
     expect(parseThemeConfiguration(JSON.stringify(validDocument)).value).toEqual(validDocument);
     expect(parseThemeConfiguration("x".repeat(128 * 1024 + 1)).error).toMatch(/128 kib/i);
   });
+
+  it("accepts the optional canvas variant and rejects invalid values", () => {
+    const brand = validateThemeConfiguration({
+      ...validDocument,
+      canvasVariant: "brand",
+    });
+    expect(brand.error).toBeUndefined();
+    expect(brand.value?.canvasVariant).toBe("brand");
+
+    const neutral = validateThemeConfiguration({
+      ...validDocument,
+      canvasVariant: "neutral",
+    });
+    expect(neutral.error).toBeUndefined();
+    expect(neutral.value?.canvasVariant).toBe("neutral");
+
+    expect(
+      validateThemeConfiguration({ ...validDocument, canvasVariant: "inverted" }).error,
+    ).toMatch(/canvas variant/i);
+    expect(
+      validateThemeConfiguration({ ...validDocument, canvasVariant: 42 }).error,
+    ).toMatch(/canvas variant/i);
+  });
 });

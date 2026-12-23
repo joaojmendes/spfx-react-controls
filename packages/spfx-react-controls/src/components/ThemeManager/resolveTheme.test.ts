@@ -32,6 +32,20 @@ describe("resolveTheme", () => {
     expect(result.warning).toMatch(/host theme/i);
   });
 
+  it("resolves the Fluent default source to the accessible web themes", async () => {
+    const { resolveTheme } = await import("./resolveTheme");
+    const light = resolveTheme({
+      configuration: { ...baseConfiguration, selection: { source: "default", appearance: "light" } },
+    });
+    expect(light.theme).toBe(webLightTheme);
+    expect(light.warning).toBeUndefined();
+    const dark = resolveTheme({
+      configuration: { ...baseConfiguration, selection: { source: "default", appearance: "dark" } },
+    });
+    expect(dark.theme).toBe(webDarkTheme);
+    expect(dark.appearance).toBe("dark");
+  });
+
   it("builds a light branded theme from a preset selection", async () => {
     const { resolveTheme } = await import("./resolveTheme");
     const ocean = THEME_MANAGER_PRESETS.find((preset) => preset.id === "ocean")!;
@@ -134,5 +148,124 @@ describe("resolveTheme", () => {
     resolveTheme({ configuration });
     expect(JSON.stringify(configuration)).toBe(before);
     expect(JSON.stringify(THEME_MANAGER_PRESETS)).toBe(catalogBefore);
+  });
+
+  it("paints the canvas with the brand color for the brand variant", async () => {
+    const { resolveTheme } = await import("./resolveTheme");
+    const obsidian = THEME_MANAGER_PRESETS.find((preset) => preset.id === "obsidian-gold")!;
+    const light = resolveTheme({
+      configuration: {
+        ...baseConfiguration,
+        selection: { source: "preset", themeId: "obsidian-gold", appearance: "light" },
+        canvasVariant: "brand",
+      },
+    });
+    expect(light.canvasColor).toBe(obsidian.brandRamp[80]);
+
+    const dark = resolveTheme({
+      configuration: {
+        ...baseConfiguration,
+        selection: { source: "preset", themeId: "obsidian-gold", appearance: "dark" },
+        canvasVariant: "brand",
+      },
+    });
+    expect(dark.canvasColor).toBe(obsidian.brandRamp[40]);
+  });
+
+  it("adapts every control for the brand canvas like an inverted SharePoint section", async () => {
+    const { resolveTheme } = await import("./resolveTheme");
+    const obsidian = THEME_MANAGER_PRESETS.find((preset) => preset.id === "obsidian-gold")!;
+    const brand = resolveTheme({
+      configuration: {
+        ...baseConfiguration,
+        selection: { source: "preset", themeId: "obsidian-gold", appearance: "light" },
+        canvasVariant: "brand",
+      },
+    });
+    // Surfaces blend into the canvas…
+    expect(brand.theme.colorNeutralBackground1).toBe(obsidian.brandRamp[80]);
+    // …text and strokes invert…
+    expect(brand.theme.colorNeutralForeground1).toBe("#ffffff");
+    expect(brand.theme.colorNeutralStrokeAccessible).toBe("#ffffff");
+    // …and primary buttons invert to white with a dark brand label.
+    expect(brand.theme.colorBrandBackground).toBe("#ffffff");
+    expect(brand.theme.colorBrandForeground1).toBe(obsidian.brandRamp[20]);
+    // Fluent paints button labels with the on-brand / static inverted
+    // foregrounds; both must take the dark brand color on the white button.
+    expect(brand.theme.colorNeutralForegroundOnBrand).toBe(obsidian.brandRamp[20]);
+    expect(brand.theme.colorNeutralForegroundStaticInverted).toBe(obsidian.brandRamp[20]);
+
+    // The neutral variant keeps the untouched branded theme.
+    const neutral = resolveTheme({
+      configuration: {
+        ...baseConfiguration,
+        selection: { source: "preset", themeId: "obsidian-gold", appearance: "light" },
+      },
+    });
+    expect(neutral.theme.colorNeutralForeground1).not.toBe("#ffffff");
+    expect(neutral.theme.colorBrandBackground).toBe(obsidian.brandRamp[80]);
+  });
+
+  it("uses the curated surface seeds for the neutral canvas and no variant", async () => {
+    const { resolveTheme } = await import("./resolveTheme");
+    const forest = THEME_MANAGER_PRESETS.find((preset) => preset.id === "forest")!;
+    const light = resolveTheme({
+      configuration: {
+        ...baseConfiguration,
+        selection: { source: "preset", themeId: "forest", appearance: "light" },
+      },
+    });
+    expect(light.canvasColor).toBe(forest.surfaces?.lightCanvas);
+
+    const dark = resolveTheme({
+      configuration: {
+        ...baseConfiguration,
+        selection: { source: "preset", themeId: "forest", appearance: "dark" },
+        canvasVariant: "neutral",
+      },
+    });
+    expect(dark.canvasColor).toBe(forest.surfaces?.darkCanvas);
+  });
+
+  it("resolves a brand canvas for the Fluent default source", async () => {
+    const { resolveTheme } = await import("./resolveTheme");
+    const { generateBrandRamp } = await import("./themeRamp");
+    const { THEME_MANAGER_DEFAULT_BRAND_SEED } = await import("./ThemeManager.constants");
+    const result = resolveTheme({
+      configuration: {
+        ...baseConfiguration,
+        selection: { source: "default", appearance: "light" },
+        canvasVariant: "brand",
+      },
+    });
+    expect(result.canvasColor).toBe(
+      generateBrandRamp(THEME_MANAGER_DEFAULT_BRAND_SEED)[80],
+    );
+  });
+
+  it("has no canvas for the host source", async () => {
+    const { resolveTheme } = await import("./resolveTheme");
+    const result = resolveTheme({
+      configuration: { ...baseConfiguration, selection: { source: "host" } },
+      hostTheme: webLightTheme,
+    });
+    expect(result.canvasColor).toBeUndefined();
+  });
+
+  it("resolves every catalog preset in both light and dark without warnings", async () => {
+    const { resolveTheme } = await import("./resolveTheme");
+    for (const preset of THEME_MANAGER_PRESETS) {
+      for (const appearance of ["light", "dark"] as const) {
+        const configuration = {
+          ...baseConfiguration,
+          selection: { source: "preset" as const, themeId: preset.id, appearance },
+        };
+        const result = resolveTheme({ configuration });
+        expect(result.warning, `${preset.id} (${appearance})`).toBeUndefined();
+        expect(result.appearance).toBe(appearance);
+        expect(result.theme.colorBrandBackground).toMatch(/^#[0-9a-f]{6}$/i);
+        expect(result.theme.colorNeutralBackground1).toMatch(/^#[0-9a-f]{6}$/i);
+      }
+    }
   });
 });

@@ -40,7 +40,7 @@ describe("generateBrandRamp", () => {
 });
 
 describe("preset catalog", () => {
-  it("contains the eight curated families with stable ids", () => {
+  it("contains the curated families with stable append-only ids", () => {
     expect(THEME_MANAGER_PRESETS.map((preset) => preset.id)).toEqual([
       "ocean",
       "forest",
@@ -50,6 +50,49 @@ describe("preset catalog", () => {
       "nordic",
       "emerald",
       "graphite",
+      // Extended catalog from onething.design (append-only; ids must never be reordered).
+      "obsidian-gold",
+      "cyber-lime",
+      "plasma-purple",
+      "deep-mauve",
+      "charcoal-rose",
+      "retro-teal",
+      "butter-slate",
+      "onyx-sage",
+      "emerald-cream",
+      "corporate-cloud",
+      "ink-paper",
+      "trust-blue",
+      "graphite-steel",
+      "warm-corporate",
+      "ink-on-paper",
+      "indigo-white",
+      "espresso-cream",
+      "charcoal-sand",
+      "terracotta-sand",
+      "ocean-clay",
+      "digital-earth",
+      "clay-teal",
+      "slate-mint",
+      "teal-ice",
+      "stormy-morning",
+      "pure-monochrome",
+      "warm-greyscale",
+      "cool-concrete",
+      "blue-mono",
+      "sage-mono",
+      "midnight-ui",
+      "amber-noir",
+      "midnight-brass",
+      "peach-soft",
+      "electric-kiwi",
+      "bubblegum-pop",
+      "tropical-punch",
+      "mint-cream",
+      "cotton-candy",
+      "soft-brutalist",
+      "vapour-chrome",
+      "plum-champagne",
     ]);
   });
 
@@ -74,6 +117,6 @@ describe("preset catalog", () => {
     const catalog = buildPresetCatalog(seeds);
     expect(catalog).toHaveLength(1);
     expect(catalog[0].id).toBe("test");
-    expect(THEME_MANAGER_PRESETS).toHaveLength(8);
+    expect(THEME_MANAGER_PRESETS).toHaveLength(50);
   });
 });

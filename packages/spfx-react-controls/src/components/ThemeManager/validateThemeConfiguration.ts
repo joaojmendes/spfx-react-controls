@@ -78,7 +78,7 @@ const validateSelection = (value: unknown): boolean => {
   if (!isPlainObject(value)) return false;
   const source = value.source;
   if (source === "host") return Object.keys(value).length === 1;
-  if (source !== "preset" && source !== "custom") return false;
+  if (source !== "default" && source !== "preset" && source !== "custom") return false;
   const allowed = new Set(["source", "themeId", "appearance"]);
   if (!Object.keys(value).every((key) => allowed.has(key))) return false;
   return isSafeId(value.themeId) && isAppearance(value.appearance);
@@ -111,6 +111,7 @@ export const validateThemeConfiguration = (
     "selection",
     "customThemes",
     "allowPersonalAppearance",
+    "canvasVariant",
   ]);
   if (!Object.keys(input).every((key) => allowed.has(key))) {
     return { error: "Theme document contains unknown fields." };
@@ -133,12 +134,22 @@ export const validateThemeConfiguration = (
   if (typeof input.allowPersonalAppearance !== "boolean") {
     return { error: "Theme document has an invalid personal appearance flag." };
   }
+  if (
+    input.canvasVariant !== undefined &&
+    input.canvasVariant !== "neutral" &&
+    input.canvasVariant !== "brand"
+  ) {
+    return { error: "Theme document has an invalid canvas variant." };
+  }
   const value: IThemeConfiguration = {
     schemaVersion: THEME_MANAGER_SCHEMA_VERSION,
     applicationId: input.applicationId,
     selection: input.selection as IThemeConfiguration["selection"],
     customThemes: Object.freeze([...(input.customThemes as IThemeDefinition[])]),
     allowPersonalAppearance: input.allowPersonalAppearance,
+    ...(input.canvasVariant !== undefined
+      ? { canvasVariant: input.canvasVariant as IThemeConfiguration["canvasVariant"] }
+      : {}),
   };
   return { value };
 };

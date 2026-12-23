@@ -144,6 +144,16 @@ export const categories = [
   },
   {
     container: 'components',
+    path: '/thememanager',
+    title: 'ThemeManager',
+    description:
+      'Controlled curated theme gallery — Follow SharePoint, Fluent defaults and eight families with light/dark/system/host appearances, live preview under a nested provider, and host-owned draft Apply/Cancel semantics.',
+    icon: <Color24Regular />,
+    count: 2,
+    color: tokens.colorPaletteForestBorderActive,
+  },
+  {
+    container: 'components',
     path: '/blockquote',
     title: 'Blockquote',
     description:
