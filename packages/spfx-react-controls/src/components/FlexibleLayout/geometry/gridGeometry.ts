@@ -9,6 +9,7 @@ import {
 import type { IFlexibleLayoutConstraints } from "../IFlexibleLayoutConstraints";
 import type { IFlexibleLayoutGeometry } from "../IFlexibleLayoutGeometry";
 import type { IFlexibleLayoutGrid } from "../IFlexibleLayoutGrid";
+import type { IFlexibleLayoutResolvedGrid } from "../IFlexibleLayoutResolvedGrid";
 import type { IFlexibleLayoutItem } from "../IFlexibleLayoutItem";
 import type { IResolvedConstraints } from "../IResolvedConstraints";
 
@@ -36,19 +37,29 @@ export {
  */
 
 /**
- * Normalizes grid settings to usable positive values, falling back to the
- * MVP defaults. Non-finite or non-positive values are replaced, never thrown.
+ * Normalizes grid settings to usable values, falling back to the MVP
+ * defaults. Non-finite or negative values are replaced, never thrown.
+ * `gap` accepts 0 (flush widgets); the optional `rowGap`/`columnGap`
+ * overrides fall back to the resolved shared gap when invalid or omitted.
  */
-export const resolveGrid = (grid?: Partial<IFlexibleLayoutGrid>): Required<IFlexibleLayoutGrid> => {
+export const resolveGrid = (grid?: Partial<IFlexibleLayoutGrid>): IFlexibleLayoutResolvedGrid => {
   const positiveInt = (value: unknown, fallback: number): number => {
     if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
     const normalized = Math.floor(value);
     return normalized >= 1 ? normalized : fallback;
   };
+  const nonNegativeInt = (value: unknown, fallback: number): number => {
+    if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
+    const normalized = Math.floor(value);
+    return normalized >= 0 ? normalized : fallback;
+  };
+  const gap = nonNegativeInt(grid?.gap, FLEXIBLE_LAYOUT_DEFAULT_GAP);
   return {
     columns: positiveInt(grid?.columns, FLEXIBLE_LAYOUT_DEFAULT_COLUMNS),
     rowHeight: positiveInt(grid?.rowHeight, FLEXIBLE_LAYOUT_DEFAULT_ROW_HEIGHT),
-    gap: positiveInt(grid?.gap, FLEXIBLE_LAYOUT_DEFAULT_GAP),
+    gap,
+    rowGap: nonNegativeInt(grid?.rowGap, gap),
+    columnGap: nonNegativeInt(grid?.columnGap, gap),
   };
 };
 
@@ -58,7 +69,7 @@ export const resolveGrid = (grid?: Partial<IFlexibleLayoutGrid>): Required<IFlex
  */
 export const resolveConstraints = (
   constraints: IFlexibleLayoutConstraints | undefined,
-  grid: Required<IFlexibleLayoutGrid>,
+  grid: IFlexibleLayoutResolvedGrid,
 ): IResolvedConstraints => {
   const span = (value: number | undefined, fallback: number, max: number): number => {
     if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
@@ -81,7 +92,7 @@ export const resolveConstraints = (
 /** True when all geometry values are integers within the grid bounds. */
 export const isGeometryValid = (
   geometry: IFlexibleLayoutGeometry,
-  grid: Required<IFlexibleLayoutGrid>,
+  grid: IFlexibleLayoutResolvedGrid,
 ): boolean => {
   const { x, y, width, height } = geometry ?? ({} as IFlexibleLayoutGeometry);
   return (
@@ -116,7 +127,7 @@ export const rectanglesOverlap = (
 export const canPlace = (
   candidate: IFlexibleLayoutGeometry,
   constraints: IFlexibleLayoutConstraints | undefined,
-  grid: Required<IFlexibleLayoutGrid>,
+  grid: IFlexibleLayoutResolvedGrid,
   items: readonly Pick<IFlexibleLayoutItem, "id" | "geometry">[],
   ignoreId?: string,
 ): boolean => {
@@ -139,7 +150,7 @@ export const canPlace = (
 export const clampGeometry = (
   geometry: IFlexibleLayoutGeometry,
   constraints: IFlexibleLayoutConstraints | undefined,
-  grid: Required<IFlexibleLayoutGrid>,
+  grid: IFlexibleLayoutResolvedGrid,
 ): IFlexibleLayoutGeometry => {
   const resolved = resolveConstraints(constraints, grid);
   const width = Math.min(
@@ -168,7 +179,7 @@ export const findFreeRect = (
   width: number,
   height: number,
   constraints: IFlexibleLayoutConstraints | undefined,
-  grid: Required<IFlexibleLayoutGrid>,
+  grid: IFlexibleLayoutResolvedGrid,
   items: readonly Pick<IFlexibleLayoutItem, "id" | "geometry">[],
   ignoreId?: string,
 ): IFlexibleLayoutGeometry | undefined => {
@@ -201,7 +212,7 @@ export const sortInReadingOrder = <T extends Pick<IFlexibleLayoutItem, "id" | "g
  */
 export const projectLayout = <T extends Pick<IFlexibleLayoutItem, "id" | "geometry">>(
   items: readonly T[],
-  grid: Required<IFlexibleLayoutGrid>,
+  grid: IFlexibleLayoutResolvedGrid,
   targetColumns: number,
 ): Array<{ item: T; geometry: IFlexibleLayoutGeometry }> => {
   const columns =

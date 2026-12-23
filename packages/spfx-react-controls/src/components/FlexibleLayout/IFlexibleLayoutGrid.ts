@@ -7,6 +7,13 @@ export interface IFlexibleLayoutGrid {
   columns: number;
   /** Row unit in pixels (MVP default: 40). */
   rowHeight: number;
-  /** Gap between grid tracks in pixels (MVP default: 12). */
+  /**
+   * Shared gap between grid tracks in pixels (MVP default: 12). Use 0 for
+   * flush widgets; overridden per axis by rowGap/columnGap when provided.
+   */
   gap: number;
+  /** Vertical gap override in pixels; falls back to `gap` when omitted. */
+  rowGap?: number;
+  /** Horizontal gap override in pixels; falls back to `gap` when omitted. */
+  columnGap?: number;
 }

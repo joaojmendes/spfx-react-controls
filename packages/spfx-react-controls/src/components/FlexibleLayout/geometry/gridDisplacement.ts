@@ -1,8 +1,8 @@
 import { FLEXIBLE_LAYOUT_MAX_ROWS } from "../FlexibleLayout.constants";
 import type { IFlexibleLayoutDisplacement } from "../IFlexibleLayoutDisplacement";
 import type { IFlexibleLayoutGeometry } from "../IFlexibleLayoutGeometry";
-import type { IFlexibleLayoutGrid } from "../IFlexibleLayoutGrid";
 import type { IFlexibleLayoutItem } from "../IFlexibleLayoutItem";
+import type { IFlexibleLayoutResolvedGrid } from "../IFlexibleLayoutResolvedGrid";
 import {
   rectanglesOverlap,
   resolveConstraints,
@@ -20,7 +20,7 @@ const fitsInside = (inner: IFlexibleLayoutGeometry, outer: IFlexibleLayoutGeomet
 const swapSpanAllowed = (
   occupant: IFlexibleLayoutItem,
   target: IFlexibleLayoutGeometry,
-  grid: Required<IFlexibleLayoutGrid>,
+  grid: IFlexibleLayoutResolvedGrid,
 ): boolean => {
   const resolved = resolveConstraints(occupant.constraints, grid);
   return (
@@ -123,7 +123,7 @@ export interface IResolveDisplacementOptions {
 export const resolveDisplacement = (
   candidate: IFlexibleLayoutGeometry,
   dragged: Pick<IFlexibleLayoutItem, "id" | "geometry">,
-  grid: Required<IFlexibleLayoutGrid>,
+  grid: IFlexibleLayoutResolvedGrid,
   items: readonly IFlexibleLayoutItem[],
   options: IResolveDisplacementOptions = {},
 ): IFlexibleLayoutDisplacement => {

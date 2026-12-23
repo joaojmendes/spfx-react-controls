@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button, Card, Switch, tokens } from '@fluentui/react-components';
+import { Button, Card, Field, Slider, Switch, tokens } from '@fluentui/react-components';
 import { DeleteRegular, AddRegular } from '@fluentui/react-icons';
 import {
   FlexibleLayout,
@@ -50,9 +50,14 @@ export const FlexibleLayoutEditableSample: React.FC = () => {
   const [items, setItems] = React.useState<IFlexibleLayoutItem<IWidgetData>[]>(cloneItems);
   const [editMode, setEditMode] = React.useState(true);
   const [selectedItemId, setSelectedItemId] = React.useState<string | undefined>('stats');
+  // Configurable canvas spacing: one shared gap plus optional per-axis overrides.
+  const [gap, setGap] = React.useState(12);
+  const [useSeparateGaps, setUseSeparateGaps] = React.useState(false);
+  const [rowGap, setRowGap] = React.useState(12);
+  const [columnGap, setColumnGap] = React.useState(12);
 
   const addItem = (): void => {
-    const geometry = findFreeRect(4, 4, undefined, { columns: 12, rowHeight: 40, gap: 12 }, items);
+    const geometry = findFreeRect(4, 4, undefined, { columns: 12, rowHeight: 40, gap, rowGap: gap, columnGap: gap }, items);
     if (!geometry) return;
     const id = `widget-${Date.now()}`;
     setItems((current) => [
@@ -90,8 +95,37 @@ export const FlexibleLayoutEditableSample: React.FC = () => {
         </Button>
       </div>
 
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalL }}>
+        <Field label={useSeparateGaps ? undefined : `Spacing: ${gap}px`} className="fl-gap-field">
+          <Slider
+            min={0}
+            max={32}
+            step={2}
+            value={useSeparateGaps ? 0 : gap}
+            disabled={useSeparateGaps}
+            onChange={(_, data) => setGap(data.value)}
+          />
+        </Field>
+        <Switch
+          checked={useSeparateGaps}
+          onChange={(_, data) => setUseSeparateGaps(data.checked)}
+          label="Separate row / column gap"
+        />
+        {useSeparateGaps && (
+          <>
+            <Field label={`Row gap: ${rowGap}px`}>
+              <Slider min={0} max={32} step={2} value={rowGap} onChange={(_, data) => setRowGap(data.value)} />
+            </Field>
+            <Field label={`Column gap: ${columnGap}px`}>
+              <Slider min={0} max={32} step={2} value={columnGap} onChange={(_, data) => setColumnGap(data.value)} />
+            </Field>
+          </>
+        )}
+      </div>
+
       <FlexibleLayout<IWidgetData>
         items={items}
+        grid={{ gap, rowGap: useSeparateGaps ? rowGap : gap, columnGap: useSeparateGaps ? columnGap : gap }}
         editMode={editMode}
         selectedItemId={editMode ? selectedItemId : undefined}
         onSelectionChange={setSelectedItemId}

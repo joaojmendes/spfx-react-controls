@@ -1,5 +1,5 @@
 import * as React from "react";
-import type { IFlexibleLayoutGrid } from "./IFlexibleLayoutGrid";
+import type { IFlexibleLayoutResolvedGrid } from "./IFlexibleLayoutResolvedGrid";
 
 export interface IFlexibleLayoutMeasurement {
   /** Measured container width in CSS pixels (0 before first measure). */
@@ -14,7 +14,7 @@ export interface IFlexibleLayoutMeasurement {
  * responsive ladder so read mode can stack items on narrow containers.
  */
 export const useFlexibleLayoutMeasurement = (
-  grid: Required<IFlexibleLayoutGrid>,
+  grid: IFlexibleLayoutResolvedGrid,
   projectionLadder: readonly number[],
 ): {
   containerRef: React.RefObject<HTMLDivElement>;
@@ -40,7 +40,7 @@ export const useFlexibleLayoutMeasurement = (
     // First ladder rung whose cell stays usable (>= 24px) at the measured
     // width; falls back to the narrowest rung. Canonical columns come first.
     const fit = (columns: number): boolean => {
-      const cell = (containerWidth - grid.gap * (columns - 1)) / columns;
+      const cell = (containerWidth - grid.columnGap * (columns - 1)) / columns;
       return cell >= 24;
     };
     let projectedColumns = projectionLadder[projectionLadder.length - 1];
@@ -52,7 +52,7 @@ export const useFlexibleLayoutMeasurement = (
       }
     }
     return { containerWidth, projectedColumns };
-  }, [containerWidth, grid.columns, grid.gap, projectionLadder]);
+  }, [containerWidth, grid.columns, grid.columnGap, projectionLadder]);
 
   return { containerRef, measurement };
 };

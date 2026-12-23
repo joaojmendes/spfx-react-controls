@@ -136,6 +136,33 @@ describe("FlexibleLayout read mode (Phase 2, Step 1)", () => {
     expect(canvas).not.toBeNull();
     expect(canvas?.style.display).toBe("");
   });
+
+  it("uses the shared gap for both axes by default", async () => {
+    await renderLayout();
+    const declarations = readDeclarations(
+      container.querySelector<HTMLElement>("[data-flexible-layout-canvas]")!,
+    );
+    expect(declarations["row-gap"]).toBe("12px");
+    expect(declarations["column-gap"]).toBe("12px");
+  });
+
+  it("renders flush widgets when the gap is configured to zero", async () => {
+    await renderLayout({ grid: { gap: 0 } });
+    const declarations = readDeclarations(
+      container.querySelector<HTMLElement>("[data-flexible-layout-canvas]")!,
+    );
+    expect(declarations["row-gap"]).toBe("0px");
+    expect(declarations["column-gap"]).toBe("0px");
+  });
+
+  it("applies independent row and column gap overrides", async () => {
+    await renderLayout({ grid: { gap: 8, rowGap: 24, columnGap: 4 } });
+    const declarations = readDeclarations(
+      container.querySelector<HTMLElement>("[data-flexible-layout-canvas]")!,
+    );
+    expect(declarations["row-gap"]).toBe("24px");
+    expect(declarations["column-gap"]).toBe("4px");
+  });
 });
 
 describe("FlexibleLayout edit mode (Phase 2, Step 2)", () => {

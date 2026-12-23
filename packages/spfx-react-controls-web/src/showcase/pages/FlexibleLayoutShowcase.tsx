@@ -15,7 +15,7 @@ export const FlexibleLayoutShowcase: React.FC = () => (
 
     <ShowcaseSection
       title="Edit mode"
-      description="Click a widget to select it. The drag handle moves it (or use arrow keys); the right, bottom and corner handles resize it. The preview snaps to grid units and turns red when the drop would overlap or leave the grid — an invalid drop reverts, Escape cancels, and only valid drops commit. Narrow widgets respect per-item min/max constraints. Dropping onto an occupied slot swaps the widgets when both fit, otherwise it cascades the occupants down; resizing downward into occupied space pushes the widgets below down."
+      description="Click a widget to select it. The drag handle moves it (or use arrow keys); the right, bottom and corner handles resize it. The preview snaps to grid units and turns red when the drop would overlap or leave the grid — an invalid drop reverts, Escape cancels, and only valid drops commit. Narrow widgets respect per-item min/max constraints. Dropping onto an occupied slot swaps the widgets when both fit, otherwise it cascades the occupants down; resizing downward into occupied space pushes the widgets below down. The toolbar exposes the configurable spacing: one shared gap (0 renders flush widgets) or independent row and column gaps."
       code={editableSampleCode}
       previewStyle={{ width: '100%' }}
     >

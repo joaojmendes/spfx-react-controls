@@ -71,16 +71,16 @@ export const FlexibleLayout = <T,>({
     if (!gesture || gesture.itemId !== item.id) return undefined;
     const canvasWidth = containerRef.current?.getBoundingClientRect().width ?? 0;
     const trackWidth =
-      canvasWidth > 0 ? (canvasWidth - grid.gap * (grid.columns - 1)) / grid.columns : 0;
-    const pitchX = trackWidth + grid.gap;
-    const pitchY = grid.rowHeight + grid.gap;
+      canvasWidth > 0 ? (canvasWidth - grid.columnGap * (grid.columns - 1)) / grid.columns : 0;
+    const pitchX = trackWidth + grid.columnGap;
+    const pitchY = grid.rowHeight + grid.rowGap;
     const dx = gesture.candidateGeometry.x - item.geometry.x;
     const dy = gesture.candidateGeometry.y - item.geometry.y;
     return {
       left: dx * pitchX,
       top: dy * pitchY,
-      width: gesture.candidateGeometry.width * pitchX - grid.gap,
-      height: gesture.candidateGeometry.height * pitchY - grid.gap,
+      width: gesture.candidateGeometry.width * pitchX - grid.columnGap,
+      height: gesture.candidateGeometry.height * pitchY - grid.rowGap,
       invalid: !gesture.valid,
     };
   };
@@ -116,8 +116,13 @@ export const FlexibleLayout = <T,>({
       data-flexible-layout-editing={editMode && !isProjected ? "" : undefined}
       className={
         className
-          ? `${styles.canvas({ columns: canvasColumns, rowHeight: grid.rowHeight, gap: grid.gap })} ${className}`
-          : styles.canvas({ columns: canvasColumns, rowHeight: grid.rowHeight, gap: grid.gap })
+          ? `${styles.canvas({ columns: canvasColumns, rowHeight: grid.rowHeight, rowGap: grid.rowGap, columnGap: grid.columnGap })} ${className}`
+          : styles.canvas({
+            columns: canvasColumns,
+            rowHeight: grid.rowHeight,
+            rowGap: grid.rowGap,
+            columnGap: grid.columnGap,
+          })
       }
     >
       {items.map((item) => {

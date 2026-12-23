@@ -43,13 +43,21 @@ const occupiedCells = (geometry: IFlexibleLayoutGeometry): string[] => {
 
 describe("resolveGrid", () => {
   it("falls back to the MVP defaults for missing or invalid values", () => {
-    expect(resolveGrid()).toEqual({ columns: 12, rowHeight: 40, gap: 12 });
+    expect(resolveGrid()).toEqual({ columns: 12, rowHeight: 40, gap: 12, rowGap: 12, columnGap: 12 });
     expect(resolveGrid({ columns: 0, rowHeight: Number.NaN, gap: -5 })).toEqual({
       columns: 12,
       rowHeight: 40,
       gap: 12,
+      rowGap: 12,
+      columnGap: 12,
     });
-    expect(resolveGrid({ columns: 8.9 })).toEqual({ columns: 8, rowHeight: 40, gap: 12 });
+    expect(resolveGrid({ columns: 8.9 })).toEqual({
+      columns: 8,
+      rowHeight: 40,
+      gap: 12,
+      rowGap: 12,
+      columnGap: 12,
+    });
   });
 
   it("keeps valid custom values", () => {
@@ -57,6 +65,31 @@ describe("resolveGrid", () => {
       columns: 6,
       rowHeight: 32,
       gap: 8,
+      rowGap: 8,
+      columnGap: 8,
+    });
+  });
+
+  it("accepts a zero gap for flush widgets", () => {
+    expect(resolveGrid({ gap: 0 })).toEqual({ columns: 12, rowHeight: 40, gap: 0, rowGap: 0, columnGap: 0 });
+    expect(resolveGrid({ gap: 0.9 })).toEqual({ columns: 12, rowHeight: 40, gap: 0, rowGap: 0, columnGap: 0 });
+  });
+
+  it("applies independent rowGap/columnGap overrides on top of the shared gap", () => {
+    expect(resolveGrid({ gap: 8, rowGap: 20, columnGap: 0 })).toEqual({
+      columns: 12,
+      rowHeight: 40,
+      gap: 8,
+      rowGap: 20,
+      columnGap: 0,
+    });
+    // Invalid overrides fall back to the resolved shared gap.
+    expect(resolveGrid({ gap: 8, rowGap: -3, columnGap: Number.NaN })).toEqual({
+      columns: 12,
+      rowHeight: 40,
+      gap: 8,
+      rowGap: 8,
+      columnGap: 8,
     });
   });
 });

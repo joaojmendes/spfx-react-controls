@@ -2,7 +2,7 @@ import * as React from "react";
 import type { IFlexibleLayoutDisplacementMode } from "./IFlexibleLayoutDisplacementMode";
 import type { IFlexibleLayoutGesture } from "./IFlexibleLayoutGesture";
 import type { IFlexibleLayoutGeometry } from "./IFlexibleLayoutGeometry";
-import type { IFlexibleLayoutGrid } from "./IFlexibleLayoutGrid";
+import type { IFlexibleLayoutResolvedGrid } from "./IFlexibleLayoutResolvedGrid";
 import type { IFlexibleLayoutItem } from "./IFlexibleLayoutItem";
 import type { IFlexibleLayoutResizeEdge } from "./IFlexibleLayoutResizeEdge";
 import { resolveDisplacement } from "./geometry/gridDisplacement";
@@ -26,7 +26,7 @@ interface IActiveGestureState<T> {
 
 export interface IUseFlexibleLayoutGesturesParams<T> {
   items: readonly IFlexibleLayoutItem<T>[];
-  grid: Required<IFlexibleLayoutGrid>;
+  grid: IFlexibleLayoutResolvedGrid;
   /** Canvas container element; pixel <-> grid conversion uses its width. */
   canvasRef: React.RefObject<HTMLElement>;
   onLayoutChange?: (items: readonly IFlexibleLayoutItem<T>[]) => void;
@@ -92,12 +92,13 @@ export const useFlexibleLayoutGestures = <T,>({
     const override = element?.getAttribute("data-flexible-layout-grid-width");
     const parsed = override !== null && override !== undefined ? Number(override) : NaN;
     const width = Number.isFinite(parsed) && parsed > 0 ? parsed : element?.getBoundingClientRect().width ?? 0;
-    const trackWidth = width > 0 ? (width - grid.gap * (grid.columns - 1)) / grid.columns : 0;
+    const trackWidth =
+      width > 0 ? (width - grid.columnGap * (grid.columns - 1)) / grid.columns : 0;
     return {
-      pitchX: trackWidth + grid.gap,
-      pitchY: grid.rowHeight + grid.gap,
+      pitchX: trackWidth + grid.columnGap,
+      pitchY: grid.rowHeight + grid.rowGap,
     };
-  }, [canvasRef, grid.columns, grid.gap, grid.rowHeight]);
+  }, [canvasRef, grid.columns, grid.columnGap, grid.rowGap, grid.rowHeight]);
 
   const finishGesture = React.useCallback((commit: boolean) => {
     const active = activeRef.current;

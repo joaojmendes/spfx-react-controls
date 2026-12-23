@@ -13,7 +13,11 @@ import type { IFlexibleLayoutItem } from "./IFlexibleLayoutItem";
 export interface IFlexibleLayoutProps<T = unknown> {
   /** Canonical items (id + geometry + host data). Caller owns them. */
   items: readonly IFlexibleLayoutItem<T>[];
-  /** Canonical grid settings; defaults to the MVP 12/40/12 grid. */
+  /**
+   * Canonical grid settings; defaults to the MVP 12/40/12 grid. `gap` is the
+   * shared track gap in pixels and accepts 0 for flush widgets; `rowGap` and
+   * `columnGap` optionally override the vertical/horizontal gap independently.
+   */
   grid?: Partial<IFlexibleLayoutGrid>;
   /** Edit mode shows chrome (selection, drag/resize handles) and enables gestures. */
   editMode: boolean;

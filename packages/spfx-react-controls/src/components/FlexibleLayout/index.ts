@@ -10,6 +10,7 @@ export * from "./IFlexibleLayoutGeometry";
 export * from "./IFlexibleLayoutGrid";
 export * from "./IFlexibleLayoutItem";
 export * from "./IFlexibleLayoutProps";
+export * from "./IFlexibleLayoutResolvedGrid";
 export * from "./IFlexibleLayoutResizeEdge";
 export * from "./IResolvedConstraints";
 export * from "./geometry/gridDisplacement";

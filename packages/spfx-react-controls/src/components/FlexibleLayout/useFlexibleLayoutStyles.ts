@@ -7,7 +7,7 @@ import { tokens } from "@fluentui/react-components";
  * object (never direct CSS variables).
  */
 export const useFlexibleLayoutStyles = (): {
-  canvas: (opts: { columns: number; rowHeight: number; gap: number }) => string;
+  canvas: (opts: { columns: number; rowHeight: number; rowGap: number; columnGap: number }) => string;
   item: (opts: { x: number; y: number; width: number; height: number }) => string;
   /** Selection border shown around the active item while editing. */
   itemSelected: string;
@@ -33,12 +33,13 @@ export const useFlexibleLayoutStyles = (): {
   /** Visually hidden live region for gesture announcements. */
   liveRegion: string;
 } => ({
-  canvas: ({ columns, rowHeight, gap }) =>
+  canvas: ({ columns, rowHeight, rowGap, columnGap }) =>
     css({
       display: "grid",
       gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
       gridAutoRows: `${rowHeight}px`,
-      gap: `${gap}px`,
+      rowGap: `${rowGap}px`,
+      columnGap: `${columnGap}px`,
       position: "relative",
       width: "100%",
     }),
