@@ -21,6 +21,7 @@ export * from "./IThemeValidationResult";
 export * from "./PalettePicker";
 export * from "./ThemeManager";
 export * from "./ThemeManager.constants";
+export * from "./ThemeStorage";
 export * from "./resolveTheme";
 export * from "./themeDocumentTransfer";
 export * from "./themeRamp";

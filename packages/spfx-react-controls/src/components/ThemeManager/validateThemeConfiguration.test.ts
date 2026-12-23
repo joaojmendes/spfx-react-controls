@@ -60,6 +60,21 @@ describe("validateThemeConfiguration", () => {
     ).toMatch(/selection/i);
   });
 
+  it("accepts the default selection without a themeId and rejects stray keys", () => {
+    expect(
+      validateThemeConfiguration({
+        ...validDocument,
+        selection: { source: "default", appearance: "dark" },
+      }).error,
+    ).toBeUndefined();
+    expect(
+      validateThemeConfiguration({
+        ...validDocument,
+        selection: { source: "default", themeId: "ocean", appearance: "dark" },
+      }).error,
+    ).toMatch(/selection/i);
+  });
+
   it("rejects custom themes with bad ids, names, ramps or colors", () => {
     const withCustom = (custom: unknown) =>
       validateThemeConfiguration({ ...validDocument, customThemes: [custom] });

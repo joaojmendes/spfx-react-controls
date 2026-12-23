@@ -79,6 +79,12 @@ const validateSelection = (value: unknown): boolean => {
   const source = value.source;
   if (source === "host") return Object.keys(value).length === 1;
   if (source !== "default" && source !== "preset" && source !== "custom") return false;
+  if (source === "default") {
+    // The default source has no theme reference (IThemeSelection union).
+    const allowed = new Set(["source", "appearance"]);
+    if (!Object.keys(value).every((key) => allowed.has(key))) return false;
+    return isAppearance(value.appearance);
+  }
   const allowed = new Set(["source", "themeId", "appearance"]);
   if (!Object.keys(value).every((key) => allowed.has(key))) return false;
   return isSafeId(value.themeId) && isAppearance(value.appearance);
