@@ -100,22 +100,32 @@ const pushDown = (
   return undefined;
 };
 
+export interface IResolveDisplacementOptions {
+  /**
+   * Allow the swap strategy when one occupant fits inside the candidate
+   * (move gestures). Resize gestures pass false: swapping would silently
+   * move a widget to an unrelated location, so growth only pushes down.
+   */
+  allowSwap?: boolean;
+}
+
 /**
- * Hybrid displacement policy for dropping a widget onto an occupied slot
- * (owner decision, 2026-12-23): when exactly ONE widget is in the way and
- * it fits entirely inside the dragged rectangle without violating its own
- * span constraints, the two exchange places (swap). Otherwise the occupants
- * are pushed down deterministically (later items in reading order move down
- * one row at a time, cascading). Returns `blocked` when the cascade cannot
- * settle within the bounded rows. Pure; never mutates inputs. The candidate
- * itself must already be bounds-valid — this function only resolves
- * occupancy.
+ * Hybrid displacement policy for occupied drops (owner decision,
+ * 2026-12-23): when exactly ONE widget is in the way and it fits entirely
+ * inside the dragged rectangle without violating its own span constraints,
+ * the two exchange places (swap) — unless `allowSwap` is false. Otherwise
+ * the occupants are pushed down deterministically (later items in reading
+ * order move down one row at a time, cascading). Returns `blocked` when
+ * the cascade cannot settle within the bounded rows. Pure; never mutates
+ * inputs. The candidate itself must already be bounds- and
+ * constraint-valid — this function only resolves occupancy.
  */
 export const resolveDisplacement = (
   candidate: IFlexibleLayoutGeometry,
   dragged: Pick<IFlexibleLayoutItem, "id" | "geometry">,
   grid: Required<IFlexibleLayoutGrid>,
   items: readonly IFlexibleLayoutItem[],
+  options: IResolveDisplacementOptions = {},
 ): IFlexibleLayoutDisplacement => {
   const occupants = sortInReadingOrder(
     items.filter(
@@ -126,6 +136,7 @@ export const resolveDisplacement = (
     return { kind: "push", changes: [{ id: dragged.id, geometry: candidate }] };
   }
   if (
+    options.allowSwap !== false &&
     occupants.length === 1 &&
     fitsInside(occupants[0].geometry, candidate) &&
     swapSpanAllowed(occupants[0], candidate, grid)

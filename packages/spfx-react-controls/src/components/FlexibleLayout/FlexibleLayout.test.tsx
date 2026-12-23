@@ -304,16 +304,51 @@ describe("FlexibleLayout edit mode (Phase 2, Step 2)", () => {
     expect(container.querySelector('[role="status"]')?.textContent).toMatch(/moved a, b down/i);
   });
 
-  it("resizes from the right handle with arrow keys, rejecting overlaps", async () => {
+  it("pushes widgets below when resizing down into occupied space", async () => {
+    const onLayoutChange = vi.fn();
+    // b (x0,y4,w6,h4) grows downward onto c (x6,y4) — no horizontal overlap
+    // — wait: b is 6 wide at x0..5 and c starts at x6, so growth is free.
+    // Use the vertical pair instead: drag-free case — resize "b" bottom
+    // handle down by 5 rows: it would overlap c only if columns intersect;
+    // they do not, so use item "a" (full width): growing a down pushes b
+    // and c down.
+    await renderLayout({ editMode: true, selectedItemId: "a", onLayoutChange });
+    const handle = handleButton("Resize a from the bottom edge")!;
+    await React.act(async () => {
+      dispatchPointer(handle, "pointerdown", 100, 100);
+    });
+    await React.act(async () => {
+      dispatchPointer(window, "pointermove", 100, 100 + 52); // one row taller
+    });
+    await React.act(async () => {
+      dispatchPointer(window, "pointerup", 100, 152);
+    });
+    expect(onLayoutChange).toHaveBeenCalledTimes(1);
+    const committed = onLayoutChange.mock.calls[0][0] as IFlexibleLayoutItem<{ label: string }>[];
+    expect(committed.find((entry) => entry.id === "a")?.geometry).toEqual({
+      x: 0,
+      y: 0,
+      width: 12,
+      height: 5,
+    });
+    // b and c cascade one row down to make room.
+    expect(committed.find((entry) => entry.id === "b")?.geometry.y).toBe(5);
+    expect(committed.find((entry) => entry.id === "c")?.geometry.y).toBe(5);
+    expect(container.querySelector('[role="status"]')?.textContent).toMatch(/resized a/i);
+    expect(container.querySelector('[role="status"]')?.textContent).toMatch(/moved b, c down/i);
+  });
+
+  it("resizes from the right handle with arrow keys, rejecting out-of-bounds growth", async () => {
     const onLayoutChange = vi.fn();
     await renderLayout({ editMode: true, selectedItemId: "c", onLayoutChange });
-    // c is at (6,4) w6: growing right is out of bounds; shrinking left is valid.
+    // c is at (6,4) w6: growing right is out of bounds (not occupancy).
     await React.act(async () => {
       handleButton("Resize c from the right edge")!.dispatchEvent(
         new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }),
       );
     });
     expect(onLayoutChange).not.toHaveBeenCalled();
+    // Shrinking left is free.
     await React.act(async () => {
       handleButton("Resize c from the right edge")!.dispatchEvent(
         new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true }),

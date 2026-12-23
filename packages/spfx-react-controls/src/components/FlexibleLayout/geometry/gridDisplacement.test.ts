@@ -129,6 +129,25 @@ describe("resolveDisplacement (hybrid owner policy)", () => {
     expect(result.changes).toEqual([]);
   });
 
+  it("skips the swap when allowSwap is false (resize growth)", () => {
+    // Equal-size neighbour would swap on a move, but a resize only pushes.
+    const items = [
+      item("left", { x: 0, y: 0, width: 6, height: 4 }),
+      item("right", { x: 6, y: 0, width: 6, height: 4 }),
+    ];
+    const result = resolveDisplacement(
+      { x: 6, y: 0, width: 6, height: 8 },
+      item("left", items[0].geometry),
+      grid,
+      items,
+      { allowSwap: false },
+    );
+    expect(result.kind).toBe("push");
+    const right = result.changes.find((change) => change.id === "right");
+    expect(right?.geometry.y).toBe(8); // pushed below the grown item
+    expect(right?.geometry.x).toBe(6); // never relocated horizontally
+  });
+
   it("never mutates the input items", () => {
     const items = [
       item("a", { x: 0, y: 0, width: 6, height: 4 }),

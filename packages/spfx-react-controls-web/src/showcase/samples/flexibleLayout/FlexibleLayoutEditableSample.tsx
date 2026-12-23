@@ -95,7 +95,7 @@ export const FlexibleLayoutEditableSample: React.FC = () => {
         editMode={editMode}
         selectedItemId={editMode ? selectedItemId : undefined}
         onSelectionChange={setSelectedItemId}
-        onLayoutChange={setItems}
+        onLayoutChange={(next) => setItems([...next])}
         renderItem={(item) => (
           <Card
             style={{

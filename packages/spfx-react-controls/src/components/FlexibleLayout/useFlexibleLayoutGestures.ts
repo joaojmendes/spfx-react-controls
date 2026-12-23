@@ -126,8 +126,9 @@ export const useFlexibleLayoutGestures = <T,>({
           : displacement?.kind === "swap"
             ? ` Swapped with ${displacedIds.join(", ")}.`
             : ` Moved ${displacedIds.join(", ")} down to make room.`;
+      const verb = current.kind === "move" ? "Moved" : "Resized";
       setAnnouncement(
-        `Moved ${item.id} to column ${current.candidateGeometry.x + 1}, row ${
+        `${verb} ${item.id} to column ${current.candidateGeometry.x + 1}, row ${
           current.candidateGeometry.y + 1
         }, ${current.candidateGeometry.width} by ${current.candidateGeometry.height}.${suffix}`,
       );
@@ -175,14 +176,18 @@ export const useFlexibleLayoutGestures = <T,>({
         candidate.y === previous.candidateGeometry.y &&
         candidate.width === previous.candidateGeometry.width &&
         candidate.height === previous.candidateGeometry.height;
-      // Move gestures re-resolve displacement even for an unchanged
-      // candidate so mode switches stay consistent; resize gestures skip.
-      if (unchanged && previous.kind === "resize") return;
+      if (unchanged && previous.displacement) return;
       const free = canPlace(candidate, active.item.constraints, grid, itemsRef.current, active.item.id);
       let valid = free;
       let displacement: IFlexibleLayoutGesture["displacement"];
-      if (!free && kind === "move" && displacementMode === "hybrid" && isGeometryValid(candidate, grid)) {
-        const resolved = resolveDisplacement(candidate, active.item, grid, itemsRef.current);
+      // Occupied drops: move gestures may swap or push; resize gestures only
+      // push down (a swap would relocate a widget to an unrelated spot).
+      // The dragged item's own span constraints still apply in both cases.
+      const spansOk = canPlace(candidate, active.item.constraints, grid, []);
+      if (!free && spansOk && displacementMode === "hybrid" && isGeometryValid(candidate, grid)) {
+        const resolved = resolveDisplacement(candidate, active.item, grid, itemsRef.current, {
+          allowSwap: kind === "move",
+        });
         displacement = resolved;
         valid = resolved.kind !== "blocked";
       }
@@ -305,20 +310,45 @@ export const useFlexibleLayoutGestures = <T,>({
       ) {
         return; // key does not affect this handle's dimension
       }
-      if (!canPlace(candidate, item.constraints, grid, items, item.id)) {
+      const free = canPlace(candidate, item.constraints, grid, items, item.id);
+      let changed = items.map((entry) => (entry.id === item.id ? { ...entry, geometry: candidate } : entry));
+      if (free) {
+        onLayoutChangeRef.current?.(changed);
+        setAnnouncement(
+          `${edge === "move" ? "Moved" : "Resized"} ${item.id} to column ${candidate.x + 1}, row ${
+            candidate.y + 1
+          }, ${candidate.width} by ${candidate.height}.`,
+        );
+        return;
+      }
+      // Occupied target: push down (never swap on keyboard resize/move here
+      // for determinism); the item's own constraints still apply.
+      const spansOk = canPlace(candidate, item.constraints, grid, []);
+      if (displacementMode !== "hybrid" || !spansOk || !isGeometryValid(candidate, grid)) {
         setAnnouncement(`Invalid ${edge} change for ${item.id}; not applied.`);
         return;
       }
-      onLayoutChangeRef.current?.(
-        items.map((entry) => (entry.id === item.id ? { ...entry, geometry: candidate } : entry)),
-      );
+      const resolved = resolveDisplacement(candidate, item, grid, items, { allowSwap: false });
+      if (resolved.kind === "blocked") {
+        setAnnouncement(`Invalid ${edge} change for ${item.id}; not applied.`);
+        return;
+      }
+      const changesById = new Map(resolved.changes.map((change) => [change.id, change.geometry]));
+      changed = items.map((entry) => {
+        const geometry = changesById.get(entry.id);
+        return geometry ? { ...entry, geometry } : entry;
+      });
+      onLayoutChangeRef.current?.(changed);
+      const displacedIds = resolved.changes.map((change) => change.id).filter((id) => id !== item.id);
       setAnnouncement(
         `${edge === "move" ? "Moved" : "Resized"} ${item.id} to column ${candidate.x + 1}, row ${
           candidate.y + 1
-        }, ${candidate.width} by ${candidate.height}.`,
+        }, ${candidate.width} by ${candidate.height}.${
+          displacedIds.length > 0 ? ` Moved ${displacedIds.join(", ")} down to make room.` : ""
+        }`,
       );
     },
-    [grid, items],
+    [displacementMode, grid, items],
   );
 
   const renderGeometryFor = React.useCallback(

@@ -24,10 +24,11 @@ export interface IFlexibleLayoutProps<T = unknown> {
   /** Emitted once per committed gesture with the full new item list. */
   onLayoutChange?: (items: readonly IFlexibleLayoutItem<T>[]) => void;
   /**
-   * Drop policy for occupied slots (move gestures only). Defaults to
-   * "hybrid": swap when one occupant fits inside the dragged rectangle,
-   * otherwise push occupants down deterministically. "reject" restores the
-   * strict MVP behaviour (invalid drops revert).
+   * Drop policy for occupied slots (move and resize gestures). Defaults to
+   * "hybrid": moves swap when one occupant fits inside the dragged
+   * rectangle, otherwise occupants are pushed down deterministically;
+   * resizes only push down (a swap would relocate a widget elsewhere).
+   * "reject" restores the strict MVP behaviour (occupied drops revert).
    */
   displacementMode?: IFlexibleLayoutDisplacementMode;
   /** Renders the widget content of an item. */

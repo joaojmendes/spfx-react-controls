@@ -87,18 +87,24 @@ export const FlexibleLayout = <T,>({
 
   const geometryFor = (item: IFlexibleLayoutItem<T>) => {
     const gesture = gestures.gesture;
-    // The dragged item keeps its canonical cell (the ghost shows the drop
-    // location); only displaced occupants preview their landing spot.
-    if (gesture && gesture.itemId !== item.id) {
-      const displaced = gesture.displacement?.changes.find((change) => change.id === item.id);
-      if (displaced) {
-        return { geometry: displaced.geometry, preview: gesture.valid ? ("valid" as const) : undefined };
-      }
+    if (!gesture) {
+      return { geometry: projectedGeometryFor(item) ?? item.geometry };
     }
-    return {
-      geometry: projectedGeometryFor(item) ?? item.geometry,
-      preview: undefined,
-    };
+    // While a resize gesture displaces occupants, the resized element
+    // renders at its candidate span (handles follow the growing edge) and
+    // occupants preview their landing spot. Move gestures keep the dragged
+    // element at its canonical cell (the ghost shows the drop location).
+    if (gesture.itemId === item.id) {
+      if (gesture.kind === "resize" && gesture.displacement) {
+        return { geometry: gesture.candidateGeometry };
+      }
+      return { geometry: item.geometry };
+    }
+    const displaced = gesture.displacement?.changes.find((change) => change.id === item.id);
+    if (displaced) {
+      return { geometry: displaced.geometry, preview: gesture.valid ? ("valid" as const) : undefined };
+    }
+    return { geometry: projectedGeometryFor(item) ?? item.geometry };
   };
 
   const canvasColumns = isProjected ? measurement.projectedColumns : grid.columns;
