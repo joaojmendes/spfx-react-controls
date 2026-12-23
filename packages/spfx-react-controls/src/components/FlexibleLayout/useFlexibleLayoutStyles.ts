@@ -43,6 +43,11 @@ export const useFlexibleLayoutStyles = (): {
       position: "relative",
       width: "100%",
     }),
+  /**
+   * Logical (inline-axis) placement. CSS Grid honours the container
+   * `direction`, so the same x coordinate renders from the inline start in
+   * both LTR and RTL canvases; gesture math mirrors the direction.
+   */
   item: ({ x, y, width, height }) =>
     css({
       gridColumn: `${x + 1} / span ${width}`,
@@ -55,17 +60,32 @@ export const useFlexibleLayoutStyles = (): {
     outline: `2px solid ${tokens.colorBrandStroke2}`,
     outlineOffset: "2px",
     borderRadius: tokens.borderRadiusSmall,
+    // In forced-colors mode the system palette replaces token colors; pin the
+    // selection outline to the Highlight system color so it stays visible.
+    "@media (forced-colors: active)": {
+      outlineColor: "Highlight",
+    },
   }),
   itemPreview: css({
     outline: `2px solid ${tokens.colorBrandStroke2}`,
     outlineOffset: "2px",
     borderRadius: tokens.borderRadiusSmall,
     boxShadow: tokens.shadow4,
+    "@media (forced-colors: active)": {
+      outlineColor: "Highlight",
+      // Shadows do not render under forced colors; the outline is the cue.
+      boxShadow: "none",
+    },
   }),
   itemPreviewInvalid: css({
     outline: `2px solid ${tokens.colorStatusDangerBorderActive}`,
     outlineOffset: "2px",
     borderRadius: tokens.borderRadiusSmall,
+    "@media (forced-colors: active)": {
+      // Distinguish valid/invalid previews with a pattern, not only color,
+      // because the forced palette may render both strokes alike.
+      outlineStyle: "dashed",
+    },
   }),
   previewGhost: css({
     position: "absolute",
@@ -88,6 +108,8 @@ export const useFlexibleLayoutStyles = (): {
     minHeight: 0,
     overflow: "auto",
   }),
+  // Handles use logical inset properties so they mirror in RTL containers.
+  // `touchAction: none` keeps touch drags from scrolling the page.
   handleSlot: css({
     position: "absolute",
     zIndex: 2,
@@ -99,26 +121,31 @@ export const useFlexibleLayoutStyles = (): {
     borderRadius: tokens.borderRadiusCircular,
     boxShadow: tokens.shadow4,
     lineHeight: 0,
+    touchAction: "none",
+    "@media (forced-colors: active)": {
+      // The 1px border already carries visibility under forced colors.
+      boxShadow: "none",
+    },
   }),
   handleSlotDrag: css({
     top: "-12px",
-    left: "-12px",
+    insetInlineStart: "-12px",
     cursor: "grab",
   }),
   handleSlotRight: css({
     top: "50%",
-    right: "-12px",
+    insetInlineEnd: "-12px",
     transform: "translateY(-50%)",
     cursor: "ew-resize",
   }),
   handleSlotBottom: css({
     bottom: "-12px",
-    left: "50%",
+    insetInlineStart: "50%",
     transform: "translateX(-50%)",
     cursor: "ns-resize",
   }),
   handleSlotBottomRight: css({
-    right: "-12px",
+    insetInlineEnd: "-12px",
     bottom: "-12px",
     cursor: "nwse-resize",
   }),
@@ -139,13 +166,13 @@ export const useFlexibleLayoutStyles = (): {
   actions: css({
     position: "absolute",
     top: 0,
-    right: 0,
+    insetInlineEnd: 0,
     zIndex: 1,
     display: "flex",
     gap: tokens.spacingHorizontalXXS,
     padding: tokens.spacingVerticalXXS,
     background: tokens.colorNeutralBackground1,
-    borderBottomLeftRadius: tokens.borderRadiusSmall,
+    borderEndStartRadius: tokens.borderRadiusSmall,
   }),
   liveRegion: css({
     position: "absolute",

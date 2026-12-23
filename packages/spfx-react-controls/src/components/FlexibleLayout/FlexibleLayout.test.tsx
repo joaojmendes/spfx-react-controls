@@ -391,3 +391,79 @@ describe("FlexibleLayout edit mode (Phase 2, Step 2)", () => {
     });
   });
 });
+describe("FlexibleLayout RTL support", () => {
+  const handleButton = (label: string): HTMLElement | null =>
+    container.querySelector<HTMLElement>(`button[aria-label="${label}"]`);
+
+  /**
+   * Forces the canvas to report `direction: rtl` from getComputedStyle.
+   * happy-dom does not resolve inherited computed styles, so the seam the
+   * gesture hook reads is stubbed directly.
+   */
+  const stubRtlCanvas = (): void => {
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, "getComputedStyle").mockImplementation(((elt: Element) => {
+      if (elt instanceof Element && elt.hasAttribute("data-flexible-layout-canvas")) {
+        return { direction: "rtl" } as CSSStyleDeclaration;
+      }
+      return real(elt);
+    }) as typeof window.getComputedStyle);
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("inverts pointer drags along the inline axis in RTL containers", async () => {
+    stubRtlCanvas();
+    const onLayoutChange = vi.fn();
+    await renderLayout({ editMode: true, selectedItemId: "b", onLayoutChange });
+    stubCanvasWidth(1200);
+    // Six columns LEFT on screen (negative clientX delta) maps to +6 inline
+    // cells in RTL, landing exactly on c and swapping b/c.
+    await React.act(async () => {
+      dispatchPointer(handleButton("Move b")!, "pointerdown", 100, 100);
+    });
+    await React.act(async () => {
+      dispatchPointer(window, "pointermove", 100 - 6 * 101, 100);
+    });
+    await React.act(async () => {
+      dispatchPointer(window, "pointerup", 100 - 6 * 101, 100);
+    });
+    expect(onLayoutChange).toHaveBeenCalledTimes(1);
+    const committed = onLayoutChange.mock.calls[0][0] as IFlexibleLayoutItem<{ label: string }>[];
+    expect(committed.find((entry) => entry.id === "b")?.geometry).toEqual({
+      x: 6,
+      y: 4,
+      width: 6,
+      height: 4,
+    });
+    expect(committed.find((entry) => entry.id === "c")?.geometry).toEqual({
+      x: 0,
+      y: 4,
+      width: 6,
+      height: 4,
+    });
+  });
+
+  it("inverts arrow-key resize along the inline axis in RTL containers", async () => {
+    stubRtlCanvas();
+    const onLayoutChange = vi.fn();
+    await renderLayout({ editMode: true, selectedItemId: "c", onLayoutChange });
+    // c is at (6,4) w6. In LTR ArrowRight grows the right edge out of
+    // bounds; in RTL it maps to inline -1 and shrinks the width instead.
+    await React.act(async () => {
+      handleButton("Resize c from the right edge")!.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }),
+      );
+    });
+    expect(onLayoutChange).toHaveBeenCalledTimes(1);
+    const committed = onLayoutChange.mock.calls[0][0] as IFlexibleLayoutItem<{ label: string }>[];
+    expect(committed.find((entry) => entry.id === "c")?.geometry).toEqual({
+      x: 6,
+      y: 4,
+      width: 5,
+      height: 4,
+    });
+  });
+});

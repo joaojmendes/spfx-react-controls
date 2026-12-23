@@ -20,6 +20,11 @@ interface IActiveGestureState<T> {
   gesture: IFlexibleLayoutGesture;
   startClientX: number;
   startClientY: number;
+  /**
+   * +1 in LTR, -1 in RTL: canvas x grows from the inline start, so pointer
+   * deltas along the inline axis invert in right-to-left containers.
+   */
+  inlineDirection: 1 | -1;
   sourceElement: HTMLElement;
   item: IFlexibleLayoutItem<T>;
 }
@@ -152,7 +157,10 @@ export const useFlexibleLayoutGestures = <T,>({
       const active = activeRef.current;
       if (!active) return;
       const { pitchX, pitchY } = cellPitch();
-      const dxCells = pitchX > 0 ? Math.round((event.clientX - active.startClientX) / pitchX) : 0;
+      const dxCells =
+        pitchX > 0
+          ? Math.round(((event.clientX - active.startClientX) * active.inlineDirection) / pitchX)
+          : 0;
       const dyCells = pitchY > 0 ? Math.round((event.clientY - active.startClientY) / pitchY) : 0;
       const origin = active.gesture.originGeometry;
       const kind = active.gesture.kind;
@@ -237,11 +245,16 @@ export const useFlexibleLayoutGestures = <T,>({
       if (activeRef.current) return; // one gesture at a time
       event.preventDefault();
       event.stopPropagation();
+      const canvas = canvasRef.current;
+      const isRtl =
+        canvas !== null && window.getComputedStyle(canvas).direction === "rtl";
+      const inlineDirection: 1 | -1 = isRtl ? -1 : 1;
       activeRef.current = {
         item,
         sourceElement: event.currentTarget,
         startClientX: event.clientX,
         startClientY: event.clientY,
+        inlineDirection,
         gesture: {
           itemId: item.id,
           kind,
@@ -254,7 +267,7 @@ export const useFlexibleLayoutGestures = <T,>({
       setAnnouncement("");
       setGesture(activeRef.current.gesture);
     },
-    [],
+    [canvasRef],
   );
 
   const startDrag = React.useCallback(
@@ -285,10 +298,16 @@ export const useFlexibleLayoutGestures = <T,>({
       if (!delta) return;
       event.preventDefault();
       const origin = item.geometry;
+      // Arrow keys follow the visual axis: in RTL containers the horizontal
+      // deltas invert so ArrowRight moves toward the inline start.
+      const canvas = canvasRef.current;
+      const inlineSign: 1 | -1 =
+        canvas !== null && window.getComputedStyle(canvas).direction === "rtl" ? -1 : 1;
+      const dx = delta.dx * inlineSign;
       const candidate: IFlexibleLayoutGeometry =
         edge === "move"
           ? {
-              x: Math.min(Math.max(origin.x + delta.dx, 0), grid.columns - origin.width),
+              x: Math.min(Math.max(origin.x + dx, 0), grid.columns - origin.width),
               y: Math.max(origin.y + delta.dy, 0),
               width: origin.width,
               height: origin.height,
@@ -299,7 +318,7 @@ export const useFlexibleLayoutGestures = <T,>({
               // Each handle only changes its own dimension(s): right/both
               // change width, bottom/both change height.
               width:
-                edge === "right" || edge === "both" ? origin.width + delta.dx : origin.width,
+                edge === "right" || edge === "both" ? origin.width + dx : origin.width,
               height:
                 edge === "bottom" || edge === "both" ? origin.height + delta.dy : origin.height,
             };
@@ -349,7 +368,7 @@ export const useFlexibleLayoutGestures = <T,>({
         }`,
       );
     },
-    [displacementMode, grid, items],
+    [canvasRef, displacementMode, grid, items],
   );
 
   const renderGeometryFor = React.useCallback(
