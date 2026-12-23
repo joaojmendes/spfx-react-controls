@@ -96,6 +96,12 @@
       "require": "./dist/flexible-layout.cjs",
       "default": "./dist/flexible-layout.mjs"
     },
+    "./theme-manager": {
+      "types": "./dist/theme-manager.d.ts",
+      "import": "./dist/theme-manager.mjs",
+      "require": "./dist/theme-manager.cjs",
+      "default": "./dist/theme-manager.mjs"
+    },
     "./components/QRCode/engine/components/background": {
       "types": "./dist/components/QRCode/engine/components/Background.d.ts",
       "require": "./dist/components/QRCode/engine/components/Background.cjs",
