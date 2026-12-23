@@ -24,6 +24,7 @@ const flush = async (): Promise<void> => {
 type LayoutProps = React.ComponentProps<typeof FlexibleLayout<{ label: string }>>;
 
 const renderLayout = async (props: Partial<LayoutProps> = {}): Promise<void> => {
+  if (root) await React.act(async () => root?.unmount());
   root = createRoot(container);
   await React.act(async () => {
     const layout = React.createElement(FlexibleLayout as React.FC<LayoutProps>, {
@@ -50,27 +51,13 @@ const unmountLayout = async (): Promise<void> => {
 const itemElement = (id: string): HTMLElement | null =>
   container.querySelector<HTMLElement>(`[data-flexible-layout-item-id="${id}"]`);
 
-/** Stubs the canvas width so pixel -> grid conversion is deterministic. */
+/**
+ * Pins the canvas width through the documented test seam so pixel -> grid
+ * conversion is deterministic (happy-dom reports zero-size rects).
+ */
 const stubCanvasWidth = (width: number): void => {
   const canvas = container.querySelector<HTMLElement>("[data-flexible-layout-canvas]");
-  if (!canvas) return;
-  const rect = {
-    width,
-    height: 400,
-    top: 0,
-    left: 0,
-    right: width,
-    bottom: 400,
-    x: 0,
-    y: 0,
-    toJSON: () => ({}),
-  };
-  // Assign via a helper so the transform stays parser-friendly.
-  Object.defineProperty(canvas, "getBoundingClientRect", {
-    value: () => rect,
-    configurable: true,
-    writable: true,
-  });
+  canvas?.setAttribute("data-flexible-layout-grid-width", String(width));
 };
 
 const dispatchPointer = (target: EventTarget, type: string, x: number, y: number): void => {
@@ -214,10 +201,16 @@ describe("FlexibleLayout edit mode (Phase 2, Step 2)", () => {
     });
   });
 
-  it("reverts an invalid drop without committing", async () => {
+  it("reverts an invalid drop in reject mode (MVP policy)", async () => {
     const onLayoutChange = vi.fn();
-    await renderLayout({ editMode: true, selectedItemId: "b", onLayoutChange });
-    // Moving b up one row would overlap the full-width item a: invalid.
+    await renderLayout({
+      editMode: true,
+      selectedItemId: "b",
+      displacementMode: "reject",
+      onLayoutChange,
+    });
+    // Moving b up one row would overlap the full-width item a: invalid and
+    // displacement is disabled, so the drop reverts without committing.
     await dragItem("Move b", 0, -52);
     await React.act(async () => {
       dispatchPointer(window, "pointerup", 100, 48);
@@ -256,6 +249,59 @@ describe("FlexibleLayout edit mode (Phase 2, Step 2)", () => {
       width: 6,
       height: 4,
     });
+  });
+
+  it("swaps widgets when a same-size drop lands on an occupant (hybrid default)", async () => {
+    const onLayoutChange = vi.fn();
+    // b and c are equal-size neighbours in the same row (column pitch is
+    // 101px at the stubbed 1200px canvas width).
+    await renderLayout({ editMode: true, selectedItemId: "b", onLayoutChange });
+    await dragItem("Move b", 6 * 101, 0); // six columns right lands exactly on c
+    await React.act(async () => {
+      dispatchPointer(window, "pointerup", 201, 100);
+    });
+    expect(onLayoutChange).toHaveBeenCalledTimes(1);
+    const committed = onLayoutChange.mock.calls[0][0] as IFlexibleLayoutItem<{ label: string }>[];
+    expect(committed.find((entry) => entry.id === "b")?.geometry).toEqual({
+      x: 6,
+      y: 4,
+      width: 6,
+      height: 4,
+    });
+    expect(committed.find((entry) => entry.id === "c")?.geometry).toEqual({
+      x: 0,
+      y: 4,
+      width: 6,
+      height: 4,
+    });
+    expect(container.querySelector('[role="status"]')?.textContent).toMatch(/swapped with c/i);
+  });
+
+  it("pushes the occupant down when a swap is not possible", async () => {
+    const onLayoutChange = vi.fn();
+    // Move item c (x6,y4,w6,h4) two rows left onto b (x0,y4,w6,h4): b fits
+    // inside c's rectangle, so this would swap. Instead drag c up onto a
+    // (full width, rows 0..3): a is wider than c, so a cannot fit inside a
+    // 6-wide target -> a is pushed down instead of swapped.
+    await renderLayout({ editMode: true, selectedItemId: "c", onLayoutChange });
+    await dragItem("Move c", 0, -4 * 52);
+    await React.act(async () => {
+      dispatchPointer(window, "pointerup", 100, 100 - 4 * 52);
+    });
+    expect(onLayoutChange).toHaveBeenCalledTimes(1);
+    const committed = onLayoutChange.mock.calls[0][0] as IFlexibleLayoutItem<{ label: string }>[];
+    expect(committed.find((entry) => entry.id === "c")?.geometry).toEqual({
+      x: 6,
+      y: 0,
+      width: 6,
+      height: 4,
+    });
+    const a = committed.find((entry) => entry.id === "a")?.geometry;
+    expect(a?.y).toBe(4); // pushed below c, never resized
+    expect(a?.width).toBe(12);
+    const b = committed.find((entry) => entry.id === "b")?.geometry;
+    expect(b?.y).toBe(8); // cascaded below a
+    expect(container.querySelector('[role="status"]')?.textContent).toMatch(/moved a, b down/i);
   });
 
   it("resizes from the right handle with arrow keys, rejecting overlaps", async () => {

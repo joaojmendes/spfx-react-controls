@@ -13,9 +13,11 @@ import { FlexibleLayoutItem } from "./FlexibleLayoutItem";
  * CSS Grid explicit placements with a deterministic responsive projection
  * on narrow containers. Edit mode adds selection chrome and pointer/keyboard
  * move/resize gestures; a valid gesture emits exactly one committed
- * `onLayoutChange` and pointer moves never emit persisted updates. Editing
- * is disabled while the container is projected to fewer columns (doc §6:
- * MVP editing requires the canonical grid).
+ * `onLayoutChange` and pointer moves never emit persisted updates. Dragging
+ * shows a dashed drop-location ghost while the item element (and its
+ * handles) stay at the canonical cell. Editing is disabled while the
+ * container is projected to fewer columns (doc §6: MVP editing requires the
+ * canonical grid).
  */
 export const FlexibleLayout = <T,>({
   items,
@@ -24,6 +26,7 @@ export const FlexibleLayout = <T,>({
   selectedItemId,
   onSelectionChange,
   onLayoutChange,
+  displacementMode,
   renderItem,
   renderItemActions,
   className,
@@ -55,14 +58,47 @@ export const FlexibleLayout = <T,>({
     grid,
     canvasRef: containerRef,
     onLayoutChange,
+    displacementMode,
   });
 
-  const geometryFor = (item: IFlexibleLayoutItem<T>): { geometry: typeof item.geometry; preview: "valid" | "invalid" | undefined } => {
+  /**
+   * Pixel offsets of the drop ghost inside the dragged item's cell:
+   * candidate minus canonical, in grid cells, converted with the measured
+   * track size + gap (matches the CSS Grid metrics of the canvas).
+   */
+  const ghostFor = (item: IFlexibleLayoutItem<T>) => {
     const gesture = gestures.gesture;
-    if (gesture && gesture.itemId === item.id) {
-      return { geometry: gesture.candidateGeometry, preview: gesture.valid ? "valid" : "invalid" };
+    if (!gesture || gesture.itemId !== item.id) return undefined;
+    const canvasWidth = containerRef.current?.getBoundingClientRect().width ?? 0;
+    const trackWidth =
+      canvasWidth > 0 ? (canvasWidth - grid.gap * (grid.columns - 1)) / grid.columns : 0;
+    const pitchX = trackWidth + grid.gap;
+    const pitchY = grid.rowHeight + grid.gap;
+    const dx = gesture.candidateGeometry.x - item.geometry.x;
+    const dy = gesture.candidateGeometry.y - item.geometry.y;
+    return {
+      left: dx * pitchX,
+      top: dy * pitchY,
+      width: gesture.candidateGeometry.width * pitchX - grid.gap,
+      height: gesture.candidateGeometry.height * pitchY - grid.gap,
+      invalid: !gesture.valid,
+    };
+  };
+
+  const geometryFor = (item: IFlexibleLayoutItem<T>) => {
+    const gesture = gestures.gesture;
+    // The dragged item keeps its canonical cell (the ghost shows the drop
+    // location); only displaced occupants preview their landing spot.
+    if (gesture && gesture.itemId !== item.id) {
+      const displaced = gesture.displacement?.changes.find((change) => change.id === item.id);
+      if (displaced) {
+        return { geometry: displaced.geometry, preview: gesture.valid ? ("valid" as const) : undefined };
+      }
     }
-    return { geometry: projectedGeometryFor(item) ?? item.geometry, preview: undefined };
+    return {
+      geometry: projectedGeometryFor(item) ?? item.geometry,
+      preview: undefined,
+    };
   };
 
   const canvasColumns = isProjected ? measurement.projectedColumns : grid.columns;
@@ -79,17 +115,16 @@ export const FlexibleLayout = <T,>({
       }
     >
       {items.map((item) => {
-        const { geometry, preview } = geometryFor(item);
+        const { geometry } = geometryFor(item);
         const selected = editMode && !isProjected && selectedItemId === item.id;
         let itemClassName = styles.item(geometry);
         if (selected) itemClassName = `${itemClassName} ${styles.itemSelected}`;
-        if (preview === "valid") itemClassName = `${itemClassName} ${styles.itemPreview}`;
-        if (preview === "invalid") itemClassName = `${itemClassName} ${styles.itemPreviewInvalid}`;
         return (
           <FlexibleLayoutItem
             key={item.id}
             item={item}
             itemClassName={itemClassName}
+            ghost={ghostFor(item)}
             editMode={editMode && !isProjected}
             selected={selected}
             onSelect={(id) => onSelectionChange?.(id)}

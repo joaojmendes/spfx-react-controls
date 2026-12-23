@@ -1,3 +1,4 @@
+import type { IFlexibleLayoutDisplacement } from "./IFlexibleLayoutDisplacement";
 import type { IFlexibleLayoutGeometry } from "./IFlexibleLayoutGeometry";
 import type { IFlexibleLayoutResizeEdge } from "./IFlexibleLayoutResizeEdge";
 
@@ -22,4 +23,10 @@ export interface IFlexibleLayoutGesture {
   candidateGeometry: IFlexibleLayoutGeometry;
   /** True when the candidate passes the pure geometry rules (canPlace). */
   valid: boolean;
+  /**
+   * Resolved displacement when the candidate is bounds-valid but occupied
+   * (hybrid mode). Undefined on a free drop, on resize gestures and in
+   * "reject" mode. `valid` accounts for the displacement outcome.
+   */
+  displacement?: IFlexibleLayoutDisplacement;
 }

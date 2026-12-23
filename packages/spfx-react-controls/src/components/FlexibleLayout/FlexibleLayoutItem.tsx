@@ -1,8 +1,8 @@
 import * as React from "react";
 import { Button } from "@fluentui/react-components";
 import { DragRegular } from "@fluentui/react-icons";
-import type { IFlexibleLayoutItem } from "./IFlexibleLayoutItem";
 import type { IFlexibleLayoutResizeEdge } from "./IFlexibleLayoutResizeEdge";
+import type { IFlexibleLayoutItem } from "./IFlexibleLayoutItem";
 import { FlexibleLayoutResizeHandles } from "./FlexibleLayoutResizeHandles";
 import { useFlexibleLayoutStyles } from "./useFlexibleLayoutStyles";
 
@@ -14,6 +14,13 @@ export interface IFlexibleLayoutItemProps<T> {
    * projected and candidate geometry.
    */
   itemClassName: string;
+  /**
+   * Drop-location ghost while dragging: the element stays at its canonical
+   * cell (handles remain under the pointer) and this dashed outline shows
+   * where the drop lands. The canvas computes the pixel offsets from the
+   * canonical-to-candidate delta and the grid metrics.
+   */
+  ghost?: { left: number; top: number; width: number; height: number; invalid: boolean };
   editMode: boolean;
   selected: boolean;
   onSelect: (id: string) => void;
@@ -44,6 +51,7 @@ export interface IFlexibleLayoutItemProps<T> {
 export const FlexibleLayoutItem = <T,>({
   item,
   itemClassName,
+  ghost,
   editMode,
   selected,
   onSelect,
@@ -88,6 +96,21 @@ export const FlexibleLayoutItem = <T,>({
         />
       )}
       <div className={styles.content}>{renderItem(item)}</div>
+      {ghost && (
+        <span
+          aria-hidden={true}
+          data-flexible-layout-preview=""
+          className={`${styles.previewGhost} ${
+            ghost.invalid ? styles.previewGhostInvalid : styles.previewGhostValid
+          }`}
+          style={{
+            left: ghost.left,
+            top: ghost.top,
+            width: ghost.width,
+            height: ghost.height,
+          }}
+        />
+      )}
       {editMode && selected && renderItemActions && (
         <div className={styles.actions}>{renderItemActions(item)}</div>
       )}

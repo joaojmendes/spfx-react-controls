@@ -1,10 +1,12 @@
 import * as React from "react";
+import type { IFlexibleLayoutDisplacementMode } from "./IFlexibleLayoutDisplacementMode";
 import type { IFlexibleLayoutGesture } from "./IFlexibleLayoutGesture";
 import type { IFlexibleLayoutGeometry } from "./IFlexibleLayoutGeometry";
 import type { IFlexibleLayoutGrid } from "./IFlexibleLayoutGrid";
 import type { IFlexibleLayoutItem } from "./IFlexibleLayoutItem";
 import type { IFlexibleLayoutResizeEdge } from "./IFlexibleLayoutResizeEdge";
-import { canPlace } from "./geometry/gridGeometry";
+import { resolveDisplacement } from "./geometry/gridDisplacement";
+import { canPlace, isGeometryValid } from "./geometry/gridGeometry";
 
 /** Keyboard direction mapped to a one-cell delta. */
 const KEY_DELTAS: Record<string, { dx: number; dy: number }> = {
@@ -28,6 +30,8 @@ export interface IUseFlexibleLayoutGesturesParams<T> {
   /** Canvas container element; pixel <-> grid conversion uses its width. */
   canvasRef: React.RefObject<HTMLElement>;
   onLayoutChange?: (items: readonly IFlexibleLayoutItem<T>[]) => void;
+  /** Drop policy for occupied slots; defaults to "hybrid" (owner decision). */
+  displacementMode?: IFlexibleLayoutDisplacementMode;
 }
 
 export interface IFlexibleLayoutGestures<T> {
@@ -66,6 +70,7 @@ export const useFlexibleLayoutGestures = <T,>({
   grid,
   canvasRef,
   onLayoutChange,
+  displacementMode = "hybrid",
 }: IUseFlexibleLayoutGesturesParams<T>): IFlexibleLayoutGestures<T> => {
   const [gesture, setGesture] = React.useState<IFlexibleLayoutGesture | undefined>(undefined);
   const [announcement, setAnnouncement] = React.useState("");
@@ -77,9 +82,16 @@ export const useFlexibleLayoutGestures = <T,>({
   const onLayoutChangeRef = React.useRef(onLayoutChange);
   onLayoutChangeRef.current = onLayoutChange;
 
-  /** Pixel pitch of one grid cell (track size + gap), measured live. */
+  /**
+   * Pixel pitch of one grid cell (track size + gap), measured live from the
+   * canvas container. `data-flexible-layout-grid-width` is an optional test
+   * seam that overrides the measured width deterministically.
+   */
   const cellPitch = React.useCallback((): { pitchX: number; pitchY: number } => {
-    const width = canvasRef.current?.getBoundingClientRect().width ?? 0;
+    const element = canvasRef.current;
+    const override = element?.getAttribute("data-flexible-layout-grid-width");
+    const parsed = override !== null && override !== undefined ? Number(override) : NaN;
+    const width = Number.isFinite(parsed) && parsed > 0 ? parsed : element?.getBoundingClientRect().width ?? 0;
     const trackWidth = width > 0 ? (width - grid.gap * (grid.columns - 1)) / grid.columns : 0;
     return {
       pitchX: trackWidth + grid.gap,
@@ -93,15 +105,31 @@ export const useFlexibleLayoutGestures = <T,>({
     activeRef.current = null;
     const { gesture: current, item, sourceElement } = active;
     if (commit && current.valid) {
-      onLayoutChangeRef.current?.(
-        itemsRef.current.map((entry) =>
-          entry.id === item.id ? { ...entry, geometry: current.candidateGeometry } : entry,
+      const displacement = current.displacement;
+      const changed = new Map(
+        (displacement?.changes ?? [{ id: item.id, geometry: current.candidateGeometry }]).map(
+          (change) => [change.id, change.geometry],
         ),
       );
+      onLayoutChangeRef.current?.(
+        itemsRef.current.map((entry) => {
+          const geometry = changed.get(entry.id);
+          return geometry ? { ...entry, geometry } : entry;
+        }),
+      );
+      const displacedIds = (displacement?.changes ?? [])
+        .map((change) => change.id)
+        .filter((id) => id !== item.id);
+      const suffix =
+        displacedIds.length === 0
+          ? ""
+          : displacement?.kind === "swap"
+            ? ` Swapped with ${displacedIds.join(", ")}.`
+            : ` Moved ${displacedIds.join(", ")} down to make room.`;
       setAnnouncement(
         `Moved ${item.id} to column ${current.candidateGeometry.x + 1}, row ${
           current.candidateGeometry.y + 1
-        }, ${current.candidateGeometry.width} by ${current.candidateGeometry.height}.`,
+        }, ${current.candidateGeometry.width} by ${current.candidateGeometry.height}.${suffix}`,
       );
     } else if (!commit) {
       setAnnouncement(`Cancelled move of ${item.id}.`);
@@ -141,22 +169,29 @@ export const useFlexibleLayoutGestures = <T,>({
               width: edge === "bottom" ? origin.width : origin.width + dxCells,
               height: edge === "right" ? origin.height : origin.height + dyCells,
             };
-      if (
-        candidate.x === active.gesture.candidateGeometry.x &&
-        candidate.y === active.gesture.candidateGeometry.y &&
-        candidate.width === active.gesture.candidateGeometry.width &&
-        candidate.height === active.gesture.candidateGeometry.height
-      ) {
-        return;
+      const previous = active.gesture;
+      const unchanged =
+        candidate.x === previous.candidateGeometry.x &&
+        candidate.y === previous.candidateGeometry.y &&
+        candidate.width === previous.candidateGeometry.width &&
+        candidate.height === previous.candidateGeometry.height;
+      // Move gestures re-resolve displacement even for an unchanged
+      // candidate so mode switches stay consistent; resize gestures skip.
+      if (unchanged && previous.kind === "resize") return;
+      const free = canPlace(candidate, active.item.constraints, grid, itemsRef.current, active.item.id);
+      let valid = free;
+      let displacement: IFlexibleLayoutGesture["displacement"];
+      if (!free && kind === "move" && displacementMode === "hybrid" && isGeometryValid(candidate, grid)) {
+        const resolved = resolveDisplacement(candidate, active.item, grid, itemsRef.current);
+        displacement = resolved;
+        valid = resolved.kind !== "blocked";
       }
-      const valid = canPlace(
-        candidate,
-        active.item.constraints,
-        grid,
-        itemsRef.current,
-        active.item.id,
-      );
-      const next: IFlexibleLayoutGesture = { ...active.gesture, candidateGeometry: candidate, valid };
+      const next: IFlexibleLayoutGesture = {
+        ...previous,
+        candidateGeometry: candidate,
+        valid,
+        displacement,
+      };
       active.gesture = next;
       setGesture(next);
     };
@@ -177,7 +212,7 @@ export const useFlexibleLayoutGestures = <T,>({
       window.removeEventListener("pointercancel", handlePointerUp);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [cellPitch, endGesture, finishGesture, grid]);
+  }, [cellPitch, displacementMode, endGesture, finishGesture, grid]);
 
   // Release any in-flight gesture when the canvas unmounts or edit mode ends.
   React.useEffect(() => {

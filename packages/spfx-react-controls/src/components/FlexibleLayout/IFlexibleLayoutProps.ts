@@ -1,3 +1,4 @@
+import type { IFlexibleLayoutDisplacementMode } from "./IFlexibleLayoutDisplacementMode";
 import type { IFlexibleLayoutGrid } from "./IFlexibleLayoutGrid";
 import type { IFlexibleLayoutItem } from "./IFlexibleLayoutItem";
 
@@ -22,6 +23,13 @@ export interface IFlexibleLayoutProps<T = unknown> {
   onSelectionChange?: (id: string | undefined) => void;
   /** Emitted once per committed gesture with the full new item list. */
   onLayoutChange?: (items: readonly IFlexibleLayoutItem<T>[]) => void;
+  /**
+   * Drop policy for occupied slots (move gestures only). Defaults to
+   * "hybrid": swap when one occupant fits inside the dragged rectangle,
+   * otherwise push occupants down deterministically. "reject" restores the
+   * strict MVP behaviour (invalid drops revert).
+   */
+  displacementMode?: IFlexibleLayoutDisplacementMode;
   /** Renders the widget content of an item. */
   renderItem: (item: IFlexibleLayoutItem<T>) => React.ReactNode;
   /** Optional per-item action chrome rendered while editing. */

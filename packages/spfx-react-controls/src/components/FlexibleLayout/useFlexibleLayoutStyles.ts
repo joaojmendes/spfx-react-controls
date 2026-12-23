@@ -15,6 +15,10 @@ export const useFlexibleLayoutStyles = (): {
   itemPreview: string;
   /** Gesture preview of an invalid candidate (would overlap / be out of bounds). */
   itemPreviewInvalid: string;
+  /** Dashed drop-location ghost rendered inside the dragged item. */
+  previewGhost: string;
+  previewGhostValid: string;
+  previewGhostInvalid: string;
   content: string;
   /** Shared surface for the floating gesture handles. */
   handleSlot: string;
@@ -61,6 +65,20 @@ export const useFlexibleLayoutStyles = (): {
     outline: `2px solid ${tokens.colorStatusDangerBorderActive}`,
     outlineOffset: "2px",
     borderRadius: tokens.borderRadiusSmall,
+  }),
+  previewGhost: css({
+    position: "absolute",
+    zIndex: 3,
+    pointerEvents: "none",
+    borderRadius: tokens.borderRadiusSmall,
+    borderStyle: "dashed",
+    borderWidth: "2px",
+  }),
+  previewGhostValid: css({
+    borderColor: tokens.colorBrandStroke2,
+  }),
+  previewGhostInvalid: css({
+    borderColor: tokens.colorStatusDangerBorderActive,
   }),
   content: css({
     width: "100%",
