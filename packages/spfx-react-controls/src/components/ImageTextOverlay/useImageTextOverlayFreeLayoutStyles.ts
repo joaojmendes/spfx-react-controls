@@ -11,6 +11,13 @@ export interface IUseImageTextOverlayFreeLayoutStylesOptions {
    * hover/focus reveal. Optional — defaults to false (fine pointer).
    */
   coarsePointer?: boolean;
+  /**
+   * True when the free-layout handles are an active affordance (free mode
+   * being edited): handles stay fully visible at rest on every pointer type
+   * so authors can discover the move/resize grips without hovering. Optional
+   * — defaults to false (restrained hover/focus fade).
+   */
+  visible?: boolean;
 }
 
 const HANDLE_SIZE = 24;
@@ -25,6 +32,7 @@ const HANDLE_THICKNESS = 4;
 export const useImageTextOverlayFreeLayoutStyles = ({
   interacting,
   coarsePointer = false,
+  visible = false,
 }: IUseImageTextOverlayFreeLayoutStylesOptions) =>
   useMemo(() => {
     // Shared look of the two edge resize handles: a slim vertical pill on
@@ -109,15 +117,15 @@ export const useImageTextOverlayFreeLayoutStyles = ({
       boxShadow: `6px 0 0 0 ${tokens.colorNeutralForeground2}, -6px 0 0 0 ${tokens.colorNeutralForeground2}`,
     });
 
-    // Handle visibility: coarse-pointer (touch) devices get fully visible
-    // handles at rest — hover does not exist there, so an opacity of 0
-    // would make them undiscoverable. Fine pointers keep the restrained
-    // fade: visible while interacting, hover/focus-revealed otherwise.
-    // Read-only frames render no handles at all. The handles are small
-    // targets hugging the block edges (24px wide, pointer-events limited to
-    // the element itself), so they never intercept clicks meant for the
-    // rich-text editor even at narrow widths.
-    const restOpacity = interacting || coarsePointer ? 1 : 0;
+    // Handle visibility: fully visible at rest while the handles are an
+    // active affordance (`visible`) or on coarse-pointer (touch) devices —
+    // hover does not exist there, so an opacity of 0 would make them
+    // undiscoverable. Otherwise the restrained fade applies: visible while
+    // interacting, hover/focus-revealed. Read-only frames render no handles
+    // at all. The handles are small targets hugging the block edges (24px
+    // wide, pointer-events limited to the element itself), so they never
+    // intercept clicks meant for the rich-text editor even at narrow widths.
+    const restOpacity = visible || interacting || coarsePointer ? 1 : 0;
     const handleInteraction = css({
       'opacity': restOpacity,
       'transition': 'opacity 120ms ease',
@@ -134,4 +142,4 @@ export const useImageTextOverlayFreeLayoutStyles = ({
       dragHandle: `${dragHandle} ${handleInteraction}`,
       dragHandleDots,
     };
-  }, [coarsePointer, interacting]);
+  }, [coarsePointer, interacting, visible]);
