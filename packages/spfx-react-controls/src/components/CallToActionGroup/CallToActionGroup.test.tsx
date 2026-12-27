@@ -1,5 +1,21 @@
 // @vitest-environment happy-dom
 
+// The real @iconify/react Icon schedules internal load timeouts whose
+// setState fires after the happy-dom environment is torn down when the
+// file finishes, surfacing as unhandled "window is not defined" errors
+// that fail CI (vitest exit 1 despite green assertions). The stub keeps
+// the editor/item DOM shape without any pending timers.
+vi.mock('@iconify/react', async () => {
+  const { createElement } = await import('react');
+  return {
+    Icon: (props: { icon?: string; className?: string }) =>
+      createElement('span', {
+        'data-iconify-stub': props.icon ?? '',
+        className: props.className,
+      }),
+  };
+});
+
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { describe, expect, it, vi } from 'vitest';
