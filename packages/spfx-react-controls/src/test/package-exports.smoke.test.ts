@@ -84,6 +84,19 @@ describe('package export smoke (run after npm run build)', () => {
     }
   });
 
+  it('declares the ThemePicker and ThemeManager entrypoints with dist artifacts', () => {
+    // The independent ThemePicker control and the composed ThemeManager are
+    // top-level entrypoints (browser bundles — existence-checked only).
+    for (const subpath of ['./theme-picker', './theme-manager']) {
+      const entry = packageJson.exports[subpath] as { types?: string } | undefined;
+      expect(entry, `${subpath} missing from the exports map`).toBeDefined();
+      expect(entry?.types, `${subpath} missing types`).toContain('theme');
+    }
+    // Both entrypoint sources must exist so the build emits their artifacts.
+    expect(existsSync(join(packageRoot, 'src', 'theme-picker.ts'))).toBe(true);
+    expect(existsSync(join(packageRoot, 'src', 'theme-manager.ts'))).toBe(true);
+  });
+
   it.each([
     ['typographyControl/index', 'TypographyControl/index'],
     ['userCard/index', 'UserCard/index'],

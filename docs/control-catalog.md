@@ -29,6 +29,7 @@ Most also have a focused entry point, for example
 | [`Space`](../packages/spfx-react-controls/src/components/Space/README.md) | Renders a block of whitespace. |
 | [`AspectRatio`](../packages/spfx-react-controls/src/components/AspectRatio/README.md) | Constrains children to a fixed aspect ratio. |
 | [`SplitPane`](../packages/spfx-react-controls/src/components/SplitPane/README.md) | Two panes with a draggable divider. |
+| [`FlexibleLayout`](../packages/spfx-react-controls/src/components/FlexibleLayout/README.md) | Controlled dashboard canvas: drag/resize widgets with swap-or-push displacement, keyboard gestures, RTL, responsive projection and accessibility (forced colors, reduced motion). |
 | [`Popup`](../packages/spfx-react-controls/src/components/Popup/README.md) | Floating popup anchored to a screen coordinate. |
 
 ## Typography and content
@@ -209,6 +210,13 @@ Most also have a focused entry point, for example
 | --- | --- |
 | [`AdaptiveCardHost`](../packages/spfx-react-controls/src/components/AdaptiveCardHost/README.md) | Renders Adaptive Cards with Fluent UI 9 styling. |
 | [`RenderAdaptiveCard`](../packages/spfx-react-controls/src/components/RenderAdaptiveCard/README.md) | Renders an Adaptive Card template bound to data. |
+
+## Theming
+
+| Control | Description |
+| --- | --- |
+| [`ThemePicker`](../packages/spfx-react-controls/src/components/ThemePicker/README.md) | Independent controlled single-select theme picker: host, Fluent default, curated catalog with swatches, provided and custom theme groups, typed `IThemeSelection` emission. Entry point `@spteck/spfx-react-controls/theme-picker`. |
+| [`ThemeManager`](../packages/spfx-react-controls/src/components/ThemeManager/README.md) | Controlled theme configuration on a serializable contract: composes ThemePicker with appearance/canvas controls, live preview under a nested provider, and a custom theme authoring section. Entry point `@spteck/spfx-react-controls/theme-manager`. |
 
 ## Providers
 

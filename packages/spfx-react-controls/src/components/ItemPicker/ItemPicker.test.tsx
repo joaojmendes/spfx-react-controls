@@ -208,6 +208,24 @@ describe("ItemPicker tree mode", () => {
     ]);
   });
 
+  it("emits an empty selection when the selected tag is dismissed", async () => {
+    const selected = { value: "b", text: "Beta" };
+    const onSelectionChange = vi.fn();
+    const host = await mount(
+      <ItemPicker
+        // tree mode (hasChildren) is the branch under regression: dismiss
+        // used to be swallowed by the already-selected early return.
+        options={tree}
+        selectedOptions={[selected]}
+        onSelectionChange={onSelectionChange}
+      />,
+    );
+    const dismiss = host.querySelector<HTMLElement>('[class*="Tag__dismissIcon"]');
+    expect(dismiss).not.toBeNull();
+    await click(dismiss ?? undefined);
+    expect(onSelectionChange).toHaveBeenCalledWith([]);
+  });
+
   it("filters the tree locally and reveals matching descendants", async () => {
     const host = await mount(<ItemPicker options={tree} />);
     await openPicker(host);

@@ -194,6 +194,9 @@ export const useHeatMapStrings = () => useMergedComponentStrings('heatMap');
 /** Hook for Progress strings */
 export const useCallToActionGroupStrings = () => useMergedComponentStrings('callToActionGroup');
 
+/** Hook for ThemeManager / ThemePicker strings */
+export const useThemeManagerStrings = () => useComponentStrings('themeManager');
+
 export const useProgressStrings = () => useMergedComponentStrings('progress');
 
 /** Hook for Survey strings */

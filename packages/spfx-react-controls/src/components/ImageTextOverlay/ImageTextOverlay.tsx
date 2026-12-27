@@ -110,6 +110,10 @@ export const ImageTextOverlay: React.FC<IImageTextOverlayProps> = function Image
   const freeStyles = useImageTextOverlayFreeLayoutStyles({
     interacting: isFreeMode && editable && free.isInteracting,
     coarsePointer: isFreeMode && editable && coarsePointer,
+    // While free mode is being edited the handles are the only discoverable
+    // move/resize affordance, so they stay fully visible at rest instead of
+    // fading in on hover.
+    visible: isFreeMode && editable,
   });
   const effectiveScrimOpacity = clampScrimOpacity(scrimOpacity);
 

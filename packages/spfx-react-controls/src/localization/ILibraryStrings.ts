@@ -1,5 +1,6 @@
 import type { ICompanyDirectoryStrings } from '../models/ICompanyDirectoryStrings';
 import type { IOrganizationChartStrings } from '../models/IOrganizationChartStrings';
+import type { IThemeManagerStrings } from './IThemeManagerStrings';
 import {
   IStrings as ICalendarStrings,
   ICalendarControlStrings,
@@ -1777,6 +1778,8 @@ export interface ILibraryStrings {
   organizationChart?: IOrganizationChartStrings;
   /** CompanyDirectory control strings */
   companyDirectory?: ICompanyDirectoryStrings;
+  /** ThemeManager / ThemePicker control strings */
+  themeManager: IThemeManagerStrings;
 }
 
 // ─── Task Strings ─────────────────────────────────────────────────────────────

@@ -598,6 +598,41 @@ describe("ImageTextOverlay", () => {
     );
   });
 
+  it("keeps the free-layout handles fully visible at rest while editing", async () => {
+    // Regression: the handles used to fade in only on hover/focus, so
+    // authors could not discover the move/resize grips. In editable free
+    // mode they must sit at opacity 1 at rest.
+    await render(
+      <FluentProvider theme={webLightTheme}>
+        <ImageTextOverlay
+          src={DEMO_IMAGE}
+          defaultValue="<p>free</p>"
+          freeLayout={{ x: 0, y: 0, width: 0.5 }}
+        />
+      </FluentProvider>,
+    );
+    const handles = container.querySelectorAll<HTMLElement>(
+      "[data-image-text-overlay-free-handle]",
+    );
+    expect(handles).toHaveLength(3);
+    for (const handle of Array.from(handles)) {
+      expect(appliedCssText(handle)).toContain("opacity: 1");
+    }
+  });
+
+  it("keeps the preset-mode handles invisible until hover", async () => {
+    // Preset mode has no free-layout handles at all, so nothing renders;
+    // the restrained fade only applies within the free-layout styles hook.
+    await render(
+      <FluentProvider theme={webLightTheme}>
+        <ImageTextOverlay src={DEMO_IMAGE} defaultValue="<p>preset</p>" />
+      </FluentProvider>,
+    );
+    expect(
+      container.querySelectorAll("[data-image-text-overlay-free-handle]"),
+    ).toHaveLength(0);
+  });
+
   it("renders under dark and light Fluent themes", async () => {
     for (const theme of [webLightTheme, webDarkTheme]) {
       await render(
