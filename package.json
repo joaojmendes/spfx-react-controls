@@ -1,6 +1,6 @@
 {
   "name": "spfx-react-controls-monorepo",
-  "version": "0.0.0",
+  "version": "1.4.0",
   "private": true,
   "description": "Monorepo for @spteck/spfx-react-controls — the SPFx React control library and its showcases",
   "license": "MIT",

@@ -97,6 +97,7 @@ import { FieldCollectionDataShowcase } from './pages/FieldCollectionDataShowcase
 import { FileTypeIconShowcase } from './pages/FileTypeIconShowcase';
 import { FlexibleLayoutShowcase } from './pages/FlexibleLayoutShowcase';
 import { ThemeManagerShowcase } from './pages/ThemeManagerShowcase';
+import { ThemePickerShowcase } from './pages/ThemePickerShowcase';
 
 interface IAppProps {
   securityTrimmedPermission?: SecurityTrimmedPermission;
@@ -165,6 +166,7 @@ export const App: React.FC<IAppProps> = ({
         <Route path="/call-to-action-group" element={<CallToActionGroupShowcase />} />
         <Route path="/flexiblelayout" element={<FlexibleLayoutShowcase />} />
         <Route path="/thememanager" element={<ThemeManagerShowcase />} />
+        <Route path="/themepicker" element={<ThemePickerShowcase />} />
         <Route path="/__e2e__/textcontrol" element={<TextControlE2EPage />} />
         <Route
           path="/__e2e__/image-text-overlay"

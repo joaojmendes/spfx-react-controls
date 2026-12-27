@@ -1,5 +1,5 @@
 import type { BrandVariants } from "@fluentui/react-theme";
-import { THEME_MANAGER_PRESET_SEEDS } from "./ThemeManager.constants";
+import { THEME_MANAGER_PRESET_SEEDS } from "./themeFoundation.constants";
 import { generateFluentBrandVariants } from "./fluentBrandPalette";
 import type { IThemeDefinition } from "./IThemeDefinition";
 import type { IThemePresetSeed } from "./IThemePresetSeed";

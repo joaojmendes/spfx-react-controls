@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { IThemeConfiguration } from "../IThemeConfiguration";
+import type { IThemeConfiguration } from "../../ThemeFoundation/IThemeConfiguration";
 import { createInMemoryThemeStorageProvider } from "./inMemoryThemeStorageProvider";
 
 const document: IThemeConfiguration = {

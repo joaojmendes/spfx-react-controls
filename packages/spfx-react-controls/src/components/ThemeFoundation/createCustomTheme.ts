@@ -4,7 +4,7 @@ import type { IThemeDefinition } from "./IThemeDefinition";
 import {
   THEME_MANAGER_MAX_ID_LENGTH,
   THEME_MANAGER_MAX_NAME_LENGTH,
-} from "./ThemeManager.constants";
+} from "./themeFoundation.constants";
 import { generateBrandRamp, HEX_COLOR_PATTERN } from "./themeRamp";
 
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;

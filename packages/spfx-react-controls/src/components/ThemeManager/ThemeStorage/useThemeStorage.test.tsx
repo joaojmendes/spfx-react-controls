@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import * as React from "react";
 import { createRoot, type Root } from "react-dom/client";
-import type { IThemeConfiguration } from "../IThemeConfiguration";
+import type { IThemeConfiguration } from "../../ThemeFoundation/IThemeConfiguration";
 import { createInMemoryThemeStorageProvider } from "./inMemoryThemeStorageProvider";
 import { useThemeStorage } from "./useThemeStorage";
 import type { IUseThemeStorageResult } from "./IUseThemeStorageResult";

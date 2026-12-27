@@ -3,7 +3,7 @@ import {
   parseThemeConfiguration,
   validateThemeConfiguration,
 } from "./validateThemeConfiguration";
-import { THEME_MANAGER_MAX_CUSTOM_THEMES } from "./ThemeManager.constants";
+import { THEME_MANAGER_MAX_CUSTOM_THEMES } from "./themeFoundation.constants";
 
 const validDocument = {
   schemaVersion: 1,

@@ -1,5 +1,5 @@
 import * as React from "react";
-import type { IThemeConfiguration } from "../IThemeConfiguration";
+import type { IThemeConfiguration } from "../../ThemeFoundation/IThemeConfiguration";
 import type { IThemeDocumentKey } from "./IThemeDocumentKey";
 import type { IThemeStorageCapabilities } from "./IThemeStorageCapabilities";
 import type { IThemeStorageProvider } from "./IThemeStorageProvider";

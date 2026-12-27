@@ -1,16 +1,8 @@
 import * as React from "react";
 import {
   Button,
-  Dialog,
-  DialogSurface,
-  DialogBody,
-  DialogContent,
-  DialogTitle,
-  DialogActions,
-  DialogTrigger,
   MessageBar,
   MessageBarBody,
-  Text,
 } from "@fluentui/react-components";
 import {
   Dismiss20Regular,
@@ -19,20 +11,28 @@ import {
   ArrowDownloadRegular,
   ArrowUploadRegular,
 } from "@fluentui/react-icons";
+import { Stack } from "../Stack/Stack";
+import { RenderDialog } from "../RenderDialog/RenderDialog";
+import { ThemePicker } from "../ThemePicker/ThemePicker";
+import type { IThemeConfiguration } from "../ThemeFoundation/IThemeConfiguration";
+import type { IThemeDefinition } from "../ThemeFoundation/IThemeDefinition";
+import { THEME_MANAGER_PRESETS } from "../ThemeFoundation/themeRamp";
+import { duplicateTheme } from "../ThemeFoundation/duplicateTheme";
+import {
+  THEME_MANAGER_MAX_CUSTOM_THEMES,
+  THEME_MANAGER_MAX_IMPORT_BYTES,
+} from "../ThemeFoundation/themeFoundation.constants";
+import { importThemeDocument } from "../ThemeFoundation/themeDocumentTransfer";
+import { exportThemeDocument } from "../ThemeFoundation/themeDocumentTransfer";
+import { useCommonStrings } from "../../hooks/useLocalizationStrings";
+import { useThemeManagerStrings } from "../../hooks/useLocalizationStrings";
 import type { ICustomThemeSectionProps } from "./ICustomThemeSectionProps";
-import type { IThemeDefinition } from "./IThemeDefinition";
-import { THEME_MANAGER_MAX_CUSTOM_THEMES } from "./ThemeManager.constants";
-import { createCustomTheme } from "./createCustomTheme";
-import { exportThemeDocument, importThemeDocument } from "./themeDocumentTransfer";
+import { NewThemeDialog } from "./NewThemeDialog";
 import { useCustomThemeSectionStyles } from "./useCustomThemeSectionStyles";
 
-/**
- * Fluent UI Theme Designer (Fluent 2 storybook). The supported way to
- * author a complete brand ramp: the user designs there and brings the
- * resulting palette into the app through the JSON import.
- */
-const THEME_DESIGNER_URL =
-  "https://storybooks.fluentui.dev/react/?path=/docs/theme-theme-designer--docs";
+/** Reads a File as text; resolves `undefined` on read failures. */
+const readFileText = (file: File): Promise<string | undefined> =>
+  file.text().catch(() => undefined);
 
 const swatchColors = (definition: IThemeDefinition): readonly string[] => [
   definition.brandRamp[80],
@@ -41,65 +41,95 @@ const swatchColors = (definition: IThemeDefinition): readonly string[] => [
   definition.surfaces?.darkCanvas ?? definition.brandRamp[20],
 ];
 
+/** Appends `-imported`, `-imported-2`, … until the id is free and bounded. */
+const resolveImportId = (
+  sourceId: string,
+  takenIds: readonly string[],
+): string | undefined => {
+  if (!takenIds.includes(sourceId)) return sourceId;
+  for (let suffix = 2; suffix <= 999; suffix += 1) {
+    const candidate = `${sourceId}-imported-${suffix}`;
+    if (candidate.length <= 64 && !takenIds.includes(candidate)) return candidate;
+  }
+  return undefined;
+};
+
 /**
- * Custom theme management section (doc §14.5, T3): themes are authored in
- * the external Fluent UI Theme Designer (linked here) and brought in via
- * the JSON import; the section lists, selects, duplicates, deletes and
- * exports the stored custom themes. Fully controlled — every mutation
- * emits a new draft through `onChange`; the host owns Apply/Cancel.
+ * Custom theme management section (doc §14.5, T3). Fully controlled —
+ * every mutation emits a new draft through `onChange`; the host owns
+ * Apply/Cancel. Import distinguishes merging reusable custom themes (never
+ * touching the application id, selection or existing themes) from the
+ * explicit, confirmed restoration of a full configuration; duplication
+ * preserves the exact ramp; deleting the active theme requires an explicit
+ * replacement decision.
  */
 export const CustomThemeSection: React.FC<ICustomThemeSectionProps> = ({
   value,
   onChange,
 }) => {
   const styles = useCustomThemeSectionStyles();
+  const strings = useThemeManagerStrings();
+  const common = useCommonStrings();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const [error, setError] = React.useState<string | undefined>(undefined);
+  const [info, setInfo] = React.useState<string | undefined>(undefined);
+  const [newThemeOpen, setNewThemeOpen] = React.useState(false);
   const [deleteTarget, setDeleteTarget] = React.useState<IThemeDefinition | undefined>(
+    undefined,
+  );
+  const [pendingImport, setPendingImport] = React.useState<IThemeConfiguration | undefined>(
     undefined,
   );
 
   const customThemes = value.customThemes;
   const atLimit = customThemes.length >= THEME_MANAGER_MAX_CUSTOM_THEMES;
+  const isActive = (definition: IThemeDefinition): boolean =>
+    value.selection.source === "custom" && value.selection.themeId === definition.id;
+
+  /** Emits a draft with the given custom-theme list (limit enforced). */
+  const emitCustomThemes = (next: readonly IThemeDefinition[]): void => {
+    if (next.length > THEME_MANAGER_MAX_CUSTOM_THEMES) {
+      setError(strings.customThemeLimit);
+      return;
+    }
+    onChange({ ...value, customThemes: Object.freeze([...next]) });
+  };
 
   const duplicate = (definition: IThemeDefinition): void => {
-    if (atLimit) return;
-    let suffix = 2;
-    let id = `${definition.id}-copy`;
-    while (customThemes.some((item) => item.id === id)) {
-      id = `${definition.id}-copy-${suffix}`;
-      suffix += 1;
+    if (atLimit) {
+      setError(strings.customThemeLimit);
+      return;
     }
-    const result = createCustomTheme(
-      {
-        id,
-        name: `${definition.name} copy`,
-        primary: definition.brandRamp[80],
-        ...(definition.surfaces?.lightCanvas !== undefined
-          ? { lightCanvas: definition.surfaces.lightCanvas }
-          : {}),
-        ...(definition.surfaces?.darkCanvas !== undefined
-          ? { darkCanvas: definition.surfaces.darkCanvas }
-          : {}),
-      },
-      customThemes,
-    );
+    // Doc §14.5: the duplicate preserves the exact ramp and surfaces —
+    // only the id and name change.
+    const takenIds = [
+      ...customThemes.map((item) => item.id),
+      ...THEME_MANAGER_PRESETS.map((preset) => preset.id),
+    ];
+    const result = duplicateTheme(definition, takenIds);
     if (result.definition === undefined) {
-      setError(result.error ?? "The theme could not be duplicated.");
+      setError(result.error ?? strings.importFailed);
       return;
     }
     setError(undefined);
-    onChange({ ...value, customThemes: [...customThemes, result.definition] });
+    emitCustomThemes([...customThemes, result.definition]);
   };
 
+  /** Deletes `definition`; the ACTIVE theme needs an explicit replacement. */
   const remove = (definition: IThemeDefinition): void => {
     const next = customThemes.filter((item) => item.id !== definition.id);
-    const selection =
-      value.selection.source === "custom" && value.selection.themeId === definition.id
-        ? { source: "default" as const, appearance: "light" as const }
-        : value.selection;
-    onChange({ ...value, customThemes: next, selection });
+    let nextValue: IThemeConfiguration = { ...value, customThemes: Object.freeze(next) };
+    if (isActive(definition)) {
+      // Doc §14.5: never silently re-theme — the confirmed dialog states
+      // the Fluent-default replacement as part of the same draft.
+      nextValue = {
+        ...nextValue,
+        selection: { source: "default", appearance: "light" },
+      };
+    }
+    onChange(nextValue);
     setDeleteTarget(undefined);
+    setInfo(undefined);
   };
 
   const select = (definition: IThemeDefinition): void => {
@@ -124,38 +154,101 @@ export const CustomThemeSection: React.FC<ICustomThemeSectionProps> = ({
     URL.revokeObjectURL(url);
   };
 
-  const onImportFile = async (file: File): Promise<void> => {
-    const text = await file.text();
-    const result = importThemeDocument(text);
-    if (result.configuration !== undefined) {
-      setError(undefined);
-      onChange(result.configuration);
-    } else {
-      setError(result.error ?? "The theme file could not be imported.");
+  /** Merges imported definitions, importing collisions as copies. */
+  const mergeImportedThemes = (imported: IThemeConfiguration): void => {
+    const takenIds = [
+      ...customThemes.map((item) => item.id),
+      ...THEME_MANAGER_PRESETS.map((preset) => preset.id),
+    ];
+    const merged = [...customThemes];
+    let copied = 0;
+    for (const definition of imported.customThemes) {
+      const id = resolveImportId(definition.id, takenIds);
+      if (id === undefined || merged.length >= THEME_MANAGER_MAX_CUSTOM_THEMES) {
+        setError(strings.customThemeLimit);
+        setPendingImport(undefined);
+        return;
+      }
+      takenIds.push(id);
+      if (id !== definition.id) copied += 1;
+      merged.push(
+        id === definition.id
+          ? definition
+          : Object.freeze({ ...definition, id, name: `${definition.name} (imported)` }),
+      );
     }
+    setError(undefined);
+    setInfo(
+      `${strings.importThemesAdded.replace("{0}", String(imported.customThemes.length))}` +
+        (copied > 0
+          ? ` ${strings.importThemesAsCopies.replace("{0}", String(copied))}`
+          : ""),
+    );
+    onChange({ ...value, customThemes: Object.freeze(merged) });
+    setPendingImport(undefined);
+  };
+
+  const onImportFile = async (file: File): Promise<void> => {
+    setInfo(undefined);
+    // Enforce the byte limit before reading the file content.
+    if (file.size > THEME_MANAGER_MAX_IMPORT_BYTES) {
+      setError(
+        strings.importFailed +
+          ` (${THEME_MANAGER_MAX_IMPORT_BYTES / 1024} KiB)`,
+      );
+      return;
+    }
+    const text = await readFileText(file);
+    if (text === undefined) {
+      setError(strings.importFailed);
+      return;
+    }
+    const result = importThemeDocument(text);
+    if (result.configuration === undefined) {
+      setError(result.error ?? strings.importFailed);
+      return;
+    }
+    setError(undefined);
+    // A single-definition file merges directly; a full configuration asks
+    // the user to choose between merging themes and restoring everything
+    // (doc §14.5: importing must never silently overwrite the application
+    // identity, settings, selection or existing themes).
+    if (result.configuration.customThemes.length === 0) {
+      setError(strings.importFailed);
+      return;
+    }
+    if (result.configuration.customThemes.length === 1) {
+      mergeImportedThemes(result.configuration);
+      return;
+    }
+    setPendingImport(result.configuration);
+  };
+
+  const restoreFullConfiguration = (): void => {
+    if (pendingImport === undefined) return;
+    // Explicit, confirmed replacement of the whole draft (application id,
+    // selection and custom themes included) — doc §14.5.
+    onChange(pendingImport);
+    setPendingImport(undefined);
   };
 
   return (
-    <section className={styles.root} data-theme-manager-custom-section="" aria-label="Custom themes">
-      <Text as="span" weight="semibold">
-        Custom themes
-      </Text>
+    <section className={styles.root} data-theme-manager-custom-section="" aria-label={strings.customThemes}>
+      <span className={styles.sectionTitle}>{strings.customThemes}</span>
 
-      <div className={styles.toolbar}>
+      <Stack direction="horizontal" gap="s" wrap>
         <Button
-          as="a"
-          href={THEME_DESIGNER_URL}
-          target="_blank"
-          rel="noopener noreferrer"
           icon={<Add20Regular />}
+          onClick={() => setNewThemeOpen(true)}
+          disabled={atLimit}
         >
-          New theme
+          {strings.newTheme}
         </Button>
         <Button icon={<ArrowUploadRegular />} onClick={() => fileInputRef.current?.click()}>
-          Import
+          {strings.importLabel}
         </Button>
         <Button icon={<ArrowDownloadRegular />} onClick={exportDocument}>
-          Export
+          {strings.exportLabel}
         </Button>
         <input
           ref={fileInputRef}
@@ -170,19 +263,28 @@ export const CustomThemeSection: React.FC<ICustomThemeSectionProps> = ({
             if (file !== undefined) void onImportFile(file);
           }}
         />
-      </div>
+      </Stack>
 
       {error !== undefined && (
         <MessageBar intent="error">
           <MessageBarBody>{error}</MessageBarBody>
         </MessageBar>
       )}
+      {info !== undefined && (
+        <MessageBar intent="success">
+          <MessageBarBody>{info}</MessageBarBody>
+        </MessageBar>
+      )}
+      {atLimit && (
+        <MessageBar intent="warning">
+          <MessageBarBody>{strings.customThemeLimit}</MessageBarBody>
+        </MessageBar>
+      )}
 
       {customThemes.length > 0 && (
-        <div className={styles.list} role="group" aria-label="Created themes">
+        <div className={styles.list} role="group" aria-label={strings.customThemesListLabel}>
           {customThemes.map((definition) => {
-            const selected =
-              value.selection.source === "custom" && value.selection.themeId === definition.id;
+            const selected = isActive(definition);
             return (
               <div
                 key={definition.id}
@@ -191,14 +293,7 @@ export const CustomThemeSection: React.FC<ICustomThemeSectionProps> = ({
                 <Button
                   aria-pressed={selected}
                   onClick={() => select(definition)}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 8,
-                    flex: 1,
-                    justifyContent: "flex-start",
-                    minWidth: 0,
-                  }}
+                  className={styles.rowSelectButton}
                 >
                   <span className={styles.swatches} aria-hidden="true">
                     {swatchColors(definition).map((color, index) => (
@@ -211,14 +306,14 @@ export const CustomThemeSection: React.FC<ICustomThemeSectionProps> = ({
                   <Button
                     appearance="subtle"
                     icon={<Add20Regular />}
-                    aria-label={`Duplicate ${definition.name}`}
+                    aria-label={strings.duplicateAriaLabel.replace("{0}", definition.name)}
                     onClick={() => duplicate(definition)}
                     disabled={atLimit}
                   />
                   <Button
                     appearance="subtle"
                     icon={<Delete20Regular />}
-                    aria-label={`Delete ${definition.name}`}
+                    aria-label={strings.deleteAriaLabel.replace("{0}", definition.name)}
                     onClick={() => setDeleteTarget(definition)}
                   />
                 </span>
@@ -228,29 +323,84 @@ export const CustomThemeSection: React.FC<ICustomThemeSectionProps> = ({
         </div>
       )}
 
-      <Dialog open={deleteTarget !== undefined} onOpenChange={(_, data) => { if (!data.open) setDeleteTarget(undefined); }}>
-        <DialogSurface>
-          <DialogBody>
-            <DialogTitle>Delete "{deleteTarget?.name}"?</DialogTitle>
-            <DialogContent>
-              The theme is removed from this document. Pages already using it fall back to the
-              Fluent default until another theme is selected.
-            </DialogContent>
-            <DialogActions>
-              <DialogTrigger disableButtonEnhancement>
-                <Button>Cancel</Button>
-              </DialogTrigger>
-              <Button
-                appearance="primary"
-                icon={<Dismiss20Regular />}
-                onClick={() => { if (deleteTarget !== undefined) remove(deleteTarget); }}
-              >
-                Delete
-              </Button>
-            </DialogActions>
-          </DialogBody>
-        </DialogSurface>
-      </Dialog>
+      <NewThemeDialog
+        open={newThemeOpen}
+        onClose={() => setNewThemeOpen(false)}
+        existingThemes={[...customThemes, ...THEME_MANAGER_PRESETS]}
+        onCreate={(definition) => emitCustomThemes([...customThemes, definition])}
+      />
+
+      {/* Delete confirmation (doc §14.5): the active theme requires an
+          explicit, understandable replacement decision. */}
+      <RenderDialog
+        isOpen={deleteTarget !== undefined}
+        dialogTitle={
+          deleteTarget !== undefined
+            ? strings.deleteTitle.replace("{0}", deleteTarget.name)
+            : undefined
+        }
+        onDismiss={() => setDeleteTarget(undefined)}
+        dialogActions={
+          <>
+            <Button onClick={() => setDeleteTarget(undefined)}>{common.cancel}</Button>
+            <Button
+              appearance="primary"
+              icon={<Dismiss20Regular />}
+              onClick={() => {
+                if (deleteTarget !== undefined) remove(deleteTarget);
+              }}
+            >
+              {strings.deleteConfirm}
+            </Button>
+          </>
+        }
+      >
+        <Stack direction="vertical" gap="s">
+          <span>
+            {deleteTarget !== undefined && isActive(deleteTarget)
+              ? strings.deleteActiveBody
+              : strings.deleteInactiveBody}
+          </span>
+          {deleteTarget !== undefined && isActive(deleteTarget) && (
+            /* Replacement picker: choosing another theme here is part of
+               the same draft, satisfying the active-theme deletion rule.
+               Once a replacement is chosen the confirmation switches to
+               the (now inactive) deletion body. */
+            <ThemePicker
+              onChange={(selection) => {
+                if (selection === undefined) return;
+                onChange({ ...value, selection });
+              }}
+              customThemes={customThemes.filter((item) => item.id !== deleteTarget.id)}
+              width="100%"
+            />
+          )}
+        </Stack>
+      </RenderDialog>
+
+      {/* Import decision dialog (doc §14.5): merging themes never touches
+          the application identity; full restore is explicit and confirmed. */}
+      <RenderDialog
+        isOpen={pendingImport !== undefined}
+        dialogTitle={strings.importTitle}
+        onDismiss={() => setPendingImport(undefined)}
+        dialogActions={
+          <>
+            <Button onClick={() => setPendingImport(undefined)}>{common.cancel}</Button>
+            <Button onClick={() => { if (pendingImport !== undefined) mergeImportedThemes(pendingImport); }}>
+              {strings.importThemes}
+            </Button>
+            <Button appearance="primary" onClick={restoreFullConfiguration}>
+              {strings.restoreFullConfiguration}
+            </Button>
+          </>
+        }
+      >
+        <Stack direction="vertical" gap="s">
+          <span>{strings.importFullDocumentDescription}</span>
+          <span>{strings.restoreConfirmation}</span>
+        </Stack>
+      </RenderDialog>
     </section>
   );
 };

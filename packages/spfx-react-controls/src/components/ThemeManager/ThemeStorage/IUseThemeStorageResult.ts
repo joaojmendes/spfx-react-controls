@@ -1,4 +1,4 @@
-import type { IThemeConfiguration } from "../IThemeConfiguration";
+import type { IThemeConfiguration } from "../../ThemeFoundation/IThemeConfiguration";
 import type { IThemeStorageCapabilities } from "./IThemeStorageCapabilities";
 import type { IThemeStorageError } from "./IThemeStorageError";
 import type { IThemeStorageResult } from "./IThemeStorageResult";

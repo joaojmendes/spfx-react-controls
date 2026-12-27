@@ -1,133 +1,26 @@
 import * as React from "react";
-import {
-  Badge,
-  Link,
-  Button,
-  FluentProvider,
-  Input,
-  Radio,
-  RadioGroup,
-  Text,
-  tokens,
-} from "@fluentui/react-components";
-import { CustomThemeSection } from "./CustomThemeSection";
-import { DetailsList } from "../DetailsList/DetailsList";
-import type { IColumn } from "../DetailsList/DetailsList.types";
-import { ItemPicker } from "../ItemPicker/ItemPicker";
-import type { IItemPickerOption } from "../ItemPicker/IItemPickerOption";
+import { MessageBar, MessageBarBody, Radio, RadioGroup } from "@fluentui/react-components";
+import { ThemePicker } from "../ThemePicker/ThemePicker";
+import { Stack } from "../Stack/Stack";
 import type { IThemeManagerProps } from "./IThemeManagerProps";
-import type { ICanvasVariant } from "./ICanvasVariant";
-import type { IThemeAppearance } from "./IThemeAppearance";
-import type { IThemeConfiguration } from "./IThemeConfiguration";
-import { THEME_MANAGER_PRESETS } from "./themeRamp";
-import { resolveTheme } from "./resolveTheme";
-import { useSystemDarkMode } from "./useSystemDarkMode";
+import type { ICanvasVariant } from "../ThemeFoundation/ICanvasVariant";
+import type { IThemeAppearance } from "../ThemeFoundation/IThemeAppearance";
+import { resolveTheme } from "../ThemeFoundation/resolveTheme";
+import { useSystemDarkMode } from "../ThemeFoundation/useSystemDarkMode";
+import { useThemeManagerStrings } from "../../hooks/useLocalizationStrings";
+import { CustomThemeSection } from "./CustomThemeSection";
+import { ThemePreview } from "./ThemePreview";
 import { useThemeManagerStyles } from "./useThemeManagerStyles";
 
-const APPEARANCE_OPTIONS: readonly { value: IThemeAppearance; label: string }[] = [
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-  { value: "system", label: "System" },
-  { value: "host", label: "Follow host" },
-];
-
-const CANVAS_OPTIONS: readonly { value: ICanvasVariant; label: string }[] = [
-  { value: "neutral", label: "Neutral" },
-  { value: "brand", label: "Inverted (brand canvas)" },
-];
-
-/** Static demo rows for the preview DetailsList (theme-proofing sample). */
-interface IPreviewRow {
-  key: string;
-  name: string;
-  owner: string;
-  status: "Active" | "Paused";
-}
-
-const PREVIEW_ROWS: readonly IPreviewRow[] = [
-  { key: "1", name: "Onboarding plan", owner: "HR Team", status: "Active" },
-  { key: "2", name: "Benefits guide", owner: "People Ops", status: "Active" },
-  { key: "3", name: "Archive 2025", owner: "IT", status: "Paused" },
-];
-
-const PREVIEW_COLUMNS: readonly IColumn<IPreviewRow>[] = [
-  { key: "name", name: "Document", fieldName: "name", minWidth: 120, isRowHeader: true },
-  { key: "owner", name: "Owner", fieldName: "owner", minWidth: 90 },
-  {
-    key: "status",
-    name: "Status",
-    minWidth: 90,
-    onRender: (item) => (
-      <Badge appearance="tint" color={item.status === "Active" ? "success" : "informative"} >
-        {item.status}
-      </Badge>
-    ),
-  },
-];
-
-const PREVIEW_PICKER_OPTIONS: IItemPickerOption[] = [
-  { value: "doc-1", text: "Onboarding plan" },
-  { value: "doc-2", text: "Benefits guide" },
-  { value: "doc-3", text: "Archive 2025" },
-];
-
-interface IGalleryOption {
-  key: string;
-  label: string;
-  swatchColors: readonly string[];
-  select: (current: IThemeConfiguration) => IThemeConfiguration;
-  isSelected: (current: IThemeConfiguration) => boolean;
-}
-
-const withAppearance = (
-  configuration: IThemeConfiguration,
-  source: "default" | "preset",
-  themeId: string | undefined,
-): IThemeConfiguration => ({
-  ...configuration,
-  selection:
-    source === "default"
-      ? { source: "default", appearance: configuration.selection.source === "host" ? "light" : configuration.selection.appearance }
-      : { source, themeId: themeId ?? "", appearance: configuration.selection.source === "host" ? "light" : configuration.selection.appearance },
-});
-
-const buildGalleryOptions = (): readonly IGalleryOption[] => [
-  {
-    key: "host",
-    label: "Follow SharePoint",
-    swatchColors: [tokens.colorBrandBackground, tokens.colorNeutralBackground1, tokens.colorNeutralBackground6],
-    select: (current) => ({ ...current, selection: { source: "host" } }),
-    isSelected: (current) => current.selection.source === "host",
-  },
-  {
-    key: "fluent-light",
-    label: "Fluent Light",
-    swatchColors: [tokens.colorBrandBackground, tokens.colorNeutralStroke1, tokens.colorNeutralBackground1],
-    select: (current) => withAppearance(current, "default", undefined),
-    isSelected: (current) => current.selection.source === "default",
-  },
-  ...THEME_MANAGER_PRESETS.map<IGalleryOption>((preset) => ({
-    key: `preset-${preset.id}`,
-    label: preset.name,
-    swatchColors: [
-      preset.brandRamp[80],
-      preset.brandRamp[60],
-      preset.surfaces?.lightCanvas ?? preset.brandRamp[140],
-      preset.surfaces?.darkCanvas ?? preset.brandRamp[20],
-    ],
-    select: (current) => withAppearance(current, "preset", preset.id),
-    isSelected: (current) =>
-      current.selection.source === "preset" && current.selection.themeId === preset.id,
-  })),
-];
-
-const GALLERY_OPTIONS = buildGalleryOptions();
-
 /**
- * Curated theme gallery with a live preview (doc §14.5, T2). Fully
- * controlled: every interaction emits a draft through `onChange`; the host
- * owns Save/Cancel. The preview renders a real component composition under
- * a nested provider with the resolved theme — never a static image.
+ * ThemeManager (doc §14.4/§14.5). Fully controlled orchestration component:
+ * it owns no persistence and no gallery logic of its own. Theme selection
+ * composes the independent ThemePicker; appearance and canvas are small
+ * radio selectors; the live preview renders a real SPTECK composition under
+ * the SPTECK FluentUIProvider with the resolved theme. Every interaction
+ * emits a draft through `onChange`; the host owns Apply/Cancel. Viewers
+ * (`canEdit: false`) keep the selection identifiable — including custom
+ * themes — without any mutation UI.
  */
 export const ThemeManager: React.FC<IThemeManagerProps> = ({
   value,
@@ -136,10 +29,12 @@ export const ThemeManager: React.FC<IThemeManagerProps> = ({
   hostIsDark,
   onChange,
   previewAppearance,
+  providedThemes,
+  renderPreview,
 }) => {
   const styles = useThemeManagerStyles();
+  const strings = useThemeManagerStrings();
   const systemPrefersDark = useSystemDarkMode();
-  const [options] = React.useState<readonly IGalleryOption[]>(GALLERY_OPTIONS);
 
   const appearanceValue: IThemeAppearance =
     previewAppearance ??
@@ -152,10 +47,14 @@ export const ThemeManager: React.FC<IThemeManagerProps> = ({
         hostTheme,
         hostIsDark,
         systemPrefersDark,
+        ...(providedThemes !== undefined ? { presetCatalog: providedThemes } : {}),
       }),
-    [value, hostTheme, hostIsDark, systemPrefersDark],
+    [value, hostTheme, hostIsDark, systemPrefersDark, providedThemes],
   );
 
+  // Temporary preview (doc §14.5): resolves an alternative appearance for
+  // the preview pane ONLY — the committed selection and the emitted drafts
+  // are never touched by it.
   const previewResolution = React.useMemo(() => {
     if (previewAppearance === undefined) return undefined;
     return resolveTheme({
@@ -169,18 +68,14 @@ export const ThemeManager: React.FC<IThemeManagerProps> = ({
       hostTheme,
       hostIsDark,
       systemPrefersDark,
+      ...(providedThemes !== undefined ? { presetCatalog: providedThemes } : {}),
     });
-  }, [value, previewAppearance, hostTheme, hostIsDark, systemPrefersDark]);
+  }, [value, previewAppearance, hostTheme, hostIsDark, systemPrefersDark, providedThemes]);
 
   const previewResolutionEffective = previewResolution ?? resolution;
   const previewTheme = previewResolution?.theme ?? resolution.theme;
   const previewCanvasColor = previewResolutionEffective.canvasColor;
   const canvasVariantValue: ICanvasVariant = value.canvasVariant ?? "neutral";
-
-  const selectOption = (option: IGalleryOption): void => {
-    if (!canEdit) return;
-    onChange(option.select(value));
-  };
 
   const changeCanvasVariant = (canvasVariant: ICanvasVariant): void => {
     if (!canEdit) return;
@@ -201,131 +96,83 @@ export const ThemeManager: React.FC<IThemeManagerProps> = ({
 
   return (
     <div className={styles.root} data-theme-manager="">
-      <div className={styles.toolbar}>
-        <Text className={styles.sectionLabel} as="span">
-          Appearance
-        </Text>
-        <RadioGroup
-          value={appearanceValue}
-          onChange={(_, data) => changeAppearance(data.value as IThemeAppearance)}
-          disabled={!canEdit}
-          aria-label="Theme appearance"
-        >
-          {APPEARANCE_OPTIONS.map((option) => (
-            <Radio key={option.value} value={option.value} label={option.label} />
-          ))}
-        </RadioGroup>
-        <Text className={styles.sectionLabel} as="span">
-          Canvas
-        </Text>
-        {/* The host palette has no brand variants of its own. */}
-        <RadioGroup
-          value={canvasVariantValue}
-          onChange={(_, data) => changeCanvasVariant(data.value as ICanvasVariant)}
-          disabled={!canEdit || value.selection.source === "host"}
-          aria-label="Canvas variant"
-        >
-          {CANVAS_OPTIONS.map((option) => (
-            <Radio key={option.value} value={option.value} label={option.label} />
-          ))}
-        </RadioGroup>
-      </div>
-
-      {resolution.warning !== undefined && (
-        <Text className={styles.warning} role="status">
-          {resolution.warning}
-        </Text>
+      {!canEdit && (
+        <MessageBar intent="info">
+          <MessageBarBody>{strings.readOnlyNotice}</MessageBarBody>
+        </MessageBar>
       )}
 
-      <Text className={styles.sectionLabel} as="span">
-        Theme
-      </Text>
-      <div className={styles.gallery} role="group" aria-label="Theme gallery">
-        {options.map((option) => {
-          const selected = option.isSelected(value);
-          return (
-            <button
-              key={option.key}
-              type="button"
-              className={selected ? `${styles.card} ${styles.cardSelected}` : styles.card}
-              aria-pressed={selected}
-              disabled={!canEdit}
-              onClick={() => selectOption(option)}
-            >
-              <Text className={styles.cardName}>{option.label}</Text>
-              <span className={styles.swatches} aria-hidden="true">
-                {option.swatchColors.map((color, index) => (
-                  <span key={index} className={styles.swatch} style={{ background: color }} />
-                ))}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <Stack direction="horizontal" gap="m" wrap className={styles.toolbar}>
+        <Stack direction="vertical" gap="xs">
+          <span className={styles.sectionLabel}>{strings.appearance}</span>
+          <RadioGroup
+            value={appearanceValue}
+            onChange={(_, data) => changeAppearance(data.value as IThemeAppearance)}
+            disabled={!canEdit}
+            aria-label={strings.appearanceAriaLabel}
+          >
+            <Radio value="light" label={strings.appearanceLight} />
+            <Radio value="dark" label={strings.appearanceDark} />
+            <Radio value="system" label={strings.appearanceSystem} />
+            <Radio value="host" label={strings.appearanceHost} />
+          </RadioGroup>
+        </Stack>
+        <Stack direction="vertical" gap="xs">
+          <span className={styles.sectionLabel}>{strings.canvas}</span>
+          {/* The host palette has no brand variants of its own. */}
+          <RadioGroup
+            value={canvasVariantValue}
+            onChange={(_, data) => changeCanvasVariant(data.value as ICanvasVariant)}
+            disabled={!canEdit || value.selection.source === "host"}
+            aria-label={strings.canvasAriaLabel}
+          >
+            <Radio value="neutral" label={strings.canvasNeutral} />
+            <Radio value="brand" label={strings.canvasBrand} />
+          </RadioGroup>
+        </Stack>
+      </Stack>
 
-      {/* T3 authoring: editors create, edit, duplicate, delete, import and
-          export custom palettes; every mutation emits a draft via onChange. */}
+      {resolution.warning !== undefined && (
+        <MessageBar intent="warning">
+          <MessageBarBody>{resolution.warning}</MessageBarBody>
+        </MessageBar>
+      )}
+
+      <Stack direction="vertical" gap="xs">
+        <span className={styles.sectionLabel}>{strings.theme}</span>
+        <ThemePicker
+          value={value.selection}
+          onChange={(selection) => {
+            if (!canEdit || selection === undefined) return;
+            onChange({ ...value, selection });
+          }}
+          providedThemes={providedThemes}
+          customThemes={value.customThemes}
+          disabled={!canEdit}
+          width="100%"
+          ariaLabel={strings.themePickerAriaLabel}
+        />
+      </Stack>
+
+      {/* T3 authoring: editors create, duplicate, delete, import and export
+          custom themes; every mutation emits a draft via onChange. */}
       {canEdit && <CustomThemeSection value={value} onChange={onChange} />}
 
-      <Text className={styles.sectionLabel} as="span">
-        Preview
-      </Text>
-      {/* Live preview under a nested provider: real tokens, no remount of
-          the host tree, portals included via the provider target document. */}
-      <FluentProvider
-        theme={previewTheme}
-        className={styles.previewPane}
-        style={previewCanvasColor === undefined ? undefined : { background: previewCanvasColor }}
-        data-theme-manager-preview=""
-      >
-        {/* SharePoint inverted behavior: with the brand canvas variant the
-            resolved theme already adapts every control (white text, blended
-            surfaces), so the card blends into the canvas; otherwise it stays
-            a neutral card on the muted canvas. */}
-        <div
-          className={
-            canvasVariantValue === "brand"
-              ? styles.previewCardOnCanvas
-              : styles.previewCard
-          }
+      <Stack direction="vertical" gap="xs">
+        <span className={styles.sectionLabel}>{strings.preview}</span>
+        {previewAppearance !== undefined && (
+          <MessageBar intent="info">
+            <MessageBarBody>{strings.previewingAppearance}</MessageBarBody>
+          </MessageBar>
+        )}
+        <ThemePreview
+          theme={previewTheme}
+          canvasColor={previewCanvasColor}
+          invertedCanvas={canvasVariantValue === "brand"}
         >
-          <Text weight="semibold">Sample heading</Text>
-          <Text>
-            Body text rendered with the resolved theme.{" "}
-            {/* Fluent Link styles the link with the nested provider's
-                brand tokens; a plain <a> would keep the browser default. */}
-            <Link href="#preview-link">A sample link</Link> follows brand tokens.
-          </Text>
-          <div style={{ display: "flex", gap: tokens.spacingHorizontalS, flexWrap: "wrap" }}>
-            <Button appearance="primary">Primary</Button>
-            <Button>Secondary</Button>
-            <Button disabled>Disabled</Button>
-          </div>
-          <Input placeholder="Sample input" aria-label="Sample input" />
-          {/* More real controls so the inversion can be verified across the
-              catalog: badges, a DetailsList table and an ItemPicker, all
-              reading their colors from the resolved theme. */}
-          <div style={{ display: "flex", gap: tokens.spacingHorizontalS, flexWrap: "wrap" }}>
-            <Badge appearance="tint" color="success">Active</Badge>
-            <Badge appearance="tint" color="informative">Info</Badge>
-            <Badge appearance="tint" color="severe">Critical</Badge>
-            <Badge appearance="filled" color="brand">Brand</Badge>
-          </div>
-          <DetailsList
-            items={PREVIEW_ROWS}
-            columns={PREVIEW_COLUMNS}
-            height={140}
-            isHeaderVisible
-          />
-          <ItemPicker
-            options={PREVIEW_PICKER_OPTIONS}
-            maxSelectedOptions={2}
-            placeholder="Pick documents…"
-            ariaLabel="Preview document picker"
-            width={280}
-          />
-        </div>
-      </FluentProvider>
+          {renderPreview?.()}
+        </ThemePreview>
+      </Stack>
     </div>
   );
 };

@@ -4,7 +4,7 @@ import { adaptBrandCanvasTheme } from "./adaptBrandCanvasTheme";
 import type { IThemeConfiguration } from "./IThemeConfiguration";
 import type { IThemeDefinition } from "./IThemeDefinition";
 import type { IThemeResolutionResult } from "./IThemeResolutionResult";
-import { THEME_MANAGER_DEFAULT_BRAND_SEED } from "./ThemeManager.constants";
+import { THEME_MANAGER_DEFAULT_BRAND_SEED } from "./themeFoundation.constants";
 import { generateBrandRamp, THEME_MANAGER_PRESETS } from "./themeRamp";
 
 /** Brand canvas steps: the primary at light, a darker step for dark mode. */
@@ -39,15 +39,23 @@ export interface IResolveThemeOptions {
   hostIsDark?: boolean;
   /** Resolved OS preference for appearance "system". */
   systemPrefersDark?: boolean;
+  /**
+   * Optional catalog backing `preset` selections. Defaults to the frozen
+   * curated catalog; consumers that present their own themes through
+   * ThemePicker (`providedThemes`) resolve them by passing the same
+   * catalog here.
+   */
+  presetCatalog?: readonly IThemeDefinition[];
 }
 
-/** Finds a definition by id in the frozen preset catalog or custom themes. */
+/** Finds a definition by id in the preset catalog or custom themes. */
 const findDefinition = (
   configuration: IThemeConfiguration,
   source: "preset" | "custom",
   themeId: string,
+  presetCatalog: readonly IThemeDefinition[],
 ): IThemeDefinition | undefined => {
-  const pool = source === "preset" ? THEME_MANAGER_PRESETS : configuration.customThemes;
+  const pool = source === "preset" ? presetCatalog : configuration.customThemes;
   return pool.find((definition) => definition.id === themeId);
 };
 
@@ -62,7 +70,13 @@ const buildTheme = (definition: IThemeDefinition, dark: boolean): Theme =>
  * break rendering or silently overwrite the stored configuration.
  */
 export const resolveTheme = (options: IResolveThemeOptions): IThemeResolutionResult => {
-  const { configuration, hostTheme, hostIsDark, systemPrefersDark } = options;
+  const {
+    configuration,
+    hostTheme,
+    hostIsDark,
+    systemPrefersDark,
+    presetCatalog = THEME_MANAGER_PRESETS,
+  } = options;
 
   if (configuration.selection.source === "host") {
     const dark = hostIsDark === true;
@@ -101,7 +115,12 @@ export const resolveTheme = (options: IResolveThemeOptions): IThemeResolutionRes
   }
 
   const { themeId } = configuration.selection;
-  const definition = findDefinition(configuration, configuration.selection.source, themeId);
+  const definition = findDefinition(
+    configuration,
+    configuration.selection.source,
+    themeId,
+    presetCatalog,
+  );
   if (!definition) {
     return {
       theme: dark ? webDarkTheme : webLightTheme,

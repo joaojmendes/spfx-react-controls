@@ -1,4 +1,4 @@
-import type { IThemeConfiguration } from "./IThemeConfiguration";
+import type { IThemeConfiguration } from "../ThemeFoundation/IThemeConfiguration";
 
 /**
  * Props of the custom theme authoring section (doc §14.5, T3). Fully

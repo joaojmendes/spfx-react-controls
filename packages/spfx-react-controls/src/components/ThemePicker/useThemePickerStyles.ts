@@ -2,18 +2,21 @@ import { css } from "@emotion/css";
 import { tokens } from "@fluentui/react-components";
 
 /**
- * Emotion styles for the PalettePicker palette cards. Colors come from
- * Fluent tokens; only the swatch fills use preset hex values (data, not theme).
+ * Emotion styles for the ThemePicker swatch chips. Colors come from the
+ * imported Fluent UI tokens object; only the swatch fills use theme data
+ * (brand ramp / canvas hex values), which is allowed dynamic data, not a
+ * hardcoded theme color.
  */
-export const usePalettePickerStyles = (): {
+export const useThemePickerStyles = (): {
   swatches: string;
   swatch: string;
-  tagChip: string;
   tagChips: string;
+  tagChip: string;
 } => ({
   swatches: css({
     display: "flex",
     gap: tokens.spacingHorizontalXXS,
+    flexShrink: 0,
   }),
   swatch: css({
     width: "28px",

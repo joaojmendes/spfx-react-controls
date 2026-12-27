@@ -10,7 +10,7 @@ import {
   THEME_MANAGER_MAX_NAME_LENGTH,
   THEME_MANAGER_RAMP_STEPS,
   THEME_MANAGER_SCHEMA_VERSION,
-} from "./ThemeManager.constants";
+} from "./themeFoundation.constants";
 import { HEX_COLOR_PATTERN } from "./themeRamp";
 
 /** Keys rejected anywhere in an untrusted document (prototype pollution). */

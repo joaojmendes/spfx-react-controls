@@ -1,6 +1,6 @@
 import type { IThemeDocumentTransfer } from "./IThemeDocumentTransfer";
 import type { IThemeConfiguration } from "./IThemeConfiguration";
-import { THEME_MANAGER_MAX_IMPORT_BYTES } from "./ThemeManager.constants";
+import { THEME_MANAGER_MAX_IMPORT_BYTES } from "./themeFoundation.constants";
 import { parseThemeConfiguration, validateThemeConfiguration } from "./validateThemeConfiguration";
 
 const utf8ByteLength = (text: string): number => {

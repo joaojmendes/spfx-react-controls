@@ -147,7 +147,17 @@ export const categories = [
     path: '/thememanager',
     title: 'ThemeManager',
     description:
-      'Controlled curated theme gallery — Follow SharePoint, Fluent defaults and eight families with light/dark/system/host appearances, live preview under a nested provider, and host-owned draft Apply/Cancel semantics.',
+      'Controlled theme configuration — composes ThemePicker with appearance/canvas controls, live preview under a nested provider, a custom theme authoring section, and host-owned draft Apply/Cancel semantics.',
+    icon: <Color24Regular />,
+    count: 2,
+    color: tokens.colorPaletteForestBorderActive,
+  },
+  {
+    container: 'components',
+    path: '/themepicker',
+    title: 'ThemePicker',
+    description:
+      'Independent, fully controlled single-select theme picker — host and Fluent default sources, the 50-theme curated catalog with swatches, provided and custom theme groups, typed selection emission.',
     icon: <Color24Regular />,
     count: 2,
     color: tokens.colorPaletteForestBorderActive,

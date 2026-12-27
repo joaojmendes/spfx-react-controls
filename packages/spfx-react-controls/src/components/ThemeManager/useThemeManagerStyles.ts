@@ -2,23 +2,17 @@ import { css } from "@emotion/css";
 import { tokens } from "@fluentui/react-components";
 
 /**
- * Emotion styles for the ThemeManager gallery (doc §14.5). All colors and
- * spacing come from the imported Fluent UI tokens object; forced-colors and
- * focus visibility follow platform behavior (no global overrides).
+ * Emotion styles for the ThemeManager layout and preview (doc §14.5). All
+ * colors and spacing come from the imported Fluent UI tokens object;
+ * forced-colors and focus visibility follow platform behavior (no global
+ * overrides).
  */
 export const useThemeManagerStyles = (): {
   root: string;
   toolbar: string;
-  gallery: string;
-  card: string;
-  cardSelected: string;
-  cardName: string;
-  swatches: string;
-  swatch: string;
   previewPane: string;
   previewCard: string;
   previewCardOnCanvas: string;
-  warning: string;
   sectionLabel: string;
 } => ({
   root: css({
@@ -28,47 +22,7 @@ export const useThemeManagerStyles = (): {
     width: "100%",
   }),
   toolbar: css({
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: tokens.spacingHorizontalM,
-  }),
-  gallery: css({
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))",
-    gap: tokens.spacingVerticalS,
-  }),
-  card: css({
-    display: "flex",
-    flexDirection: "column",
-    gap: tokens.spacingVerticalXS,
-    padding: tokens.spacingVerticalS,
-    border: `1px solid ${tokens.colorNeutralStroke2}`,
-    borderRadius: tokens.borderRadiusMedium,
-    background: tokens.colorNeutralBackground1,
-    cursor: "pointer",
-    textAlign: "left",
-    "&:hover": { background: tokens.colorNeutralBackground1Hover },
-    "&:focus-visible": { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: "2px" },
-  }),
-  cardSelected: css({
-    border: `2px solid ${tokens.colorBrandStroke2}`,
-    padding: `calc(${tokens.spacingVerticalS} - 1px)`,
-  }),
-  cardName: css({
-    fontSize: tokens.fontSizeBase200,
-    fontWeight: tokens.fontWeightSemibold,
-    color: tokens.colorNeutralForeground1,
-  }),
-  swatches: css({
-    display: "flex",
-    gap: tokens.spacingHorizontalXXS,
-  }),
-  swatch: css({
-    width: "24px",
-    height: "16px",
-    borderRadius: tokens.borderRadiusSmall,
-    border: `1px solid ${tokens.colorNeutralStroke2}`,
+    alignItems: "flex-start",
   }),
   previewPane: css({
     padding: tokens.spacingVerticalM,
@@ -77,6 +31,10 @@ export const useThemeManagerStyles = (): {
     display: "flex",
     flexDirection: "column",
     gap: tokens.spacingVerticalM,
+    // The canvas fill tracks the previewed theme; the imported token object
+    // resolves against the ambient theme outside the provider scope, so the
+    // provider-supplied inline background wins when a canvas color exists.
+    background: tokens.colorNeutralBackground2,
   }),
   previewCard: css({
     display: "flex",
@@ -84,11 +42,12 @@ export const useThemeManagerStyles = (): {
     gap: tokens.spacingVerticalXS,
     padding: tokens.spacingVerticalM,
     borderRadius: tokens.borderRadiusMedium,
-    // Content stays a neutral card so it remains readable on any canvas.
-    // The variable resolves against the nested provider, so it tracks the
-    // previewed theme.
-    background: "var(--colorNeutralBackground1, #ffffff)",
     boxShadow: tokens.shadow4,
+    // Content stays a neutral card so it remains readable on any canvas.
+    // The variable resolves inside the preview provider scope, so it tracks
+    // the previewed theme (documented exception: preview surfaces must
+    // resolve per-provider, which the tokens object cannot express).
+    background: "var(--colorNeutralBackground1)",
   }),
   previewCardOnCanvas: css({
     display: "flex",
@@ -98,10 +57,6 @@ export const useThemeManagerStyles = (): {
     // Transparent: the adapted theme already blends surfaces into the
     // brand canvas and inverts text/controls for contrast.
     background: "transparent",
-  }),
-  warning: css({
-    color: tokens.colorStatusDangerForeground1,
-    fontSize: tokens.fontSizeBase200,
   }),
   sectionLabel: css({
     fontSize: tokens.fontSizeBase200,

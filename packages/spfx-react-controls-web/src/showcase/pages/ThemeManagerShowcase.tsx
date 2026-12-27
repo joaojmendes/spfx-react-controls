@@ -3,16 +3,14 @@ import { PageHeader } from '../components/PageHeader';
 import { ShowcaseSection } from '../components/ShowcaseSection';
 import { ThemeManagerDraftSample } from '../samples/themeManager/ThemeManagerDraftSample';
 import { ThemeManagerReadOnlySample } from '../samples/themeManager/ThemeManagerReadOnlySample';
-import { PalettePickerSample } from '../samples/themeManager/PalettePickerSample';
 import draftSampleCode from '../samples/themeManager/ThemeManagerDraftSample.tsx.raw';
 import readOnlySampleCode from '../samples/themeManager/ThemeManagerReadOnlySample.tsx.raw';
-import palettePickerSampleCode from '../samples/themeManager/PalettePickerSample.tsx.raw';
 
 export const ThemeManagerShowcase: React.FC = () => (
   <React.Fragment>
     <PageHeader
       title="ThemeManager"
-      description="Controlled curated theme gallery on a serializable theme contract: Follow SharePoint, Fluent defaults and eight curated families with light/dark/system/host appearances, palette swatches, a live preview under a nested provider, and explicit draft Apply/Cancel semantics owned by the host."
+      description="Controlled theme configuration on a serializable theme contract: composes the independent ThemePicker with appearance (light/dark/system/host) and canvas (neutral/brand) controls, a live preview under a nested provider, a custom theme authoring section, and explicit draft Apply/Cancel semantics owned by the host."
     />
 
     <ShowcaseSection
@@ -31,15 +29,6 @@ export const ThemeManagerShowcase: React.FC = () => (
       previewStyle={{ width: '100%' }}
     >
       <ThemeManagerReadOnlySample />
-    </ShowcaseSection>
-
-    <ShowcaseSection
-      title="PalettePicker"
-      description="Single-select picker built on ItemPicker: every dropdown row renders a palette card with swatches, search filters by name or id, and the selected palette shows as a color-chip tag."
-      code={palettePickerSampleCode}
-      previewStyle={{ width: '100%' }}
-    >
-      <PalettePickerSample />
     </ShowcaseSection>
   </React.Fragment>
 );

@@ -1,32 +1,17 @@
-export * from "./adaptBrandCanvasTheme";
-export * from "./createCustomTheme";
+// The ThemeManager entrypoint re-exports the shared theme foundation so
+// existing consumers of `@spteck/spfx-react-controls/theme-manager` keep
+// their imports working (models, catalog, resolver, validation and the
+// transfer utilities all live in the shared layer now).
+export * from "../ThemeFoundation";
 export * from "./CustomThemeSection";
-export * from "./fluentBrandPalette";
-export * from "./ICanvasVariant";
-export * from "./IFluentBrandPaletteOptions";
-export * from "./ICreateCustomThemeResult";
-export * from "./ICustomThemeDraft";
 export * from "./ICustomThemeSectionProps";
-export * from "./IPalettePickerProps";
-export * from "./IThemeAppearance";
-export * from "./IThemeConfiguration";
-export * from "./IThemeDocumentTransfer";
+export * from "./IImportDecision";
+export * from "./INewThemeDialogProps";
 export * from "./IThemeManagerProps";
-export * from "./IThemeDefinition";
-export * from "./IThemePresetSeed";
-export * from "./IThemeResolutionResult";
-export * from "./IThemeSelection";
-export * from "./IThemeSurfaceVariants";
-export * from "./IThemeValidationResult";
-export * from "./PalettePicker";
+export * from "./IThemeManagerPreviewProps";
+export * from "./NewThemeDialog";
 export * from "./ThemeManager";
-export * from "./ThemeManager.constants";
+export * from "./ThemePreview";
 export * from "./ThemeStorage";
-export * from "./resolveTheme";
-export * from "./themeDocumentTransfer";
-export * from "./themeRamp";
 export * from "./useCustomThemeSectionStyles";
-export * from "./usePalettePickerStyles";
-export * from "./useSystemDarkMode";
 export * from "./useThemeManagerStyles";
-export * from "./validateThemeConfiguration";

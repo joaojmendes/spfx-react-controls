@@ -7,10 +7,11 @@ import { tokens } from "@fluentui/react-components";
  */
 export const useCustomThemeSectionStyles = (): {
   root: string;
-  toolbar: string;
+  sectionTitle: string;
   list: string;
   row: string;
   rowSelected: string;
+  rowSelectButton: string;
   rowName: string;
   rowActions: string;
   swatches: string;
@@ -22,11 +23,10 @@ export const useCustomThemeSectionStyles = (): {
     gap: tokens.spacingVerticalS,
     width: "100%",
   }),
-  toolbar: css({
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: tokens.spacingHorizontalS,
+  sectionTitle: css({
+    fontSize: tokens.fontSizeBase300,
+    fontWeight: tokens.fontWeightSemibold,
+    color: tokens.colorNeutralForeground1,
   }),
   list: css({
     display: "flex",
@@ -45,6 +45,14 @@ export const useCustomThemeSectionStyles = (): {
   rowSelected: css({
     border: `2px solid ${tokens.colorBrandStroke2}`,
     padding: `calc(${tokens.spacingVerticalXS} - 1px) calc(${tokens.spacingHorizontalS} - 1px)`,
+  }),
+  rowSelectButton: css({
+    display: "flex",
+    alignItems: "center",
+    gap: tokens.spacingHorizontalS,
+    flex: 1,
+    justifyContent: "flex-start",
+    minWidth: 0,
   }),
   rowName: css({
     flex: 1,

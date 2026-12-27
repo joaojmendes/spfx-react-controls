@@ -1,13 +1,16 @@
+import * as React from "react";
 import type { Theme } from "@fluentui/react-components";
-import type { IThemeConfiguration } from "./IThemeConfiguration";
-import type { IThemeAppearance } from "./IThemeAppearance";
+import type { IThemeConfiguration } from "../ThemeFoundation/IThemeConfiguration";
+import type { IThemeAppearance } from "../ThemeFoundation/IThemeAppearance";
+import type { IThemeDefinition } from "../ThemeFoundation/IThemeDefinition";
 
 /**
- * Props of the ThemeManager gallery (doc §14.4/§14.5). Fully controlled:
+ * Props of the ThemeManager (doc §14.4/§14.5). Fully controlled:
  * the caller owns the draft configuration and the Save/Cancel semantics;
  * the component only emits draft changes through `onChange`. Viewers get
- * the gallery in a read-only state (`canEdit: false`) and never see
- * mutation UI.
+ * the manager in a read-only state (`canEdit: false`) and never see
+ * mutation UI, while the active selection (including custom themes)
+ * remains identifiable.
  */
 export interface IThemeManagerProps {
   /** Current draft (or published) configuration. */
@@ -22,4 +25,15 @@ export interface IThemeManagerProps {
   onChange: (draft: IThemeConfiguration) => void;
   /** Optional appearance override used by the live preview only. */
   previewAppearance?: IThemeAppearance;
+  /**
+   * Consumer-provided theme catalog presented by the ThemePicker and used
+   * to resolve `preset` selections. Defaults to the frozen curated
+   * catalog.
+   */
+  providedThemes?: readonly IThemeDefinition[];
+  /**
+   * Optional host-supplied replacement for the built-in preview sample
+   * content. The content still renders under the resolved preview theme.
+   */
+  renderPreview?: () => React.ReactNode;
 }

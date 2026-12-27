@@ -1,4 +1,4 @@
-import type { IThemeConfiguration } from "../IThemeConfiguration";
+import type { IThemeConfiguration } from "../../ThemeFoundation/IThemeConfiguration";
 
 /**
  * A loaded theme document together with its opaque server concurrency

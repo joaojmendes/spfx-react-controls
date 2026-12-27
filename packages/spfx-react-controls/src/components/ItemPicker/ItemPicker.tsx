@@ -316,6 +316,15 @@ export const ItemPicker: React.FunctionComponent<IItemPickerProps> = ({
         const node = treeIndex.byValue.get(data.value);
         if (!node) return;
 
+        // Tag dismiss: Fluent unselected the option before firing, so the
+        // incoming list no longer contains the dismissed value. Tree mode
+        // is single-select, so the dismissal is an empty selection.
+        if (!data.selectedOptions.includes(data.value)) {
+          clearSearch();
+          onSelectionChange?.([]);
+          return;
+        }
+
         // Expand-only branches toggle instead of selecting.
         if (hasChildren(node) && !selectBranchNodes) {
           toggleExpanded(node.value);

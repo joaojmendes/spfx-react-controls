@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `ThemePicker`: new independent, fully controlled single-select theme picker built on `ItemPicker` tree mode — Follow host and Fluent default sources, the curated catalog with palette swatches, consumer-provided and editor-created custom theme groups, typed `IThemeSelection` emission and optional `allowClear`. Exposed through the new `./theme-picker` entrypoint, which also re-exports the shared theme foundation utilities and types.
+- `ThemeFoundation`: shared theme layer (models, preset catalog, resolver, validation, ramp utilities, brand-canvas adaptation, document import/export, system dark mode) extracted from ThemeManager and consumed by both ThemePicker and ThemeManager; `duplicateTheme` added with exact ramp/surface preservation and collision-safe `-copy-N` ids.
+- `themeManager` localization namespace (57 keys) added to `ILibraryStrings` (required) and translated in all 47 locales; runtime English completion keeps partial overrides safe.
+- `ThemeManager`: local theme authoring dialog (`New theme` — name, id and brand color via `InputField`/`ColorPicker`), replacing the external Theme Designer link; explicit import decision dialog (merge themes vs replace full configuration); size-limited import that validates before reading; explicit delete-active protection with a Fluent Light replacement draft.
+
+### Changed
+
+- `ThemeManager` rewritten as a composition of `ThemePicker` + live `ThemePreview` + custom theme section on the serializable `IThemeConfiguration` contract: appearance (light/dark/system/host) and canvas (neutral/brand) are independent draft fields; `previewAppearance` never commits; read-only mode hides all mutation UI while keeping the active (including custom) theme identifiable.
+- **Breaking:** `PalettePicker` removed (never published — no deprecated alias); `resolveTheme` accepts an optional `presetCatalog` parameter; `NewThemeDialog` takes `existingThemes` instead of `takenIds`.
+- All monorepo packages aligned on version `1.4.0` (library, web showcase and workspace root).
+
+### Fixed
+
+- Theme preview cards resolved canvas colors through provider-scoped `var(--colorNeutralBackground1)` CSS variables (defect 5.1) — resolution now uses the shared foundation resolver with documented token exceptions only.
+- Duplicating a custom theme regenerated its ramp from `brandRamp[80]`, losing hand-tuned ramps (defect 5.2) — duplicates now preserve the exact ramp and surfaces objects.
+- Importing a theme file replaced the whole configuration including `applicationId` and selection (defect 5.3) — single-theme files merge, full configurations require an explicit decision, and colliding ids import as copies instead of overwriting.
+- `ItemPicker` tree mode swallowed tag dismissal when the tag was the only selected option — dismissing now emits an empty selection (regression test added).
+
 ## [1.3.3] - 2026-12-22
 
 ### Changed

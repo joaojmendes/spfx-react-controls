@@ -1,5 +1,5 @@
-import type { IThemeConfiguration } from "../IThemeConfiguration";
-import { validateThemeConfiguration } from "../validateThemeConfiguration";
+import type { IThemeConfiguration } from "../../ThemeFoundation/IThemeConfiguration";
+import { validateThemeConfiguration } from "../../ThemeFoundation/validateThemeConfiguration";
 import type { IThemeDocumentKey } from "./IThemeDocumentKey";
 import type { IThemeStorageCapabilities } from "./IThemeStorageCapabilities";
 import type { IThemeStorageProvider } from "./IThemeStorageProvider";

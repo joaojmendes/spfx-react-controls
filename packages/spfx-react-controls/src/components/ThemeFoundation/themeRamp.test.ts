@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generateBrandRamp, buildPresetCatalog, THEME_MANAGER_PRESETS } from "./themeRamp";
-import { THEME_MANAGER_RAMP_STEPS } from "./ThemeManager.constants";
+import { THEME_MANAGER_RAMP_STEPS } from "./themeFoundation.constants";
 
 const rampKeys = THEME_MANAGER_RAMP_STEPS.map(String);
 

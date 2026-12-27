@@ -26,7 +26,7 @@ import {
   type PaletteCurvedHelixPath,
 } from "./fluentPaletteCurve";
 import { HUE_TO_SNAPPING_POINTS } from "./fluentPaletteHueMap";
-import { THEME_MANAGER_RAMP_STEPS } from "./ThemeManager.constants";
+import { THEME_MANAGER_RAMP_STEPS } from "./themeFoundation.constants";
 
 /** Default control-point weight toward black (SharePoint-style key anchor). */
 export const FLUENT_PALETTE_DEFAULT_DARK_CP = 2 / 3;

@@ -230,7 +230,7 @@ describe("resolveTheme", () => {
   it("resolves a brand canvas for the Fluent default source", async () => {
     const { resolveTheme } = await import("./resolveTheme");
     const { generateBrandRamp } = await import("./themeRamp");
-    const { THEME_MANAGER_DEFAULT_BRAND_SEED } = await import("./ThemeManager.constants");
+    const { THEME_MANAGER_DEFAULT_BRAND_SEED } = await import("./themeFoundation.constants");
     const result = resolveTheme({
       configuration: {
         ...baseConfiguration,
