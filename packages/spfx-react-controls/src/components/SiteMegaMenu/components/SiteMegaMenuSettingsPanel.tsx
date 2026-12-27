@@ -66,6 +66,15 @@ export const SiteMegaMenuSettingsPanel: React.FC<IWorkspaceMenuSettingsPanelProp
     () => normalizeWorkspaceMenuConfig(config, strings, common),
     [config, strings, commonKey],
   );
+  // The clone-on-open effect below must re-clone only when the editor opens
+  // or when the authoritative configuration prop is refreshed. The localized
+  // defaults inside normalizedConfig also change on locale switches and
+  // localization overrides, but those must NOT discard unsaved draft edits:
+  // the source keyed the effect on the config-driven memo, and the strings
+  // bundle was a module-level constant there. Track the latest normalized
+  // value in a ref so a genuine config refresh still clones fresh defaults.
+  const normalizedConfigRef = React.useRef(normalizedConfig);
+  normalizedConfigRef.current = normalizedConfig;
   const [draftConfig, setDraftConfig] = React.useState<IWorkspaceMenuConfig>(() => cloneConfig(normalizedConfig));
   const draftConfigRef = React.useRef<IWorkspaceMenuConfig>(draftConfig);
   draftConfigRef.current = draftConfig;
@@ -77,11 +86,11 @@ export const SiteMegaMenuSettingsPanel: React.FC<IWorkspaceMenuSettingsPanelProp
 
   React.useEffect(() => {
     if (isOpen) {
-      const nextDraft = cloneConfig(normalizedConfig);
+      const nextDraft = cloneConfig(normalizedConfigRef.current);
       draftConfigRef.current = nextDraft;
       setDraftConfig(nextDraft);
     }
-  }, [isOpen, normalizedConfig]);
+  }, [isOpen, config]);
 
   const saveConfig = React.useCallback(async (): Promise<void> => {
     if (urlValidationIssues.length > 0) return;

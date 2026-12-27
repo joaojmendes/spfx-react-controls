@@ -14,31 +14,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { IEntraGroup } from '../models/IEntraGroup';
 import type { IEntraGroupsContext } from '../models/IEntraGroupsContext';
 import type { IUseEntraGroups } from '../models/IUseEntraGroups';
-
-interface IGraphRequest {
-  filter: (filter: string) => IGraphRequest;
-  select: (properties: string) => IGraphRequest;
-  top: (maxResults: number) => IGraphRequest;
-  get: () => Promise<unknown>;
-  post: (body: object) => Promise<unknown>;
-}
-
-interface IGraphClient {
-  api: (path: string) => IGraphRequest;
-}
-
-interface IGraphGroup {
-  id?: string;
-  displayName?: string;
-}
-
-interface IGraphGroupsResponse {
-  value?: IGraphGroup[];
-}
-
-interface ICheckMemberGroupsResponse {
-  value?: string[];
-}
+import type { IGraphClient } from '../models/IGraphClient';
+import type { IGraphGroup } from '../models/IGraphGroup';
+import type { IGraphGroupsResponse } from '../models/IGraphGroupsResponse';
+import type { ICheckMemberGroupsResponse } from '../models/ICheckMemberGroupsResponse';
 
 const GROUP_RESULT_LIMIT = 10;
 const GROUP_MEMBERSHIP_BATCH_SIZE = 20;
