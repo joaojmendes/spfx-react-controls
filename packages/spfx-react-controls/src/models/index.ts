@@ -54,3 +54,4 @@ export * from './IOrganizationChartProps';
 export * from './IOrganizationChartStrings';
 export * from './ICompanyDirectoryProps';
 export * from './ICompanyDirectoryStrings';
+export * from './ISiteMegaMenuStrings';

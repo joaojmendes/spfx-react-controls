@@ -2,6 +2,9 @@
 // useStableConfigurationEditorGroupIds.test.tsx. Test framework adapted from
 // React 17 ReactDOM.render/unmountComponentAtNode to React 18 createRoot +
 // React.act; hook behavior, scenarios and assertions preserved unchanged.
+// IS_REACT_ACT_ENVIRONMENT is required by React 18's React.act and matches
+// the convention used by other React tests in this library.
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';

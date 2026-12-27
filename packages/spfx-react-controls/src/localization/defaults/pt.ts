@@ -1,4 +1,5 @@
 import { ILibraryStrings } from '../ILibraryStrings';
+import { siteMegaMenuPt } from '../../components/SiteMegaMenu/localization/pt';
 
 /**
  * pt — Language bundle
@@ -1365,5 +1366,6 @@ export const pt: ILibraryStrings = {
     "deleteActiveBody": "Este tema está atualmente selecionado. Confirmar altera a seleção para o tema Fluent predefinido como parte do mesmo rascunho; escolha primeiro um tema de substituição para manter uma seleção com a sua marca.",
     "deleteConfirm": "Eliminar",
     "readOnlyNotice": "Somente leitura: a seleção de tema está desativada."
-  }
+  },
+  "siteMegaMenu": siteMegaMenuPt
 };

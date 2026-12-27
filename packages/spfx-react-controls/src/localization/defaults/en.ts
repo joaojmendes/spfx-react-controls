@@ -1,4 +1,5 @@
 import { ILibraryStrings } from '../ILibraryStrings';
+import { siteMegaMenuEn } from '../../components/SiteMegaMenu/localization/en';
 
 /**
  * English (en) — Default language bundle
@@ -1418,4 +1419,6 @@ export const en: ILibraryStrings = {
     errored: 'Error',
     actionLabel: 'Action {0} of {1}: {2}',
   },
+
+  siteMegaMenu: siteMegaMenuEn,
 };
