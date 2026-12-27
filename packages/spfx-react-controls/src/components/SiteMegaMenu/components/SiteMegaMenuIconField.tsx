@@ -2,7 +2,8 @@
 // src/components/SharePointMegaMenu/PropertyFields/WorkspaceMenuItemsManager/WorkspaceMenuIconField.tsx.
 // Adaptations (imports only, behavior preserved):
 // - `import * as strings from 'SharePointMegaMenuApplicationCustomizerStrings'`
-//   replaced by the module-scope English bundle `siteMegaMenuEn`.
+//   replaced by the global useSiteMegaMenuStrings() hook (falls back to the
+//   English defaults when no LocalizationProvider is mounted).
 // - IconPicker / getIconLabel / RenderLabel / StackV2 / TypographyControl
 //   resolved from sibling components in this library (props verified against
 //   IIconPickerProps, IRenderLabelProps and ITypographyControlProps).
@@ -13,13 +14,14 @@ import { IconPicker, getIconLabel } from '../../IconPicker';
 import { RenderLabel } from '../../RenderLabel';
 import { StackV2 } from '../../Stack';
 import { TypographyControl } from '../../TypographyControl';
+import { useSiteMegaMenuStrings } from '../../../hooks/useLocalizationStrings';
 import { useWorkspaceMenuStyles } from '../hooks/useWorkspaceMenuStyles';
-import { siteMegaMenuEn as strings } from '../localization/en';
 import { WORKSPACE_MENU_FIELD_ICONS } from './workspaceMenuFieldIcons';
 import type { IWorkspaceMenuIconFieldProps } from '../models/IWorkspaceMenuIconFieldProps';
 
 export const SiteMegaMenuIconField: React.FC<IWorkspaceMenuIconFieldProps> = ({ value, onChange }) => {
   const { styles } = useWorkspaceMenuStyles();
+  const strings = useSiteMegaMenuStrings();
   const selectedIcon = value || 'fluent:apps-20-regular';
 
   return (

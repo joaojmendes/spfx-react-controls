@@ -6,6 +6,7 @@ import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { FluentProvider, webLightTheme } from '@fluentui/react-components';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { LocalizationProvider } from '../../../localization/LocalizationProvider';
 import { SiteMegaMenuBrand } from './SiteMegaMenuBrand';
 import { SiteMegaMenuSkeleton } from './SiteMegaMenuSkeleton';
 import { SiteMegaMenuEmptyPlaceholder } from './SiteMegaMenuEmptyPlaceholder';
@@ -62,12 +63,29 @@ describe('SiteMegaMenu leaf components', () => {
     expect(container.querySelector('img')).toBeNull();
   });
 
-  it('SiteMegaMenuSkeleton preserves the original loading aria-label', async () => {
+  it('SiteMegaMenuSkeleton falls back to the English loading aria-label without a provider', async () => {
     await renderElement(<SiteMegaMenuSkeleton />);
 
-    const skeleton = container.querySelector('[aria-label="A carregar o menu"]');
+    const skeleton = container.querySelector('[aria-label="Loading the menu"]');
     expect(skeleton).not.toBeNull();
     expect(skeleton?.querySelectorAll('[role="progressbar"], .fui-SkeletonItem').length).toBeGreaterThan(0);
+  });
+
+  it('SiteMegaMenuSkeleton resolves the loading aria-label from the active locale', async () => {
+    await renderElement(
+      <LocalizationProvider locale="pt">
+        <SiteMegaMenuSkeleton />
+      </LocalizationProvider>,
+    );
+
+    // The provider loads the pt bundle asynchronously; flush until resolved.
+    for (let i = 0; i < 50 && !container.querySelector('[aria-label="A carregar o menu"]'); i++) {
+      await React.act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+    }
+
+    expect(container.querySelector('[aria-label="A carregar o menu"]')).not.toBeNull();
   });
 
   it('SiteMegaMenuEmptyPlaceholder renders its icon and message', async () => {

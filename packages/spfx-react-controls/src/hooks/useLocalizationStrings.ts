@@ -197,6 +197,9 @@ export const useCallToActionGroupStrings = () => useMergedComponentStrings('call
 /** Hook for ThemeManager / ThemePicker strings */
 export const useThemeManagerStrings = () => useComponentStrings('themeManager');
 
+/** Hook for SiteMegaMenu strings */
+export const useSiteMegaMenuStrings = () => useComponentStrings('siteMegaMenu');
+
 export const useProgressStrings = () => useMergedComponentStrings('progress');
 
 /** Hook for Survey strings */

@@ -4,9 +4,10 @@
 // src/components/SharePointMegaMenu/workspaceMenuDefaults.tsx.
 // Adaptations (imports only, behavior preserved):
 // - `import * as strings from 'SharePointMegaMenuApplicationCustomizerStrings'`
-//   replaced by the module-scope English bundle `siteMegaMenuEn` from
-//   ./localization/en (library localization architecture; the bundle carries
-//   the exact en-us string meanings).
+//   replaced by the library localization architecture: these are pure
+//   functions, so the resolved `siteMegaMenu` (and `common`) namespaces are
+//   passed as typed arguments by React callers (useSiteMegaMenuStrings /
+//   useCommonStrings). No hooks are called here.
 // - StackV2 / TypographyControl / MegaMenu types resolved from sibling
 //   components in this library (props verified identical to the v2 package).
 import * as React from "react";
@@ -15,7 +16,8 @@ import { Icon } from "@iconify/react";
 import { StackV2 } from "../Stack";
 import { TypographyControl } from "../TypographyControl";
 import type { IMegaMenuItem, IMegaMenuLinkItem } from "../MegaMenu";
-import { siteMegaMenuEn as strings } from "./localization/en";
+import type { ICommonStrings } from "../../localization/ILibraryStrings";
+import type { ISiteMegaMenuStrings } from "../../models/ISiteMegaMenuStrings";
 import { DEFAULT_WORKSPACE_MENU_ITEM_IMAGE } from './workspaceMenuAssets';
 import type { IWorkspaceMenuActionConfig } from "./models/IWorkspaceMenuActionConfig";
 import type { IWorkspaceMenuConfig } from "./models/IWorkspaceMenuConfig";
@@ -29,7 +31,7 @@ import {
   resolveSafeWorkspaceMenuNavigationTarget,
 } from './utils/workspaceMenuUrlValidation';
 
-export const defaultWorkspaceMenuActions = (): IWorkspaceMenuActionConfig[] => [
+export const defaultWorkspaceMenuActions = (strings: ISiteMegaMenuStrings): IWorkspaceMenuActionConfig[] => [
   {
     key: 'tools',
     actionKey: 'tools',
@@ -72,18 +74,27 @@ export const defaultWorkspaceMenuActions = (): IWorkspaceMenuActionConfig[] => [
   },
 ];
 
-export const defaultWorkspaceMenuConfig: IWorkspaceMenuConfig = {
+// Pure factory: localized default option labels are supplied by React
+// callers (useSiteMegaMenuStrings / useCommonStrings). The source hardcoded
+// "More"/"Open"/"Close" in English; "Open" reuses WorkspaceMenuOpenLabel and
+// "Close" reuses the global common.close, while "More" uses the additive
+// WorkspaceMenuMoreLabel key. These values are only applied to unset config
+// fields — persisted user labels are never rewritten.
+export const defaultWorkspaceMenuConfig = (
+  strings: ISiteMegaMenuStrings,
+  common: ICommonStrings,
+): IWorkspaceMenuConfig => ({
   options: {
     panelWidth: 820,
     mobileBreakpoint: 760,
-    overflowMenuLabel: "More",
-    mobileMenuLabel: "Open",
-    closeMobileMenuLabel: "Close",
+    overflowMenuLabel: strings.WorkspaceMenuMoreLabel,
+    mobileMenuLabel: strings.WorkspaceMenuOpenLabel,
+    closeMobileMenuLabel: common.close,
   },
-  actions: defaultWorkspaceMenuActions(),
+  actions: defaultWorkspaceMenuActions(strings),
   tools: [],
   items: [],
-};
+});
 
 const SECTION_IMAGE_SIZES: Record<WorkspaceMenuLinkImageSize, number> = {
   small: 32,
@@ -91,7 +102,7 @@ const SECTION_IMAGE_SIZES: Record<WorkspaceMenuLinkImageSize, number> = {
   large: 64,
 };
 
-const normalizeAction = (action: IWorkspaceMenuActionConfig): IWorkspaceMenuActionConfig => ({
+const normalizeAction = (action: IWorkspaceMenuActionConfig, strings: ISiteMegaMenuStrings): IWorkspaceMenuActionConfig => ({
   ...action,
   key: action.key || action.actionKey || `action-${Date.now().toString(36)}`,
   text: action.text || action.actionKey || strings.WorkspaceMenuActionFallbackLabel,
@@ -114,9 +125,9 @@ const normalizeRequiredAction = (
 
 const REQUIRED_ACTION_KEYS = new Set(['tools', 'settings']);
 
-const normalizeWorkspaceMenuActions = (actions?: IWorkspaceMenuActionConfig[]): IWorkspaceMenuActionConfig[] => {
-  const configuredActions = actions?.map(normalizeAction) ?? [];
-  const defaultActions = defaultWorkspaceMenuActions();
+const normalizeWorkspaceMenuActions = (actions: IWorkspaceMenuActionConfig[] | undefined, strings: ISiteMegaMenuStrings): IWorkspaceMenuActionConfig[] => {
+  const configuredActions = actions?.map((action) => normalizeAction(action, strings)) ?? [];
+  const defaultActions = defaultWorkspaceMenuActions(strings);
   const defaultsByActionKey = new Map(defaultActions.map((action) => [action.actionKey || action.key, action]));
   const normalizedActionKeys = new Set<string>();
 
@@ -265,6 +276,7 @@ const renderCallout = (
 const renderPanelFooterButton = (
   button: IWorkspaceMenuLinkConfig,
   index: number,
+  strings: ISiteMegaMenuStrings,
 ): React.ReactElement => {
   const appearance = index === 0 ? 'primary' : 'secondary';
   const icon = renderIcon(button.icon);
@@ -300,6 +312,7 @@ const renderPanelFooterButton = (
 
 const renderPanelFooter = (
   item: IWorkspaceMenuItemConfig,
+  strings: ISiteMegaMenuStrings,
 ): React.ReactElement | undefined => {
   const footerButtons = item.panelFooterButtons ?? [];
   if (!item.panelFooterText && footerButtons.length === 0) return undefined;
@@ -323,7 +336,7 @@ const renderPanelFooter = (
       )}
       {footerButtons.length > 0 && (
         <StackV2 direction="horizontal" alignItems="center" justifyContent="flex-end" gap="s" wrap>
-          {footerButtons.map(renderPanelFooterButton)}
+          {footerButtons.map((button, index) => renderPanelFooterButton(button, index, strings))}
         </StackV2>
       )}
     </StackV2>
@@ -358,6 +371,7 @@ const toMegaMenuSection = (section: IWorkspaceMenuSectionConfig) => ({
 
 export const toMegaMenuItem = (
   item: IWorkspaceMenuItemConfig,
+  strings: ISiteMegaMenuStrings,
 ): IMegaMenuItem => ({
   ...toMegaMenuLink(item),
   overflowPriority: item.overflowPriority,
@@ -372,23 +386,24 @@ export const toMegaMenuItem = (
       : undefined,
   items: item.items?.map(toMegaMenuSectionLink),
   sections: item.sections?.map(toMegaMenuSection),
-  panelFooter: renderPanelFooter(item),
+  panelFooter: renderPanelFooter(item, strings),
 });
 
 export const normalizeWorkspaceMenuConfig = (
-  config?: IWorkspaceMenuConfig,
+  config: IWorkspaceMenuConfig | undefined,
+  strings: ISiteMegaMenuStrings,
+  common: ICommonStrings,
 ): IWorkspaceMenuConfig => {
-  const items = config?.items?.length
-    ? config.items
-    : defaultWorkspaceMenuConfig.items;
+  const defaults = defaultWorkspaceMenuConfig(strings, common);
+  const items = config?.items?.length ? config.items : defaults.items;
   return {
     brand: config?.brand,
     options: {
-      ...defaultWorkspaceMenuConfig.options,
+      ...defaults.options,
       ...(config?.options ?? {}),
     },
-    actions: normalizeWorkspaceMenuActions(config?.actions),
-    tools: config?.tools ?? defaultWorkspaceMenuConfig.tools,
+    actions: normalizeWorkspaceMenuActions(config?.actions, strings),
+    tools: config?.tools ?? defaults.tools,
     items,
   };
 };

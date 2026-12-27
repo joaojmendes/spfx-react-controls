@@ -3,10 +3,13 @@
 // Only the component name changed (WorkspaceMenuSkeleton ->
 // SiteMegaMenuSkeleton) and the doc comment's mention of the Top
 // placeholder (Application Customizer integration is out of scope for the
-// library); the hardcoded aria-label is preserved verbatim.
+// library). The source hardcoded the Portuguese aria-label "A carregar o
+// menu"; it is now resolved from the global siteMegaMenu namespace
+// (WorkspaceMenuLoadingMenuLabel, English value "Loading the menu").
 import * as React from "react";
 import { css } from "@emotion/css";
 import { Skeleton, SkeletonItem, tokens } from "@fluentui/react-components";
+import { useSiteMegaMenuStrings } from "../../../hooks/useLocalizationStrings";
 
 const SKELETON_BAR_HEIGHT = 48;
 
@@ -56,15 +59,19 @@ const navItemStyle = css({
  * theming (light/dark/high-contrast) and aria-busy/aria-live semantics match
  * the rest of the app instead of a hand-rolled CSS animation.
  */
-export const SiteMegaMenuSkeleton: React.FC = () => (
-  <div className={rootStyle}>
-    <Skeleton className={skeletonRootStyle} aria-label="A carregar o menu">
-      <SkeletonItem className={brandItemStyle} shape="rectangle" size={20} />
-      <SkeletonItem className={navItemStyle} shape="rectangle" size={16} />
-      <SkeletonItem className={navItemStyle} shape="rectangle" size={16} />
-      <SkeletonItem className={navItemStyle} shape="rectangle" size={16} />
-    </Skeleton>
-  </div>
-);
+export const SiteMegaMenuSkeleton: React.FC = () => {
+  const strings = useSiteMegaMenuStrings();
+
+  return (
+    <div className={rootStyle}>
+      <Skeleton className={skeletonRootStyle} aria-label={strings.WorkspaceMenuLoadingMenuLabel}>
+        <SkeletonItem className={brandItemStyle} shape="rectangle" size={20} />
+        <SkeletonItem className={navItemStyle} shape="rectangle" size={16} />
+        <SkeletonItem className={navItemStyle} shape="rectangle" size={16} />
+        <SkeletonItem className={navItemStyle} shape="rectangle" size={16} />
+      </Skeleton>
+    </div>
+  );
+};
 
 SiteMegaMenuSkeleton.displayName = "SiteMegaMenuSkeleton";

@@ -1782,7 +1782,7 @@ export interface ILibraryStrings {
   /** ThemeManager / ThemePicker control strings */
   themeManager: IThemeManagerStrings;
   /** SiteMegaMenu control strings */
-  siteMegaMenu?: ISiteMegaMenuStrings;
+  siteMegaMenu: ISiteMegaMenuStrings;
 }
 
 // ─── Task Strings ─────────────────────────────────────────────────────────────

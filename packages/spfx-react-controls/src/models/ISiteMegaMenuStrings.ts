@@ -4,6 +4,9 @@
 // (ISharePointMegaMenuApplicationCustomizerStrings). Original key names and
 // string meanings are preserved exactly; the Application Customizer host and
 // licensing were removed as approved functional changes.
+// Two additive keys (WorkspaceMenuMoreLabel, WorkspaceMenuLoadingMenuLabel)
+// localize strings the source hardcoded outside its loc bundle
+// (the default "More" overflow label and the skeleton loading aria-label).
 
 export interface ISiteMegaMenuStrings {
   actionTooltipÇabel: string;
@@ -108,4 +111,8 @@ export interface ISiteMegaMenuStrings {
   WorkspaceMenuM365ServiceHealthActionLabel: string;
   WorkspaceMenuM365ServiceHealthPopoverTitle: string;
   WorkspaceMenuVivaDashboardPopoverTitle: string;
+  /** Default overflow menu label ("More"); source hardcoded this in English. */
+  WorkspaceMenuMoreLabel: string;
+  /** Accessible label of the loading skeleton ("Loading the menu"); source hardcoded Portuguese. */
+  WorkspaceMenuLoadingMenuLabel: string;
 }
