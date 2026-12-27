@@ -5,8 +5,12 @@
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { FluentProvider, webLightTheme } from '@fluentui/react-components';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocalizationProvider } from '../../../localization/LocalizationProvider';
+
+// @iconify/react fetches icon data over the network; stub it so the tests
+// stay deterministic and offline (production behavior is unchanged).
+vi.mock('@iconify/react/dist/iconify.js', () => ({ Icon: () => null }));
 import { SiteMegaMenuBrand } from './SiteMegaMenuBrand';
 import { SiteMegaMenuSkeleton } from './SiteMegaMenuSkeleton';
 import { SiteMegaMenuEmptyPlaceholder } from './SiteMegaMenuEmptyPlaceholder';

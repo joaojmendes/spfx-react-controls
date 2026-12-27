@@ -192,7 +192,9 @@ describe("localization integration", () => {
         return acc;
       }
       if (Array.isArray(node)) {
-        node.forEach((child) => collectText(child, acc));
+        for (const child of node) {
+          collectText(child, acc);
+        }
         return acc;
       }
       if (React.isValidElement(node)) {

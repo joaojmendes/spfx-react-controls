@@ -7,6 +7,10 @@
 // Two additive keys (WorkspaceMenuMoreLabel, WorkspaceMenuLoadingMenuLabel)
 // localize strings the source hardcoded outside its loc bundle
 // (the default "More" overflow label and the skeleton loading aria-label).
+// SM1B.2 additive keys localize the strings the source resolved through the
+// getLocalizedText(key, fallback) pattern (English fallback literals) or
+// hardcoded inline in the editor components; the English values preserve the
+// exact source fallback texts.
 
 export interface ISiteMegaMenuStrings {
   actionTooltipÇabel: string;
@@ -115,4 +119,38 @@ export interface ISiteMegaMenuStrings {
   WorkspaceMenuMoreLabel: string;
   /** Accessible label of the loading skeleton ("Loading the menu"); source hardcoded Portuguese. */
   WorkspaceMenuLoadingMenuLabel: string;
+  /** Source getLocalizedText fallback: "Button appearance". */
+  WorkspaceMenuActionAppearanceLabel: string;
+  /** Source getLocalizedText fallback: "Default". */
+  WorkspaceMenuActionAppearanceDefaultOption: string;
+  /** Source getLocalizedText fallback: "Primary". */
+  WorkspaceMenuActionAppearancePrimaryOption: string;
+  /** Source getLocalizedText fallback: "Secondary". */
+  WorkspaceMenuActionAppearanceSecondaryOption: string;
+  /** Source getLocalizedText fallback: "Subtle". */
+  WorkspaceMenuActionAppearanceSubtleOption: string;
+  /** Source getLocalizedText fallback: "Transparent". */
+  WorkspaceMenuActionAppearanceTransparentOption: string;
+  /** Source getLocalizedText fallback: "Button shape". */
+  WorkspaceMenuActionShapeLabel: string;
+  /** Source getLocalizedText fallback: "Default". */
+  WorkspaceMenuActionShapeDefaultOption: string;
+  /** Source getLocalizedText fallback: "Rounded". */
+  WorkspaceMenuActionShapeRoundedOption: string;
+  /** Source getLocalizedText fallback: "Circular". */
+  WorkspaceMenuActionShapeCircularOption: string;
+  /** Source getLocalizedText fallback: "Square". */
+  WorkspaceMenuActionShapeSquareOption: string;
+  /** Source getLocalizedText fallback: "Icon only". */
+  WorkspaceMenuActionShowIconOnlyLabel: string;
+  /** Source getLocalizedText fallback: "Show icon only". */
+  WorkspaceMenuActionShowIconOnlyOnLabel: string;
+  /** Source getLocalizedText fallback: "Show icon and text". */
+  WorkspaceMenuActionShowIconOnlyOffLabel: string;
+  /** Source getLocalizedText fallback: "No Actions Defined". */
+  WorkspaceMenuNoActionsDefinedText: string;
+  /** Source getLocalizedText fallback: "No Menu Items Defined". */
+  WorkspaceMenuNoMenuItemsDefinedText: string;
+  /** Source hardcoded the row actions tooltip as "Actions" in the link row. */
+  WorkspaceMenuRowActionsTooltipLabel: string;
 }
