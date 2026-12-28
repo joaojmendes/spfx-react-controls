@@ -139,9 +139,44 @@ interface IStubContext {
   loginName: string;
   get: ReturnType<typeof vi.fn>;
   post: ReturnType<typeof vi.fn>;
+  getClient: ReturnType<typeof vi.fn>;
   graphRequests: IGraphRequestStub[];
   graphPaths: string[];
+  /** SM2A hardening: park Graph requests until releaseGraph(). */
+  holdGraph: () => void;
+  releaseGraph: () => void;
+  /** SM2A hardening: park the library-creation POST until releaseListPost(). */
+  holdListPost: () => void;
+  releaseListPost: () => void;
+  /** SM2A hardening: park the config-file write POST until releaseWrite(). */
+  holdWrite: () => void;
+  releaseWrite: () => void;
 }
+
+// SM2A hardening: a re-armable gate. It starts open; hold() parks every
+// subsequent awaiter until release() resolves the armed promise, so tests can
+// create deterministic cancellation / scope-transition windows.
+interface IStubGate {
+  readonly promise: Promise<void>;
+  hold: () => void;
+  release: () => void;
+}
+
+const createStubGate = (): IStubGate => {
+  let resolveGate: () => void = () => undefined;
+  let promise: Promise<void> = Promise.resolve();
+  return {
+    get promise(): Promise<void> {
+      return promise;
+    },
+    hold: () => {
+      promise = new Promise<void>((resolve) => {
+        resolveGate = resolve;
+      });
+    },
+    release: () => resolveGate(),
+  };
+};
 
 const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
   const {
@@ -166,6 +201,9 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
   } = options;
 
   const graphRequests: IGraphRequestStub[] = [];
+  const graphGate = createStubGate();
+  const listPostGate = createStubGate();
+  const writeGate = createStubGate();
 
   let libraryLookupCount = 0;
   let libraryProvisioned = false;
@@ -214,6 +252,7 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
 
   const post = vi.fn(async (url: string, _configuration: unknown, init?: { body?: string }): Promise<IStubResponse> => {
     if (url === `${APP_CATALOG_URL}/_api/web/lists`) {
+      await listPostGate.promise;
       libraryCreateAttempted = true;
       if (listPostBehavior === 'forbidden') return jsonResponse(403, { error: 'denied' });
       if (listPostBehavior === 'conflict') return jsonResponse(400, { error: 'already exists' });
@@ -229,6 +268,7 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
     }
 
     if (url === FOLDER_FILES_ENDPOINT) {
+      await writeGate.promise;
       if (writeBehavior === 'forbidden') return jsonResponse(403, { error: 'denied' });
       if (writeBehavior === 'server-error') return jsonResponse(500, { error: 'boom' });
       return jsonResponse(200, { Name: 'sharePointMegaMenu.json' });
@@ -237,6 +277,35 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
     throw new Error(`Unexpected SharePoint POST: ${url}`);
   });
 
+  const getClient = vi.fn(async () => ({
+    api: (path: string): IGraphRequestStub => {
+      const request: IGraphRequestStub = {
+        path,
+        select: undefined,
+        post: async (body) => {
+          await graphGate.promise;
+          graphRequests.push(request);
+          if (checkMemberGroupsBehavior === 'forbidden') {
+            throw Object.assign(new Error('Forbidden'), { status: 403 });
+          }
+          return { value: checkMemberGroups(body.groupIds) };
+        },
+        get: async () => {
+          await graphGate.promise;
+          graphRequests.push(request);
+          return { value: directoryRoles.map((roleTemplateId) => ({ roleTemplateId })) };
+        },
+      };
+      return {
+        ...request,
+        select(properties: string) {
+          request.select = properties;
+          return this;
+        },
+      } as never;
+    },
+  }));
+
   const context = {
     pageContext: {
       site: { absoluteUrl: SITE_URL },
@@ -244,34 +313,7 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
       legacyPageContext: { aadTenantId: '11111111-1111-1111-1111-111111111111' },
     },
     spHttpClient: { get, post },
-    msGraphClientFactory: {
-      getClient: vi.fn(async () => ({
-        api: (path: string): IGraphRequestStub => {
-          const request: IGraphRequestStub = {
-            path,
-            select: undefined,
-            post: async (body) => {
-              graphRequests.push(request);
-              if (checkMemberGroupsBehavior === 'forbidden') {
-                throw Object.assign(new Error('Forbidden'), { status: 403 });
-              }
-              return { value: checkMemberGroups(body.groupIds) };
-            },
-            get: async () => {
-              graphRequests.push(request);
-              return { value: directoryRoles.map((roleTemplateId) => ({ roleTemplateId })) };
-            },
-          };
-          return {
-            ...request,
-            select(properties: string) {
-              request.select = properties;
-              return this;
-            },
-          } as never;
-        },
-      })),
-    },
+    msGraphClientFactory: { getClient },
     aadTokenProviderFactory: {
       getTokenProvider: vi.fn(async () => ({
         getToken: vi.fn(async () => {
@@ -287,8 +329,18 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
     loginName,
     get,
     post,
+    getClient,
     graphRequests,
-    graphPaths: graphRequests.map(({ path }) => path),
+    // Live view: requests are pushed as Graph calls complete.
+    get graphPaths(): string[] {
+      return graphRequests.map(({ path }) => path);
+    },
+    holdGraph: graphGate.hold,
+    releaseGraph: graphGate.release,
+    holdListPost: listPostGate.hold,
+    releaseListPost: listPostGate.release,
+    holdWrite: writeGate.hold,
+    releaseWrite: writeGate.release,
   };
 };
 
@@ -351,6 +403,66 @@ const mount = async (
   }
 
   return snapshot;
+};
+
+interface IController {
+  /** Stable snapshot object mutated on every render. */
+  readonly snapshot: IUseSiteMegaMenuConfigServiceResult;
+  /** Re-render the same hook instance with a different context/props. */
+  rerender: (stub: IStubContext, editorsGroupIds?: string[]) => Promise<void>;
+  /** Re-render and keep flushing until the hook state settles. */
+  settle: (stub: IStubContext, editorsGroupIds?: string[]) => Promise<void>;
+}
+
+// SM2A hardening: mounts the hook so tests can transition the authorization
+// scope (context swap or editor-group change) on the SAME hook instance,
+// which is where the reproduced lifecycle defects live.
+const mountLive = async (
+  initialStub: IStubContext,
+  initialEditorsGroupIds: string[] = [],
+): Promise<IController> => {
+  const host = document.createElement('div');
+  document.body.append(host);
+  root = createRoot(host);
+  let latest: IUseSiteMegaMenuConfigServiceResult | undefined;
+  const snapshot = {} as IUseSiteMegaMenuConfigServiceResult;
+  const onReady = (value: IUseSiteMegaMenuConfigServiceResult): void => {
+    latest = value;
+    Object.assign(snapshot, value);
+  };
+
+  const render = async (stub: IStubContext, editorsGroupIds: string[]): Promise<void> => {
+    await React.act(async () => {
+      root?.render(
+        <Harness stub={stub} editorsGroupIds={editorsGroupIds} onReady={onReady} />,
+      );
+    });
+  };
+
+  const settleLoop = async (): Promise<void> => {
+    for (let index = 0; index < 40; index += 1) {
+      await flush();
+      const settled = latest
+        && !latest.isLoading
+        && latest.saveState !== 'saving'
+        && latest.audienceMembership.status !== 'resolving';
+      if (settled) break;
+    }
+  };
+
+  await render(initialStub, initialEditorsGroupIds);
+  await settleLoop();
+
+  return {
+    snapshot,
+    rerender: async (stub: IStubContext, editorsGroupIds?: string[]): Promise<void> => {
+      await render(stub, editorsGroupIds ?? initialEditorsGroupIds);
+    },
+    settle: async (stub: IStubContext, editorsGroupIds?: string[]): Promise<void> => {
+      await render(stub, editorsGroupIds ?? initialEditorsGroupIds);
+      await settleLoop();
+    },
+  };
 };
 
 beforeEach(() => {
@@ -895,5 +1007,302 @@ describe('useSiteMegaMenuConfigService — save lifecycle', () => {
     await flush();
 
     expect(result.config).toEqual(saved);
+  });
+});
+// SM2A security hardening regressions: context-lifecycle defects that were
+// independently reproduced against the ported source behavior. Each test
+// drives a scope transition on the SAME hook instance (context swap or
+// editor-group change) and asserts fail-closed authorization, no writes or
+// callbacks from obsolete scopes, and no stale state leakage.
+describe('useSiteMegaMenuConfigService — SM2A context-lifecycle hardening', () => {
+  const adminOptions = {
+    tokenWids: [GLOBAL_ADMIN_TEMPLATE_ID],
+    directConfigText: JSON.stringify(configEnvelope(menuConfig())),
+    directConfigStatus: 200,
+  } satisfies IStubContextOptions;
+
+  const viewerOptions = {
+    directConfigText: JSON.stringify(configEnvelope(menuConfig({ items: [] }))),
+    directConfigStatus: 200,
+  } satisfies IStubContextOptions;
+
+  // Invokes the persistConfig closure captured during a previous render so
+  // tests can exercise saves started from an obsolete authorization scope.
+  const persistFromSnapshot = async (
+    snapshot: IUseSiteMegaMenuConfigServiceResult,
+    updated: IWorkspaceMenuConfig,
+  ): Promise<void> => {
+    await snapshot.persistConfig(updated);
+  };
+
+  // Parks the direct config-file read so the new scope's load stays pending
+  // and the fail-closed window is deterministic.
+  const holdDirectConfigRead = (stub: IStubContext): { release: () => void } => {
+    const originalGet = stub.get.getMockImplementation() as
+      | ((url: string) => Promise<IStubResponse>)
+      | undefined;
+    let releaseRead: (() => void) | undefined;
+    stub.get.mockImplementation(async (url: string) => {
+      const response = await originalGet?.(url);
+      if (url === DIRECT_CONFIG_ENDPOINT) {
+        return new Promise<IStubResponse>((resolve) => {
+          releaseRead = () => resolve(response as IStubResponse);
+        });
+      }
+      return response as IStubResponse;
+    });
+    return { release: () => releaseRead?.() };
+  };
+
+  it('fails closed immediately when an admin context transitions to a viewer context', async () => {
+    const adminStub = createStubContext(adminOptions);
+    const controller = await mountLive(adminStub);
+    expect(controller.snapshot.canManageMenu).toBe(true);
+
+    // The viewer context parks its config read and Graph permission checks so
+    // the test can observe the window between the scope change and the
+    // completed re-authorization.
+    const viewerStub = createStubContext(viewerOptions);
+    const heldRead = holdDirectConfigRead(viewerStub);
+    viewerStub.holdGraph();
+    await controller.rerender(viewerStub);
+    await flush();
+
+    // Fail closed: the previous scope's manage rights are gone at once and
+    // no stale configuration/audience state survives the transition.
+    expect(controller.snapshot.canManageMenu).toBe(false);
+    expect(controller.snapshot.config).toBeUndefined();
+    expect(controller.snapshot.audienceMembership).toEqual({ status: 'not-required', groupIds: [] });
+    expect(controller.snapshot.isLoading).toBe(true);
+
+    heldRead.release();
+    viewerStub.releaseGraph();
+    await controller.settle(viewerStub);
+
+    expect(controller.snapshot.canManageMenu).toBe(false);
+    expect(controller.snapshot.config?.items).toEqual([]);
+    // A viewer never writes: no provisioning, re-hide or file POST anywhere.
+    const writes = [...adminStub.post.mock.calls, ...viewerStub.post.mock.calls]
+      .map(([url]) => url);
+    expect(writes).not.toContain(`${APP_CATALOG_URL}/_api/web/lists`);
+    expect(writes).not.toContain(FOLDER_FILES_ENDPOINT);
+    expect(writes.every((url) => !url.includes("lists(guid'"))).toBe(true);
+  });
+
+  it('scopes the cached Graph client to the active context and user identity', async () => {
+    // Neither stub short-circuits via token wids: both must create their own
+    // Graph client and record the directoryRole call on their own stub.
+    const firstStub = createStubContext({
+      tokenWids: [],
+      directoryRoles: [],
+      directConfigText: JSON.stringify(configEnvelope(menuConfig())),
+      directConfigStatus: 200,
+    });
+    const controller = await mountLive(firstStub);
+    expect(firstStub.getClient).toHaveBeenCalledTimes(1);
+    expect(firstStub.graphPaths).toContain('/me/memberOf/microsoft.graph.directoryRole');
+
+    const secondStub = createStubContext({
+      tokenWids: [],
+      directoryRoles: [],
+      directConfigText: JSON.stringify(configEnvelope(menuConfig({ items: [] }))),
+      directConfigStatus: 200,
+    });
+    await controller.settle(secondStub);
+
+    // The obsolete-scope client is never reused: the new context gets a fresh
+    // client and its own membership check, not the first user's Graph calls.
+    expect(secondStub.getClient).toHaveBeenCalledTimes(1);
+    expect(firstStub.getClient).toHaveBeenCalledTimes(1);
+    expect(secondStub.graphPaths).toContain('/me/memberOf/microsoft.graph.directoryRole');
+    expect(firstStub.graphPaths.filter((path) =>
+      path === '/me/memberOf/microsoft.graph.directoryRole')).toHaveLength(1);
+    expect(controller.snapshot.config?.items).toEqual([]);
+  });
+
+  it('re-authorizes on editor-group changes and never reuses the previous group authorization', async () => {
+    const groupA = 'aaaaaaaa-0000-0000-0000-000000000001';
+    const groupB = 'bbbbbbbb-0000-0000-0000-000000000002';
+    const batches: string[][] = [];
+    const stub = createStubContext({
+      tokenWids: [],
+      directoryRoles: [],
+      checkMemberGroups: (batch) => {
+        batches.push(batch);
+        return batch.includes(groupA) ? [groupA] : [];
+      },
+    });
+
+    const controller = await mountLive(stub, [groupA]);
+    expect(controller.snapshot.canManageMenu).toBe(true);
+
+    // Editor-group scope change on the same hook instance: fail closed at
+    // once, then re-check membership for the new group set only.
+    stub.holdGraph();
+    await controller.rerender(stub, [groupB]);
+    await flush();
+    expect(controller.snapshot.canManageMenu).toBe(false);
+
+    stub.releaseGraph();
+    await controller.settle(stub, [groupB]);
+
+    expect(controller.snapshot.canManageMenu).toBe(false);
+    expect(batches.every((batch) => !batch.includes(groupB) || !batch.includes(groupA))).toBe(true);
+    // The permission cache is scoped to the new editor-group set.
+    const storedB = JSON.parse(
+      window.sessionStorage.getItem(permissionCacheKey([groupB], stub.loginName)) ?? 'null',
+    ) as { isConfiguredEditorGroupMember: boolean } | null;
+    expect(storedB?.isConfiguredEditorGroupMember).toBe(false);
+  });
+
+  it('a canceled load never initiates library provisioning', async () => {
+    // The admin decision goes through Graph (token wids empty) so holdGraph
+    // actually parks the authorization window.
+    const firstStub = createStubContext({
+      tokenWids: [],
+      directoryRoles: [GLOBAL_ADMIN_TEMPLATE_ID],
+    });
+    firstStub.holdGraph();
+    const controller = await mountLive(firstStub);
+
+    // Cancel the pending load by transitioning to another context before the
+    // permission check resolves, then let the obsolete check complete.
+    const secondStub = createStubContext(adminOptions);
+    await controller.rerender(secondStub);
+    await flush();
+    firstStub.releaseGraph();
+    await flush();
+    await controller.settle(secondStub);
+
+    // The obsolete scope never created (or touched) the storage library.
+    const firstPosts = firstStub.post.mock.calls.map(([url]) => url);
+    expect(firstPosts).not.toContain(`${APP_CATALOG_URL}/_api/web/lists`);
+    expect(firstPosts).not.toContain(FOLDER_FILES_ENDPOINT);
+    expect(firstPosts.every((url) => !url.includes("lists(guid'"))).toBe(true);
+    // The active scope completed its own load.
+    expect(controller.snapshot.canManageMenu).toBe(true);
+    expect(controller.snapshot.isLoading).toBe(false);
+  });
+
+  it('a canceled load never initiates the re-hide update', async () => {
+    const firstStub = createStubContext({
+      // The admin decision goes through Graph (token wids empty) so holdGraph
+      // actually parks the authorization window.
+      tokenWids: [],
+      directoryRoles: [GLOBAL_ADMIN_TEMPLATE_ID],
+      // Visible library: the manager path re-hides it after authorizing.
+      libraryItem: libraryItem(false, '/sites/appcatalog/MegaMenuStorage'),
+      libraryConfigText: JSON.stringify(configEnvelope(menuConfig())),
+    });
+    firstStub.holdGraph();
+    const controller = await mountLive(firstStub);
+
+    const secondStub = createStubContext(adminOptions);
+    await controller.rerender(secondStub);
+    await flush();
+    firstStub.releaseGraph();
+    await flush();
+    await controller.settle(secondStub);
+
+    const firstPosts = firstStub.post.mock.calls.map(([url]) => url);
+    expect(firstPosts.every((url) => !url.includes("lists(guid'"))).toBe(true);
+  });
+
+  it('discards post-write callbacks of a save whose scope was superseded', async () => {
+    const adminStub = createStubContext(adminOptions);
+    adminStub.holdWrite();
+    const controller = await mountLive(adminStub);
+
+    const updated = menuConfig({
+      items: [{ key: 'pending', text: 'Pending', href: `${SITE_URL}/SiteAssets/SitePages/pending.aspx` }],
+    });
+    let saveOutcome: 'resolved' | 'rejected' | 'pending' = 'pending';
+    await React.act(async () => {
+      void persistFromSnapshot(controller.snapshot, updated).then(
+        () => { saveOutcome = 'resolved'; },
+        () => { saveOutcome = 'rejected'; },
+      );
+    });
+    // The optimistic update belongs to the admin scope...
+    expect(controller.snapshot.saveState).toBe('saving');
+    expect(controller.snapshot.config).toEqual(updated);
+
+    // ...but the scope is superseded while the write is parked.
+    const viewerStub = createStubContext(viewerOptions);
+    await controller.settle(viewerStub);
+    expect(controller.snapshot.canManageMenu).toBe(false);
+
+    adminStub.releaseWrite();
+    await flush();
+    await flush();
+
+    // The in-flight write completed, but its result was discarded: no stale
+    // config/save state lands on the viewer scope, and the caller's promise
+    // rejects with the stale-scope marker instead of reporting success.
+    expect(saveOutcome).toBe('rejected');
+    expect(controller.snapshot.saveState).toBe('idle');
+    expect(controller.snapshot.config?.items).toEqual([]);
+    expect(viewerStub.post).not.toHaveBeenCalled();
+  });
+
+  it('skips a queued save whose scope went stale before the write could start', async () => {
+    const adminStub = createStubContext(adminOptions);
+    adminStub.holdWrite();
+    const controller = await mountLive(adminStub);
+
+    const first = menuConfig({ items: [{ key: 'first', text: 'First', href: `${SITE_URL}/first` }] });
+    const second = menuConfig({ items: [{ key: 'second', text: 'Second', href: `${SITE_URL}/second` }] });
+
+    let secondOutcome: 'resolved' | 'rejected' | 'pending' = 'pending';
+    await React.act(async () => {
+      void persistFromSnapshot(controller.snapshot, first).catch(() => undefined);
+      void persistFromSnapshot(controller.snapshot, second).then(
+        () => { secondOutcome = 'resolved'; },
+        () => { secondOutcome = 'rejected'; },
+      );
+    });
+
+    // Supersede the scope while the first write is parked; the second save is
+    // still queued behind it.
+    const viewerStub = createStubContext(viewerOptions);
+    await controller.settle(viewerStub);
+
+    adminStub.releaseWrite();
+    await flush();
+    await flush();
+
+    // Only the already in-flight write reached the server; the queued save
+    // was skipped and rejected without any write or state mutation.
+    const writeBodies = adminStub.post.mock.calls
+      .filter(([url]) => url === FOLDER_FILES_ENDPOINT)
+      .map(([, , init]) => JSON.parse(init?.body ?? '{}') as { workspaceMenuConfig: IWorkspaceMenuConfig });
+    expect(writeBodies).toHaveLength(1);
+    expect(writeBodies[0].workspaceMenuConfig).toEqual(first);
+    expect(secondOutcome).toBe('rejected');
+    expect(controller.snapshot.saveState).toBe('idle');
+    expect(controller.snapshot.config?.items).toEqual([]);
+    expect(viewerStub.post).not.toHaveBeenCalled();
+  });
+
+  it('rejects a save invoked from an already superseded scope without optimistic state', async () => {
+    const adminStub = createStubContext(adminOptions);
+    const controller = await mountLive(adminStub);
+
+    // Keep the closure captured during the admin render, then transition the
+    // scope so invoking it later targets an obsolete authorization scope.
+    const stalePersist = controller.snapshot.persistConfig;
+    const viewerStub = createStubContext(viewerOptions);
+    await controller.settle(viewerStub);
+
+    await React.act(async () => {
+      await expect(stalePersist(menuConfig({ items: [] }))).rejects.toThrow(
+        'authorization scope changed',
+      );
+    });
+
+    // No optimistic update leaked into the viewer scope.
+    expect(controller.snapshot.config?.items).toEqual([]);
+    expect(controller.snapshot.saveState).toBe('idle');
+    expect(viewerStub.post).not.toHaveBeenCalled();
   });
 });

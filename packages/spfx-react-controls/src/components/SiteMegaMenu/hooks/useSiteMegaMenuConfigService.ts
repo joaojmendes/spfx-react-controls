@@ -20,6 +20,8 @@ import type { ICachedAudienceMembership } from '../models/ICachedAudienceMembers
 import type { ICachedWorkspaceMenuConfig } from '../models/ICachedWorkspaceMenuConfig';
 import type { ICheckMemberGroupsResponse } from '../models/ICheckMemberGroupsResponse';
 import type { IDirectoryRoleMembershipResponse } from '../models/IDirectoryRoleMembershipResponse';
+import type { IGraphClientCacheEntry } from '../models/IGraphClientCacheEntry';
+import type { ISiteMegaMenuAuthorizationScope } from '../models/ISiteMegaMenuAuthorizationScope';
 import type { IPermissionCacheEntry } from '../models/IPermissionCacheEntry';
 import type { IPermissionCheckResult } from '../models/IPermissionCheckResult';
 import type { ISharePointListRestItem } from '../models/ISharePointListRestItem';
@@ -61,6 +63,16 @@ class SiteMegaMenuRequestError extends Error {
     super(message);
     this.name = 'SiteMegaMenuRequestError';
     this.status = status;
+  }
+}
+
+// SM2A security hardening (no source counterpart): internal marker used to
+// reject queued saves and post-write callbacks whose authorization scope was
+// superseded before they ran. It never mutates save/config/audience state.
+class SiteMegaMenuStaleScopeError extends Error {
+  public constructor(message: string) {
+    super(message);
+    this.name = 'SiteMegaMenuStaleScopeError';
   }
 }
 
@@ -573,7 +585,11 @@ export const useSiteMegaMenuConfigService = ({
   const configRef = useRef<IWorkspaceMenuConfig | undefined>(initialConfigRef.current);
   const loadRequestIdRef = useRef(0);
   const localMutationRevisionRef = useRef(0);
-  const graphClientPromiseRef = useRef<Promise<MSGraphClientV3> | null>(null);
+  // SM2A security hardening (deviation from source): the source cached the
+  // Graph client promise in a bare ref that survived SPFx context transitions.
+  // The cache entry now records the context and user/tenant identity so the
+  // client is only reused while all of them are unchanged.
+  const graphClientCacheRef = useRef<IGraphClientCacheEntry | null>(null);
   useEffect(() => {
     configRef.current = config;
   }, [config]);
@@ -603,12 +619,41 @@ export const useSiteMegaMenuConfigService = ({
     configurationEditorsGroupIds,
   );
 
+  // SM2A security hardening (deviation from source): the load effect keeps
+  // this ref in sync with the authorization scope it is running under. Queued
+  // saves and post-write callbacks compare their captured scope against it
+  // and are skipped when the scope was superseded.
+  const activeAuthorizationScopeRef = useRef<ISiteMegaMenuAuthorizationScope>({
+    context,
+    editorsKey: normalizedConfigurationEditorsGroupIds.join(','),
+  });
+
   const getGraphClient = useCallback(async (): Promise<MSGraphClientV3> => {
-    if (!graphClientPromiseRef.current) {
-      graphClientPromiseRef.current = context.msGraphClientFactory.getClient('3');
+    // SM2A security hardening (deviation from source): only reuse the cached
+    // client while the SPFx context object and the resolved user/tenant
+    // identity are unchanged; otherwise create a client for the active scope.
+    const loginName = context.pageContext?.user?.loginName
+      ?? context.pageContext?.user?.email
+      ?? 'anonymous';
+    const tenantId = String(context.pageContext?.legacyPageContext?.aadTenantId ?? '').trim();
+    const cached = graphClientCacheRef.current;
+    if (
+      cached
+      && cached.context === context
+      && cached.loginName === loginName
+      && cached.tenantId === tenantId
+    ) {
+      return cached.promise;
     }
 
-    return graphClientPromiseRef.current;
+    const entry: IGraphClientCacheEntry = {
+      context,
+      loginName,
+      tenantId,
+      promise: context.msGraphClientFactory.getClient('3'),
+    };
+    graphClientCacheRef.current = entry;
+    return entry.promise;
   }, [context]);
 
   const checkCurrentUserMembership = useCallback(async (groupIds: readonly string[]): Promise<string[]> => {
@@ -687,6 +732,30 @@ export const useSiteMegaMenuConfigService = ({
 
   useEffect(() => {
     let cancelled = false;
+
+    // SM2A security hardening (deviation from source): when the authorization
+    // scope changes (new SPFx context or different editor groups), fail closed
+    // immediately. Previous-scope authorization and scope-derived state are
+    // never reused while the new scope re-authorizes. On the first run (and
+    // while the scope is stable, e.g. App Catalog discovery re-runs) nothing
+    // is reset, preserving the original startup behavior.
+    const effectScope: ISiteMegaMenuAuthorizationScope = {
+      context,
+      editorsKey: normalizedConfigurationEditorsGroupIds.join(','),
+    };
+    const previousScope = activeAuthorizationScopeRef.current;
+    const scopeChanged =
+      previousScope.context !== effectScope.context
+      || previousScope.editorsKey !== effectScope.editorsKey;
+    activeAuthorizationScopeRef.current = effectScope;
+    if (scopeChanged) {
+      setCanManageMenu(false);
+      setSaveState('idle');
+      setAudienceMembership(EMPTY_AUDIENCE_MEMBERSHIP);
+      setConfig(undefined);
+      configRef.current = undefined;
+      setIsLoading(true);
+    }
 
     const requestId = ++loadRequestIdRef.current;
     const mutationRevisionAtStart = localMutationRevisionRef.current;
@@ -778,6 +847,11 @@ export const useSiteMegaMenuConfigService = ({
 
       const userCanManage = await userCanManagePromise;
 
+      // SM2A security hardening (deviation from source): a canceled or
+      // superseded load must never initiate provisioning or re-hide writes,
+      // even when the permission check resolves after cancellation.
+      if (!canApplyResult()) return;
+
       if (!readOnlyResult.libraryExists && userCanManage) {
         try {
           applyConfig(await readSharePointMegaMenuConfig(context, appCatalogUrl, true));
@@ -816,6 +890,25 @@ export const useSiteMegaMenuConfigService = ({
 
       assertWorkspaceMenuConfigUrlsAreSafe(updated);
 
+      // SM2A security hardening (deviation from source): capture the
+      // authorization scope at call time. Queued writes and post-write
+      // callbacks are skipped and rejected when the scope was superseded
+      // before they run, so an obsolete context or editor-group set can never
+      // write or apply state.
+      const saveScope: ISiteMegaMenuAuthorizationScope = {
+        context,
+        editorsKey: normalizedConfigurationEditorsGroupIds.join(','),
+      };
+      const isSaveScopeCurrent = (): boolean =>
+        activeAuthorizationScopeRef.current.context === saveScope.context
+        && activeAuthorizationScopeRef.current.editorsKey === saveScope.editorsKey;
+
+      if (!isSaveScopeCurrent()) {
+        return Promise.reject(new SiteMegaMenuStaleScopeError(
+          'The authorization scope changed before the save could start; the save was skipped.',
+        ));
+      }
+
       const configFile = createConfigFile(context, updated);
       localMutationRevisionRef.current += 1;
       configRef.current = updated;
@@ -826,17 +919,42 @@ export const useSiteMegaMenuConfigService = ({
 
       const saveRequest = saveQueueRef.current
         .catch(() => undefined)
-        .then(() => writeSharePointMegaMenuConfig(context, appCatalogUrl, configFile))
+        .then(async () => {
+          if (!isSaveScopeCurrent()) {
+            throw new SiteMegaMenuStaleScopeError(
+              'The authorization scope changed before the queued save could run; the save was skipped.',
+            );
+          }
+
+          return writeSharePointMegaMenuConfig(context, appCatalogUrl, configFile);
+        })
         .then(async () => {
           // Re-assert the successfully persisted snapshot. A slower configuration
           // load that started before this save must never replace it in memory.
+          if (!isSaveScopeCurrent()) {
+            throw new SiteMegaMenuStaleScopeError(
+              'The authorization scope changed before the save result could be applied; the result was discarded.',
+            );
+          }
+
           configRef.current = updated;
           setConfig(updated);
           writeCachedConfig(context, appCatalogUrl, updated);
-          setAudienceMembership(await resolveAudienceMembership(updated));
+          const membership = await resolveAudienceMembership(updated);
+          if (!isSaveScopeCurrent()) {
+            throw new SiteMegaMenuStaleScopeError(
+              'The authorization scope changed while the save result was being applied; the result was discarded.',
+            );
+          }
+
+          setAudienceMembership(membership);
           setSaveState('saved');
         })
         .catch((error) => {
+          // Obsolete-scope rejections never mutate save/config/audience state.
+          if (error instanceof SiteMegaMenuStaleScopeError) throw error;
+          if (!isSaveScopeCurrent()) throw error;
+
           setSaveState('failed');
           console.error('SharePointMegaMenu: failed to save menu configuration.', error);
           throw error;
@@ -845,7 +963,13 @@ export const useSiteMegaMenuConfigService = ({
       saveQueueRef.current = saveRequest;
       return saveRequest;
     },
-    [appCatalogUrl, canManageMenu, context, resolveAudienceMembership],
+    [
+      appCatalogUrl,
+      canManageMenu,
+      context,
+      normalizedConfigurationEditorsGroupIds,
+      resolveAudienceMembership,
+    ],
   );
 
   return {
