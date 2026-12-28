@@ -26,9 +26,6 @@ const APP_CATALOG_URL = 'https://contoso.sharepoint.com/sites/appcatalog';
 const LIBRARY_SERVER_PATH = '/sites/appcatalog/SharePoint Mega Menu';
 const CONFIG_FILE_PATH = `${LIBRARY_SERVER_PATH}/sharePointMegaMenu.json`;
 const TENANT_SETTINGS_URL = `${SITE_URL}/_api/SP_TenantSettings_Current`;
-const LIBRARY_ENDPOINT =
-  `${APP_CATALOG_URL}/_api/web/lists/GetByTitle('SharePoint Mega Menu')` +
-  '?$select=Id,Hidden,RootFolder/ServerRelativeUrl&$expand=RootFolder';
 const DIRECT_CONFIG_ENDPOINT =
   `${APP_CATALOG_URL}/_api/web/GetFileByServerRelativePath(decodedUrl='${CONFIG_FILE_PATH}')/$value`;
 const FOLDER_FILES_ENDPOINT =
@@ -113,6 +110,10 @@ interface IGraphRequestStub {
 interface IStubContextOptions {
   loginName?: string;
   userEmail?: string;
+  /** SM2A final hardening: per-stub site/catalog/tenant for tenant transitions. */
+  siteUrl?: string;
+  appCatalogUrl?: string;
+  tenantId?: string;
   tenantSettings?: unknown;
   tenantSettingsStatus?: number;
   /** The source only warns on a rejected request; a non-ok status is ignored. */
@@ -151,6 +152,9 @@ interface IStubContext {
   /** SM2A hardening: park the config-file write POST until releaseWrite(). */
   holdWrite: () => void;
   releaseWrite: () => void;
+  /** SM2A final hardening: park library GETs until releaseLibraryGet(). */
+  holdLibraryGet: () => void;
+  releaseLibraryGet: () => void;
 }
 
 // SM2A hardening: a re-armable gate. It starts open; hold() parks every
@@ -182,7 +186,10 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
   const {
     loginName = nextLoginName(),
     userEmail = loginName.includes('@') ? loginName : `${loginName}@contoso.com`,
-    tenantSettings = { CorporateCatalogUrl: APP_CATALOG_URL },
+    siteUrl = SITE_URL,
+    appCatalogUrl = APP_CATALOG_URL,
+    tenantId = '11111111-1111-1111-1111-111111111111',
+    tenantSettings,
     tenantSettingsStatus = 200,
     tenantSettingsThrows = false,
     directConfigText,
@@ -200,10 +207,25 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
     tokenWids = [],
   } = options;
 
+  // SM2A final hardening: endpoints derive from the stub's own site/catalog
+  // so tenant-transition tests can serve a second tenant deterministically.
+  const resolvedTenantSettings = tenantSettings ?? { CorporateCatalogUrl: appCatalogUrl };
+  const tenantSettingsUrl = `${siteUrl}/_api/SP_TenantSettings_Current`;
+  const libraryEndpoint =
+    `${appCatalogUrl}/_api/web/lists/GetByTitle('SharePoint Mega Menu')` +
+    '?$select=Id,Hidden,RootFolder/ServerRelativeUrl&$expand=RootFolder';
+  const libraryServerPath = `${new URL(appCatalogUrl).pathname.replace(/\/$/, '')}/SharePoint Mega Menu`;
+  const directConfigEndpoint =
+    `${appCatalogUrl}/_api/web/GetFileByServerRelativePath(decodedUrl='${libraryServerPath}/sharePointMegaMenu.json')/$value`;
+  const folderFilesEndpoint =
+    `${appCatalogUrl}/_api/web/GetFolderByServerRelativePath(decodedUrl='${libraryServerPath}')` +
+    `/Files/addUsingPath(DecodedUrl='sharePointMegaMenu.json',Overwrite=true)`;
+
   const graphRequests: IGraphRequestStub[] = [];
   const graphGate = createStubGate();
   const listPostGate = createStubGate();
   const writeGate = createStubGate();
+  const libraryGetGate = createStubGate();
 
   let libraryLookupCount = 0;
   let libraryProvisioned = false;
@@ -213,14 +235,15 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
   const scriptedLibrarySequence = librarySequence ?? defaultLibrarySequence;
 
   const get = vi.fn(async (url: string): Promise<IStubResponse> => {
-    if (url === TENANT_SETTINGS_URL) {
+    if (url === tenantSettingsUrl) {
       if (tenantSettingsThrows) throw new Error('tenant settings unavailable');
       return tenantSettingsStatus === 200
-        ? jsonResponse(200, tenantSettings)
+        ? jsonResponse(200, resolvedTenantSettings)
         : jsonResponse(tenantSettingsStatus, { error: 'denied' });
     }
 
-    if (url === LIBRARY_ENDPOINT) {
+    if (url === libraryEndpoint) {
+      await libraryGetGate.promise;
       libraryLookupCount += 1;
       const behavior = libraryProvisioned
         ? libraryItem()
@@ -230,8 +253,8 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
       return jsonResponse(200, behavior);
     }
 
-    if (url.startsWith(`${APP_CATALOG_URL}/_api/web/GetFileByServerRelativePath(decodedUrl='`)) {
-      if (url === DIRECT_CONFIG_ENDPOINT) {
+    if (url.startsWith(`${appCatalogUrl}/_api/web/GetFileByServerRelativePath(decodedUrl='`)) {
+      if (url === directConfigEndpoint) {
         if (directConfigText) return textResponse(200, directConfigText);
         // After a provisioning attempt the library-root read resolves to the
         // same expected path; serve the library content then.
@@ -251,7 +274,7 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
   });
 
   const post = vi.fn(async (url: string, _configuration: unknown, init?: { body?: string }): Promise<IStubResponse> => {
-    if (url === `${APP_CATALOG_URL}/_api/web/lists`) {
+    if (url === `${appCatalogUrl}/_api/web/lists`) {
       await listPostGate.promise;
       libraryCreateAttempted = true;
       if (listPostBehavior === 'forbidden') return jsonResponse(403, { error: 'denied' });
@@ -260,14 +283,14 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
       return jsonResponse(200, libraryItem());
     }
 
-    if (url.startsWith(`${APP_CATALOG_URL}/_api/web/lists(guid'`)) {
+    if (url.startsWith(`${appCatalogUrl}/_api/web/lists(guid'`)) {
       expect(JSON.parse(init?.body ?? '{}')).toEqual({ Hidden: true });
       return mergeBehavior === 'forbidden'
         ? jsonResponse(403, { error: 'denied' })
         : jsonResponse(200, {});
     }
 
-    if (url === FOLDER_FILES_ENDPOINT) {
+    if (url === folderFilesEndpoint) {
       await writeGate.promise;
       if (writeBehavior === 'forbidden') return jsonResponse(403, { error: 'denied' });
       if (writeBehavior === 'server-error') return jsonResponse(500, { error: 'boom' });
@@ -308,9 +331,9 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
 
   const context = {
     pageContext: {
-      site: { absoluteUrl: SITE_URL },
+      site: { absoluteUrl: siteUrl },
       user: { loginName, email: userEmail },
-      legacyPageContext: { aadTenantId: '11111111-1111-1111-1111-111111111111' },
+      legacyPageContext: { aadTenantId: tenantId },
     },
     spHttpClient: { get, post },
     msGraphClientFactory: { getClient },
@@ -341,6 +364,8 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
     releaseListPost: listPostGate.release,
     holdWrite: writeGate.hold,
     releaseWrite: writeGate.release,
+    holdLibraryGet: libraryGetGate.hold,
+    releaseLibraryGet: libraryGetGate.release,
   };
 };
 
@@ -463,6 +488,16 @@ const mountLive = async (
       await settleLoop();
     },
   };
+};
+
+// SM2A final hardening: deterministically unmounts the active root so tests
+// can assert that queued operations never mutate after unmounting.
+const unmountRoot = async (): Promise<void> => {
+  if (root) {
+    const currentRoot = root;
+    root = undefined;
+    await React.act(async () => currentRoot.unmount());
+  }
 };
 
 beforeEach(() => {
@@ -1304,5 +1339,196 @@ describe('useSiteMegaMenuConfigService — SM2A context-lifecycle hardening', ()
     expect(controller.snapshot.config?.items).toEqual([]);
     expect(controller.snapshot.saveState).toBe('idle');
     expect(viewerStub.post).not.toHaveBeenCalled();
+  });
+});
+
+// SM2A final lifecycle hardening regressions: the authorization epoch must
+// invalidate obsolete requests permanently (including A -> B -> A transitions
+// and unmounting), every SharePoint mutation must be guarded immediately
+// before its HTTP request, and the App Catalog URL must stay tenant-scoped.
+describe('useSiteMegaMenuConfigService — SM2A final lifecycle hardening', () => {
+  const FABRIKAM_SITE_URL = 'https://fabrikam.sharepoint.com/sites/project';
+  const FABRIKAM_CATALOG_URL = 'https://fabrikam.sharepoint.com/sites/appcatalog';
+  const FABRIKAM_TENANT_ID = '22222222-2222-2222-2222-222222222222';
+  const FABRIKAM_APP_CATALOG_CACHE_KEY = `spteck-mega-menu-app-catalog:${FABRIKAM_TENANT_ID}`;
+
+  const adminOptions = {
+    tokenWids: [GLOBAL_ADMIN_TEMPLATE_ID],
+    directConfigText: JSON.stringify(configEnvelope(menuConfig())),
+    directConfigStatus: 200,
+  } satisfies IStubContextOptions;
+
+  const persistFromSnapshot = async (
+    snapshot: IUseSiteMegaMenuConfigServiceResult,
+    updated: IWorkspaceMenuConfig,
+  ): Promise<void> => {
+    await snapshot.persistConfig(updated);
+  };
+
+  const countPosts = (stub: IStubContext, predicate: (url: string) => boolean): number =>
+    stub.post.mock.calls.filter(([url]) => predicate(url)).length;
+
+  it('initiates zero POSTs from an obsolete scope when the context changes while the library GET is pending', async () => {
+    // The admin decision goes through Graph so holdGraph parks it; the
+    // provisioning path then parks on the library GET inside ensure.
+    const firstStub = createStubContext({
+      tokenWids: [],
+      directoryRoles: [GLOBAL_ADMIN_TEMPLATE_ID],
+    });
+    firstStub.holdGraph();
+    const controller = await mountLive(firstStub);
+    expect(controller.snapshot.isLoading).toBe(false);
+
+    // Park the provisioning library GET, resolve the permission check so
+    // provisioning starts, then cancel via a context transition.
+    firstStub.holdLibraryGet();
+    firstStub.releaseGraph();
+    await flush();
+    const secondStub = createStubContext(adminOptions);
+    await controller.rerender(secondStub);
+    await flush();
+
+    // The parked GET resolves after cancellation: the pre-HTTP guard inside
+    // createSharePointWorkspaceLibrary must block the lists POST.
+    firstStub.releaseLibraryGet();
+    await flush();
+    await controller.settle(secondStub);
+
+    expect(firstStub.post).not.toHaveBeenCalled();
+    expect(countPosts(firstStub, (url) => url.includes('/_api/web/'))).toBe(0);
+    // The active scope completed its own load.
+    expect(controller.snapshot.canManageMenu).toBe(true);
+    expect(controller.snapshot.isLoading).toBe(false);
+  });
+
+  it('uses only the new tenant data and fallback URL when the tenant changes and discovery fails', async () => {
+    const tenantAStub = createStubContext(adminOptions);
+    const controller = await mountLive(tenantAStub);
+    expect(controller.snapshot.config).toEqual(menuConfig());
+    expect(window.localStorage.getItem(APP_CATALOG_CACHE_KEY)).toBe(APP_CATALOG_URL);
+
+    const tenantBConfig = menuConfig({
+      items: [{ key: 'fabrikam', text: 'Fabrikam', href: `${FABRIKAM_SITE_URL}/SiteAssets/SitePages/fab.aspx` }],
+    });
+    const tenantBStub = createStubContext({
+      siteUrl: FABRIKAM_SITE_URL,
+      appCatalogUrl: FABRIKAM_CATALOG_URL,
+      tenantId: FABRIKAM_TENANT_ID,
+      tenantSettingsThrows: true,
+      directConfigText: JSON.stringify(configEnvelope(tenantBConfig)),
+      directConfigStatus: 200,
+    });
+    await controller.settle(tenantBStub);
+
+    // Only the new tenant's data is served...
+    expect(controller.snapshot.config).toEqual(tenantBConfig);
+    expect(controller.snapshot.canManageMenu).toBe(false);
+
+    // ...discovery ran against the new tenant's site and failed softly...
+    const tenantBGetUrls = tenantBStub.get.mock.calls.map(([url]) => url);
+    expect(tenantBGetUrls).toContain(`${FABRIKAM_SITE_URL}/_api/SP_TenantSettings_Current`);
+    expect(console.warn).toHaveBeenCalled();
+
+    // ...the fallback URL of the new tenant served the load...
+    expect(tenantBGetUrls).toContain(
+      `${FABRIKAM_CATALOG_URL}/_api/web/GetFileByServerRelativePath(decodedUrl='/sites/appcatalog/SharePoint Mega Menu/sharePointMegaMenu.json')/$value`,
+    );
+
+    // ...and no request from the new scope ever targeted the old tenant.
+    expect(tenantBGetUrls.every((url) => url.includes('fabrikam.sharepoint.com'))).toBe(true);
+    expect(tenantBStub.post).not.toHaveBeenCalled();
+
+    // The failed discovery wrote nothing under the new tenant's cache key.
+    expect(window.localStorage.getItem(FABRIKAM_APP_CATALOG_CACHE_KEY)).toBeNull();
+    // The old tenant's catalog cache is untouched.
+    expect(window.localStorage.getItem(APP_CATALOG_CACHE_KEY)).toBe(APP_CATALOG_URL);
+  });
+
+  it('keeps obsolete saves rejected across an A -> B -> A transition with queued saves', async () => {
+    const stubA = createStubContext(adminOptions);
+    stubA.holdWrite();
+    const controller = await mountLive(stubA);
+    expect(controller.snapshot.canManageMenu).toBe(true);
+
+    const first = menuConfig({ items: [{ key: 'first', text: 'First', href: `${SITE_URL}/first` }] });
+    const second = menuConfig({ items: [{ key: 'second', text: 'Second', href: `${SITE_URL}/second` }] });
+
+    let firstOutcome: 'resolved' | 'rejected' | 'pending' = 'pending';
+    let secondOutcome: 'resolved' | 'rejected' | 'pending' = 'pending';
+    await React.act(async () => {
+      void persistFromSnapshot(controller.snapshot, first).then(
+        () => { firstOutcome = 'resolved'; },
+        () => { firstOutcome = 'rejected'; },
+      );
+      void persistFromSnapshot(controller.snapshot, second).then(
+        () => { secondOutcome = 'resolved'; },
+        () => { secondOutcome = 'rejected'; },
+      );
+    });
+    // The first write is in flight (parked); the second is queued behind it.
+    expect(countPosts(stubA, (url) => url === FOLDER_FILES_ENDPOINT)).toBe(1);
+
+    // A -> B -> A: the middle transition parks on a viewer context, then the
+    // SAME stubA context object returns. Only the epoch distinguishes this
+    // scope-A work from the original scope-A epoch.
+    const stubB = createStubContext({
+      directConfigText: JSON.stringify(configEnvelope(menuConfig({ items: [] }))),
+      directConfigStatus: 200,
+    });
+    await controller.settle(stubB);
+    await controller.settle(stubA);
+    expect(controller.snapshot.canManageMenu).toBe(true);
+
+    stubA.releaseWrite();
+    await flush();
+    await flush();
+
+    // The in-flight write completed, but its result was discarded and the
+    // queued save never wrote: both promises reject as obsolete.
+    expect(firstOutcome).toBe('rejected');
+    expect(secondOutcome).toBe('rejected');
+    expect(countPosts(stubA, (url) => url === FOLDER_FILES_ENDPOINT)).toBe(1);
+    expect(countPosts(stubA, (url) => url === `${APP_CATALOG_URL}/_api/web/lists`)).toBe(1);
+    // No stale save state landed on the restored scope.
+    expect(controller.snapshot.saveState).toBe('idle');
+    expect(controller.snapshot.config).toEqual(menuConfig());
+    expect(stubB.post).not.toHaveBeenCalled();
+  });
+
+  it('initiates no further mutations after unmounting with queued operations', async () => {
+    const stubA = createStubContext(adminOptions);
+    stubA.holdWrite();
+    const controller = await mountLive(stubA);
+
+    const first = menuConfig({ items: [{ key: 'first', text: 'First', href: `${SITE_URL}/first` }] });
+    const second = menuConfig({ items: [{ key: 'second', text: 'Second', href: `${SITE_URL}/second` }] });
+
+    let firstOutcome: 'resolved' | 'rejected' | 'pending' = 'pending';
+    let secondOutcome: 'resolved' | 'rejected' | 'pending' = 'pending';
+    await React.act(async () => {
+      void persistFromSnapshot(controller.snapshot, first).then(
+        () => { firstOutcome = 'resolved'; },
+        () => { firstOutcome = 'rejected'; },
+      );
+      void persistFromSnapshot(controller.snapshot, second).then(
+        () => { secondOutcome = 'resolved'; },
+        () => { secondOutcome = 'rejected'; },
+      );
+    });
+
+    // Unmount bumps the epoch; the parked write and the queued save remain.
+    await unmountRoot();
+    stubA.releaseWrite();
+    await flush();
+    await flush();
+
+    // The in-flight write had already reached the server before unmount; the
+    // queued save was rejected by the epoch guard without any new POST, and
+    // the obsolete post-write callback mutated nothing.
+    expect(firstOutcome).toBe('rejected');
+    expect(secondOutcome).toBe('rejected');
+    expect(countPosts(stubA, (url) => url === FOLDER_FILES_ENDPOINT)).toBe(1);
+    expect(countPosts(stubA, (url) => url === `${APP_CATALOG_URL}/_api/web/lists`)).toBe(1);
+    expect(stubA.get.mock.calls.every(([url]) => !url.includes(FOLDER_FILES_ENDPOINT))).toBe(true);
   });
 });

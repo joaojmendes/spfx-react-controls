@@ -76,6 +76,18 @@ class SiteMegaMenuStaleScopeError extends Error {
   }
 }
 
+// SM2A final lifecycle hardening (deviation from source): every SharePoint
+// mutation checks its guard immediately before the HTTP request, because a
+// scope check made before entering an async helper is not sufficient once
+// that helper awaits another request.
+const assertMutationAllowed = (isMutationAllowed: () => boolean): void => {
+  if (!isMutationAllowed()) {
+    throw new SiteMegaMenuStaleScopeError(
+      'The authorization scope changed before the SharePoint mutation could run; the request was skipped.',
+    );
+  }
+};
+
 const CONFIG_FILE_NAME = 'sharePointMegaMenu.json';
 const DOCUMENT_LIBRARY_BASE_TEMPLATE = 101;
 const MICROSOFT_GRAPH_RESOURCE_ENDPOINT = 'https://graph.microsoft.com';
@@ -335,7 +347,9 @@ const setSharePointLibraryHidden = async (
   context: BaseComponentContext,
   rootWebUrl: string,
   libraryId: string,
+  isMutationAllowed: () => boolean,
 ): Promise<void> => {
+  assertMutationAllowed(isMutationAllowed);
   await postSharePoint(
     context,
     `${rootWebUrl}/_api/web/lists(guid'${libraryId}')`,
@@ -353,7 +367,9 @@ const setSharePointLibraryHidden = async (
 const createSharePointWorkspaceLibrary = async (
   context: BaseComponentContext,
   rootWebUrl: string,
+  isMutationAllowed: () => boolean,
 ): Promise<void> => {
+  assertMutationAllowed(isMutationAllowed);
   await postSharePoint(
     context,
     `${rootWebUrl}/_api/web/lists`,
@@ -369,18 +385,19 @@ const createSharePointWorkspaceLibrary = async (
 const ensureSharePointWorkspaceLibrary = async (
   context: BaseComponentContext,
   rootWebUrl: string,
+  isMutationAllowed: () => boolean,
 ): Promise<ISharePointStorageLibrary> => {
   const existing = await fetchSharePointWorkspaceLibrary(context, rootWebUrl);
 
   if (existing) {
     if (!existing.hidden) {
-      await setSharePointLibraryHidden(context, rootWebUrl, existing.id);
+      await setSharePointLibraryHidden(context, rootWebUrl, existing.id, isMutationAllowed);
     }
     return existing;
   }
 
   try {
-    await createSharePointWorkspaceLibrary(context, rootWebUrl);
+    await createSharePointWorkspaceLibrary(context, rootWebUrl, isMutationAllowed);
   } catch (error) {
     if (getStatusCode(error) !== 400) throw error;
   }
@@ -391,7 +408,7 @@ const ensureSharePointWorkspaceLibrary = async (
   }
 
   if (!created.hidden) {
-    await setSharePointLibraryHidden(context, rootWebUrl, created.id);
+    await setSharePointLibraryHidden(context, rootWebUrl, created.id, isMutationAllowed);
   }
 
   return created;
@@ -488,9 +505,10 @@ const readSharePointMegaMenuConfig = async (
   context: BaseComponentContext,
   rootWebUrl: string,
   canEnsureLibrary: boolean,
+  isMutationAllowed: () => boolean,
 ): Promise<ISharePointMegaMenuConfigFile | undefined> => {
   const library = canEnsureLibrary
-    ? await ensureSharePointWorkspaceLibrary(context, rootWebUrl)
+    ? await ensureSharePointWorkspaceLibrary(context, rootWebUrl, isMutationAllowed)
     : await fetchSharePointWorkspaceLibrary(context, rootWebUrl);
 
   if (!library) return undefined;
@@ -502,12 +520,16 @@ const writeSharePointMegaMenuConfig = async (
   context: BaseComponentContext,
   rootWebUrl: string,
   config: ISharePointMegaMenuConfigFile,
+  isMutationAllowed: () => boolean,
 ): Promise<void> => {
-  const library = await ensureSharePointWorkspaceLibrary(context, rootWebUrl);
+  const library = await ensureSharePointWorkspaceLibrary(context, rootWebUrl, isMutationAllowed);
   const endpoint = `${rootWebUrl}/_api/web/GetFolderByServerRelativePath(decodedUrl='${escapeODataString(
     library.rootFolderServerRelativeUrl,
   )}')/Files/addUsingPath(DecodedUrl='${escapeODataString(CONFIG_FILE_NAME)}',Overwrite=true)`;
 
+  // SM2A final lifecycle hardening (deviation from source): the guard runs
+  // again after the provisioning await, immediately before this write.
+  assertMutationAllowed(isMutationAllowed);
   await postSharePoint(context, endpoint, JSON.stringify(config), {
     headers: {
       ...SHAREPOINT_JSON_HEADERS,
@@ -585,6 +607,20 @@ export const useSiteMegaMenuConfigService = ({
   const configRef = useRef<IWorkspaceMenuConfig | undefined>(initialConfigRef.current);
   const loadRequestIdRef = useRef(0);
   const localMutationRevisionRef = useRef(0);
+  // SM2A final lifecycle hardening (no source counterpart): a monotonically
+  // increasing authorization epoch, bumped on every scope change and on
+  // unmount. Work captured under an epoch stays invalid forever, so an
+  // A -> B -> A context transition never re-validates scope-A requests and
+  // unmounting rejects every queued save/callback.
+  const authorizationEpochRef = useRef(0);
+  // SM2A final lifecycle hardening (deviation from source): the source kept
+  // the previous tenant's cached/fallback App Catalog URL in state across
+  // context transitions. The active tenant key is tracked so the catalog URL
+  // is re-derived from the new tenant's own cache/fallback on transition.
+  const activeTenantKeyRef = useRef(
+    String(context.pageContext?.legacyPageContext?.aadTenantId ?? '').trim()
+    || context.pageContext.site.absoluteUrl,
+  );
   // SM2A security hardening (deviation from source): the source cached the
   // Graph client promise in a bare ref that survived SPFx context transitions.
   // The cache entry now records the context and user/tenant identity so the
@@ -593,6 +629,13 @@ export const useSiteMegaMenuConfigService = ({
   useEffect(() => {
     configRef.current = config;
   }, [config]);
+
+  // SM2A final lifecycle hardening (no source counterpart): unmounting bumps
+  // the authorization epoch, so queued saves, pre-HTTP mutation guards and
+  // post-write callbacks captured before unmount can never run afterwards.
+  useEffect(() => () => {
+    authorizationEpochRef.current += 1;
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -755,6 +798,24 @@ export const useSiteMegaMenuConfigService = ({
       setConfig(undefined);
       configRef.current = undefined;
       setIsLoading(true);
+      authorizationEpochRef.current += 1;
+
+      // SM2A final lifecycle hardening (deviation from source): the active
+      // App Catalog URL is tenant-scoped. When the context switches tenants,
+      // the previous tenant's cached/discovered catalog must never serve the
+      // new tenant. Re-derive the URL from the new tenant's own cache or
+      // fallback; when it differs from the active URL, hand loading over to
+      // the state-driven re-run so no request ever targets the old tenant.
+      const tenantKey = String(context.pageContext?.legacyPageContext?.aadTenantId ?? '').trim()
+        || context.pageContext.site.absoluteUrl;
+      if (activeTenantKeyRef.current !== tenantKey) {
+        activeTenantKeyRef.current = tenantKey;
+        const tenantCatalogUrl = readCachedAppCatalogUrl(context) ?? resolveFallbackAppCatalogUrl(context);
+        if (tenantCatalogUrl !== appCatalogUrl) {
+          setAppCatalogUrl(tenantCatalogUrl);
+          return;
+        }
+      }
     }
 
     const requestId = ++loadRequestIdRef.current;
@@ -854,12 +915,16 @@ export const useSiteMegaMenuConfigService = ({
 
       if (!readOnlyResult.libraryExists && userCanManage) {
         try {
-          applyConfig(await readSharePointMegaMenuConfig(context, appCatalogUrl, true));
+          // SM2A final lifecycle hardening (deviation from source): the same
+          // guard is threaded into every mutation inside the provisioning
+          // call, so a cancellation during an awaited request still blocks
+          // the next POST.
+          applyConfig(await readSharePointMegaMenuConfig(context, appCatalogUrl, true, canApplyResult));
         } catch (error) {
           console.error('SharePointMegaMenu: failed to provision menu configuration storage.', error);
         }
       } else if (readOnlyResult.library && userCanManage && !readOnlyResult.library.hidden) {
-        setSharePointLibraryHidden(context, appCatalogUrl, readOnlyResult.library.id).catch((error) => {
+        setSharePointLibraryHidden(context, appCatalogUrl, readOnlyResult.library.id, canApplyResult).catch((error) => {
           console.warn('SharePointMegaMenu: failed to re-hide workspace library.', error);
         });
       }
@@ -899,9 +964,15 @@ export const useSiteMegaMenuConfigService = ({
         context,
         editorsKey: normalizedConfigurationEditorsGroupIds.join(','),
       };
+      // SM2A final lifecycle hardening (deviation from source): the captured
+      // epoch makes this save permanently obsolete after any scope change or
+      // unmount — an A -> B -> A transition that restores the same context
+      // object still fails the epoch comparison.
+      const saveEpoch = authorizationEpochRef.current;
       const isSaveScopeCurrent = (): boolean =>
         activeAuthorizationScopeRef.current.context === saveScope.context
-        && activeAuthorizationScopeRef.current.editorsKey === saveScope.editorsKey;
+        && activeAuthorizationScopeRef.current.editorsKey === saveScope.editorsKey
+        && authorizationEpochRef.current === saveEpoch;
 
       if (!isSaveScopeCurrent()) {
         return Promise.reject(new SiteMegaMenuStaleScopeError(
@@ -926,7 +997,10 @@ export const useSiteMegaMenuConfigService = ({
             );
           }
 
-          return writeSharePointMegaMenuConfig(context, appCatalogUrl, configFile);
+          // SM2A final lifecycle hardening (deviation from source): the same
+          // guard is threaded into every mutation inside the write, including
+          // after the provisioning await inside writeSharePointMegaMenuConfig.
+          return writeSharePointMegaMenuConfig(context, appCatalogUrl, configFile, isSaveScopeCurrent);
         })
         .then(async () => {
           // Re-assert the successfully persisted snapshot. A slower configuration
