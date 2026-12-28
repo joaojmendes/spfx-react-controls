@@ -373,14 +373,24 @@ interface IHarnessProps {
   stub: IStubContext;
   editorsGroupIds?: string[];
   onReady: (result: IUseSiteMegaMenuConfigServiceResult) => void;
+  /**
+   * SM2A generation-bound authorization: consumer-effect probe declared
+   * AFTER the hook, so it runs after the hook's own effects in the same
+   * commit — the exact window where the first render after a context
+   * transition could still expose the previous authorization.
+   */
+  onCommitEffect?: (result: IUseSiteMegaMenuConfigServiceResult) => void;
 }
 
-const Harness: React.FC<IHarnessProps> = ({ stub, editorsGroupIds, onReady }) => {
+const Harness: React.FC<IHarnessProps> = ({ stub, editorsGroupIds, onReady, onCommitEffect }) => {
   const result = useSiteMegaMenuConfigService({
     context: stub.context,
     configurationEditorsGroupIds: editorsGroupIds,
   });
   React.useEffect(() => onReady(result), [onReady, result]);
+  React.useEffect(() => {
+    onCommitEffect?.(result);
+  }, [onCommitEffect, result]);
   return null;
 };
 
@@ -445,6 +455,7 @@ interface IController {
 const mountLive = async (
   initialStub: IStubContext,
   initialEditorsGroupIds: string[] = [],
+  onCommitEffect?: (result: IUseSiteMegaMenuConfigServiceResult) => void,
 ): Promise<IController> => {
   const host = document.createElement('div');
   document.body.append(host);
@@ -459,7 +470,12 @@ const mountLive = async (
   const render = async (stub: IStubContext, editorsGroupIds: string[]): Promise<void> => {
     await React.act(async () => {
       root?.render(
-        <Harness stub={stub} editorsGroupIds={editorsGroupIds} onReady={onReady} />,
+        <Harness
+          stub={stub}
+          editorsGroupIds={editorsGroupIds}
+          onReady={onReady}
+          onCommitEffect={onCommitEffect}
+        />,
       );
     });
   };
@@ -1604,5 +1620,88 @@ describe('useSiteMegaMenuConfigService — SM2A final lifecycle hardening', () =
     // save state and no cache mutation.
     expect(stubA.post.mock.calls).toHaveLength(postsBefore);
     expect(window.localStorage.getItem(configCacheKey(stubA.loginName))).toBe(cacheBefore);
+  });
+
+  it('rejects a consumer-effect save on the first render after an admin-to-viewer transition while Graph authorization is pending', async () => {
+    const adminStub = createStubContext({
+      loginName: 'i:0+.w|generation-bound-admin@contoso.com',
+      ...adminOptions,
+    });
+    const probeItem = { key: 'probe', text: 'Probe', href: `${SITE_URL}/probe.aspx` };
+    const probeConfig = menuConfig({ items: [probeItem] });
+
+    let armed = false;
+    let probed = false;
+    const probe: {
+      canManageMenu: boolean | undefined;
+      saveOutcome: 'resolved' | 'rejected' | undefined;
+    } = { canManageMenu: undefined, saveOutcome: undefined };
+
+    const countAdminFolderPosts = (): number =>
+      countPosts(adminStub, (url) => url === FOLDER_FILES_ENDPOINT);
+
+    const controller = await mountLive(
+      adminStub,
+      [],
+      (result) => {
+        // Consumer effect declared after the hook: it runs after the hook's
+        // own effects on the first committed render of the new scope — the
+        // exact window where the previous authorization used to leak.
+        if (!armed || probed) {
+          return;
+        }
+        probed = true;
+        probe.canManageMenu = result.canManageMenu;
+        result.persistConfig(probeConfig).then(
+          () => {
+            probe.saveOutcome = 'resolved';
+          },
+          () => {
+            probe.saveOutcome = 'rejected';
+          },
+        );
+      },
+    );
+    await controller.settle(adminStub);
+    expect(controller.snapshot.canManageMenu).toBe(true);
+    const adminPostsAfterAdminSave = countAdminFolderPosts();
+
+    // Viewer context with Graph authorization deliberately pending (parked).
+    const viewerStub = createStubContext({
+      loginName: 'i:0+.w|generation-bound-viewer@contoso.com',
+      tokenWids: [],
+      directoryRoles: [],
+      directConfigText: JSON.stringify(configEnvelope(menuConfig({ items: [] }))),
+      directConfigStatus: 200,
+    });
+    viewerStub.holdGraph();
+    armed = true;
+    await controller.rerender(viewerStub);
+    await flush();
+    // Let the probe's persistConfig rejection settle without un-parking Graph.
+    await flush();
+
+    expect(probed).toBe(true);
+    // The first committed render of the viewer scope must not expose the
+    // previous generation's authorization while the new resolution is pending.
+    expect(probe.canManageMenu).toBe(false);
+    expect(probe.saveOutcome).toBe('rejected');
+    // Zero SharePoint writes from the obsolete window: neither the viewer
+    // scope started a save nor did the admin scope receive another one.
+    expect(viewerStub.post).not.toHaveBeenCalled();
+    expect(countAdminFolderPosts()).toBe(adminPostsAfterAdminSave);
+    // No optimistic cache or state changes from the rejected save.
+    expect(controller.snapshot.saveState).toBe('idle');
+    expect(window.localStorage.getItem(configCacheKey(viewerStub.loginName))).not.toContain(probeItem.key);
+    // Only the new scope's own (empty) configuration may be exposed — never
+    // the previous generation's admin configuration or the probe item.
+    expect(controller.snapshot.config?.items ?? []).toEqual([]);
+
+    // Once the new scope resolves, the viewer stays unauthorized.
+    viewerStub.releaseGraph();
+    await controller.settle(viewerStub);
+    expect(controller.snapshot.canManageMenu).toBe(false);
+    expect(controller.snapshot.config?.items ?? []).toHaveLength(0);
+    expect(viewerStub.post).not.toHaveBeenCalled();
   });
 });

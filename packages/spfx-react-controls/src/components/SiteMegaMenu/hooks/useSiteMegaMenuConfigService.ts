@@ -21,7 +21,10 @@ import type { ICachedWorkspaceMenuConfig } from '../models/ICachedWorkspaceMenuC
 import type { ICheckMemberGroupsResponse } from '../models/ICheckMemberGroupsResponse';
 import type { IDirectoryRoleMembershipResponse } from '../models/IDirectoryRoleMembershipResponse';
 import type { IGraphClientCacheEntry } from '../models/IGraphClientCacheEntry';
+import type { ISiteMegaMenuAuthorizationDecision } from '../models/ISiteMegaMenuAuthorizationDecision';
+import type { ISiteMegaMenuAuthorizationGeneration } from '../models/ISiteMegaMenuAuthorizationGeneration';
 import type { ISiteMegaMenuAuthorizationScope } from '../models/ISiteMegaMenuAuthorizationScope';
+import type { ISiteMegaMenuConfigSnapshot } from '../models/ISiteMegaMenuConfigSnapshot';
 import type { IPermissionCacheEntry } from '../models/IPermissionCacheEntry';
 import type { IPermissionCheckResult } from '../models/IPermissionCheckResult';
 import type { ISharePointListRestItem } from '../models/ISharePointListRestItem';
@@ -591,16 +594,79 @@ export const useSiteMegaMenuConfigService = ({
   context,
   configurationEditorsGroupIds = [],
 }: IUseSiteMegaMenuConfigServiceOptions): IUseSiteMegaMenuConfigServiceResult => {
+  const normalizedConfigurationEditorsGroupIds = useStableConfigurationEditorGroupIds(
+    configurationEditorsGroupIds,
+  );
+  // SM2A generation-bound authorization (deviation from source): every
+  // authorization scope owns a unique generation record, installed during
+  // render. The load effect never retires it (the record is replaced on the
+  // next scope-change render) and the unmount effect retires it permanently
+  // with a sentinel, so A -> B -> A transitions never re-validate scope-A
+  // work. Mutating the ref during render is safe because a new record is
+  // only created when the scope actually changed, which is idempotent across
+  // re-renders and strict-mode double renders.
+  const authorizationGenerationRef = useRef<ISiteMegaMenuAuthorizationGeneration>({
+    context,
+    editorsKey: normalizedConfigurationEditorsGroupIds.join(','),
+  });
+  if (
+    authorizationGenerationRef.current.context !== context
+    || authorizationGenerationRef.current.editorsKey !== normalizedConfigurationEditorsGroupIds.join(',')
+  ) {
+    authorizationGenerationRef.current = {
+      context,
+      editorsKey: normalizedConfigurationEditorsGroupIds.join(','),
+    };
+  }
   const initialAppCatalogUrlRef = useRef(
     readCachedAppCatalogUrl(context) ?? resolveFallbackAppCatalogUrl(context),
   );
   const [appCatalogUrl, setAppCatalogUrl] = useState(initialAppCatalogUrlRef.current);
   const initialConfigRef = useRef(readCachedConfig(context, appCatalogUrl));
-  const [config, setConfig] = useState<IWorkspaceMenuConfig | undefined>(initialConfigRef.current);
+  // SM2A generation-bound authorization (deviation from source): configuration
+  // is stored as a snapshot bound to the generation and App Catalog it was
+  // loaded or saved under. The exposed configuration is derived: it is only
+  // non-undefined while the snapshot matches the CURRENT generation and
+  // catalog, so the first render after a context transition never exposes the
+  // previous generation's configuration.
+  const [configSnapshot, setConfigSnapshot] = useState<ISiteMegaMenuConfigSnapshot | null>(
+    initialConfigRef.current
+      ? {
+        generation: authorizationGenerationRef.current,
+        catalogUrl: appCatalogUrl,
+        config: initialConfigRef.current,
+      }
+      : null,
+  );
+  const config = configSnapshot !== null
+    && configSnapshot.generation === authorizationGenerationRef.current
+    && configSnapshot.catalogUrl === appCatalogUrl
+    ? configSnapshot.config
+    : undefined;
   const [audienceMembership, setAudienceMembership] = useState<IWorkspaceMenuAudienceMembership>(
     createInitialAudienceMembership(context, initialConfigRef.current),
   );
-  const [canManageMenu, setCanManageMenu] = useState(false);
+  // SM2A generation-bound authorization (deviation from source): canManageMenu
+  // is no longer an unscoped boolean reset asynchronously through an effect.
+  // It is derived from an explicit decision bound to the generation, context
+  // and active App Catalog it was made under (state drives re-renders) and a
+  // mirrored ref lets persistConfig and the mutation guards verify the
+  // CURRENT decision at call time. The first render after a context
+  // transition therefore fails closed even before any effect runs.
+  const [authorizationDecision, setAuthorizationDecisionState] =
+    useState<ISiteMegaMenuAuthorizationDecision | null>(null);
+  const authorizationDecisionRef = useRef<ISiteMegaMenuAuthorizationDecision | null>(null);
+  const applyAuthorizationDecision = useCallback(
+    (decision: ISiteMegaMenuAuthorizationDecision | null): void => {
+      authorizationDecisionRef.current = decision;
+      setAuthorizationDecisionState(decision);
+    },
+    [],
+  );
+  const canManageMenu = authorizationDecision !== null
+    && authorizationDecision.generation === authorizationGenerationRef.current
+    && authorizationDecision.catalogUrl === appCatalogUrl
+    && authorizationDecision.canManageMenu;
   const [isLoading, setIsLoading] = useState(!initialConfigRef.current);
   const [saveState, setSaveState] = useState<SharePointMegaMenuSaveState>('idle');
   const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
@@ -638,6 +704,7 @@ export const useSiteMegaMenuConfigService = ({
   useEffect(() => () => {
     authorizationEpochRef.current += 1;
     authorizationGenerationRef.current = { context: null, editorsKey: '' };
+    authorizationDecisionRef.current = null;
   }, []);
 
   useEffect(() => {
@@ -661,10 +728,6 @@ export const useSiteMegaMenuConfigService = ({
     };
   }, [context]);
 
-  const normalizedConfigurationEditorsGroupIds = useStableConfigurationEditorGroupIds(
-    configurationEditorsGroupIds,
-  );
-
   // SM2A security hardening (deviation from source): the load effect keeps
   // this ref in sync with the authorization scope it is running under. Queued
   // saves and post-write callbacks compare their captured scope against it
@@ -673,32 +736,6 @@ export const useSiteMegaMenuConfigService = ({
     context,
     editorsKey: normalizedConfigurationEditorsGroupIds.join(','),
   });
-  // SM2A callback lifecycle fix (deviation from source): every authorization
-  // scope owns a unique generation record. persistConfig captures the record
-  // its callback was CREATED under and compares it against the current
-  // record at invocation. The load effect replaces the record on every scope
-  // change (A -> B -> A gets a fresh record even when the same context
-  // object returns) and the unmount effect retires it permanently, so a
-  // callback retained across those events can never acquire the current
-  // generation. Mutating refs during render is safe here because a new
-  // generation is only created when the scope actually changes, which is
-  // idempotent across re-renders and strict-mode double renders.
-  const authorizationGenerationRef = useRef<{
-    context: BaseComponentContext | null;
-    editorsKey: string;
-  }>({
-    context,
-    editorsKey: normalizedConfigurationEditorsGroupIds.join(','),
-  });
-  if (
-    authorizationGenerationRef.current.context !== context
-    || authorizationGenerationRef.current.editorsKey !== normalizedConfigurationEditorsGroupIds.join(',')
-  ) {
-    authorizationGenerationRef.current = {
-      context,
-      editorsKey: normalizedConfigurationEditorsGroupIds.join(','),
-    };
-  }
 
   const getGraphClient = useCallback(async (): Promise<MSGraphClientV3> => {
     // SM2A security hardening (deviation from source): only reuse the cached
@@ -821,10 +858,14 @@ export const useSiteMegaMenuConfigService = ({
       || previousScope.editorsKey !== effectScope.editorsKey;
     activeAuthorizationScopeRef.current = effectScope;
     if (scopeChanged) {
-      setCanManageMenu(false);
+      // SM2A generation-bound authorization: the render-phase derivation has
+      // already failed closed for this render (the previous generation's
+      // decision and config snapshot no longer match); clearing them here
+      // keeps the retired state from lingering in memory.
+      applyAuthorizationDecision(null);
       setSaveState('idle');
       setAudienceMembership(EMPTY_AUDIENCE_MEMBERSHIP);
-      setConfig(undefined);
+      setConfigSnapshot(null);
       configRef.current = undefined;
       setIsLoading(true);
       authorizationEpochRef.current += 1;
@@ -849,17 +890,23 @@ export const useSiteMegaMenuConfigService = ({
 
     const requestId = ++loadRequestIdRef.current;
     const mutationRevisionAtStart = localMutationRevisionRef.current;
+    // SM2A generation-bound authorization: every decision and config
+    // snapshot produced by this effect run is bound to the generation it was
+    // made under, so a superseded run can never authorize or expose state
+    // for the current generation.
+    const effectGeneration = authorizationGenerationRef.current;
 
     const loadConfig = async (): Promise<void> => {
       const canApplyResult = (): boolean =>
         !cancelled &&
         requestId === loadRequestIdRef.current &&
-        mutationRevisionAtStart === localMutationRevisionRef.current;
+        mutationRevisionAtStart === localMutationRevisionRef.current &&
+        authorizationGenerationRef.current === effectGeneration;
 
       const cachedConfig = readCachedConfig(context, appCatalogUrl);
       if (cachedConfig && mutationRevisionAtStart === localMutationRevisionRef.current) {
         configRef.current = cachedConfig;
-        setConfig(cachedConfig);
+        setConfigSnapshot({ generation: effectGeneration, catalogUrl: appCatalogUrl, config: cachedConfig });
         setAudienceMembership(createInitialAudienceMembership(context, cachedConfig));
         setIsLoading(false);
         resolveAudienceMembership(cachedConfig).then((membership) => {
@@ -902,7 +949,13 @@ export const useSiteMegaMenuConfigService = ({
           isTenantAdministrator: permissions.hasTenantAdministratorRole,
           isConfiguredEditorGroupMember: permissions.isConfiguredEditorGroupMember,
         });
-        if (!cancelled) setCanManageMenu(userCanManage);
+        if (!cancelled) {
+          applyAuthorizationDecision({
+            generation: effectGeneration,
+            catalogUrl: appCatalogUrl,
+            canManageMenu: userCanManage,
+          });
+        }
         return userCanManage;
       });
 
@@ -910,7 +963,7 @@ export const useSiteMegaMenuConfigService = ({
         if (!canApplyResult()) return;
         const workspaceMenuConfig = remoteConfig?.workspaceMenuConfig;
         configRef.current = workspaceMenuConfig;
-        setConfig(workspaceMenuConfig);
+        setConfigSnapshot({ generation: effectGeneration, catalogUrl: appCatalogUrl, config: workspaceMenuConfig });
         setAudienceMembership(createInitialAudienceMembership(context, workspaceMenuConfig));
         setSaveState('idle');
         setIsLoading(false);
@@ -969,6 +1022,7 @@ export const useSiteMegaMenuConfigService = ({
     };
   }, [
     appCatalogUrl,
+    applyAuthorizationDecision,
     checkConfiguredGroupMembership,
     checkTenantAdministratorRole,
     context,
@@ -1012,7 +1066,15 @@ export const useSiteMegaMenuConfigService = ({
         // generation must still be the active one. A retained callback fails
         // this comparison after any scope change (including A -> B -> A) and
         // after unmount, before any state, cache or HTTP work is started.
-        && authorizationGenerationRef.current === persistConfigGeneration;
+        && authorizationGenerationRef.current === persistConfigGeneration
+        // SM2A generation-bound authorization: the CURRENT decision must be
+        // an explicit authorization for this exact generation and catalog.
+        // Checked through the mirrored ref so queued writes and post-write
+        // callbacks verify authorization at run time, not at closure time.
+        && authorizationDecisionRef.current !== null
+        && authorizationDecisionRef.current.canManageMenu
+        && authorizationDecisionRef.current.generation === persistConfigGeneration
+        && authorizationDecisionRef.current.catalogUrl === appCatalogUrl;
 
       if (!isSaveScopeCurrent()) {
         return Promise.reject(new SiteMegaMenuStaleScopeError(
@@ -1023,7 +1085,7 @@ export const useSiteMegaMenuConfigService = ({
       const configFile = createConfigFile(context, updated);
       localMutationRevisionRef.current += 1;
       configRef.current = updated;
-      setConfig(updated);
+      setConfigSnapshot({ generation: persistConfigGeneration, catalogUrl: appCatalogUrl, config: updated });
       writeCachedConfig(context, appCatalogUrl, updated);
       setAudienceMembership(createInitialAudienceMembership(context, updated));
       setSaveState('saving');
@@ -1052,7 +1114,7 @@ export const useSiteMegaMenuConfigService = ({
           }
 
           configRef.current = updated;
-          setConfig(updated);
+          setConfigSnapshot({ generation: persistConfigGeneration, catalogUrl: appCatalogUrl, config: updated });
           writeCachedConfig(context, appCatalogUrl, updated);
           const membership = await resolveAudienceMembership(updated);
           if (!isSaveScopeCurrent()) {
