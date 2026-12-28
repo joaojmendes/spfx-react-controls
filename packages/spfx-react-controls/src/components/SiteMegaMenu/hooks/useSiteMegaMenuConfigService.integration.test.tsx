@@ -454,6 +454,20 @@ const flush = async (): Promise<void> => {
   }
 };
 
+// SM2A deterministic-harness helper: settles hook updates like flush() but
+// stops as soon as `settled` holds. It NEVER blocks on an unresolved gate or
+// promise, so a hook regression that parks work (or a test that deliberately
+// holds gates open) can only produce an explicit assertion failure after the
+// bounded rounds — never a deadlocked act() scope that times out and
+// contaminates the next test through the shared React act() queue.
+const settleGate = async (settled: () => boolean): Promise<void> => {
+  for (let index = 0; index < 40 && !settled(); index += 1) {
+    await React.act(async () => {
+      await Promise.resolve();
+    });
+  }
+};
+
 const mount = async (
   stub: IStubContext,
   editorsGroupIds: string[] = [],
@@ -1777,85 +1791,270 @@ describe('useSiteMegaMenuConfigService — SM2A final lifecycle hardening', () =
     const controller = await mountLive(stub, ['group-a']);
     expect(controller.snapshot.canManageMenu).toBe(true);
 
-    // Save A is in flight, parked on its config-file write POST under the
-    // fallback catalog. Save B queues behind it. A third callback is
-    // retained for invocation once the catalog has been replaced.
+    // Each deferred work item publishes its outcome through an independent
+    // observer. Nothing in the test ever blocks on a parked promise: every
+    // wait is a bounded settleGate, so a regression can only produce an
+    // explicit assertion failure — never a deadlocked act() scope.
+    type TOutcome = 'resolved' | 'rejected';
+    const outcomes: Record<'saveA' | 'queuedSave' | 'retained', TOutcome | undefined> = {
+      saveA: undefined,
+      queuedSave: undefined,
+      retained: undefined,
+    };
+    const fallbackCacheKey = configCacheKey(stub.loginName);
+
+    try {
+      // Save A is in flight, parked on its config-file write POST under the
+      // fallback catalog. Save B queues behind it. A third callback is
+      // retained for invocation once the catalog has been replaced.
+      const configA = menuConfig({ items: [{ key: 'a', text: 'A', href: `${SITE_URL}/a.aspx` }] });
+      const configB = menuConfig({ items: [{ key: 'b', text: 'B', href: `${SITE_URL}/b.aspx` }] });
+      const configC = menuConfig({ items: [{ key: 'c', text: 'C', href: `${SITE_URL}/c.aspx` }] });
+      stub.holdWrite();
+      const saveA = controller.snapshot.persistConfig(configA);
+      void saveA.then(
+        () => { outcomes.saveA = 'resolved'; },
+        () => { outcomes.saveA = 'rejected'; },
+      );
+      // The in-flight save is independently observable: its POST was
+      // dispatched and is parked on the write gate; no outcome yet.
+      await settleGate(() =>
+        stub.post.mock.calls.some(([url]) => url === FOLDER_FILES_ENDPOINT));
+      expect(countPosts(stub, (url) => url === FOLDER_FILES_ENDPOINT)).toBe(1);
+      expect(outcomes.saveA).toBeUndefined();
+      expect(controller.snapshot.saveState).toBe('saving');
+
+      const queuedSave = controller.snapshot.persistConfig(configB);
+      void queuedSave.then(
+        () => { outcomes.queuedSave = 'resolved'; },
+        () => { outcomes.queuedSave = 'rejected'; },
+      );
+      const retainedPersist = controller.snapshot.persistConfig;
+      // The queued save is independently observable: it has NOT started —
+      // zero additional POSTs and no outcome.
+      await flush();
+      expect(countPosts(stub, (url) => url === FOLDER_FILES_ENDPOINT)).toBe(1);
+      expect(outcomes.queuedSave).toBeUndefined();
+
+      // Discovery replaces the fallback catalog AND the new catalog's
+      // re-authorization is parked: the defect window where obsolete
+      // catalog-bound work could still write to the old catalog.
+      stub.holdGraph();
+      stub.releaseTenantSettings();
+      await flush();
+
+      // The authorization-pending window is explicitly established and
+      // asserted: discovery replaced the catalog, the new catalog's
+      // re-authorization is parked on the held Graph gate, and the hook is
+      // fail closed — no manage rights for the new catalog generation.
+      expect(controller.snapshot.canManageMenu).toBe(false);
+      expect(outcomes.saveA).toBeUndefined();
+      expect(outcomes.queuedSave).toBeUndefined();
+
+      // The retained fallback-catalog callback, invoked inside the window,
+      // must be rejected without side effects: no HTTP, no cache, no save
+      // state. settleGate bounds the wait: if the generation binding were
+      // removed the callback would queue behind the parked write and never
+      // settle, so this fails as an explicit assertion, not a timeout.
+      const postsBeforeRetained = stub.post.mock.calls.length;
+      const cacheBeforeRetained = window.localStorage.getItem(fallbackCacheKey);
+      void retainedPersist(configC).then(
+        () => { outcomes.retained = 'resolved'; },
+        () => { outcomes.retained = 'rejected'; },
+      );
+      await settleGate(() => outcomes.retained !== undefined);
+      expect(outcomes.retained).toBe('rejected');
+      expect(stub.post.mock.calls).toHaveLength(postsBeforeRetained);
+      expect(window.localStorage.getItem(fallbackCacheKey)).toBe(cacheBeforeRetained);
+      // The cache at this point holds save A's pre-change optimistic write;
+      // the rejected queued save must never replace it with its own config.
+      const cacheAfterWindow = window.localStorage.getItem(fallbackCacheKey);
+
+      // Save A's parked write resolves, but its post-write callback belongs
+      // to the retired catalog generation and is discarded: no 'saved' state
+      // and no post-write cache re-assert under the fallback catalog. Save
+      // B, queued behind it, is rejected at its queue-start guard — it never
+      // reaches any HTTP call.
+      stub.releaseWrite();
+      await settleGate(() => outcomes.saveA !== undefined && outcomes.queuedSave !== undefined);
+      expect(outcomes.saveA).toBe('rejected');
+      expect(outcomes.queuedSave).toBe('rejected');
+      expect(controller.snapshot.saveState).not.toBe('saved');
+
+      // Exactly one config-file POST ever reached the server: save A's,
+      // initiated before the catalog change. The queued save and the
+      // retained callback never wrote to the obsolete catalog, and nothing
+      // wrote to the new catalog yet. (Save A's HTTP request was already
+      // dispatched before the invalidation; the server-side write cannot be
+      // undone — only its client-side completion is discarded.)
+      const folderPosts = stub.post.mock.calls.filter(([url]) => url === FOLDER_FILES_ENDPOINT);
+      expect(folderPosts).toHaveLength(1);
+      const postedFile = JSON.parse(folderPosts[0][2]?.body ?? '{}') as { workspaceMenuConfig: IWorkspaceMenuConfig };
+      expect(postedFile.workspaceMenuConfig).toEqual(configA);
+      expect(stub.post.mock.calls.filter(([url]) => url === discoveredFolderFilesEndpoint)).toHaveLength(0);
+      // The rejected queued save never re-asserted its config in the fallback
+      // cache: the entry is byte-identical to the one captured before the
+      // rejections ran.
+      expect(window.localStorage.getItem(fallbackCacheKey)).toBe(cacheAfterWindow);
+
+      // Once the new catalog's authorization resolves, the hook is
+      // authorized again — under the discovered catalog generation.
+      stub.releaseGraph();
+      await controller.settle(stub);
+      expect(controller.snapshot.canManageMenu).toBe(true);
+      expect(controller.snapshot.config).toEqual(menuConfig({ items: [] }));
+    } finally {
+      // Guaranteed cleanup: every deferred gate is released even when an
+      // assertion above failed, so no parked promise can leak into the next
+      // test through the shared React act() queue.
+      stub.releaseTenantSettings();
+      stub.releaseWrite();
+      stub.releaseGraph();
+      await flush();
+    }
+  });
+
+  it('keeps the inherited optimistic cache write when a queued save is invalidated, and a fallback remount serves it until the remote snapshot supersedes it', async () => {
+    // SM2A cache-consistency regression (documented inherited behavior):
+    // persistConfig writes the optimistic snapshot into the catalog cache
+    // SYNCHRONOUSLY at invocation time — before the queue runs and before
+    // any authorization generation can be invalidated — and never rolls it
+    // back when the save is later rejected. This is copied verbatim from
+    // the source (sharepoint-mega-menu@95de470e persistConfig), which also
+    // keeps the optimistic configuration on a failed save. The smallest
+    // safe behavior is therefore to keep it and pin it here:
+    //   1. configB is already in the fallback cache while its save is
+    //      still queued;
+    //   2. the catalog change rejects the queued save WITHOUT touching the
+    //      cache;
+    //   3. a remount whose discovery is parked serves the optimistic entry
+    //      from the fallback cache as a transient snapshot;
+    //   4. once the discovered catalog's remote snapshot lands, it
+    //      supersedes the optimistic entry in both memory and cache.
+    const discoveredCatalogUrl = 'https://contoso.sharepoint.com/sites/discoveredcatalog';
+    const stub = createStubContext({
+      loginName: 'i:0+.w|catalog-cache-admin@contoso.com',
+      tokenWids: [],
+      directoryRoles: [],
+      checkMemberGroups: (batch) => (batch.includes('group-a') ? ['group-a'] : []),
+      tenantSettings: { CorporateCatalogUrl: discoveredCatalogUrl },
+      secondCatalogUrl: discoveredCatalogUrl,
+      secondCatalogConfigText: JSON.stringify(configEnvelope(menuConfig({ items: [] }))),
+    });
+    stub.holdTenantSettings();
+    const controller = await mountLive(stub, ['group-a']);
+    expect(controller.snapshot.canManageMenu).toBe(true);
+
     const configA = menuConfig({ items: [{ key: 'a', text: 'A', href: `${SITE_URL}/a.aspx` }] });
     const configB = menuConfig({ items: [{ key: 'b', text: 'B', href: `${SITE_URL}/b.aspx` }] });
-    const configC = menuConfig({ items: [{ key: 'c', text: 'C', href: `${SITE_URL}/c.aspx` }] });
-    stub.holdWrite();
-    const saveA = controller.snapshot.persistConfig(configA);
-    const saveAOutcome = vi.fn();
-    void saveA.then(saveAOutcome, saveAOutcome);
-    await flush();
-    expect(controller.snapshot.saveState).toBe('saving');
-    const queuedSave = controller.snapshot.persistConfig(configB);
-    const queuedOutcome = vi.fn();
-    void queuedSave.then(queuedOutcome, queuedOutcome);
-    const retainedPersist = controller.snapshot.persistConfig;
-    await flush();
-
-    // Discovery replaces the fallback catalog AND the new catalog's
-    // re-authorization is parked: the defect window where obsolete
-    // catalog-bound work could still write to the old catalog.
-    stub.holdGraph();
-    stub.releaseTenantSettings();
-    await flush();
-
-    // The retained fallback-catalog callback, invoked inside the window,
-    // is rejected without side effects: no HTTP, no cache, no save state.
     const fallbackCacheKey = configCacheKey(stub.loginName);
-    const postsBeforeRetained = stub.post.mock.calls.length;
-    const cacheBeforeRetained = window.localStorage.getItem(fallbackCacheKey);
-    let retainedRejected = false;
-    await React.act(async () => {
-      try {
-        await retainedPersist(configC);
-      } catch {
-        retainedRejected = true;
-      }
+
+    try {
+      // Park save A so save B stays queued while the window opens.
+      stub.holdWrite();
+      const saveA = controller.snapshot.persistConfig(configA);
+      void saveA.catch(() => undefined);
+      await settleGate(() =>
+        stub.post.mock.calls.some(([url]) => url === FOLDER_FILES_ENDPOINT));
+
+      // 1. The optimistic write lands synchronously with the invocation:
+      // configB is in the fallback cache while its save is still queued.
+      const queuedSave = controller.snapshot.persistConfig(configB);
+      let queuedOutcome: 'resolved' | 'rejected' | undefined;
+      void queuedSave.then(
+        () => { queuedOutcome = 'resolved'; },
+        () => { queuedOutcome = 'rejected'; },
+      );
+      await flush();
+      expect(queuedOutcome).toBeUndefined();
+      const cachedDuringQueue = JSON.parse(
+        window.localStorage.getItem(fallbackCacheKey) ?? 'null',
+      ) as { config: IWorkspaceMenuConfig } | null;
+      expect(cachedDuringQueue?.config).toEqual(configB);
+
+      // 2. The catalog change invalidates the queued save; the optimistic
+      // cache entry is NOT rolled back (inherited source semantics).
+      stub.holdGraph();
+      stub.releaseTenantSettings();
+      await flush();
+      // The queued save starts only behind the in-flight save, so release
+      // the parked write; the queued save then hits its queue-start guard
+      // and rejects without any HTTP call.
+      stub.releaseWrite();
+      await settleGate(() => queuedOutcome !== undefined);
+      expect(queuedOutcome).toBe('rejected');
+      const cachedAfterRejection = JSON.parse(
+        window.localStorage.getItem(fallbackCacheKey) ?? 'null',
+      ) as { config: IWorkspaceMenuConfig } | null;
+      expect(cachedAfterRejection?.config).toEqual(configB);
+      // The rejected queued save never reached the server.
+      expect(
+        stub.post.mock.calls.filter(([url]) => url === FOLDER_FILES_ENDPOINT),
+      ).toHaveLength(1);
+
+      await flush();
+    } finally {
+      stub.releaseTenantSettings();
+      stub.releaseWrite();
+      stub.releaseGraph();
+      await flush();
+      await unmountRoot();
+    }
+
+    // 3. Remount on the SAME fallback catalog: within the TTL the
+    // optimistic entry is served from the cache as the transient snapshot —
+    // the documented consequence of the inherited cache-first load. The
+    // app-catalog discovery cache is cleared and discovery parked so the
+    // hook starts on the fallback URL, exactly as on a fast reload whose
+    // discovery has not persisted yet; the fallback remote read parks on
+    // the held library GET, keeping the transient window observable.
+    window.localStorage.removeItem(APP_CATALOG_CACHE_KEY);
+    const remountStub = createStubContext({
+      loginName: stub.loginName,
+      tokenWids: [],
+      directoryRoles: [],
+      checkMemberGroups: (batch) => (batch.includes('group-a') ? ['group-a'] : []),
+      tenantSettings: { CorporateCatalogUrl: discoveredCatalogUrl },
+      secondCatalogUrl: discoveredCatalogUrl,
+      secondCatalogConfigText: JSON.stringify(configEnvelope(menuConfig({ items: [] }))),
     });
-    expect(retainedRejected).toBe(true);
-    expect(stub.post.mock.calls).toHaveLength(postsBeforeRetained);
-    expect(window.localStorage.getItem(fallbackCacheKey)).toBe(cacheBeforeRetained);
-    // The cache at this point holds save A's pre-change optimistic write;
-    // the rejected queued save must never replace it with its own config.
-    const cacheAfterWindow = window.localStorage.getItem(fallbackCacheKey);
-
-    // Save A's parked write resolves, but its post-write callback belongs
-    // to the retired catalog generation and is discarded: no 'saved' state
-    // and no post-write cache re-assert under the fallback catalog. Save
-    // B, queued behind it, is rejected at its queue-start guard — it never
-    // reaches any HTTP call.
-    stub.releaseWrite();
+    remountStub.holdTenantSettings();
+    remountStub.holdLibraryGet();
+    const host = document.createElement('div');
+    document.body.append(host);
+    root = createRoot(host);
+    let remountLatest: IUseSiteMegaMenuConfigServiceResult | undefined;
+    const remountSnapshot = {} as IUseSiteMegaMenuConfigServiceResult;
     await React.act(async () => {
-      await saveA.catch(() => undefined);
-      await queuedSave.catch(() => undefined);
+      root?.render(
+        <Harness
+          stub={remountStub}
+          editorsGroupIds={['group-a']}
+          onReady={(value) => {
+            remountLatest = value;
+            Object.assign(remountSnapshot, value);
+          }}
+        />,
+      );
     });
-    expect(saveAOutcome).toHaveBeenCalledWith(expect.any(Error));
-    expect(queuedOutcome).toHaveBeenCalledWith(expect.any(Error));
-    expect(controller.snapshot.saveState).not.toBe('saved');
+    await settleGate(() => remountLatest !== undefined && !remountLatest.isLoading);
+    expect(remountSnapshot.config).toEqual(configB);
 
-    // Exactly one config-file POST ever reached the server: save A's,
-    // initiated before the catalog change. Neither the queued save nor the
-    // retained callback wrote to the obsolete catalog, and nothing wrote
-    // to the new catalog yet.
-    const folderPosts = stub.post.mock.calls.filter(([url]) => url === FOLDER_FILES_ENDPOINT);
-    expect(folderPosts).toHaveLength(1);
-    const postedFile = JSON.parse(folderPosts[0][2]?.body ?? '{}') as { workspaceMenuConfig: IWorkspaceMenuConfig };
-    expect(postedFile.workspaceMenuConfig).toEqual(configA);
-    expect(stub.post.mock.calls.filter(([url]) => url === discoveredFolderFilesEndpoint)).toHaveLength(0);
-    // The rejected queued save never re-asserted its config in the fallback
-    // cache: the entry is byte-identical to the one captured before the
-    // rejections ran.
-    expect(window.localStorage.getItem(fallbackCacheKey)).toBe(cacheAfterWindow);
-
-    // Once the new catalog's authorization resolves, the hook is authorized
-    // again — under the discovered catalog generation.
-    stub.releaseGraph();
-    await controller.settle(stub);
-    expect(controller.snapshot.canManageMenu).toBe(true);
-    expect(controller.snapshot.config).toEqual(menuConfig({ items: [] }));
+    // 4. Discovery resolves to the discovered catalog: the remote snapshot
+    // supersedes the optimistic entry in memory. The obsolete fallback load
+    // (parked on the library GET) is discarded when its request completes
+    // after the generation change, so it never removes or rewrites the
+    // catalog-scoped fallback cache entry.
+    remountStub.releaseTenantSettings();
+    await settleGate(() => remountLatest?.config?.items.length === 0);
+    expect(remountSnapshot.config).toEqual(menuConfig({ items: [] }));
+    remountStub.releaseLibraryGet();
+    await flush();
+    const cachedFinal = JSON.parse(
+      window.localStorage.getItem(fallbackCacheKey) ?? 'null',
+    ) as { config: IWorkspaceMenuConfig } | null;
+    expect(cachedFinal?.config).toEqual(configB);
+    await unmountRoot();
   });
 
   it('saves successfully through the newly authorized discovered catalog after the fallback is replaced', async () => {
