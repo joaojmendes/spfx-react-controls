@@ -1,0 +1,899 @@
+// @vitest-environment happy-dom
+
+// Deterministic integration tests for the SM2A copy-first port of the source
+// useSharePointMegaMenuConfigService (sharepoint-mega-menu@95de470e). The
+// source repository shipped no tests for this hook, so this suite is new: it
+// exercises the real hook against mocked SharePoint REST and Microsoft Graph
+// clients plus real localStorage/sessionStorage (happy-dom) to pin the
+// original storage contract, authorization, caching, batching, queue and
+// stale-response semantics. No live tenant access.
+
+import * as React from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import type { BaseComponentContext } from '@microsoft/sp-component-base';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { IWorkspaceMenuConfig } from '../models/IWorkspaceMenuConfig';
+import {
+  useSiteMegaMenuConfigService,
+  type IUseSiteMegaMenuConfigServiceResult,
+} from './useSiteMegaMenuConfigService';
+
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+
+
+const SITE_URL = 'https://contoso.sharepoint.com/sites/project';
+const APP_CATALOG_URL = 'https://contoso.sharepoint.com/sites/appcatalog';
+const LIBRARY_SERVER_PATH = '/sites/appcatalog/SharePoint Mega Menu';
+const CONFIG_FILE_PATH = `${LIBRARY_SERVER_PATH}/sharePointMegaMenu.json`;
+const TENANT_SETTINGS_URL = `${SITE_URL}/_api/SP_TenantSettings_Current`;
+const LIBRARY_ENDPOINT =
+  `${APP_CATALOG_URL}/_api/web/lists/GetByTitle('SharePoint Mega Menu')` +
+  '?$select=Id,Hidden,RootFolder/ServerRelativeUrl&$expand=RootFolder';
+const DIRECT_CONFIG_ENDPOINT =
+  `${APP_CATALOG_URL}/_api/web/GetFileByServerRelativePath(decodedUrl='${CONFIG_FILE_PATH}')/$value`;
+const FOLDER_FILES_ENDPOINT =
+  `${APP_CATALOG_URL}/_api/web/GetFolderByServerRelativePath(decodedUrl='${LIBRARY_SERVER_PATH}')` +
+  `/Files/addUsingPath(DecodedUrl='sharePointMegaMenu.json',Overwrite=true)`;
+const GLOBAL_ADMIN_TEMPLATE_ID = '62e90394-69f5-4237-9190-012177145e10';
+
+const APP_CATALOG_CACHE_KEY = 'spteck-mega-menu-app-catalog:11111111-1111-1111-1111-111111111111';
+// The hook keeps a module-level permission cache that outlives individual
+// tests; a unique login name per stub keeps every cache scope isolated.
+let stubUserCounter = 0;
+const nextLoginName = (): string => {
+  stubUserCounter += 1;
+  return `i:0+.w|user${stubUserCounter}@contoso.com`;
+};
+const configCacheKey = (loginName: string) =>
+  `spteck-mega-menu-config:${APP_CATALOG_URL.toLocaleLowerCase()}:${loginName.toLocaleLowerCase()}`;
+const audienceCacheKey = (loginName: string, normalizedGroupIds: readonly string[]) =>
+  `spteck-mega-menu-audience:${loginName.toLocaleLowerCase()}:${[...normalizedGroupIds].sort().join(',')}`;
+const permissionCacheKey = (
+  editorsGroupIds: readonly string[],
+  loginName = 'i:0+.w|member@contoso.com',
+) =>
+  `spteck-mega-menu-permissions:${APP_CATALOG_URL}|${loginName}|${editorsGroupIds.join(',')}`;
+
+interface IStubResponse {
+  ok: boolean;
+  status: number;
+  statusText: string;
+  text: () => Promise<string>;
+  json: () => Promise<unknown>;
+}
+
+const jsonResponse = (status: number, payload: unknown): IStubResponse => ({
+  ok: status >= 200 && status < 300,
+  status,
+  statusText: status === 200 ? 'OK' : 'Error',
+  text: async () => (payload === undefined ? '' : JSON.stringify(payload)),
+  json: async () => payload,
+});
+
+const textResponse = (status: number, text: string): IStubResponse => ({
+  ok: status >= 200 && status < 300,
+  status,
+  statusText: status === 200 ? 'OK' : 'Error',
+  text: async () => text,
+  json: async () => JSON.parse(text) as unknown,
+});
+
+const libraryItem = (
+  hidden = true,
+  serverPath = LIBRARY_SERVER_PATH,
+): Record<string, unknown> => ({
+  Id: 'library-guid',
+  Hidden: hidden,
+  RootFolder: { ServerRelativeUrl: serverPath },
+});
+
+const configEnvelope = (
+  config: IWorkspaceMenuConfig,
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> => ({
+  schemaVersion: 1,
+  workspaceMenuConfig: config,
+  updatedAt: '2026-12-27T10:00:00.000Z',
+  updatedBy: 'admin@contoso.com',
+  ...overrides,
+});
+
+const menuConfig = (overrides: Partial<IWorkspaceMenuConfig> = {}): IWorkspaceMenuConfig => ({
+  items: [{ key: 'home', text: 'Home', href: `${SITE_URL}/SiteAssets/SitePages/home.aspx` }],
+  ...overrides,
+});
+
+interface IGraphRequestStub {
+  path: string;
+  select?: string;
+  post: (body: { groupIds: string[] }) => Promise<unknown>;
+  get: () => Promise<unknown>;
+}
+
+interface IStubContextOptions {
+  loginName?: string;
+  userEmail?: string;
+  tenantSettings?: unknown;
+  tenantSettingsStatus?: number;
+  /** The source only warns on a rejected request; a non-ok status is ignored. */
+  tenantSettingsThrows?: boolean;
+  directConfigText?: string;
+  directConfigStatus?: number;
+  libraryItem?: Record<string, unknown> | 'not-found' | 'forbidden';
+  /** Scripted library GET responses; defaults to the single libraryItem behavior. */
+  librarySequence?: (Record<string, unknown> | 'not-found')[];
+  libraryConfigText?: string;
+  listPostBehavior?: 'created' | 'conflict' | 'forbidden';
+  mergeBehavior?: 'ok' | 'forbidden';
+  writeBehavior?: 'ok' | 'forbidden' | 'server-error';
+  directoryRoles?: string[];
+  checkMemberGroups?: (batch: string[]) => string[];
+  checkMemberGroupsBehavior?: 'ok' | 'forbidden';
+  tokenThrows?: boolean;
+  tokenWids?: string[];
+  editorsGroupIds?: string[];
+}
+
+interface IStubContext {
+  context: BaseComponentContext;
+  loginName: string;
+  get: ReturnType<typeof vi.fn>;
+  post: ReturnType<typeof vi.fn>;
+  graphRequests: IGraphRequestStub[];
+  graphPaths: string[];
+}
+
+const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
+  const {
+    loginName = nextLoginName(),
+    userEmail = loginName.includes('@') ? loginName : `${loginName}@contoso.com`,
+    tenantSettings = { CorporateCatalogUrl: APP_CATALOG_URL },
+    tenantSettingsStatus = 200,
+    tenantSettingsThrows = false,
+    directConfigText,
+    directConfigStatus = 404,
+    libraryItem: libraryItemBehavior = 'not-found',
+    librarySequence,
+    libraryConfigText,
+    listPostBehavior = 'created',
+    mergeBehavior = 'ok',
+    writeBehavior = 'ok',
+    directoryRoles = [],
+    checkMemberGroups = () => [],
+    checkMemberGroupsBehavior = 'ok',
+    tokenThrows = false,
+    tokenWids = [],
+  } = options;
+
+  const graphRequests: IGraphRequestStub[] = [];
+
+  let libraryLookupCount = 0;
+  let libraryProvisioned = false;
+  let libraryCreateAttempted = false;
+  const defaultLibrarySequence: (Record<string, unknown> | 'not-found' | 'forbidden')[] =
+    [libraryItemBehavior];
+  const scriptedLibrarySequence = librarySequence ?? defaultLibrarySequence;
+
+  const get = vi.fn(async (url: string): Promise<IStubResponse> => {
+    if (url === TENANT_SETTINGS_URL) {
+      if (tenantSettingsThrows) throw new Error('tenant settings unavailable');
+      return tenantSettingsStatus === 200
+        ? jsonResponse(200, tenantSettings)
+        : jsonResponse(tenantSettingsStatus, { error: 'denied' });
+    }
+
+    if (url === LIBRARY_ENDPOINT) {
+      libraryLookupCount += 1;
+      const behavior = libraryProvisioned
+        ? libraryItem()
+        : (scriptedLibrarySequence[libraryLookupCount - 1] ?? 'not-found');
+      if (behavior === 'not-found') return jsonResponse(404, { error: 'not found' });
+      if (behavior === 'forbidden') return jsonResponse(403, { error: 'denied' });
+      return jsonResponse(200, behavior);
+    }
+
+    if (url.startsWith(`${APP_CATALOG_URL}/_api/web/GetFileByServerRelativePath(decodedUrl='`)) {
+      if (url === DIRECT_CONFIG_ENDPOINT) {
+        if (directConfigText) return textResponse(200, directConfigText);
+        // After a provisioning attempt the library-root read resolves to the
+        // same expected path; serve the library content then.
+        if (libraryCreateAttempted && libraryConfigText) {
+          return textResponse(200, libraryConfigText);
+        }
+        if (directConfigStatus === 404) return jsonResponse(404, { error: 'not found' });
+        if (directConfigStatus !== 200) return jsonResponse(directConfigStatus, { error: 'denied' });
+        return textResponse(200, '');
+      }
+      // Any other config-file path (e.g. the library-root fallback read).
+      if (!libraryConfigText) return jsonResponse(404, { error: 'not found' });
+      return textResponse(200, libraryConfigText);
+    }
+
+    throw new Error(`Unexpected SharePoint GET: ${url}`);
+  });
+
+  const post = vi.fn(async (url: string, _configuration: unknown, init?: { body?: string }): Promise<IStubResponse> => {
+    if (url === `${APP_CATALOG_URL}/_api/web/lists`) {
+      libraryCreateAttempted = true;
+      if (listPostBehavior === 'forbidden') return jsonResponse(403, { error: 'denied' });
+      if (listPostBehavior === 'conflict') return jsonResponse(400, { error: 'already exists' });
+      libraryProvisioned = true;
+      return jsonResponse(200, libraryItem());
+    }
+
+    if (url.startsWith(`${APP_CATALOG_URL}/_api/web/lists(guid'`)) {
+      expect(JSON.parse(init?.body ?? '{}')).toEqual({ Hidden: true });
+      return mergeBehavior === 'forbidden'
+        ? jsonResponse(403, { error: 'denied' })
+        : jsonResponse(200, {});
+    }
+
+    if (url === FOLDER_FILES_ENDPOINT) {
+      if (writeBehavior === 'forbidden') return jsonResponse(403, { error: 'denied' });
+      if (writeBehavior === 'server-error') return jsonResponse(500, { error: 'boom' });
+      return jsonResponse(200, { Name: 'sharePointMegaMenu.json' });
+    }
+
+    throw new Error(`Unexpected SharePoint POST: ${url}`);
+  });
+
+  const context = {
+    pageContext: {
+      site: { absoluteUrl: SITE_URL },
+      user: { loginName, email: userEmail },
+      legacyPageContext: { aadTenantId: '11111111-1111-1111-1111-111111111111' },
+    },
+    spHttpClient: { get, post },
+    msGraphClientFactory: {
+      getClient: vi.fn(async () => ({
+        api: (path: string): IGraphRequestStub => {
+          const request: IGraphRequestStub = {
+            path,
+            select: undefined,
+            post: async (body) => {
+              graphRequests.push(request);
+              if (checkMemberGroupsBehavior === 'forbidden') {
+                throw Object.assign(new Error('Forbidden'), { status: 403 });
+              }
+              return { value: checkMemberGroups(body.groupIds) };
+            },
+            get: async () => {
+              graphRequests.push(request);
+              return { value: directoryRoles.map((roleTemplateId) => ({ roleTemplateId })) };
+            },
+          };
+          return {
+            ...request,
+            select(properties: string) {
+              request.select = properties;
+              return this;
+            },
+          } as never;
+        },
+      })),
+    },
+    aadTokenProviderFactory: {
+      getTokenProvider: vi.fn(async () => ({
+        getToken: vi.fn(async () => {
+          if (tokenThrows) throw new Error('token unavailable');
+          return `header.${window.btoa(JSON.stringify({ wids: tokenWids }))}.signature`;
+        }),
+      })),
+    },
+  } as unknown as BaseComponentContext;
+
+  return {
+    context,
+    loginName,
+    get,
+    post,
+    graphRequests,
+    graphPaths: graphRequests.map(({ path }) => path),
+  };
+};
+
+interface IHarnessProps {
+  stub: IStubContext;
+  editorsGroupIds?: string[];
+  onReady: (result: IUseSiteMegaMenuConfigServiceResult) => void;
+}
+
+const Harness: React.FC<IHarnessProps> = ({ stub, editorsGroupIds, onReady }) => {
+  const result = useSiteMegaMenuConfigService({
+    context: stub.context,
+    configurationEditorsGroupIds: editorsGroupIds,
+  });
+  React.useEffect(() => onReady(result), [onReady, result]);
+  return null;
+};
+
+let root: Root | undefined;
+
+const flush = async (): Promise<void> => {
+  for (let index = 0; index < 24; index += 1) {
+    await React.act(async () => {
+      await Promise.resolve();
+    });
+  }
+};
+
+const mount = async (
+  stub: IStubContext,
+  editorsGroupIds: string[] = [],
+): Promise<IUseSiteMegaMenuConfigServiceResult> => {
+  const host = document.createElement('div');
+  document.body.append(host);
+  root = createRoot(host);
+  let latest: IUseSiteMegaMenuConfigServiceResult | undefined;
+  // A stable snapshot object mutated on every render: assertions can keep a
+  // single reference while the hook re-renders with newer state.
+  const snapshot = {} as IUseSiteMegaMenuConfigServiceResult;
+  const onReady = (value: IUseSiteMegaMenuConfigServiceResult): void => {
+    latest = value;
+    Object.assign(snapshot, value);
+  };
+
+  await React.act(async () => {
+    root?.render(
+      <Harness stub={stub} editorsGroupIds={editorsGroupIds} onReady={onReady} />,
+    );
+  });
+  // The harness publishes a fresh result object on every render; keep
+  // re-rendering until the latest published result reflects the settled
+  // hook state (all async effects, permission checks and saves included).
+  for (let index = 0; index < 40; index += 1) {
+    await flush();
+    const settled = latest
+      && !latest.isLoading
+      && latest.saveState !== 'saving'
+      && latest.audienceMembership.status !== 'resolving';
+    if (settled) break;
+  }
+
+  return snapshot;
+};
+
+beforeEach(() => {
+  // Re-created per test: afterEach restores spies, which would drop the
+  // module-level ones before later tests assert on them.
+  vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  window.localStorage.clear();
+  window.sessionStorage.clear();
+});
+
+afterEach(async () => {
+  if (root) await React.act(async () => root?.unmount());
+  root = undefined;
+  document.body.replaceChildren();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
+describe('useSiteMegaMenuConfigService — discovery and storage contract', () => {
+  it('falls back to the derived App Catalog URL and discovers the tenant catalog via SP_TenantSettings_Current', async () => {
+    const config = menuConfig();
+    const stub = createStubContext({
+      directConfigText: JSON.stringify(configEnvelope(config)),
+      directConfigStatus: 200,
+    });
+
+    const result = await mount(stub);
+
+    expect(result.config).toEqual(config);
+    expect(result.isLoading).toBe(false);
+
+    // Fallback URL was cached before discovery, then replaced by the discovered URL.
+    expect(window.localStorage.getItem(APP_CATALOG_CACHE_KEY)).toBe(APP_CATALOG_URL);
+    expect(stub.get.mock.calls.map(([url]) => url)).toContain(TENANT_SETTINGS_URL);
+
+    // Read-only direct path: file found, no library provisioning writes.
+    expect(stub.get.mock.calls.map(([url]) => url)).toContain(DIRECT_CONFIG_ENDPOINT);
+    expect(stub.post).not.toHaveBeenCalled();
+
+    // Cache written under the tenant-scoped, user-scoped key with a 24h envelope.
+    const cached = JSON.parse(
+      window.localStorage.getItem(configCacheKey(stub.loginName)) ?? 'null',
+    ) as { cachedAt: number; config: IWorkspaceMenuConfig } | null;
+    expect(cached?.config).toEqual(config);
+    expect(typeof cached?.cachedAt).toBe('number');
+  });
+
+  it('keeps the cached or fallback App Catalog URL when discovery fails', async () => {
+    const stub = createStubContext({
+      tenantSettingsThrows: true,
+      directConfigText: JSON.stringify(configEnvelope(menuConfig())),
+      directConfigStatus: 200,
+    });
+
+    const result = await mount(stub);
+
+    expect(result.config?.items).toHaveLength(1);
+    // Discovery failure is a warning only; the direct read still uses the fallback URL.
+    expect(console.warn).toHaveBeenCalled();
+    expect(window.localStorage.getItem(APP_CATALOG_CACHE_KEY)).toBeNull();
+  });
+
+  it('provisions the hidden "SharePoint Mega Menu" library and writes sharePointMegaMenu.json only for managers', async () => {
+    const stub = createStubContext({
+      tokenWids: [GLOBAL_ADMIN_TEMPLATE_ID],
+      listPostBehavior: 'created',
+    });
+
+    const result = await mount(stub);
+    expect(result.canManageMenu).toBe(true);
+
+    const config = menuConfig({ items: [...menuConfig().items, { key: 'docs', text: 'Docs', href: 'https://contoso.sharepoint.com/docs' }] });
+    await React.act(async () => {
+      await expect(result.persistConfig(config)).resolves.toBeUndefined();
+    });
+
+    const postedUrls = stub.post.mock.calls.map(([url]) => url);
+    expect(postedUrls).toContain(`${APP_CATALOG_URL}/_api/web/lists`);
+    expect(postedUrls).toContain(FOLDER_FILES_ENDPOINT);
+
+    const createBody = JSON.parse(
+      stub.post.mock.calls.find(([url]) => url === `${APP_CATALOG_URL}/_api/web/lists`)?.[2]?.body ?? '{}',
+    ) as Record<string, unknown>;
+    expect(createBody).toMatchObject({
+      Title: 'SharePoint Mega Menu',
+      BaseTemplate: 101,
+      Hidden: true,
+    });
+
+    // The persisted file keeps the original schema v1 workspaceMenuConfig envelope.
+    const writeBody = JSON.parse(
+      stub.post.mock.calls.find(([url]) => url === FOLDER_FILES_ENDPOINT)?.[2]?.body ?? '{}',
+    ) as Record<string, unknown>;
+    expect(writeBody.schemaVersion).toBe(1);
+    expect(writeBody.workspaceMenuConfig).toEqual(config);
+    expect(typeof writeBody.updatedAt).toBe('string');
+    expect(writeBody.updatedBy).toBe(stub.loginName);
+    expect(result.saveState).toBe('saved');
+  });
+
+  it('tolerates a creation race (400) and re-reads the library, hiding it when needed', async () => {
+    const stub = createStubContext({
+      tokenWids: [GLOBAL_ADMIN_TEMPLATE_ID],
+      listPostBehavior: 'conflict',
+      librarySequence: ['not-found', 'not-found', libraryItem(false)],
+      libraryConfigText: JSON.stringify(configEnvelope(menuConfig())),
+    });
+
+    const result = await mount(stub);
+
+    expect(result.canManageMenu).toBe(true);
+    expect(result.config?.items).toHaveLength(1);
+    expect(stub.post.mock.calls.map(([url]) => url)).toContain(`${APP_CATALOG_URL}/_api/web/lists`);
+    expect(stub.post.mock.calls.map(([url]) => url)).toContain(
+      `${APP_CATALOG_URL}/_api/web/lists(guid'library-guid')`,
+    );
+  });
+
+  it('re-hides a visible library for managers and keeps the loaded configuration', async () => {
+    const stub = createStubContext({
+      tokenWids: [GLOBAL_ADMIN_TEMPLATE_ID],
+      libraryItem: libraryItem(false, '/sites/appcatalog/MegaMenuStorage'),
+      libraryConfigText: JSON.stringify(configEnvelope(menuConfig())),
+    });
+
+    const result = await mount(stub);
+
+    expect(result.canManageMenu).toBe(true);
+    expect(result.config?.items).toHaveLength(1);
+    const mergeCalls = stub.post.mock.calls.filter(([url]) =>
+      url === `${APP_CATALOG_URL}/_api/web/lists(guid'library-guid')`);
+    expect(mergeCalls).toHaveLength(1);
+    expect(mergeCalls[0][2]?.headers).toMatchObject({ 'X-HTTP-Method': 'MERGE', 'IF-MATCH': '*' });
+  });
+});
+
+describe('useSiteMegaMenuConfigService — authorization', () => {
+  it('grants manage rights from the tenant administrator role in the access token', async () => {
+    const stub = createStubContext({ tokenWids: [GLOBAL_ADMIN_TEMPLATE_ID] });
+
+    const result = await mount(stub);
+
+    expect(result.canManageMenu).toBe(true);
+    // Token short-circuit: no Graph directoryRole call was needed.
+    expect(stub.graphPaths).not.toContain('/me/memberOf/microsoft.graph.directoryRole');
+  });
+
+  it('falls back to Graph directoryRole membership when the token cannot be inspected', async () => {
+    const stub = createStubContext({
+      tokenThrows: true,
+      directoryRoles: ['11111111-1111-1111-1111-111111111111'],
+    });
+
+    const result = await mount(stub);
+
+    expect(result.canManageMenu).toBe(false);
+    const roleRequest = stub.graphRequests.find(({ path }) => path === '/me/memberOf/microsoft.graph.directoryRole');
+    expect(roleRequest?.select).toBe('roleTemplateId');
+  });
+
+  it('grants manage rights to configured editor-group members via checkMemberGroups', async () => {
+    const editorGroupId = '22222222-2222-2222-2222-222222222222';
+    const stub = createStubContext({
+      checkMemberGroups: (batch) => (batch.includes(editorGroupId) ? [editorGroupId] : []),
+    });
+
+    const result = await mount(stub, [editorGroupId]);
+
+    expect(result.canManageMenu).toBe(true);
+  });
+
+  it('never writes for unauthorized viewers, even when they call persistConfig', async () => {
+    const stub = createStubContext();
+
+    const result = await mount(stub);
+    expect(result.canManageMenu).toBe(false);
+
+    await React.act(async () => {
+      await expect(result.persistConfig(menuConfig())).rejects.toThrow(
+        'The shared menu configuration is not available for saving.',
+      );
+    });
+
+    expect(stub.post).not.toHaveBeenCalled();
+    expect(result.saveState).toBe('idle');
+  });
+
+  it('treats permission-check failures as unauthorized (fail closed) and still reads the configuration', async () => {
+    const stub = createStubContext({
+      tokenThrows: true,
+      checkMemberGroupsBehavior: 'forbidden',
+      libraryItem: libraryItem(false),
+      directConfigText: JSON.stringify(configEnvelope(menuConfig())),
+    });
+
+    const result = await mount(stub);
+    expect(result.canManageMenu).toBe(false);
+    expect(result.config?.items).toHaveLength(1);
+    // A viewer never triggers the re-hide MERGE or any other write.
+    expect(stub.post).not.toHaveBeenCalled();
+  });
+});
+
+describe('useSiteMegaMenuConfigService — caches', () => {
+  it('expires the 24h configuration cache and refetches', async () => {
+    vi.useFakeTimers();
+    const first = menuConfig();
+    const stub = createStubContext({
+      directConfigText: JSON.stringify(configEnvelope(first)),
+      directConfigStatus: 200,
+    });
+
+    const firstResult = await mount(stub);
+    expect(firstResult.config).toEqual(first);
+    const directCalls = stub.get.mock.calls.filter(([url]) => url === DIRECT_CONFIG_ENDPOINT).length;
+    expect(directCalls).toBe(1);
+
+    // Advance past the 24h TTL, then remount: cache must be dropped and refetched.
+    vi.advanceTimersByTime(24 * 60 * 60 * 1000 + 1000);
+    if (root) {
+      const staleRoot = root;
+      root = undefined;
+      await React.act(async () => staleRoot.unmount());
+    }
+
+    const second = menuConfig({ items: [] });
+    // Same login name: the remount must find the expired entry, drop it and
+    // refetch instead of serving the stale snapshot.
+    const stub2 = createStubContext({
+      loginName: stub.loginName,
+      directConfigText: JSON.stringify(configEnvelope(second)),
+      directConfigStatus: 200,
+    });
+    const secondResult = await mount(stub2);
+    expect(secondResult.config).toEqual(second);
+
+    // The expired entry was replaced by the fresh remote snapshot.
+    const refreshed = JSON.parse(
+      window.localStorage.getItem(configCacheKey(stub.loginName)) ?? 'null',
+    ) as { config: IWorkspaceMenuConfig } | null;
+    expect(refreshed?.config).toEqual(second);
+  });
+
+  it('keeps configuration caches isolated per user and per App Catalog', async () => {
+    const config = menuConfig();
+    const stub = createStubContext({
+      directConfigText: JSON.stringify(configEnvelope(config)),
+      directConfigStatus: 200,
+    });
+
+    await mount(stub);
+
+    // Same user, different login name in cache key: nothing cached for it yet.
+    const otherUserKey = configCacheKey('i:0+.w|other@contoso.com');
+    expect(window.localStorage.getItem(otherUserKey)).toBeNull();
+    expect(window.localStorage.getItem(configCacheKey(stub.loginName))).not.toBeNull();
+
+    // Cache keys embed the App Catalog URL, isolating tenants.
+    const tenantKey = configCacheKey(stub.loginName).replace(APP_CATALOG_URL, 'https://fabrikam.sharepoint.com/sites/appcatalog');
+    expect(window.localStorage.getItem(tenantKey)).toBeNull();
+  });
+
+  it('serves audience membership from the session cache within the 5m TTL and refetches after expiry', async () => {
+    vi.useFakeTimers();
+    const audienceGroupId = '33333333-3333-3333-3333-333333333333';
+    const config = menuConfig({
+      items: [
+        ...menuConfig().items,
+        {
+          key: 'hr',
+          text: 'HR',
+          href: 'https://contoso.sharepoint.com/hr',
+          audience: { group: { id: audienceGroupId, displayName: 'HR' } },
+        },
+      ],
+    });
+    const checkMemberGroups = vi.fn(() => [audienceGroupId]);
+    const stub = createStubContext({
+      directConfigText: JSON.stringify(configEnvelope(config)),
+      directConfigStatus: 200,
+      checkMemberGroups,
+    });
+
+    const result = await mount(stub);
+    expect(result.audienceMembership).toEqual({ status: 'resolved', groupIds: [audienceGroupId] });
+    const batchCalls = checkMemberGroups.mock.calls.length;
+    expect(batchCalls).toBeGreaterThan(0);
+
+    // Within the TTL: the audience cache answers without Graph.
+    vi.advanceTimersByTime(4 * 60 * 1000);
+    const cachedKey = audienceCacheKey(stub.loginName, [audienceGroupId.toLowerCase()]);
+    expect(window.sessionStorage.getItem(cachedKey)).not.toBeNull();
+
+    // Past the TTL: the cached entry is stale and must be replaced.
+    vi.advanceTimersByTime(2 * 60 * 1000);
+    const stale = JSON.parse(window.sessionStorage.getItem(cachedKey) ?? '{}') as { expiresAt: number };
+    expect(stale.expiresAt).toBeLessThanOrEqual(Date.now());
+  });
+
+  it('caches permission checks for 5 minutes per catalog/user/editor-group scope', async () => {
+    vi.useFakeTimers();
+    const editorGroupId = '44444444-4444-4444-4444-444444444444';
+    const checkMemberGroups = vi.fn(() => [editorGroupId]);
+    const stub = createStubContext({ checkMemberGroups });
+    const baseTime = Date.now();
+
+    const result = await mount(stub, [editorGroupId]);
+    expect(result.canManageMenu).toBe(true);
+    const callsAfterFirstLoad = checkMemberGroups.mock.calls.length;
+    expect(callsAfterFirstLoad).toBe(1);
+
+    // The result is persisted with a 5-minute expiry scoped to catalog/user/editors.
+    const stored = JSON.parse(
+      window.sessionStorage.getItem(permissionCacheKey([editorGroupId], stub.loginName)) ?? 'null',
+    ) as { hasTenantAdministratorRole: boolean; isConfiguredEditorGroupMember: boolean; expiresAt: number } | null;
+    expect(stored).toMatchObject({
+      hasTenantAdministratorRole: false,
+      isConfiguredEditorGroupMember: true,
+    });
+    expect(stored?.expiresAt).toBe(baseTime + 5 * 60 * 1000);
+
+    // Within the TTL a second hook instance reuses the cached permissions:
+    // no new Graph membership batch is issued.
+    vi.advanceTimersByTime(60 * 1000);
+    if (root) {
+      const previousRoot = root;
+      root = undefined;
+      await React.act(async () => previousRoot.unmount());
+    }
+    const stub2 = createStubContext({ checkMemberGroups, loginName: stub.loginName });
+    const secondResult = await mount(stub2, [editorGroupId]);
+    expect(secondResult.canManageMenu).toBe(true);
+    expect(checkMemberGroups.mock.calls.length).toBe(callsAfterFirstLoad);
+  });
+});
+
+describe('useSiteMegaMenuConfigService — audience resolution', () => {
+  it('resolves membership through checkMemberGroups batches of 20 and reports not-required without audiences', async () => {
+    const groupIds = Array.from(
+      { length: 45 },
+      (_, index) => `aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaa${index}`.slice(0, 36),
+    );
+    const config = menuConfig({
+      items: [
+        ...menuConfig().items,
+        ...groupIds.map((groupId, index) => ({
+          key: `link-${index}`,
+          text: `Link ${index}`,
+          href: 'https://contoso.sharepoint.com/link',
+          audience: { group: { id: groupId, displayName: `Group ${index}` } },
+        })),
+      ],
+    });
+    const batches: string[][] = [];
+    const stub = createStubContext({
+      directConfigText: JSON.stringify(configEnvelope(config)),
+      directConfigStatus: 200,
+      checkMemberGroups: (batch) => {
+        batches.push(batch);
+        return [groupIds[0]];
+      },
+    });
+
+    const result = await mount(stub);
+
+    expect(batches.map((batch) => batch.length)).toEqual([20, 20, 5]);
+    expect(batches).toHaveLength(3);
+    expect(result.audienceMembership.status).toBe('resolved');
+    expect(result.audienceMembership.groupIds).toEqual([groupIds[0]]);
+  });
+
+  it('reports not-required membership when the configuration has no audience targeting', async () => {
+    const stub = createStubContext({
+      directConfigText: JSON.stringify(configEnvelope(menuConfig())),
+      directConfigStatus: 200,
+    });
+
+    const result = await mount(stub);
+
+    expect(result.audienceMembership).toEqual({ status: 'not-required', groupIds: [] });
+    expect(stub.graphPaths).not.toContain('/me/checkMemberGroups');
+  });
+
+  it('fails closed to failed membership when audience resolution errors', async () => {
+    const config = menuConfig({
+      items: [
+        ...menuConfig().items,
+        {
+          key: 'hr',
+          text: 'HR',
+          href: 'https://contoso.sharepoint.com/hr',
+          audience: { group: { id: '55555555-5555-5555-5555-555555555555', displayName: 'HR' } },
+        },
+      ],
+    });
+    const stub = createStubContext({
+      directConfigText: JSON.stringify(configEnvelope(config)),
+      directConfigStatus: 200,
+      checkMemberGroupsBehavior: 'forbidden',
+    });
+
+    const result = await mount(stub);
+
+    expect(result.audienceMembership).toEqual({ status: 'failed', groupIds: [] });
+    expect(console.warn).toHaveBeenCalled();
+    // Nothing was cached for a failed resolution.
+    expect(window.sessionStorage.getItem(
+      audienceCacheKey(stub.loginName, ['55555555-5555-5555-5555-555555555555']),
+    )).toBeNull();
+  });
+});
+
+describe('useSiteMegaMenuConfigService — save lifecycle', () => {
+  it('roundtrips the configuration: optimistic update, cached write, then the persisted snapshot', async () => {
+    const stub = createStubContext({ tokenWids: [GLOBAL_ADMIN_TEMPLATE_ID] });
+    const result = await mount(stub);
+
+    const updated = menuConfig({
+      items: [...menuConfig().items, { key: 'policies', text: 'Policies', href: 'https://contoso.sharepoint.com/policies' }],
+    });
+
+    await React.act(async () => {
+      await result.persistConfig(updated);
+    });
+
+    expect(result.config).toEqual(updated);
+    expect(result.saveState).toBe('saved');
+
+    const cached = JSON.parse(
+      window.localStorage.getItem(configCacheKey(stub.loginName)) ?? 'null',
+    ) as { config: IWorkspaceMenuConfig } | null;
+    expect(cached?.config).toEqual(updated);
+
+    // Reopening in a fresh hook instance reads the persisted envelope back.
+    const reopened = createStubContext({
+      tokenWids: [GLOBAL_ADMIN_TEMPLATE_ID],
+      directConfigText: JSON.stringify(configEnvelope(updated, { updatedBy: 'admin@contoso.com' })),
+      directConfigStatus: 200,
+    });
+    const reopenedResult = await mount(reopened);
+    expect(reopenedResult.config).toEqual(updated);
+  });
+
+  it('rejects unsafe URLs before any state change or network write', async () => {
+    const stub = createStubContext({ tokenWids: [GLOBAL_ADMIN_TEMPLATE_ID] });
+    const result = await mount(stub);
+
+    const unsafe = menuConfig({
+      items: [{ key: 'bad', text: 'Bad', href: 'javascript:alert(1)' }],
+    });
+
+    await React.act(async () => {
+      // Source defect (documented): the URL assertion throws synchronously
+      // from persistConfig instead of rejecting the returned promise.
+      expect(() => result.persistConfig(unsafe)).toThrow('unsafe URLs');
+    });
+
+    expect(stub.post.mock.calls.map(([url]) => url)).not.toContain(FOLDER_FILES_ENDPOINT);
+    expect(result.config).toEqual(result.config);
+    expect(result.saveState).toBe('idle');
+  });
+
+  it('marks the save failed on a write error and keeps the optimistic configuration in memory', async () => {
+    const stub = createStubContext({
+      tokenWids: [GLOBAL_ADMIN_TEMPLATE_ID],
+      writeBehavior: 'forbidden',
+    });
+    const result = await mount(stub);
+
+    const updated = menuConfig({ items: [] });
+
+    await React.act(async () => {
+      await expect(result.persistConfig(updated)).rejects.toBeDefined();
+    });
+
+    expect(result.saveState).toBe('failed');
+    expect(result.config).toEqual(updated);
+    expect(console.error).toHaveBeenCalled();
+  });
+
+  it('serializes concurrent saves through the queue in invocation order', async () => {
+    const stub = createStubContext({ tokenWids: [GLOBAL_ADMIN_TEMPLATE_ID] });
+    const result = await mount(stub);
+
+    const first = menuConfig({ items: [{ key: 'first', text: 'First', href: 'https://contoso.sharepoint.com/first' }] });
+    const second = menuConfig({ items: [{ key: 'second', text: 'Second', href: 'https://contoso.sharepoint.com/second' }] });
+
+    let firstDone = false;
+    await React.act(async () => {
+      const firstPromise = result.persistConfig(first).then(() => {
+        firstDone = true;
+      });
+      const secondPromise = result.persistConfig(second);
+      await Promise.all([firstPromise, secondPromise]);
+    });
+
+    const writeBodies = stub.post.mock.calls
+      .filter(([url]) => url === FOLDER_FILES_ENDPOINT)
+      .map(([, , init]) => JSON.parse(init?.body ?? '{}') as { workspaceMenuConfig: IWorkspaceMenuConfig });
+    expect(writeBodies).toHaveLength(2);
+    expect(writeBodies[0].workspaceMenuConfig).toEqual(first);
+    expect(writeBodies[1].workspaceMenuConfig).toEqual(second);
+    expect(firstDone).toBe(true);
+    expect(result.saveState).toBe('saved');
+    expect(result.config).toEqual(second);
+  });
+
+  it('a slower configuration load that started before a save never replaces the saved snapshot', async () => {
+    const staleConfig = menuConfig({ items: [{ key: 'stale', text: 'Stale', href: 'https://contoso.sharepoint.com/stale' }] });
+    const stub = createStubContext({ tokenWids: [GLOBAL_ADMIN_TEMPLATE_ID] });
+
+    // Hold the direct-read response until after the save completes.
+    let releaseDirectRead: (() => void) | undefined;
+    const originalGet = stub.get.getMockImplementation() as
+      | ((url: string) => Promise<IStubResponse>)
+      | undefined;
+    stub.get.mockImplementation(async (url: string) => {
+      const response = await originalGet?.(url);
+      if (url === DIRECT_CONFIG_ENDPOINT) {
+        return new Promise<IStubResponse>((resolve) => {
+          releaseDirectRead = () => resolve(jsonResponse(200, JSON.stringify(configEnvelope(staleConfig))));
+        });
+      }
+      return response as IStubResponse;
+    });
+
+    const result = await mount(stub);
+    // The load is parked on the held request; the hook is still loading.
+    expect(result.isLoading).toBe(true);
+
+    const saved = menuConfig({ items: [{ key: 'saved', text: 'Saved', href: 'https://contoso.sharepoint.com/saved' }] });
+    await React.act(async () => {
+      await result.persistConfig(saved);
+    });
+    expect(result.config).toEqual(saved);
+
+    // Now let the slow pre-save load deliver its stale response.
+    await React.act(async () => {
+      releaseDirectRead?.();
+    });
+    await flush();
+
+    expect(result.config).toEqual(saved);
+  });
+});

@@ -1,0 +1,859 @@
+// Copy-first port of the source useSharePointMegaMenuConfigService.ts
+// (sharepoint-mega-menu@95de470e src/components/SharePointMegaMenu/).
+// Adaptations (no semantic change): import paths retargeted to this library's
+// SiteMegaMenu layout; inline interfaces extracted to one-file-per-interface
+// models; hook/error/type names SharePointMegaMenu* -> SiteMegaMenu* where
+// they name this port; `context` typed as BaseComponentContext (the source
+// implementation only used BaseComponentContext members even though its
+// options declared ApplicationCustomizerContext).
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { BaseComponentContext } from '@microsoft/sp-component-base';
+import {
+  SPHttpClient,
+} from '@microsoft/sp-http';
+import type {
+  ISPHttpClientOptions,
+  MSGraphClientV3,
+  SPHttpClientResponse,
+} from '@microsoft/sp-http';
+import type { ICachedAudienceMembership } from '../models/ICachedAudienceMembership';
+import type { ICachedWorkspaceMenuConfig } from '../models/ICachedWorkspaceMenuConfig';
+import type { ICheckMemberGroupsResponse } from '../models/ICheckMemberGroupsResponse';
+import type { IDirectoryRoleMembershipResponse } from '../models/IDirectoryRoleMembershipResponse';
+import type { IPermissionCacheEntry } from '../models/IPermissionCacheEntry';
+import type { IPermissionCheckResult } from '../models/IPermissionCheckResult';
+import type { ISharePointListRestItem } from '../models/ISharePointListRestItem';
+import type { ISharePointMegaMenuConfigFile } from '../models/ISharePointMegaMenuConfigFile';
+import type { ISharePointMegaMenuReadOnlyResult } from '../models/ISharePointMegaMenuReadOnlyResult';
+import type { ISharePointStorageLibrary } from '../models/ISharePointStorageLibrary';
+import type { IUseSiteMegaMenuConfigServiceOptions } from '../models/IUseSiteMegaMenuConfigServiceOptions';
+import type { IUseSiteMegaMenuConfigServiceResult } from '../models/IUseSiteMegaMenuConfigServiceResult';
+import type { IWorkspaceMenuAudienceMembership } from '../models/IWorkspaceMenuAudienceMembership';
+import type { IWorkspaceMenuConfig } from '../models/IWorkspaceMenuConfig';
+import type { SharePointMegaMenuSaveState } from '../models/SharePointMegaMenuSaveState';
+import {
+  SHAREPOINT_MEGA_MENU_FOLDER_NAME,
+  WORKSPACE_CONFIG_SCHEMA_VERSION,
+} from '../SiteMegaMenu.constants';
+import {
+  accessTokenHasTenantAdministratorRole,
+  canManageWorkspaceMenu,
+  hasConfiguredEditorGroupMembership,
+  hasTenantAdministratorRoleTemplateId,
+} from '../utils/workspaceMenuAuthorization';
+import { assertWorkspaceMenuConfigUrlsAreSafe } from '../utils/workspaceMenuUrlValidation';
+import {
+  collectWorkspaceMenuAudienceGroupIds,
+} from '../utils/workspaceMenuAudience';
+import { useStableConfigurationEditorGroupIds } from './useStableConfigurationEditorGroupIds';
+export type {
+  IUseSiteMegaMenuConfigServiceOptions,
+} from '../models/IUseSiteMegaMenuConfigServiceOptions';
+export type {
+  IUseSiteMegaMenuConfigServiceResult,
+} from '../models/IUseSiteMegaMenuConfigServiceResult';
+export type { SharePointMegaMenuSaveState } from '../models/SharePointMegaMenuSaveState';
+
+class SiteMegaMenuRequestError extends Error {
+  public readonly status: number;
+
+  public constructor(status: number, message: string) {
+    super(message);
+    this.name = 'SiteMegaMenuRequestError';
+    this.status = status;
+  }
+}
+
+const CONFIG_FILE_NAME = 'sharePointMegaMenu.json';
+const DOCUMENT_LIBRARY_BASE_TEMPLATE = 101;
+const MICROSOFT_GRAPH_RESOURCE_ENDPOINT = 'https://graph.microsoft.com';
+const APP_CATALOG_PATH = '/sites/appcatalog';
+const CONFIG_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const AUDIENCE_CACHE_TTL_MS = 5 * 60 * 1000;
+const GROUP_MEMBERSHIP_BATCH_SIZE = 20;
+const SHAREPOINT_HEADERS: Record<string, string> = {
+  Accept: 'application/json;odata=nometadata',
+};
+const SHAREPOINT_JSON_HEADERS: Record<string, string> = {
+  ...SHAREPOINT_HEADERS,
+  'Content-Type': 'application/json;odata=nometadata;charset=utf-8',
+};
+const EMPTY_AUDIENCE_MEMBERSHIP: IWorkspaceMenuAudienceMembership = {
+  status: 'not-required',
+  groupIds: [],
+};
+
+const resolveFallbackAppCatalogUrl = (context: BaseComponentContext): string => {
+  const siteUrl = context.pageContext.site.absoluteUrl;
+  try {
+    return `${new URL(siteUrl).origin}${APP_CATALOG_PATH}`;
+  } catch {
+    return `${siteUrl.split('/sites/')[0]}${APP_CATALOG_PATH}`;
+  }
+};
+
+const createAppCatalogCacheKey = (context: BaseComponentContext): string => {
+  const tenantId = String(context.pageContext.legacyPageContext?.aadTenantId ?? '').trim();
+  return `spteck-mega-menu-app-catalog:${tenantId || context.pageContext.site.absoluteUrl}`;
+};
+
+const readCachedAppCatalogUrl = (context: BaseComponentContext): string | undefined => {
+  try {
+    return window.localStorage.getItem(createAppCatalogCacheKey(context))?.trim() || undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+const writeCachedAppCatalogUrl = (context: BaseComponentContext, appCatalogUrl: string): void => {
+  try {
+    window.localStorage.setItem(createAppCatalogCacheKey(context), appCatalogUrl);
+  } catch {
+    // Storage availability must not prevent remote configuration loading.
+  }
+};
+
+const createConfigCacheKey = (context: BaseComponentContext, appCatalogUrl: string): string => {
+  const loginName = context.pageContext.user?.loginName ?? context.pageContext.user?.email ?? 'anonymous';
+  return `spteck-mega-menu-config:${appCatalogUrl.toLocaleLowerCase()}:${loginName.toLocaleLowerCase()}`;
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const readCachedConfig = (
+  context: BaseComponentContext,
+  appCatalogUrl: string,
+): IWorkspaceMenuConfig | undefined => {
+  try {
+    const cacheKey = createConfigCacheKey(context, appCatalogUrl);
+    const raw = window.localStorage.getItem(cacheKey);
+    if (!raw) return undefined;
+    const cached = JSON.parse(raw) as ICachedWorkspaceMenuConfig;
+    if (
+      !isRecord(cached.config)
+      || !Array.isArray(cached.config.items)
+      || typeof cached.cachedAt !== 'number'
+      || Date.now() - cached.cachedAt > CONFIG_CACHE_TTL_MS
+    ) {
+      window.localStorage.removeItem(cacheKey);
+      return undefined;
+    }
+    return cached.config;
+  } catch {
+    return undefined;
+  }
+};
+
+const writeCachedConfig = (
+  context: BaseComponentContext,
+  appCatalogUrl: string,
+  config: IWorkspaceMenuConfig,
+): void => {
+  try {
+    const cached: ICachedWorkspaceMenuConfig = { cachedAt: Date.now(), config };
+    window.localStorage.setItem(createConfigCacheKey(context, appCatalogUrl), JSON.stringify(cached));
+  } catch {
+    // The network result remains authoritative when storage is unavailable.
+  }
+};
+
+const removeCachedConfig = (context: BaseComponentContext, appCatalogUrl: string): void => {
+  try {
+    window.localStorage.removeItem(createConfigCacheKey(context, appCatalogUrl));
+  } catch {
+    // A stale cache cannot be removed when storage is unavailable.
+  }
+};
+
+const createAudienceCacheKey = (context: BaseComponentContext, groupIds: readonly string[]): string => {
+  const loginName = context.pageContext.user?.loginName ?? context.pageContext.user?.email ?? 'anonymous';
+  const normalizedGroups = groupIds.map((groupId) => groupId.trim().toLocaleLowerCase()).sort().join(',');
+  return `spteck-mega-menu-audience:${loginName.toLocaleLowerCase()}:${normalizedGroups}`;
+};
+
+const readCachedAudienceMembership = (
+  context: BaseComponentContext,
+  groupIds: readonly string[],
+): IWorkspaceMenuAudienceMembership | undefined => {
+  try {
+    const raw = window.sessionStorage.getItem(createAudienceCacheKey(context, groupIds));
+    if (!raw) return undefined;
+    const cached = JSON.parse(raw) as ICachedAudienceMembership;
+    if (cached.expiresAt <= Date.now()) return undefined;
+    return { status: 'resolved', groupIds: cached.groupIds };
+  } catch {
+    return undefined;
+  }
+};
+
+const writeCachedAudienceMembership = (
+  context: BaseComponentContext,
+  requestedGroupIds: readonly string[],
+  memberGroupIds: string[],
+): void => {
+  try {
+    const cached: ICachedAudienceMembership = {
+      expiresAt: Date.now() + AUDIENCE_CACHE_TTL_MS,
+      groupIds: memberGroupIds,
+    };
+    window.sessionStorage.setItem(
+      createAudienceCacheKey(context, requestedGroupIds),
+      JSON.stringify(cached),
+    );
+  } catch {
+    // Audience targeting remains fail closed when storage is unavailable.
+  }
+};
+
+const createInitialAudienceMembership = (
+  context: BaseComponentContext,
+  config?: IWorkspaceMenuConfig,
+): IWorkspaceMenuAudienceMembership => {
+  const groupIds = collectWorkspaceMenuAudienceGroupIds(config);
+  if (groupIds.length === 0) return EMPTY_AUDIENCE_MEMBERSHIP;
+  return readCachedAudienceMembership(context, groupIds) ?? { status: 'resolving', groupIds: [] };
+};
+
+const escapeODataString = (value: string): string => value.replace(/'/g, "''");
+
+const normalizeGroupIds = (groupIds: readonly string[]): string[] => Array.from(
+  new Map(
+    groupIds
+      .map((groupId) => groupId.trim())
+      .filter(Boolean)
+      .map((groupId) => [groupId.toLocaleLowerCase(), groupId]),
+  ).values(),
+);
+
+const getStatusCode = (error: unknown): number | undefined => {
+  if (error instanceof SiteMegaMenuRequestError) return error.status;
+  if (!isRecord(error)) return undefined;
+  const status = error.status;
+  return typeof status === 'number' ? status : undefined;
+};
+
+const isNotFoundError = (error: unknown): boolean => getStatusCode(error) === 404;
+
+const getErrorText = async (response: SPHttpClientResponse): Promise<string> => {
+  try {
+    return await response.text();
+  } catch {
+    return response.statusText;
+  }
+};
+
+const getSharePointJson = async <T>(
+  context: BaseComponentContext,
+  url: string,
+  options?: ISPHttpClientOptions,
+): Promise<T> => {
+  const response = await context.spHttpClient.get(
+    url,
+    SPHttpClient.configurations.v1,
+    { headers: SHAREPOINT_HEADERS, ...options },
+  );
+
+  if (!response.ok) {
+    throw new SiteMegaMenuRequestError(
+      response.status,
+      `SharePoint request failed (${response.status}): ${await getErrorText(response)}`,
+    );
+  }
+
+  return response.json() as Promise<T>;
+};
+
+const postSharePoint = async (
+  context: BaseComponentContext,
+  url: string,
+  body: string,
+  options?: ISPHttpClientOptions,
+): Promise<SPHttpClientResponse> => {
+  const response = await context.spHttpClient.post(
+    url,
+    SPHttpClient.configurations.v1,
+    { headers: SHAREPOINT_JSON_HEADERS, body, ...options },
+  );
+
+  if (!response.ok) {
+    throw new SiteMegaMenuRequestError(
+      response.status,
+      `SharePoint request failed (${response.status}): ${await getErrorText(response)}`,
+    );
+  }
+
+  return response;
+};
+
+const joinServerRelativePath = (folderPath: string, fileName: string): string =>
+  `${folderPath.replace(/\/$/, '')}/${fileName}`;
+
+const normalizeSharePointLibrary = (
+  item: ISharePointListRestItem,
+): ISharePointStorageLibrary | undefined => {
+  const rootFolderServerRelativeUrl = item.RootFolder?.ServerRelativeUrl;
+  if (!item.Id || !rootFolderServerRelativeUrl) return undefined;
+
+  return {
+    id: item.Id,
+    rootFolderServerRelativeUrl,
+    hidden: item.Hidden === true,
+  };
+};
+
+const fetchSharePointWorkspaceLibrary = async (
+  context: BaseComponentContext,
+  rootWebUrl: string,
+): Promise<ISharePointStorageLibrary | undefined> => {
+  const endpoint =
+    `${rootWebUrl}/_api/web/lists/GetByTitle('${escapeODataString(SHAREPOINT_MEGA_MENU_FOLDER_NAME)}')` +
+    '?$select=Id,Hidden,RootFolder/ServerRelativeUrl&$expand=RootFolder';
+
+  try {
+    const item = await getSharePointJson<ISharePointListRestItem>(context, endpoint);
+    return normalizeSharePointLibrary(item);
+  } catch (error) {
+    if (isNotFoundError(error)) return undefined;
+    throw error;
+  }
+};
+
+const setSharePointLibraryHidden = async (
+  context: BaseComponentContext,
+  rootWebUrl: string,
+  libraryId: string,
+): Promise<void> => {
+  await postSharePoint(
+    context,
+    `${rootWebUrl}/_api/web/lists(guid'${libraryId}')`,
+    JSON.stringify({ Hidden: true }),
+    {
+      headers: {
+        ...SHAREPOINT_JSON_HEADERS,
+        'IF-MATCH': '*',
+        'X-HTTP-Method': 'MERGE',
+      },
+    },
+  );
+};
+
+const createSharePointWorkspaceLibrary = async (
+  context: BaseComponentContext,
+  rootWebUrl: string,
+): Promise<void> => {
+  await postSharePoint(
+    context,
+    `${rootWebUrl}/_api/web/lists`,
+    JSON.stringify({
+      Title: SHAREPOINT_MEGA_MENU_FOLDER_NAME,
+      BaseTemplate: DOCUMENT_LIBRARY_BASE_TEMPLATE,
+      Hidden: true,
+      Description: 'Workspace configuration files.',
+    }),
+  );
+};
+
+const ensureSharePointWorkspaceLibrary = async (
+  context: BaseComponentContext,
+  rootWebUrl: string,
+): Promise<ISharePointStorageLibrary> => {
+  const existing = await fetchSharePointWorkspaceLibrary(context, rootWebUrl);
+
+  if (existing) {
+    if (!existing.hidden) {
+      await setSharePointLibraryHidden(context, rootWebUrl, existing.id);
+    }
+    return existing;
+  }
+
+  try {
+    await createSharePointWorkspaceLibrary(context, rootWebUrl);
+  } catch (error) {
+    if (getStatusCode(error) !== 400) throw error;
+  }
+
+  const created = await fetchSharePointWorkspaceLibrary(context, rootWebUrl);
+  if (!created) {
+    throw new Error('Failed to provision the hidden workspace document library.');
+  }
+
+  if (!created.hidden) {
+    await setSharePointLibraryHidden(context, rootWebUrl, created.id);
+  }
+
+  return created;
+};
+
+const normalizeConfigFile = (value: unknown): ISharePointMegaMenuConfigFile | undefined => {
+  if (!isRecord(value)) return undefined;
+  const workspaceMenuConfig = isRecord(value.workspaceMenuConfig)
+    ? (value.workspaceMenuConfig as unknown as IWorkspaceMenuConfig)
+    : undefined;
+
+  return {
+    schemaVersion:
+      typeof value.schemaVersion === 'number'
+        ? value.schemaVersion
+        : WORKSPACE_CONFIG_SCHEMA_VERSION,
+    workspaceMenuConfig,
+    updatedAt:
+      typeof value.updatedAt === 'string'
+        ? value.updatedAt
+        : new Date(0).toISOString(),
+    updatedBy: typeof value.updatedBy === 'string' ? value.updatedBy : '',
+  };
+};
+
+const readConfigFileAtPath = async (
+  context: BaseComponentContext,
+  rootWebUrl: string,
+  filePath: string,
+): Promise<ISharePointMegaMenuConfigFile | undefined> => {
+  const endpoint = `${rootWebUrl}/_api/web/GetFileByServerRelativePath(decodedUrl='${escapeODataString(filePath)}')/$value`;
+  const response = await context.spHttpClient.get(
+    endpoint,
+    SPHttpClient.configurations.v1,
+    { headers: { Accept: 'application/json' } },
+  );
+
+  if (response.status === 404) return undefined;
+
+  if (!response.ok) {
+    throw new SiteMegaMenuRequestError(
+      response.status,
+      `SharePoint request failed (${response.status}): ${await getErrorText(response)}`,
+    );
+  }
+
+  const text = await response.text();
+  if (!text.trim()) return undefined;
+
+  return normalizeConfigFile(JSON.parse(text) as unknown);
+};
+
+const readConfigFileFromLibrary = async (
+  context: BaseComponentContext,
+  rootWebUrl: string,
+  library: ISharePointStorageLibrary,
+): Promise<ISharePointMegaMenuConfigFile | undefined> => readConfigFileAtPath(
+  context,
+  rootWebUrl,
+  joinServerRelativePath(library.rootFolderServerRelativeUrl, CONFIG_FILE_NAME),
+);
+
+const resolveExpectedConfigFilePath = (rootWebUrl: string): string => {
+  const rootWebPath = new URL(rootWebUrl).pathname.replace(/\/$/, '');
+  return `${rootWebPath}/${SHAREPOINT_MEGA_MENU_FOLDER_NAME}/${CONFIG_FILE_NAME}`;
+};
+
+/**
+ * Fast, read-only config lookup. Never creates or un-hides the workspace
+ * library, so - unlike readSharePointMegaMenuConfig - it doesn't need to know
+ * whether the current user can manage the menu first. This lets it run in
+ * parallel with the tenant-admin/group-membership permission checks instead
+ * of waiting on them.
+ */
+const readSharePointMegaMenuConfigReadOnly = async (
+  context: BaseComponentContext,
+  rootWebUrl: string,
+): Promise<ISharePointMegaMenuReadOnlyResult> => {
+  const expectedFilePath = resolveExpectedConfigFilePath(rootWebUrl);
+  const directConfigFile = await readConfigFileAtPath(context, rootWebUrl, expectedFilePath);
+  if (directConfigFile) return { configFile: directConfigFile, libraryExists: true };
+
+  const library = await fetchSharePointWorkspaceLibrary(context, rootWebUrl);
+  if (!library) return { libraryExists: false };
+
+  const expectedLibraryPath = expectedFilePath.slice(0, -(`/${CONFIG_FILE_NAME}`.length));
+  const configFile = library.rootFolderServerRelativeUrl.toLocaleLowerCase() === expectedLibraryPath.toLocaleLowerCase()
+    ? undefined
+    : await readConfigFileFromLibrary(context, rootWebUrl, library);
+  return { library, configFile, libraryExists: true };
+};
+
+const readSharePointMegaMenuConfig = async (
+  context: BaseComponentContext,
+  rootWebUrl: string,
+  canEnsureLibrary: boolean,
+): Promise<ISharePointMegaMenuConfigFile | undefined> => {
+  const library = canEnsureLibrary
+    ? await ensureSharePointWorkspaceLibrary(context, rootWebUrl)
+    : await fetchSharePointWorkspaceLibrary(context, rootWebUrl);
+
+  if (!library) return undefined;
+
+  return readConfigFileFromLibrary(context, rootWebUrl, library);
+};
+
+const writeSharePointMegaMenuConfig = async (
+  context: BaseComponentContext,
+  rootWebUrl: string,
+  config: ISharePointMegaMenuConfigFile,
+): Promise<void> => {
+  const library = await ensureSharePointWorkspaceLibrary(context, rootWebUrl);
+  const endpoint = `${rootWebUrl}/_api/web/GetFolderByServerRelativePath(decodedUrl='${escapeODataString(
+    library.rootFolderServerRelativeUrl,
+  )}')/Files/addUsingPath(DecodedUrl='${escapeODataString(CONFIG_FILE_NAME)}',Overwrite=true)`;
+
+  await postSharePoint(context, endpoint, JSON.stringify(config), {
+    headers: {
+      ...SHAREPOINT_JSON_HEADERS,
+      'Content-Type': 'application/json;charset=utf-8',
+    },
+  });
+};
+
+const getUpdatedBy = (context: BaseComponentContext): string => {
+  const user = context.pageContext?.user;
+  return user?.email ?? user?.loginName ?? user?.displayName ?? '';
+};
+
+const createConfigFile = (
+  context: BaseComponentContext,
+  workspaceMenuConfig: IWorkspaceMenuConfig,
+): ISharePointMegaMenuConfigFile => ({
+  schemaVersion: WORKSPACE_CONFIG_SCHEMA_VERSION,
+  workspaceMenuConfig,
+  updatedAt: new Date().toISOString(),
+  updatedBy: getUpdatedBy(context),
+});
+
+// Tenant-admin role and configured-editor-group membership essentially never
+// change mid-session. The Top placeholder re-renders on every SPA navigation
+// (`navigatedEvent`/`changedEvent`), which used to re-run both Graph calls on
+// every single page. Caching them for a few minutes removes that repeated
+// cost without meaningfully risking stale "can manage" state - and any write
+// operation is still enforced server-side regardless of this client cache.
+const PERMISSION_CACHE_TTL_MS = 5 * 60 * 1000;
+const permissionCache = new Map<string, IPermissionCacheEntry>();
+
+const readCachedPermissions = (cacheKey: string): IPermissionCacheEntry | undefined => {
+  const memoryEntry = permissionCache.get(cacheKey);
+  if (memoryEntry && memoryEntry.expiresAt > Date.now()) return memoryEntry;
+
+  try {
+    const raw = window.sessionStorage.getItem(`spteck-mega-menu-permissions:${cacheKey}`);
+    if (!raw) return undefined;
+    const entry = JSON.parse(raw) as IPermissionCacheEntry;
+    if (entry.expiresAt <= Date.now()) return undefined;
+    permissionCache.set(cacheKey, entry);
+    return entry;
+  } catch {
+    return undefined;
+  }
+};
+
+const writeCachedPermissions = (cacheKey: string, entry: IPermissionCacheEntry): void => {
+  permissionCache.set(cacheKey, entry);
+  try {
+    window.sessionStorage.setItem(`spteck-mega-menu-permissions:${cacheKey}`, JSON.stringify(entry));
+  } catch {
+    // Permission checks continue to work without browser storage.
+  }
+};
+
+export const useSiteMegaMenuConfigService = ({
+  context,
+  configurationEditorsGroupIds = [],
+}: IUseSiteMegaMenuConfigServiceOptions): IUseSiteMegaMenuConfigServiceResult => {
+  const initialAppCatalogUrlRef = useRef(
+    readCachedAppCatalogUrl(context) ?? resolveFallbackAppCatalogUrl(context),
+  );
+  const [appCatalogUrl, setAppCatalogUrl] = useState(initialAppCatalogUrlRef.current);
+  const initialConfigRef = useRef(readCachedConfig(context, appCatalogUrl));
+  const [config, setConfig] = useState<IWorkspaceMenuConfig | undefined>(initialConfigRef.current);
+  const [audienceMembership, setAudienceMembership] = useState<IWorkspaceMenuAudienceMembership>(
+    createInitialAudienceMembership(context, initialConfigRef.current),
+  );
+  const [canManageMenu, setCanManageMenu] = useState(false);
+  const [isLoading, setIsLoading] = useState(!initialConfigRef.current);
+  const [saveState, setSaveState] = useState<SharePointMegaMenuSaveState>('idle');
+  const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const configRef = useRef<IWorkspaceMenuConfig | undefined>(initialConfigRef.current);
+  const loadRequestIdRef = useRef(0);
+  const localMutationRevisionRef = useRef(0);
+  const graphClientPromiseRef = useRef<Promise<MSGraphClientV3> | null>(null);
+  useEffect(() => {
+    configRef.current = config;
+  }, [config]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const endpoint = `${context.pageContext.site.absoluteUrl}/_api/SP_TenantSettings_Current`;
+
+    context.spHttpClient.get(endpoint, SPHttpClient.configurations.v1)
+      .then(async (response) => response.ok ? response.json() as Promise<{ CorporateCatalogUrl?: string }> : undefined)
+      .then((settings) => {
+        const discoveredUrl = settings?.CorporateCatalogUrl?.trim();
+        if (!discoveredUrl || cancelled) return;
+        writeCachedAppCatalogUrl(context, discoveredUrl);
+        setAppCatalogUrl(discoveredUrl);
+      })
+      .catch((error) => {
+        console.warn('SharePointMegaMenu: app catalog discovery failed; using the cached or default URL.', error);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [context]);
+
+  const normalizedConfigurationEditorsGroupIds = useStableConfigurationEditorGroupIds(
+    configurationEditorsGroupIds,
+  );
+
+  const getGraphClient = useCallback(async (): Promise<MSGraphClientV3> => {
+    if (!graphClientPromiseRef.current) {
+      graphClientPromiseRef.current = context.msGraphClientFactory.getClient('3');
+    }
+
+    return graphClientPromiseRef.current;
+  }, [context]);
+
+  const checkCurrentUserMembership = useCallback(async (groupIds: readonly string[]): Promise<string[]> => {
+    const normalizedGroupIds = normalizeGroupIds(groupIds);
+    if (normalizedGroupIds.length === 0) return [];
+
+    const graphClient = await getGraphClient();
+    const memberGroupIds: string[] = [];
+    for (let index = 0; index < normalizedGroupIds.length; index += GROUP_MEMBERSHIP_BATCH_SIZE) {
+      const result = await graphClient
+        .api('/me/checkMemberGroups')
+        .post({ groupIds: normalizedGroupIds.slice(index, index + GROUP_MEMBERSHIP_BATCH_SIZE) }) as ICheckMemberGroupsResponse;
+      memberGroupIds.push(...(result.value ?? []));
+    }
+    return normalizeGroupIds(memberGroupIds);
+  }, [getGraphClient]);
+
+  const checkTenantAdministratorRole = useCallback(async (): Promise<boolean> => {
+    try {
+      const tokenProvider = await context.aadTokenProviderFactory.getTokenProvider();
+      const accessToken = await tokenProvider.getToken(MICROSOFT_GRAPH_RESOURCE_ENDPOINT);
+
+      if (accessTokenHasTenantAdministratorRole(accessToken)) return true;
+    } catch {
+      // Continue with Microsoft Graph when the token cannot be inspected.
+    }
+
+    const graphClient = await getGraphClient();
+    const result = await graphClient
+      .api('/me/memberOf/microsoft.graph.directoryRole')
+      .select('roleTemplateId')
+      .get() as IDirectoryRoleMembershipResponse;
+
+    return hasTenantAdministratorRoleTemplateId(
+      (result.value ?? []).map(({ roleTemplateId }) => roleTemplateId),
+    );
+  }, [context, getGraphClient]);
+
+  const checkConfiguredGroupMembership = useCallback(
+    async (): Promise<boolean> => {
+      if (normalizedConfigurationEditorsGroupIds.length === 0) return false;
+
+      const memberGroupIds = await checkCurrentUserMembership(
+        normalizedConfigurationEditorsGroupIds,
+      );
+      return hasConfiguredEditorGroupMembership(
+        normalizedConfigurationEditorsGroupIds,
+        memberGroupIds,
+      );
+    },
+    [checkCurrentUserMembership, normalizedConfigurationEditorsGroupIds],
+  );
+
+  const resolveAudienceMembership = useCallback(
+    async (workspaceMenuConfig?: IWorkspaceMenuConfig): Promise<IWorkspaceMenuAudienceMembership> => {
+      const groupIds = collectWorkspaceMenuAudienceGroupIds(workspaceMenuConfig);
+      if (groupIds.length === 0) return EMPTY_AUDIENCE_MEMBERSHIP;
+
+      const cachedMembership = readCachedAudienceMembership(context, groupIds);
+      if (cachedMembership) return cachedMembership;
+
+      try {
+        const memberGroupIds = await checkCurrentUserMembership(groupIds);
+        writeCachedAudienceMembership(context, groupIds, memberGroupIds);
+        return {
+          status: 'resolved',
+          groupIds: memberGroupIds,
+        };
+      } catch (error) {
+        console.warn('SharePointMegaMenu: failed to resolve audience group membership.', error);
+        return { status: 'failed', groupIds: [] };
+      }
+    },
+    [checkCurrentUserMembership, context],
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const requestId = ++loadRequestIdRef.current;
+    const mutationRevisionAtStart = localMutationRevisionRef.current;
+
+    const loadConfig = async (): Promise<void> => {
+      const canApplyResult = (): boolean =>
+        !cancelled &&
+        requestId === loadRequestIdRef.current &&
+        mutationRevisionAtStart === localMutationRevisionRef.current;
+
+      const cachedConfig = readCachedConfig(context, appCatalogUrl);
+      if (cachedConfig && mutationRevisionAtStart === localMutationRevisionRef.current) {
+        configRef.current = cachedConfig;
+        setConfig(cachedConfig);
+        setAudienceMembership(createInitialAudienceMembership(context, cachedConfig));
+        setIsLoading(false);
+        resolveAudienceMembership(cachedConfig).then((membership) => {
+          if (canApplyResult()) setAudienceMembership(membership);
+        }).catch((error) => {
+          console.warn('SharePointMegaMenu: cached audience membership resolution failed.', error);
+        });
+      } else if (!configRef.current) {
+        setIsLoading(true);
+      }
+
+      const loginName = context.pageContext?.user?.loginName ?? '';
+      const cacheKey = `${appCatalogUrl}|${loginName}|${normalizedConfigurationEditorsGroupIds.join(',')}`;
+      const now = Date.now();
+      const cachedPermissions = readCachedPermissions(cacheKey);
+      const permissionsPromise: Promise<IPermissionCheckResult> =
+        cachedPermissions && cachedPermissions.expiresAt > now
+          ? Promise.resolve(cachedPermissions)
+          : Promise.all([
+              checkTenantAdministratorRole().catch((error) => {
+                console.warn('SharePointMegaMenu: failed to resolve tenant administrator role.', error);
+                return false;
+              }),
+              checkConfiguredGroupMembership().catch((error) => {
+                console.warn('SharePointMegaMenu: failed to resolve configured editor group membership.', error);
+                return false;
+              }),
+            ]).then(([hasTenantAdministratorRole, isConfiguredEditorGroupMember]) => {
+              const entry: IPermissionCacheEntry = {
+                hasTenantAdministratorRole,
+                isConfiguredEditorGroupMember,
+                expiresAt: now + PERMISSION_CACHE_TTL_MS,
+              };
+              writeCachedPermissions(cacheKey, entry);
+              return entry;
+            });
+
+      const userCanManagePromise = permissionsPromise.then((permissions) => {
+        const userCanManage = canManageWorkspaceMenu({
+          isTenantAdministrator: permissions.hasTenantAdministratorRole,
+          isConfiguredEditorGroupMember: permissions.isConfiguredEditorGroupMember,
+        });
+        if (!cancelled) setCanManageMenu(userCanManage);
+        return userCanManage;
+      });
+
+      const applyConfig = (remoteConfig?: ISharePointMegaMenuConfigFile): void => {
+        if (!canApplyResult()) return;
+        const workspaceMenuConfig = remoteConfig?.workspaceMenuConfig;
+        configRef.current = workspaceMenuConfig;
+        setConfig(workspaceMenuConfig);
+        setAudienceMembership(createInitialAudienceMembership(context, workspaceMenuConfig));
+        setSaveState('idle');
+        setIsLoading(false);
+
+        if (workspaceMenuConfig) writeCachedConfig(context, appCatalogUrl, workspaceMenuConfig);
+        else removeCachedConfig(context, appCatalogUrl);
+
+        resolveAudienceMembership(workspaceMenuConfig).then((membership) => {
+          if (canApplyResult()) setAudienceMembership(membership);
+        }).catch((error) => {
+          console.warn('SharePointMegaMenu: unhandled audience membership error.', error);
+        });
+      };
+
+      let readOnlyResult: ISharePointMegaMenuReadOnlyResult;
+      try {
+        readOnlyResult = await readSharePointMegaMenuConfigReadOnly(context, appCatalogUrl);
+        applyConfig(readOnlyResult.configFile);
+      } catch (error) {
+        console.error('SharePointMegaMenu: failed to load menu configuration.', error);
+        if (!cancelled) setIsLoading(false);
+        return;
+      }
+
+      const userCanManage = await userCanManagePromise;
+
+      if (!readOnlyResult.libraryExists && userCanManage) {
+        try {
+          applyConfig(await readSharePointMegaMenuConfig(context, appCatalogUrl, true));
+        } catch (error) {
+          console.error('SharePointMegaMenu: failed to provision menu configuration storage.', error);
+        }
+      } else if (readOnlyResult.library && userCanManage && !readOnlyResult.library.hidden) {
+        setSharePointLibraryHidden(context, appCatalogUrl, readOnlyResult.library.id).catch((error) => {
+          console.warn('SharePointMegaMenu: failed to re-hide workspace library.', error);
+        });
+      }
+    };
+
+    loadConfig().catch((error) => {
+      console.error('SharePointMegaMenu: unhandled configuration load error.', error);
+      if (!cancelled) setIsLoading(false);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    appCatalogUrl,
+    checkConfiguredGroupMembership,
+    checkTenantAdministratorRole,
+    context,
+    normalizedConfigurationEditorsGroupIds,
+    resolveAudienceMembership,
+  ]);
+
+  const persistConfig = useCallback(
+    (updated: IWorkspaceMenuConfig): Promise<void> => {
+      if (!canManageMenu || !appCatalogUrl) {
+        return Promise.reject(new Error('The shared menu configuration is not available for saving.'));
+      }
+
+      assertWorkspaceMenuConfigUrlsAreSafe(updated);
+
+      const configFile = createConfigFile(context, updated);
+      localMutationRevisionRef.current += 1;
+      configRef.current = updated;
+      setConfig(updated);
+      writeCachedConfig(context, appCatalogUrl, updated);
+      setAudienceMembership(createInitialAudienceMembership(context, updated));
+      setSaveState('saving');
+
+      const saveRequest = saveQueueRef.current
+        .catch(() => undefined)
+        .then(() => writeSharePointMegaMenuConfig(context, appCatalogUrl, configFile))
+        .then(async () => {
+          // Re-assert the successfully persisted snapshot. A slower configuration
+          // load that started before this save must never replace it in memory.
+          configRef.current = updated;
+          setConfig(updated);
+          writeCachedConfig(context, appCatalogUrl, updated);
+          setAudienceMembership(await resolveAudienceMembership(updated));
+          setSaveState('saved');
+        })
+        .catch((error) => {
+          setSaveState('failed');
+          console.error('SharePointMegaMenu: failed to save menu configuration.', error);
+          throw error;
+        });
+
+      saveQueueRef.current = saveRequest;
+      return saveRequest;
+    },
+    [appCatalogUrl, canManageMenu, context, resolveAudienceMembership],
+  );
+
+  return {
+    config,
+    audienceMembership,
+    canManageMenu,
+    isLoading,
+    saveState,
+    persistConfig,
+  };
+};
