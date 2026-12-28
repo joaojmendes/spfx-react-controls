@@ -631,10 +631,13 @@ export const useSiteMegaMenuConfigService = ({
   }, [config]);
 
   // SM2A final lifecycle hardening (no source counterpart): unmounting bumps
-  // the authorization epoch, so queued saves, pre-HTTP mutation guards and
-  // post-write callbacks captured before unmount can never run afterwards.
+  // the authorization epoch and retires the active authorization generation,
+  // so queued saves, pre-HTTP mutation guards and post-write callbacks
+  // captured before unmount can never run afterwards — including callbacks
+  // retained across the unmount.
   useEffect(() => () => {
     authorizationEpochRef.current += 1;
+    authorizationGenerationRef.current = { context: null, editorsKey: '' };
   }, []);
 
   useEffect(() => {
@@ -670,6 +673,32 @@ export const useSiteMegaMenuConfigService = ({
     context,
     editorsKey: normalizedConfigurationEditorsGroupIds.join(','),
   });
+  // SM2A callback lifecycle fix (deviation from source): every authorization
+  // scope owns a unique generation record. persistConfig captures the record
+  // its callback was CREATED under and compares it against the current
+  // record at invocation. The load effect replaces the record on every scope
+  // change (A -> B -> A gets a fresh record even when the same context
+  // object returns) and the unmount effect retires it permanently, so a
+  // callback retained across those events can never acquire the current
+  // generation. Mutating refs during render is safe here because a new
+  // generation is only created when the scope actually changes, which is
+  // idempotent across re-renders and strict-mode double renders.
+  const authorizationGenerationRef = useRef<{
+    context: BaseComponentContext | null;
+    editorsKey: string;
+  }>({
+    context,
+    editorsKey: normalizedConfigurationEditorsGroupIds.join(','),
+  });
+  if (
+    authorizationGenerationRef.current.context !== context
+    || authorizationGenerationRef.current.editorsKey !== normalizedConfigurationEditorsGroupIds.join(',')
+  ) {
+    authorizationGenerationRef.current = {
+      context,
+      editorsKey: normalizedConfigurationEditorsGroupIds.join(','),
+    };
+  }
 
   const getGraphClient = useCallback(async (): Promise<MSGraphClientV3> => {
     // SM2A security hardening (deviation from source): only reuse the cached
@@ -947,6 +976,12 @@ export const useSiteMegaMenuConfigService = ({
     resolveAudienceMembership,
   ]);
 
+  // SM2A callback lifecycle fix (deviation from source): bind the callback
+  // to the authorization generation it is CREATED under. Reading the
+  // generation inside the callback body would capture it at invocation time,
+  // letting a retained callback acquire the current generation after an
+  // A -> B -> A transition or an unmount.
+  const persistConfigGeneration = authorizationGenerationRef.current;
   const persistConfig = useCallback(
     (updated: IWorkspaceMenuConfig): Promise<void> => {
       if (!canManageMenu || !appCatalogUrl) {
@@ -972,7 +1007,12 @@ export const useSiteMegaMenuConfigService = ({
       const isSaveScopeCurrent = (): boolean =>
         activeAuthorizationScopeRef.current.context === saveScope.context
         && activeAuthorizationScopeRef.current.editorsKey === saveScope.editorsKey
-        && authorizationEpochRef.current === saveEpoch;
+        && authorizationEpochRef.current === saveEpoch
+        // SM2A callback lifecycle fix: the callback's creation-time
+        // generation must still be the active one. A retained callback fails
+        // this comparison after any scope change (including A -> B -> A) and
+        // after unmount, before any state, cache or HTTP work is started.
+        && authorizationGenerationRef.current === persistConfigGeneration;
 
       if (!isSaveScopeCurrent()) {
         return Promise.reject(new SiteMegaMenuStaleScopeError(
@@ -1042,6 +1082,7 @@ export const useSiteMegaMenuConfigService = ({
       canManageMenu,
       context,
       normalizedConfigurationEditorsGroupIds,
+      persistConfigGeneration,
       resolveAudienceMembership,
     ],
   );

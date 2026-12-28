@@ -1531,4 +1531,78 @@ describe('useSiteMegaMenuConfigService — SM2A final lifecycle hardening', () =
     expect(countPosts(stubA, (url) => url === `${APP_CATALOG_URL}/_api/web/lists`)).toBe(1);
     expect(stubA.get.mock.calls.every(([url]) => !url.includes(FOLDER_FILES_ENDPOINT))).toBe(true);
   });
+
+  it('rejects a persistConfig callback retained across an A -> B -> A transition', async () => {
+    const stubA = createStubContext({
+      loginName: 'i:0+.w|retained-a@contoso.com',
+      ...adminOptions,
+    });
+    const controller = await mountLive(stubA);
+    expect(controller.snapshot.canManageMenu).toBe(true);
+
+    // Retain the callback exactly as a consumer would: captured during the
+    // original scope-A render and invoked only after the scope returns.
+    const retainedPersist = controller.snapshot.persistConfig;
+
+    // A -> B -> A: the middle transition parks on a viewer context, then the
+    // SAME stubA context object returns. Only the authorization generation
+    // distinguishes this invocation from the original scope-A generation.
+    const stubB = createStubContext({
+      directConfigText: JSON.stringify(configEnvelope(menuConfig({ items: [] }))),
+      directConfigStatus: 200,
+    });
+    await controller.settle(stubB);
+    await controller.settle(stubA);
+    expect(controller.snapshot.canManageMenu).toBe(true);
+
+    const retainedPostsBefore = stubA.post.mock.calls.length;
+    const cacheBefore = window.localStorage.getItem(configCacheKey(stubA.loginName));
+    await React.act(async () => {
+      await expect(retainedPersist(menuConfig({ items: [] }))).rejects.toThrow(
+        'authorization scope changed',
+      );
+    });
+
+    // The rejection path touched nothing: no optimistic state, no save state,
+    // no new HTTP request and no cache write from the obsolete callback.
+    expect(stubA.post.mock.calls).toHaveLength(retainedPostsBefore);
+    expect(controller.snapshot.saveState).toBe('idle');
+    expect(controller.snapshot.config).toEqual(menuConfig());
+    expect(window.localStorage.getItem(configCacheKey(stubA.loginName))).toBe(cacheBefore);
+
+    // The freshly authorized callback from the restored scope still saves.
+    const saved = menuConfig({
+      items: [{ key: 'fresh', text: 'Fresh', href: `${SITE_URL}/fresh` }],
+    });
+    await React.act(async () => {
+      await controller.snapshot.persistConfig(saved);
+    });
+    expect(controller.snapshot.saveState).toBe('saved');
+    expect(controller.snapshot.config).toEqual(saved);
+  });
+
+  it('rejects a persistConfig callback retained across an unmount without side effects', async () => {
+    const stubA = createStubContext({
+      loginName: 'i:0+.w|retained-unmount@contoso.com',
+      ...adminOptions,
+    });
+    const controller = await mountLive(stubA);
+    expect(controller.snapshot.canManageMenu).toBe(true);
+
+    const retainedPersist = controller.snapshot.persistConfig;
+    await unmountRoot();
+
+    const postsBefore = stubA.post.mock.calls.length;
+    const cacheBefore = window.localStorage.getItem(configCacheKey(stubA.loginName));
+    await React.act(async () => {
+      await expect(retainedPersist(menuConfig({ items: [] }))).rejects.toThrow(
+        'authorization scope changed',
+      );
+    });
+
+    // The unmounted callback never reached the optimistic update: no POST, no
+    // save state and no cache mutation.
+    expect(stubA.post.mock.calls).toHaveLength(postsBefore);
+    expect(window.localStorage.getItem(configCacheKey(stubA.loginName))).toBe(cacheBefore);
+  });
 });
