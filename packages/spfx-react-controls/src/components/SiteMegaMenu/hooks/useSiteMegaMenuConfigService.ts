@@ -597,31 +597,39 @@ export const useSiteMegaMenuConfigService = ({
   const normalizedConfigurationEditorsGroupIds = useStableConfigurationEditorGroupIds(
     configurationEditorsGroupIds,
   );
+  const initialAppCatalogUrlRef = useRef(
+    readCachedAppCatalogUrl(context) ?? resolveFallbackAppCatalogUrl(context),
+  );
+  const [appCatalogUrl, setAppCatalogUrl] = useState(initialAppCatalogUrlRef.current);
   // SM2A generation-bound authorization (deviation from source): every
   // authorization scope owns a unique generation record, installed during
   // render. The load effect never retires it (the record is replaced on the
   // next scope-change render) and the unmount effect retires it permanently
   // with a sentinel, so A -> B -> A transitions never re-validate scope-A
-  // work. Mutating the ref during render is safe because a new record is
-  // only created when the scope actually changed, which is idempotent across
-  // re-renders and strict-mode double renders.
+  // work. The ACTIVE App Catalog URL is part of the identity: when
+  // asynchronous discovery replaces the fallback catalog, a fresh record is
+  // installed during render, so retained callbacks, queued saves and pending
+  // mutation guards bound to the obsolete catalog generation are invalidated
+  // immediately while authorization for the new catalog is pending. Mutating
+  // the ref during render is safe because a new record is only created when
+  // the scope actually changed, which is idempotent across re-renders and
+  // strict-mode double renders.
   const authorizationGenerationRef = useRef<ISiteMegaMenuAuthorizationGeneration>({
     context,
     editorsKey: normalizedConfigurationEditorsGroupIds.join(','),
+    catalogUrl: initialAppCatalogUrlRef.current,
   });
   if (
     authorizationGenerationRef.current.context !== context
     || authorizationGenerationRef.current.editorsKey !== normalizedConfigurationEditorsGroupIds.join(',')
+    || authorizationGenerationRef.current.catalogUrl !== appCatalogUrl
   ) {
     authorizationGenerationRef.current = {
       context,
       editorsKey: normalizedConfigurationEditorsGroupIds.join(','),
+      catalogUrl: appCatalogUrl,
     };
   }
-  const initialAppCatalogUrlRef = useRef(
-    readCachedAppCatalogUrl(context) ?? resolveFallbackAppCatalogUrl(context),
-  );
-  const [appCatalogUrl, setAppCatalogUrl] = useState(initialAppCatalogUrlRef.current);
   const initialConfigRef = useRef(readCachedConfig(context, appCatalogUrl));
   // SM2A generation-bound authorization (deviation from source): configuration
   // is stored as a snapshot bound to the generation and App Catalog it was
@@ -703,7 +711,7 @@ export const useSiteMegaMenuConfigService = ({
   // retained across the unmount.
   useEffect(() => () => {
     authorizationEpochRef.current += 1;
-    authorizationGenerationRef.current = { context: null, editorsKey: '' };
+    authorizationGenerationRef.current = { context: null, editorsKey: '', catalogUrl: '' };
     authorizationDecisionRef.current = null;
   }, []);
 
@@ -846,8 +854,11 @@ export const useSiteMegaMenuConfigService = ({
     // scope changes (new SPFx context or different editor groups), fail closed
     // immediately. Previous-scope authorization and scope-derived state are
     // never reused while the new scope re-authorizes. On the first run (and
-    // while the scope is stable, e.g. App Catalog discovery re-runs) nothing
-    // is reset, preserving the original startup behavior.
+    // while the context/editor scope is stable, e.g. App Catalog discovery
+    // re-runs) nothing scope-derived is reset; an App Catalog change is
+    // covered by the render-phase generation identity (which includes the
+    // active catalog URL) instead, so the previous generation is retired
+    // during render, before this effect re-runs.
     const effectScope: ISiteMegaMenuAuthorizationScope = {
       context,
       editorsKey: normalizedConfigurationEditorsGroupIds.join(','),

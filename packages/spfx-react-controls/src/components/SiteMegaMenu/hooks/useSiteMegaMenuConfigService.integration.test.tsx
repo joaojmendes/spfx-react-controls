@@ -116,6 +116,10 @@ interface IStubContextOptions {
   tenantId?: string;
   tenantSettings?: unknown;
   tenantSettingsStatus?: number;
+  /** SM2A catalog binding: secondary catalog served once discovery replaces the URL. */
+  secondCatalogUrl?: string;
+  /** Config file text served under the secondary catalog's expected path. */
+  secondCatalogConfigText?: string;
   /** The source only warns on a rejected request; a non-ok status is ignored. */
   tenantSettingsThrows?: boolean;
   directConfigText?: string;
@@ -155,6 +159,13 @@ interface IStubContext {
   /** SM2A final hardening: park library GETs until releaseLibraryGet(). */
   holdLibraryGet: () => void;
   releaseLibraryGet: () => void;
+  /** SM2A catalog binding: park the tenant-settings discovery GET. */
+  holdTenantSettings: () => void;
+  releaseTenantSettings: () => void;
+  /** SM2A catalog binding: the discovered (secondary) catalog's endpoints. */
+  secondCatalogLibraryEndpoint?: string;
+  secondCatalogConfigEndpoint?: string;
+  secondCatalogFolderFilesEndpoint?: string;
 }
 
 // SM2A hardening: a re-armable gate. It starts open; hold() parks every
@@ -192,6 +203,8 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
     tenantSettings,
     tenantSettingsStatus = 200,
     tenantSettingsThrows = false,
+    secondCatalogUrl,
+    secondCatalogConfigText,
     directConfigText,
     directConfigStatus = 404,
     libraryItem: libraryItemBehavior = 'not-found',
@@ -211,6 +224,22 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
   // so tenant-transition tests can serve a second tenant deterministically.
   const resolvedTenantSettings = tenantSettings ?? { CorporateCatalogUrl: appCatalogUrl };
   const tenantSettingsUrl = `${siteUrl}/_api/SP_TenantSettings_Current`;
+  // SM2A catalog binding: when discovery replaces the fallback App Catalog
+  // URL, the same stub also serves the discovered (secondary) catalog.
+  const secondCatalogServerPath = secondCatalogUrl !== undefined
+    ? `${new URL(secondCatalogUrl).pathname.replace(/\/$/, '')}/SharePoint Mega Menu`
+    : undefined;
+  const secondCatalogLibraryEndpoint = secondCatalogUrl !== undefined
+    ? `${secondCatalogUrl}/_api/web/lists/GetByTitle('SharePoint Mega Menu')` +
+      `?$select=Id,Hidden,RootFolder/ServerRelativeUrl&$expand=RootFolder`
+    : undefined;
+  const secondCatalogConfigEndpoint = secondCatalogUrl !== undefined && secondCatalogServerPath !== undefined
+    ? `${secondCatalogUrl}/_api/web/GetFileByServerRelativePath(decodedUrl='${secondCatalogServerPath}/sharePointMegaMenu.json')/$value`
+    : undefined;
+  const secondCatalogFolderFilesEndpoint = secondCatalogUrl !== undefined && secondCatalogServerPath !== undefined
+    ? `${secondCatalogUrl}/_api/web/GetFolderByServerRelativePath(decodedUrl='${secondCatalogServerPath}')` +
+      `/Files/addUsingPath(DecodedUrl='sharePointMegaMenu.json',Overwrite=true)`
+    : undefined;
   const libraryEndpoint =
     `${appCatalogUrl}/_api/web/lists/GetByTitle('SharePoint Mega Menu')` +
     '?$select=Id,Hidden,RootFolder/ServerRelativeUrl&$expand=RootFolder';
@@ -226,6 +255,7 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
   const listPostGate = createStubGate();
   const writeGate = createStubGate();
   const libraryGetGate = createStubGate();
+  const tenantSettingsGate = createStubGate();
 
   let libraryLookupCount = 0;
   let libraryProvisioned = false;
@@ -236,10 +266,19 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
 
   const get = vi.fn(async (url: string): Promise<IStubResponse> => {
     if (url === tenantSettingsUrl) {
+      await tenantSettingsGate.promise;
       if (tenantSettingsThrows) throw new Error('tenant settings unavailable');
       return tenantSettingsStatus === 200
         ? jsonResponse(200, resolvedTenantSettings)
         : jsonResponse(tenantSettingsStatus, { error: 'denied' });
+    }
+
+    // SM2A catalog binding: the secondary catalog's library is served as an
+    // existing hidden library, so loads and saves target it without
+    // provisioning.
+    if (url === secondCatalogLibraryEndpoint) {
+      await libraryGetGate.promise;
+      return jsonResponse(200, libraryItem(true, secondCatalogServerPath ?? ''));
     }
 
     if (url === libraryEndpoint) {
@@ -251,6 +290,12 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
       if (behavior === 'not-found') return jsonResponse(404, { error: 'not found' });
       if (behavior === 'forbidden') return jsonResponse(403, { error: 'denied' });
       return jsonResponse(200, behavior);
+    }
+
+    if (url === secondCatalogConfigEndpoint) {
+      return secondCatalogConfigText
+        ? textResponse(200, secondCatalogConfigText)
+        : jsonResponse(404, { error: 'not found' });
     }
 
     if (url.startsWith(`${appCatalogUrl}/_api/web/GetFileByServerRelativePath(decodedUrl='`)) {
@@ -290,7 +335,7 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
         : jsonResponse(200, {});
     }
 
-    if (url === folderFilesEndpoint) {
+    if (url === folderFilesEndpoint || url === secondCatalogFolderFilesEndpoint) {
       await writeGate.promise;
       if (writeBehavior === 'forbidden') return jsonResponse(403, { error: 'denied' });
       if (writeBehavior === 'server-error') return jsonResponse(500, { error: 'boom' });
@@ -366,6 +411,11 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
     releaseWrite: writeGate.release,
     holdLibraryGet: libraryGetGate.hold,
     releaseLibraryGet: libraryGetGate.release,
+    holdTenantSettings: tenantSettingsGate.hold,
+    releaseTenantSettings: tenantSettingsGate.release,
+    secondCatalogLibraryEndpoint,
+    secondCatalogConfigEndpoint,
+    secondCatalogFolderFilesEndpoint,
   };
 };
 
@@ -1703,5 +1753,157 @@ describe('useSiteMegaMenuConfigService — SM2A final lifecycle hardening', () =
     expect(controller.snapshot.canManageMenu).toBe(false);
     expect(controller.snapshot.config?.items ?? []).toHaveLength(0);
     expect(viewerStub.post).not.toHaveBeenCalled();
+  });
+
+  it('rejects a retained persistConfig and a queued save bound to the obsolete fallback catalog once discovery replaces it, even while the new catalog authorization is pending', async () => {
+    const discoveredCatalogUrl = 'https://contoso.sharepoint.com/sites/discoveredcatalog';
+    const discoveredServerPath = '/sites/discoveredcatalog/SharePoint Mega Menu';
+    const discoveredFolderFilesEndpoint =
+      `${discoveredCatalogUrl}/_api/web/GetFolderByServerRelativePath(decodedUrl='${discoveredServerPath}')` +
+      `/Files/addUsingPath(DecodedUrl='sharePointMegaMenu.json',Overwrite=true)`;
+    // Editor-group authorization goes through Graph so the test can park
+    // the NEW catalog's re-authorization and keep the defect window open.
+    const stub = createStubContext({
+      loginName: 'i:0+.w|catalog-bound-admin@contoso.com',
+      tokenWids: [],
+      directoryRoles: [],
+      checkMemberGroups: (batch) => (batch.includes('group-a') ? ['group-a'] : []),
+      tenantSettings: { CorporateCatalogUrl: discoveredCatalogUrl },
+      secondCatalogUrl: discoveredCatalogUrl,
+      secondCatalogConfigText: JSON.stringify(configEnvelope(menuConfig({ items: [] }))),
+    });
+    // Park discovery so the hook stays on the fallback catalog.
+    stub.holdTenantSettings();
+    const controller = await mountLive(stub, ['group-a']);
+    expect(controller.snapshot.canManageMenu).toBe(true);
+
+    // Save A is in flight, parked on its config-file write POST under the
+    // fallback catalog. Save B queues behind it. A third callback is
+    // retained for invocation once the catalog has been replaced.
+    const configA = menuConfig({ items: [{ key: 'a', text: 'A', href: `${SITE_URL}/a.aspx` }] });
+    const configB = menuConfig({ items: [{ key: 'b', text: 'B', href: `${SITE_URL}/b.aspx` }] });
+    const configC = menuConfig({ items: [{ key: 'c', text: 'C', href: `${SITE_URL}/c.aspx` }] });
+    stub.holdWrite();
+    const saveA = controller.snapshot.persistConfig(configA);
+    const saveAOutcome = vi.fn();
+    void saveA.then(saveAOutcome, saveAOutcome);
+    await flush();
+    expect(controller.snapshot.saveState).toBe('saving');
+    const queuedSave = controller.snapshot.persistConfig(configB);
+    const queuedOutcome = vi.fn();
+    void queuedSave.then(queuedOutcome, queuedOutcome);
+    const retainedPersist = controller.snapshot.persistConfig;
+    await flush();
+
+    // Discovery replaces the fallback catalog AND the new catalog's
+    // re-authorization is parked: the defect window where obsolete
+    // catalog-bound work could still write to the old catalog.
+    stub.holdGraph();
+    stub.releaseTenantSettings();
+    await flush();
+
+    // The retained fallback-catalog callback, invoked inside the window,
+    // is rejected without side effects: no HTTP, no cache, no save state.
+    const fallbackCacheKey = configCacheKey(stub.loginName);
+    const postsBeforeRetained = stub.post.mock.calls.length;
+    const cacheBeforeRetained = window.localStorage.getItem(fallbackCacheKey);
+    let retainedRejected = false;
+    await React.act(async () => {
+      try {
+        await retainedPersist(configC);
+      } catch {
+        retainedRejected = true;
+      }
+    });
+    expect(retainedRejected).toBe(true);
+    expect(stub.post.mock.calls).toHaveLength(postsBeforeRetained);
+    expect(window.localStorage.getItem(fallbackCacheKey)).toBe(cacheBeforeRetained);
+    // The cache at this point holds save A's pre-change optimistic write;
+    // the rejected queued save must never replace it with its own config.
+    const cacheAfterWindow = window.localStorage.getItem(fallbackCacheKey);
+
+    // Save A's parked write resolves, but its post-write callback belongs
+    // to the retired catalog generation and is discarded: no 'saved' state
+    // and no post-write cache re-assert under the fallback catalog. Save
+    // B, queued behind it, is rejected at its queue-start guard — it never
+    // reaches any HTTP call.
+    stub.releaseWrite();
+    await React.act(async () => {
+      await saveA.catch(() => undefined);
+      await queuedSave.catch(() => undefined);
+    });
+    expect(saveAOutcome).toHaveBeenCalledWith(expect.any(Error));
+    expect(queuedOutcome).toHaveBeenCalledWith(expect.any(Error));
+    expect(controller.snapshot.saveState).not.toBe('saved');
+
+    // Exactly one config-file POST ever reached the server: save A's,
+    // initiated before the catalog change. Neither the queued save nor the
+    // retained callback wrote to the obsolete catalog, and nothing wrote
+    // to the new catalog yet.
+    const folderPosts = stub.post.mock.calls.filter(([url]) => url === FOLDER_FILES_ENDPOINT);
+    expect(folderPosts).toHaveLength(1);
+    const postedFile = JSON.parse(folderPosts[0][2]?.body ?? '{}') as { workspaceMenuConfig: IWorkspaceMenuConfig };
+    expect(postedFile.workspaceMenuConfig).toEqual(configA);
+    expect(stub.post.mock.calls.filter(([url]) => url === discoveredFolderFilesEndpoint)).toHaveLength(0);
+    // The rejected queued save never re-asserted its config in the fallback
+    // cache: the entry is byte-identical to the one captured before the
+    // rejections ran.
+    expect(window.localStorage.getItem(fallbackCacheKey)).toBe(cacheAfterWindow);
+
+    // Once the new catalog's authorization resolves, the hook is authorized
+    // again — under the discovered catalog generation.
+    stub.releaseGraph();
+    await controller.settle(stub);
+    expect(controller.snapshot.canManageMenu).toBe(true);
+    expect(controller.snapshot.config).toEqual(menuConfig({ items: [] }));
+  });
+
+  it('saves successfully through the newly authorized discovered catalog after the fallback is replaced', async () => {
+    const discoveredCatalogUrl = 'https://contoso.sharepoint.com/sites/discoveredcatalog';
+    const discoveredServerPath = '/sites/discoveredcatalog/SharePoint Mega Menu';
+    const discoveredFolderFilesEndpoint =
+      `${discoveredCatalogUrl}/_api/web/GetFolderByServerRelativePath(decodedUrl='${discoveredServerPath}')` +
+      `/Files/addUsingPath(DecodedUrl='sharePointMegaMenu.json',Overwrite=true)`;
+    const stub = createStubContext({
+      loginName: 'i:0+.w|catalog-save-admin@contoso.com',
+      ...adminOptions,
+      tenantSettings: { CorporateCatalogUrl: discoveredCatalogUrl },
+      secondCatalogUrl: discoveredCatalogUrl,
+      secondCatalogConfigText: JSON.stringify(configEnvelope(menuConfig({ items: [] }))),
+    });
+    stub.holdTenantSettings();
+    const controller = await mountLive(stub);
+    expect(controller.snapshot.canManageMenu).toBe(true);
+
+    // Discovery replaces the fallback catalog; the hook re-authorizes and
+    // reloads against the discovered catalog.
+    stub.releaseTenantSettings();
+    await controller.settle(stub);
+    expect(controller.snapshot.canManageMenu).toBe(true);
+    expect(controller.snapshot.config).toEqual(menuConfig({ items: [] }));
+
+    // The freshly authorized callback saves through the NEW catalog only.
+    const saved = menuConfig({
+      items: [{ key: 'docs', text: 'Docs', href: `${SITE_URL}/SiteAssets/docs.aspx` }],
+    });
+    await React.act(async () => {
+      await controller.snapshot.persistConfig(saved);
+    });
+    expect(controller.snapshot.saveState).toBe('saved');
+    expect(controller.snapshot.config).toEqual(saved);
+
+    // Exactly one config-file POST, targeting the discovered catalog; the
+    // obsolete fallback catalog received no writes.
+    const discoveredPosts = stub.post.mock.calls.filter(([url]) => url === discoveredFolderFilesEndpoint);
+    expect(discoveredPosts).toHaveLength(1);
+    const postedFile = JSON.parse(discoveredPosts[0][2]?.body ?? '{}') as { workspaceMenuConfig: IWorkspaceMenuConfig };
+    expect(postedFile.workspaceMenuConfig).toEqual(saved);
+    expect(stub.post.mock.calls.filter(([url]) => url === FOLDER_FILES_ENDPOINT)).toHaveLength(0);
+    // The save is cached under the discovered catalog key, not the fallback.
+    expect(
+      window.localStorage.getItem(
+        `spteck-mega-menu-config:${discoveredCatalogUrl.toLocaleLowerCase()}:${stub.loginName.toLocaleLowerCase()}`,
+      ),
+    ).toContain('docs');
   });
 });
