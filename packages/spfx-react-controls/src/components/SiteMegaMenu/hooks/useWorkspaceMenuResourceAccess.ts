@@ -411,7 +411,7 @@ export const useWorkspaceMenuResourceAccess = (
     : EMPTY_BRANCH_STATES;
 
   const resolveResources = React.useCallback(async (
-    scope: { context: BaseComponentContext | undefined; config: IWorkspaceMenuConfig },
+    scope: IScopeRecord,
     resources: readonly IWorkspaceMenuResourceAccessConfig[],
   ): Promise<IWorkspaceMenuResourceAccessState> => {
     const unique = deduplicateWorkspaceMenuResources(resources);
@@ -433,6 +433,14 @@ export const useWorkspaceMenuResourceAccess = (
     await resolveWithConcurrency(pending, MAX_CONCURRENCY, async (resource) => {
       const key = createWorkspaceMenuResourceKey(resource);
       const result = await resolveResourceAccess(scopeContext, resource);
+      // SM2B-R2 hardening (deviation from source): the sessionStorage cache is
+      // tenant/user scoped and survives scope transitions, so a superseded
+      // generation must never persist its probe outcomes. A late completion of
+      // an obsolete scope (e.g. an allowed probe that finishes after the
+      // current scope already resolved the same resource as denied) could
+      // otherwise overwrite the current verdict and flip it on the next
+      // resolution. Only the still-active generation writes cache entries.
+      if (scope.key !== scopeRef.current.key) return;
       (result.allowed ? allowed : denied).add(key);
       if (result.cacheable) writeCachedResult(`${cachePrefix}${key}`, result.allowed);
     });
@@ -483,6 +491,11 @@ export const useWorkspaceMenuResourceAccess = (
   const resolveBranch = React.useCallback(async (item: IWorkspaceMenuItemConfig): Promise<void> => {
     const scope = activeScope;
     const scopeKey = scope.key;
+    // SM2B-R2 hardening: a callback retained from a superseded generation is
+    // rejected up front — before any HTTP request, cache write, state update
+    // or in-flight map mutation. (The generation identity check below remains
+    // as defense in depth for scopes superseded while the callback runs.)
+    if (scopeKey !== scopeRef.current.key) return;
     const currentBranchStates = branchStatesRef.current;
     const existing = currentBranchStates.get(item.key);
     if (existing?.status === 'resolved' || existing?.status === 'resolving') return;

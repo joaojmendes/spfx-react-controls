@@ -168,6 +168,22 @@ export const installIconifyTestFixture = (): IIconifyFetchRecorder => {
   // graph, so by the time the Iconify module loads the interceptor below is
   // already the global fetch it captures.
   globalThis.fetch = interceptor as typeof globalThis.fetch;
+
+  // SM2B-R2 hardening: a static `import * as IconifyReact from
+  // '@iconify/react'` above evaluates the package BEFORE setupFiles run, so
+  // its module-level fetch capture can hold the real global fetch instead of
+  // the interceptor. The installed package exposes `_api.setFetch`, which
+  // rebinds the actual Iconify loader (iconLoaded/loadIcons) to a new fetch
+  // implementation. Bind it to the interceptor so the REAL icon-loading path
+  // is served deterministically regardless of when the package was
+  // evaluated. Guarded for test files that vi.mock @iconify/react (no _api).
+  const apiSetFetch = (
+    IconifyReact as { _api?: { setFetch?: (fetcher: typeof fetch) => void } }
+  )._api?.setFetch;
+  if (typeof apiSetFetch === 'function') {
+    apiSetFetch(interceptor as typeof fetch);
+  }
+
   installedRecorder = recorder;
   return recorder;
 };

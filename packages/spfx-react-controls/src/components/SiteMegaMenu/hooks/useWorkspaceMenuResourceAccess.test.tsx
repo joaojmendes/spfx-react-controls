@@ -618,4 +618,97 @@ describe('useWorkspaceMenuResourceAccess', () => {
     expect(latestResult?.branchStates.get('site')?.status).toBe('resolved');
     expect(latestResult?.branchStates.get('site')?.allowedResourceKeys.size).toBe(0);
   });
+
+  // ---------------------------------------------------------------------
+  // SM2B-R2 regression tests: cache-write and callback guards for
+  // superseded scope generations.
+  // ---------------------------------------------------------------------
+
+  it('never lets a superseded generation write its authorization results to the shared cache', async () => {
+    // Regression: scope A starts an ALLOWED probe for the site resource and
+    // parks it; scope B (same tenant/user, therefore the SAME sessionStorage
+    // cache scope) resolves the same resource as DENIED. A completes late.
+    // The superseded generation must not persist its outcome, so a later
+    // resolution stays denied.
+    const stubA = createStubContext({
+      loginName: 'shared@contoso.com',
+      tenantId: 'shared-tenant',
+      probeBehavior: { kind: 'hold' },
+    });
+    stubA.holdProbes();
+    const stubB = createStubContext({
+      loginName: 'shared@contoso.com',
+      tenantId: 'shared-tenant',
+      probeBehavior: { kind: 'deny' },
+    });
+    const config: IWorkspaceMenuConfig = {
+      items: [{ key: 'site', text: 'Site', href: SITE_URL }],
+    };
+
+    renderHarness({ context: stubA.context, config });
+    await settleGate(() => false);
+    // Scope A's probe is parked in flight.
+    expect(stubA.getUrls).toHaveLength(1);
+
+    rerenderHarness({ context: stubB.context, config });
+    await settleGate(() => latestResult?.topLevelState.status === 'resolved'
+      && latestResult.topLevelState.deniedResourceKeys.size === 1);
+
+    const resource = deriveWorkspaceMenuResourceAccessFromHref(SITE_URL, SITE_URL)!;
+    const cacheKey = `spteck-mega-menu-resource:shared-tenant:shared@contoso.com:${createWorkspaceMenuResourceKey(resource)}`;
+    const cachedAfterB = JSON.parse(window.sessionStorage.getItem(cacheKey) ?? 'null') as { allowed: boolean } | null;
+    expect(cachedAfterB?.allowed).toBe(false);
+
+    // A completes late: its superseded ALLOW outcome must never be written.
+    stubA.releaseProbes();
+    await settleGate(() => false);
+    const cachedAfterALate = JSON.parse(window.sessionStorage.getItem(cacheKey) ?? 'null') as { allowed: boolean } | null;
+    expect(cachedAfterALate?.allowed).toBe(false);
+
+    // A subsequent resolution under a fresh scope stays DENIED (the cache
+    // still holds B's verdict, not A's late one).
+    const stubC = createStubContext({
+      loginName: 'shared@contoso.com',
+      tenantId: 'shared-tenant',
+      probeBehavior: { kind: 'deny' },
+    });
+    rerenderHarness({ context: stubC.context, config });
+    await settleGate(() => latestResult?.topLevelState.status === 'resolved'
+      && latestResult.topLevelState.deniedResourceKeys.size === 1);
+    expect(latestResult?.topLevelState.allowedResourceKeys.size).toBe(0);
+    // The cached denied verdict served the resolution: no re-probe issued.
+    expect(stubC.getUrls).toHaveLength(0);
+  });
+
+  it('rejects a resolveBranch callback from a superseded generation before any request or state change', async () => {
+    const stubA = createStubContext();
+    const childHref = `${SITE_URL}/Lists/Tasks/AllItems.aspx`;
+    const branchItem: IWorkspaceMenuItemConfig = {
+      key: 'tasks',
+      text: 'Tasks',
+      items: [{ key: 'all-items', text: 'All Items', href: childHref }],
+    };
+    const config: IWorkspaceMenuConfig = { items: [branchItem] };
+
+    renderHarness({ context: stubA.context, config });
+    await settleGate(() => latestResult?.topLevelState.status === 'resolved');
+    // Capture the callback bound to scope A, then transition to scope B.
+    const retainedResolveBranch = latestResult!.resolveBranch;
+    const stubB = createStubContext();
+    rerenderHarness({ context: stubB.context, config });
+    await settleGate(() => latestResult?.topLevelState.status === 'resolved');
+
+    const urlsBefore = stubB.getUrls.length;
+    const sessionBefore = window.sessionStorage.length;
+    await React.act(async () => {
+      await retainedResolveBranch(branchItem);
+    });
+
+    // The obsolete callback is a no-op: no HTTP request, no cache write and
+    // no branch state committed under the current scope.
+    expect(stubB.getUrls).toHaveLength(urlsBefore);
+    expect(window.sessionStorage.length).toBe(sessionBefore);
+    expect(latestResult?.branchStates.size).toBe(0);
+    expect(latestResult?.branchStates.get('tasks')).toBeUndefined();
+  });
 });
