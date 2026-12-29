@@ -1,6 +1,7 @@
 import type { ICompanyDirectoryStrings } from '../models/ICompanyDirectoryStrings';
 import type { IOrganizationChartStrings } from '../models/IOrganizationChartStrings';
 import type { ISiteMegaMenuStrings } from '../models/ISiteMegaMenuStrings';
+import type { IM365ServiceHealthStrings } from '../models/IM365ServiceHealthStrings';
 import type { IThemeManagerStrings } from './IThemeManagerStrings';
 import {
   IStrings as ICalendarStrings,
@@ -1783,6 +1784,8 @@ export interface ILibraryStrings {
   themeManager: IThemeManagerStrings;
   /** SiteMegaMenu control strings */
   siteMegaMenu: ISiteMegaMenuStrings;
+  /** M365 Service Health widget strings (SiteMegaMenu private widget) */
+  m365ServiceHealth: IM365ServiceHealthStrings;
 }
 
 // ─── Task Strings ─────────────────────────────────────────────────────────────

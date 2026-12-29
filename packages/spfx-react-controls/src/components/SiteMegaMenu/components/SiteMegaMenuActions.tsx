@@ -4,15 +4,14 @@
 // Adaptations: component renamed SharePointMegaMenuActions ->
 // SiteMegaMenuActions; imports retargeted to this library's own
 // CustomTooltip/StackV2/FluentUIProvider components.
-// DEFERRED TO SM3 (approved scope split): the source lazily rendered
-// WorkspaceMenuToolsPopover / WorkspaceMenuM365ServiceHealthPopover /
-// WorkspaceMenuVivaDashboardPopover behind the 'tools', 'm365ServiceHealth'
-// and 'vivaDashboard' action keys (with first-click activation and the
-// useApplicationContext provider). Those popovers, their lazy imports and the
-// activation state are not part of this port; the actions render uniformly
-// until SM3 wires the popovers. The props contract keeps the full tools
-// plumbing for parity, and the root already persists tools through the
-// configuration service.
+// SM3: the source lazily rendered the Tools / M365 Service Health / Viva
+// Dashboard popovers behind the 'tools', 'm365ServiceHealth' and
+// 'vivaDashboard' action keys with first-click activation and Suspense;
+// that behavior is restored here. The source's useApplicationContext was
+// removed together with the Application Customizer applicationContext: the
+// Service Health popover receives the theme directly and the Viva popover
+// never read the context, so no behavior changes beyond the approved
+// applicationContext removal.
 import * as React from 'react';
 import { Button, webLightTheme } from '@fluentui/react-components';
 import type { Theme } from '@fluentui/react-components';
@@ -25,6 +24,30 @@ import type { ISPFxThemeContextValue } from '../../../spfx/SPFxThemeContext';
 import type { IWorkspaceMenuActionConfig } from '../models/IWorkspaceMenuActionConfig';
 import type { ISiteMegaMenuActionsProps } from '../models/ISiteMegaMenuActionsProps';
 import { useWorkspaceMenuStyles } from '../hooks/useWorkspaceMenuStyles';
+
+const SiteMegaMenuToolsPopover = React.lazy(async () => {
+  const module = await import(
+    /* webpackChunkName: 'site-mega-menu-tools' */
+    './SiteMegaMenuToolsPopover'
+  );
+  return { default: module.SiteMegaMenuToolsPopover };
+});
+
+const SiteMegaMenuM365ServiceHealthPopover = React.lazy(async () => {
+  const module = await import(
+    /* webpackChunkName: 'site-mega-menu-service-health' */
+    './SiteMegaMenuM365ServiceHealthPopover'
+  );
+  return { default: module.SiteMegaMenuM365ServiceHealthPopover };
+});
+
+const SiteMegaMenuVivaDashboardPopover = React.lazy(async () => {
+  const module = await import(
+    /* webpackChunkName: 'site-mega-menu-viva-dashboard' */
+    './SiteMegaMenuVivaDashboardPopover'
+  );
+  return { default: module.SiteMegaMenuVivaDashboardPopover };
+});
 
 const isActionVisible = (
   action: IWorkspaceMenuActionConfig,
@@ -46,11 +69,19 @@ const getActionShape = (action: IWorkspaceMenuActionConfig): 'rounded' | 'circul
 export const SiteMegaMenuActions: React.FC<ISiteMegaMenuActionsProps> = ({
   actions = [],
   canManageMenu,
+  tools = [],
   onOpen,
+  onToolAdd,
+  onToolEdit,
+  onToolDelete,
+  onToolsReorder,
   onNavigate,
   theme,
 }) => {
   const { styles } = useWorkspaceMenuStyles();
+  const [activatedActionKeys, setActivatedActionKeys] = React.useState<ReadonlySet<string>>(
+    () => new Set<string>(),
+  );
 
   const visibleActions = React.useMemo(
     () => actions.filter((action) => isActionVisible(action, canManageMenu)),
@@ -68,6 +99,15 @@ export const SiteMegaMenuActions: React.FC<ISiteMegaMenuActionsProps> = ({
     },
     [onNavigate, onOpen],
   );
+
+  const activateDeferredAction = React.useCallback((actionKey: string): void => {
+    setActivatedActionKeys((current) => {
+      if (current.has(actionKey)) return current;
+      const next = new Set(current);
+      next.add(actionKey);
+      return next;
+    });
+  }, []);
 
   // SM2B hardening (React hook-order rule): every hook must execute
   // unconditionally. The zero-visible-actions early return used to sit
@@ -115,11 +155,68 @@ export const SiteMegaMenuActions: React.FC<ISiteMegaMenuActionsProps> = ({
     <SPFxThemeContext.Provider value={tooltipThemeContext}>
       <FluentUIProvider theme={theme as Theme} applicationName={'Menu-actions-'} styles={{ background: 'transparent', padding: 0 }}>
         <StackV2 direction="horizontal" alignItems="center" gap="s" className={styles.actionBar}>
-          {visibleActions.map((action) => (
-            <CustomTooltip key={action.key} content={action.description || action.text} relationship="label">
-              {renderActionButton(action, (event) => handleClick(action, event))}
-            </CustomTooltip>
-          ))}
+          {visibleActions.map((action) => {
+            const actionKey = action.actionKey || action.key;
+            if (actionKey === 'tools') {
+              if (!activatedActionKeys.has(action.key)) {
+                return renderActionButton(action, () => activateDeferredAction(action.key));
+              }
+
+              return (
+                <React.Suspense key={action.key} fallback={renderActionButton(action)}>
+                  <SiteMegaMenuToolsPopover
+                    trigger={renderActionButton(action)}
+                    tooltipContent={action.description || action.text}
+                    tools={tools}
+                    canManageTools={canManageMenu}
+                    onItemAdd={onToolAdd}
+                    onItemEdit={onToolEdit}
+                    onItemDelete={onToolDelete}
+                    onItemsReorder={onToolsReorder}
+                    initiallyOpen
+                  />
+                </React.Suspense>
+              );
+            }
+
+            if (actionKey === 'm365ServiceHealth') {
+              if (!activatedActionKeys.has(action.key)) {
+                return renderActionButton(action, () => activateDeferredAction(action.key));
+              }
+
+              return (
+                <React.Suspense key={action.key} fallback={renderActionButton(action)}>
+                  <SiteMegaMenuM365ServiceHealthPopover
+                    trigger={renderActionButton(action)}
+                    tooltipContent={action.description || action.text}
+                    theme={theme as Theme}
+                    initiallyOpen
+                  />
+                </React.Suspense>
+              );
+            }
+            if (actionKey === 'vivaDashboard') {
+              if (!activatedActionKeys.has(action.key)) {
+                return renderActionButton(action, () => activateDeferredAction(action.key));
+              }
+
+              return (
+                <React.Suspense key={action.key} fallback={renderActionButton(action)}>
+                  <SiteMegaMenuVivaDashboardPopover
+                    trigger={renderActionButton(action)}
+                    tooltipContent={action.description || action.text}
+                    initiallyOpen
+                  />
+                </React.Suspense>
+              );
+            }
+
+            return (
+              <CustomTooltip key={action.key} content={action.description || action.text} relationship="label">
+                {renderActionButton(action, (event) => handleClick(action, event))}
+              </CustomTooltip>
+            );
+          })}
         </StackV2>
       </FluentUIProvider>
     </SPFxThemeContext.Provider>
