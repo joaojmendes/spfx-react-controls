@@ -135,18 +135,18 @@ describe('resolveWorkspaceMenuStorageTarget', () => {
 });
 
 describe('hasWebManagePermissions', () => {
-  // PermissionKind ManageWeb (31) and ManageLists (12) are bits 30 and 11 of
-  // the Low word (bits 0-31).
-  it('grants for ManageWeb or ManageLists on the current web', () => {
+  // PermissionKind ManageWeb (31) is bit 30 of the Low word (bits 0-31);
+  // ManageLists (12, bit 11) is NOT an independent grant.
+  it('grants for ManageWeb on the current web', () => {
     expect(hasWebManagePermissions({ EffectiveBasePermissions: { Low: String(2 ** 30) } })).toBe(true);
-    expect(hasWebManagePermissions({ EffectiveBasePermissions: { Low: String(2 ** 11) } })).toBe(true);
     expect(hasWebManagePermissions({ EffectiveBasePermissions: { High: String(2 ** 30) } })).toBe(false);
   });
 
-  it('fails closed for missing or unrelated permissions', () => {
+  it('fails closed for missing, unrelated or ManageLists-only permissions', () => {
     expect(hasWebManagePermissions(undefined)).toBe(false);
     expect(hasWebManagePermissions({})).toBe(false);
     expect(hasWebManagePermissions({ EffectiveBasePermissions: {} })).toBe(false);
     expect(hasWebManagePermissions({ EffectiveBasePermissions: { Low: String(2 ** 0) } })).toBe(false);
+    expect(hasWebManagePermissions({ EffectiveBasePermissions: { Low: String(2 ** 11) } })).toBe(false);
   });
 });

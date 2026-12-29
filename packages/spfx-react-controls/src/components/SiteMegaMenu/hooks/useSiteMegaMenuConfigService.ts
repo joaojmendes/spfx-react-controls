@@ -631,6 +631,13 @@ export const useSiteMegaMenuConfigService = ({
   // hook then issues NO storage requests and fails closed, and the public
   // control surfaces the localized error before mounting this hook.
   const storageTarget = useMemo<IWorkspaceMenuStorageTarget | null>(() => {
+    // SM5-R review fix: the tenant scope never resolves a storage target
+    // before the current tenant's cached/fallback App Catalog URL is set.
+    // Only reachable transiently when switching from a site/local scope into
+    // tenant scope (the mount-time default already seeds the URL); the
+    // scope-switch effect below resolves it in the same commit, and until
+    // then the hook fails closed with no storage request.
+    if (activeScope === 'tenant' && !appCatalogUrl) return null;
     try {
       return resolveWorkspaceMenuStorageTarget({
         context,
@@ -822,6 +829,23 @@ export const useSiteMegaMenuConfigService = ({
       cancelled = true;
     };
   }, [activeScope, context]);
+
+  // SM5-R review fix: when the active scope switches INTO tenant scope from
+  // a site/local scope, resolve the CURRENT tenant's cached or fallback App
+  // Catalog URL before any configuration read or write — even when App
+  // Catalog discovery fails or is still pending. The mount-time default only
+  // seeds the URL when the hook first mounts in tenant scope, so without this
+  // the first tenant load after a scope switch would target an empty URL.
+  const previousCatalogScopeRef = useRef(activeScope);
+  useEffect(() => {
+    const previousScope = previousCatalogScopeRef.current;
+    previousCatalogScopeRef.current = activeScope;
+    if (activeScope !== 'tenant' || previousScope === 'tenant') return;
+    const tenantCatalogUrl = readCachedAppCatalogUrl(context) ?? resolveFallbackAppCatalogUrl(context);
+    if (tenantCatalogUrl !== appCatalogUrl) {
+      setAppCatalogUrl(tenantCatalogUrl);
+    }
+  }, [activeScope, appCatalogUrl, context]);
 
   // SM2A security hardening (deviation from source): the load effect keeps
   // this ref in sync with the authorization scope it is running under. Queued
@@ -1061,8 +1085,8 @@ export const useSiteMegaMenuConfigService = ({
           ? Promise.resolve(cachedPermissions)
           // SM5-R approved authorization policy: the tenant-administrator
           // check runs ONLY for the tenant scope. Site/local scopes instead
-          // probe the current web's effective ManageWeb/ManageLists permission
-          // (one lightweight request); SharePoint enforces actual permissions
+          // probe the current web's effective ManageWeb permission (one
+          // lightweight request); SharePoint enforces actual permissions
           // on every read/write regardless of this client-side gate.
           : Promise.all([
               activeScope === 'tenant'

@@ -2552,4 +2552,45 @@ describe('useSiteMegaMenuConfigService — SM5-R configuration scopes', () => {
     expect(controller.snapshot.config).toEqual(config);
     expect(controller.snapshot.saveState).not.toBe('saving');
   });
+
+  it('resolves the cached or fallback App Catalog URL before any tenant read when switching scopes and discovery fails', async () => {
+    // Discovery always fails for this stub; the switch to tenant scope must
+    // still resolve the current tenant's fallback App Catalog URL BEFORE any
+    // configuration read — never an empty URL, the site web or a write.
+    const stub = createStubContext({ tenantSettingsThrows: true });
+    const controller = await mountLive(
+      stub,
+      [],
+      undefined,
+      undefined,
+      { scope: 'site' },
+    );
+
+    // Site scope: zero App Catalog discovery traffic.
+    expect(stub.get.mock.calls.map(([url]) => url)).not.toContain(TENANT_SETTINGS_URL);
+
+    stub.get.mockClear();
+    stub.post.mockClear();
+    await controller.settle(stub, [], { scope: 'tenant' });
+
+    const getUrls = stub.get.mock.calls.map(([url]) => url);
+    // Discovery was attempted and failed; the fallback URL still served.
+    expect(getUrls).toContain(TENANT_SETTINGS_URL);
+    const tenantReads = getUrls.filter((url: string) => url !== TENANT_SETTINGS_URL);
+    expect(tenantReads.length).toBeGreaterThan(0);
+    expect(
+      tenantReads.every((url: string) => url.startsWith(`${APP_CATALOG_URL}/_api/`)),
+    ).toBe(true);
+    // No configuration read or write ever targets the site web under the
+    // tenant scope (the discovery endpoint aside), and no write at all.
+    expect(
+      tenantReads.every((url: string) => !url.startsWith(SITE_URL)),
+    ).toBe(true);
+    expect(
+      stub.post.mock.calls.map(([url]) => url)
+        .filter((url: string) => url.includes('Files/addUsingPath')),
+    ).toEqual([]);
+    expect(controller.snapshot.config).toBeUndefined();
+    expect(controller.snapshot.isLoading).toBe(false);
+  });
 });

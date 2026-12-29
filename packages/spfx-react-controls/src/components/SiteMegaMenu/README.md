@@ -81,10 +81,10 @@ Behavior details:
   no configuration.
 - Management rights: tenant scope keeps the original rules (tenant
   administrator or configured editor group). Site and local scope also grant
-  editing to users with SharePoint **Manage Web / Manage Lists** permissions
-  on the current site (a single lightweight effective-permissions probe), or
-  the configured editor groups. Providing a `configurationId` never grants
-  write access by itself.
+  editing to users with the SharePoint **Manage Web** permission on the
+  current site (a single lightweight effective-permissions probe; Manage
+  Lists alone is not a grant), or the configured editor groups. Providing a
+  `configurationId` never grants write access by itself.
 - Configuration and authorization caches are isolated by scope, storage web,
   file name, and signed-in user; changing scope or `configurationId` cannot
   make a pending operation write to a different scope or file.
