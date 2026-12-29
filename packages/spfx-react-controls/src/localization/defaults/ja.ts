@@ -1488,6 +1488,8 @@ export const ja: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "アクションが定義されていません",
     "WorkspaceMenuNoMenuItemsDefinedText": "メニュー項目が定義されていません",
     "WorkspaceMenuRowActionsTooltipLabel": "アクション",
+    "WorkspaceMenuConfigurationIdError": "ローカルに保存されたメニューは、有効な configurationId がないと表示できません。英数字、アンダースコア、ピリオドのみを含む識別子を指定するか、別のスコープを選択してください。",
+    "WorkspaceMenuComponentIdError": "SPFx マニフェストからコンポーネント ID を解決できなかったため、ローカル スコープは使用できません。",
   }
 ,
   m365ServiceHealth: {

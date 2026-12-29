@@ -1488,6 +1488,8 @@ export const he: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "אין פעולות מוגדרות",
     "WorkspaceMenuNoMenuItemsDefinedText": "אין פריטים בתפריט מוגדרים",
     "WorkspaceMenuRowActionsTooltipLabel": "פעולות",
+    "WorkspaceMenuConfigurationIdError": "לא ניתן להציג תפריט שמור מקומית ללא configurationId חוקי. ספק מזהה המכיל רק אותיות, ספרות, קו תחתון ונקודות, או בחר טווח אחר.",
+    "WorkspaceMenuComponentIdError": "לא ניתן להשתמש בטווח המקומי כי לא ניתן היה לקבוע את מזהה הרכיב מניפסט ה-SPFx.",
   }
 ,
   m365ServiceHealth: {

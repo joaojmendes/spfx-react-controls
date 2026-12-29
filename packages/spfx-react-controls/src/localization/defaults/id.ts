@@ -1488,6 +1488,8 @@ export const id: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Tidak ada tindakan yang ditentukan",
     "WorkspaceMenuNoMenuItemsDefinedText": "Tidak ada item menu yang ditentukan",
     "WorkspaceMenuRowActionsTooltipLabel": "Tindakan",
+    "WorkspaceMenuConfigurationIdError": "Menu yang disimpan secara lokal tidak dapat ditampilkan tanpa configurationId yang valid. Berikan pengenal yang hanya berisi huruf, angka, garis bawah, dan titik, atau pilih cakupan lain.",
+    "WorkspaceMenuComponentIdError": "Cakupan lokal tidak dapat digunakan karena ID komponen tidak dapat ditentukan dari manifest SPFx.",
   }
 ,
   m365ServiceHealth: {

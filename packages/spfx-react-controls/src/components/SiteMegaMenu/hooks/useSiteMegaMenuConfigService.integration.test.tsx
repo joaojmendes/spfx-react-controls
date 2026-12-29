@@ -42,15 +42,19 @@ const nextLoginName = (): string => {
   stubUserCounter += 1;
   return `i:0+.w|user${stubUserCounter}@contoso.com`;
 };
+// SM5-R: cache keys are isolated by the scope storage identity
+// (`{scope}|{storageWebUrl}|{fileName}`); the tenant defaults below keep the
+// original tenant-scope assertions intact.
+const tenantIdentityKey = `tenant|${APP_CATALOG_URL.toLocaleLowerCase()}|sharepointmegamenu.json`;
 const configCacheKey = (loginName: string) =>
-  `spteck-mega-menu-config:${APP_CATALOG_URL.toLocaleLowerCase()}:${loginName.toLocaleLowerCase()}`;
+  `spteck-mega-menu-config:${tenantIdentityKey}:${loginName.toLocaleLowerCase()}`;
 const audienceCacheKey = (loginName: string, normalizedGroupIds: readonly string[]) =>
   `spteck-mega-menu-audience:${loginName.toLocaleLowerCase()}:${[...normalizedGroupIds].sort().join(',')}`;
 const permissionCacheKey = (
   editorsGroupIds: readonly string[],
   loginName = 'i:0+.w|member@contoso.com',
 ) =>
-  `spteck-mega-menu-permissions:${APP_CATALOG_URL}|${loginName}|${editorsGroupIds.join(',')}`;
+  `spteck-mega-menu-permissions:${tenantIdentityKey}|${loginName}|${editorsGroupIds.join(',')}`;
 
 interface IStubResponse {
   ok: boolean;
@@ -138,6 +142,21 @@ interface IStubContextOptions {
   tokenThrows?: boolean;
   tokenWids?: string[];
   editorsGroupIds?: string[];
+  /** SM5-R: SPFx manifest component ID for the local scope. */
+  manifestId?: string;
+  /**
+   * SM5-R: storage served on the stub's own site web for the site/local
+   * scopes. Defaults: effective ManageWeb permission granted, no library,
+   * no configuration file.
+   */
+  siteStorage?: {
+    /** Effective ManageWeb (PermissionKind 31 → High bit 30) granted. */
+    webManagePermission?: boolean;
+    /** Configuration file text served for ANY config-file GET on the site web. */
+    configText?: string;
+    libraryItem?: Record<string, unknown> | 'not-found';
+    writeBehavior?: 'ok' | 'forbidden';
+  };
 }
 
 interface IStubContext {
@@ -219,7 +238,21 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
     checkMemberGroupsBehavior = 'ok',
     tokenThrows = false,
     tokenWids = [],
+    manifestId = '22222222-2222-2222-2222-222222222222',
+    siteStorage,
   } = options;
+
+  // SM5-R: site/local scope storage served on the stub's own site web.
+  const siteWebUrl = siteUrl;
+  const siteLibraryServerPath = `${new URL(siteWebUrl).pathname.replace(/\/$/, '')}/SharePoint Mega Menu`;
+  const siteWebPermissionsEndpoint = `${siteWebUrl}/_api/web?$select=EffectiveBasePermissions`;
+  const siteLibraryEndpoint =
+    `${siteWebUrl}/_api/web/lists/GetByTitle('SharePoint Mega Menu')` +
+    '?$select=Id,Hidden,RootFolder/ServerRelativeUrl&$expand=RootFolder';
+  const siteListCreateEndpoint = `${siteWebUrl}/_api/web/lists`;
+  const siteConfigText = siteStorage?.configText;
+  const siteLibraryBehavior = siteStorage?.libraryItem ?? 'not-found';
+  let siteLibraryProvisioned = false;
 
   // SM2A final hardening: endpoints derive from the stub's own site/catalog
   // so tenant-transition tests can serve a second tenant deterministically.
@@ -316,6 +349,31 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
       return textResponse(200, libraryConfigText);
     }
 
+    // SM5-R: site/local scope storage on the stub's own site web.
+    if (url === siteWebPermissionsEndpoint) {
+      return jsonResponse(200, {
+        // PermissionKind ManageWeb (31) is bit 30 of the Low word (bits 0-31).
+        EffectiveBasePermissions: siteStorage?.webManagePermission === false
+          ? {}
+          : { Low: String(2 ** 30) },
+      });
+    }
+
+    if (url === siteLibraryEndpoint) {
+      if (siteLibraryProvisioned) {
+        return jsonResponse(200, typeof siteLibraryBehavior === 'string'
+          ? libraryItem(true, siteLibraryServerPath)
+          : siteLibraryBehavior);
+      }
+      if (siteLibraryBehavior === 'not-found') return jsonResponse(404, { error: 'not found' });
+      return jsonResponse(200, siteLibraryBehavior);
+    }
+
+    if (url.startsWith(`${siteWebUrl}/_api/web/GetFileByServerRelativePath(decodedUrl='`)) {
+      if (siteConfigText) return textResponse(200, siteConfigText);
+      return jsonResponse(404, { error: 'not found' });
+    }
+
     throw new Error(`Unexpected SharePoint GET: ${url}`);
   });
 
@@ -341,6 +399,18 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
       if (writeBehavior === 'forbidden') return jsonResponse(403, { error: 'denied' });
       if (writeBehavior === 'server-error') return jsonResponse(500, { error: 'boom' });
       return jsonResponse(200, { Name: 'sharePointMegaMenu.json' });
+    }
+
+    // SM5-R: site/local scope storage on the stub's own site web.
+    if (url === siteListCreateEndpoint) {
+      if (siteStorage?.writeBehavior === 'forbidden') return jsonResponse(403, { error: 'denied' });
+      siteLibraryProvisioned = true;
+      return jsonResponse(200, libraryItem(true, siteLibraryServerPath));
+    }
+
+    if (url.startsWith(`${siteWebUrl}/_api/web/GetFolderByServerRelativePath(decodedUrl='`)) {
+      if (siteStorage?.writeBehavior === 'forbidden') return jsonResponse(403, { error: 'denied' });
+      return jsonResponse(200, { Name: 'config' });
     }
 
     throw new Error(`Unexpected SharePoint POST: ${url}`);
@@ -378,9 +448,13 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
   const context = {
     pageContext: {
       site: { absoluteUrl: siteUrl },
+      // SM5-R: site/local scopes store on the current web.
+      web: { absoluteUrl: siteUrl },
       user: { loginName, email: userEmail },
       legacyPageContext: { aadTenantId: tenantId },
     },
+    // SM5-R: local scope resolves the component ID from the manifest.
+    manifest: { id: manifestId },
     spHttpClient: { get, post },
     msGraphClientFactory: { getClient },
     aadTokenProviderFactory: {
@@ -423,6 +497,10 @@ const createStubContext = (options: IStubContextOptions = {}): IStubContext => {
 interface IHarnessProps {
   stub: IStubContext;
   editorsGroupIds?: string[];
+  /** SM5-R: configuration scope under test. */
+  scope?: 'tenant' | 'site' | 'local';
+  /** SM5-R: local-scope configuration identifier. */
+  configurationId?: string;
   onReady: (result: IUseSiteMegaMenuConfigServiceResult) => void;
   /**
    * SM2A generation-bound authorization: consumer-effect probe declared
@@ -440,10 +518,12 @@ interface IHarnessProps {
   onRender?: (result: IUseSiteMegaMenuConfigServiceResult) => void;
 }
 
-const Harness: React.FC<IHarnessProps> = ({ stub, editorsGroupIds, onReady, onCommitEffect, onRender }) => {
+const Harness: React.FC<IHarnessProps> = ({ stub, editorsGroupIds, scope, configurationId, onReady, onCommitEffect, onRender }) => {
   const result = useSiteMegaMenuConfigService({
     context: stub.context,
     configurationEditorsGroupIds: editorsGroupIds,
+    scope,
+    configurationId,
   });
   onRender?.(result);
   React.useEffect(() => onReady(result), [onReady, result]);
@@ -480,6 +560,7 @@ const settleGate = async (settled: () => boolean): Promise<void> => {
 const mount = async (
   stub: IStubContext,
   editorsGroupIds: string[] = [],
+  scopeOptions: { scope?: 'tenant' | 'site' | 'local'; configurationId?: string } = {},
 ): Promise<IUseSiteMegaMenuConfigServiceResult> => {
   const host = document.createElement('div');
   document.body.append(host);
@@ -495,7 +576,13 @@ const mount = async (
 
   await React.act(async () => {
     root?.render(
-      <Harness stub={stub} editorsGroupIds={editorsGroupIds} onReady={onReady} />,
+      <Harness
+        stub={stub}
+        editorsGroupIds={editorsGroupIds}
+        scope={scopeOptions.scope}
+        configurationId={scopeOptions.configurationId}
+        onReady={onReady}
+      />,
     );
   });
   // The harness publishes a fresh result object on every render; keep
@@ -517,9 +604,17 @@ interface IController {
   /** Stable snapshot object mutated on every render. */
   readonly snapshot: IUseSiteMegaMenuConfigServiceResult;
   /** Re-render the same hook instance with a different context/props. */
-  rerender: (stub: IStubContext, editorsGroupIds?: string[]) => Promise<void>;
+  rerender: (
+    stub: IStubContext,
+    editorsGroupIds?: string[],
+    scopeOptions?: { scope?: 'tenant' | 'site' | 'local'; configurationId?: string },
+  ) => Promise<void>;
   /** Re-render and keep flushing until the hook state settles. */
-  settle: (stub: IStubContext, editorsGroupIds?: string[]) => Promise<void>;
+  settle: (
+    stub: IStubContext,
+    editorsGroupIds?: string[],
+    scopeOptions?: { scope?: 'tenant' | 'site' | 'local'; configurationId?: string },
+  ) => Promise<void>;
 }
 
 // SM2A hardening: mounts the hook so tests can transition the authorization
@@ -530,6 +625,7 @@ const mountLive = async (
   initialEditorsGroupIds: string[] = [],
   onCommitEffect?: (result: IUseSiteMegaMenuConfigServiceResult) => void,
   onRender?: (result: IUseSiteMegaMenuConfigServiceResult) => void,
+  initialScopeOptions: { scope?: 'tenant' | 'site' | 'local'; configurationId?: string } = {},
 ): Promise<IController> => {
   const host = document.createElement('div');
   document.body.append(host);
@@ -541,12 +637,18 @@ const mountLive = async (
     Object.assign(snapshot, value);
   };
 
-  const render = async (stub: IStubContext, editorsGroupIds: string[]): Promise<void> => {
+  const render = async (
+    stub: IStubContext,
+    editorsGroupIds: string[],
+    scopeOptions: { scope?: 'tenant' | 'site' | 'local'; configurationId?: string } = {},
+  ): Promise<void> => {
     await React.act(async () => {
       root?.render(
         <Harness
           stub={stub}
           editorsGroupIds={editorsGroupIds}
+          scope={scopeOptions.scope}
+          configurationId={scopeOptions.configurationId}
           onReady={onReady}
           onCommitEffect={onCommitEffect}
           onRender={onRender}
@@ -566,16 +668,24 @@ const mountLive = async (
     }
   };
 
-  await render(initialStub, initialEditorsGroupIds);
+  await render(initialStub, initialEditorsGroupIds, initialScopeOptions);
   await settleLoop();
 
   return {
     snapshot,
-    rerender: async (stub: IStubContext, editorsGroupIds?: string[]): Promise<void> => {
-      await render(stub, editorsGroupIds ?? initialEditorsGroupIds);
+    rerender: async (
+      stub: IStubContext,
+      editorsGroupIds?: string[],
+      scopeOptions?: { scope?: 'tenant' | 'site' | 'local'; configurationId?: string },
+    ): Promise<void> => {
+      await render(stub, editorsGroupIds ?? initialEditorsGroupIds, scopeOptions ?? initialScopeOptions);
     },
-    settle: async (stub: IStubContext, editorsGroupIds?: string[]): Promise<void> => {
-      await render(stub, editorsGroupIds ?? initialEditorsGroupIds);
+    settle: async (
+      stub: IStubContext,
+      editorsGroupIds?: string[],
+      scopeOptions?: { scope?: 'tenant' | 'site' | 'local'; configurationId?: string },
+    ): Promise<void> => {
+      await render(stub, editorsGroupIds ?? initialEditorsGroupIds, scopeOptions ?? initialScopeOptions);
       await settleLoop();
     },
   };
@@ -2177,8 +2287,269 @@ describe('useSiteMegaMenuConfigService — SM2A final lifecycle hardening', () =
     // The save is cached under the discovered catalog key, not the fallback.
     expect(
       window.localStorage.getItem(
-        `spteck-mega-menu-config:${discoveredCatalogUrl.toLocaleLowerCase()}:${stub.loginName.toLocaleLowerCase()}`,
+        // SM5-R: tenant cache keys embed the scope storage identity, whose
+        // file name segment is lowercased.
+        `spteck-mega-menu-config:tenant|${discoveredCatalogUrl.toLocaleLowerCase()}|sharepointmegamenu.json:${stub.loginName.toLocaleLowerCase()}`,
       ),
     ).toContain('docs');
+  });
+});
+
+describe('useSiteMegaMenuConfigService — SM5-R configuration scopes', () => {
+  const MANIFEST_ID = '22222222-2222-2222-2222-222222222222';
+  const SITE_LIBRARY_SERVER_PATH = '/sites/project/SharePoint Mega Menu';
+  const siteConfigCacheKey = (
+    loginName: string,
+    fileName: string,
+    scope: 'site' | 'local' = 'site',
+  ) =>
+    `spteck-mega-menu-config:${scope}|${SITE_URL.toLocaleLowerCase()}|${fileName.toLocaleLowerCase()}:${loginName.toLocaleLowerCase()}`;
+
+  it('defaults to the tenant scope and preserves the original App Catalog contract', async () => {
+    const config = menuConfig();
+    const stub = createStubContext({
+      directConfigText: JSON.stringify(configEnvelope(config)),
+      directConfigStatus: 200,
+    });
+
+    // No scope prop at all: identical to the pre-SM5-R behavior.
+    const result = await mount(stub);
+
+    expect(result.config).toEqual(config);
+    expect(result.isLoading).toBe(false);
+    const getUrls = stub.get.mock.calls.map(([url]) => url);
+    expect(getUrls).toContain(TENANT_SETTINGS_URL);
+    expect(getUrls).toContain(DIRECT_CONFIG_ENDPOINT);
+    expect(window.localStorage.getItem(configCacheKey(stub.loginName))).not.toBeNull();
+  });
+
+  it('loads and saves the site scope on the current web without any App Catalog traffic', async () => {
+    const config = menuConfig({ items: [] });
+    const stub = createStubContext({
+      siteStorage: { configText: JSON.stringify(configEnvelope(config)) },
+    });
+
+    const result = await mount(stub, [], { scope: 'site' });
+
+    expect(result.config).toEqual(config);
+    expect(result.isLoading).toBe(false);
+
+    // Only the tenant App Catalog discovery is skipped for site scope; the
+    // storage traffic targets the current site web.
+    const getUrls = stub.get.mock.calls.map(([url]) => url);
+    expect(getUrls).not.toContain(TENANT_SETTINGS_URL);
+    expect(getUrls).toContain(
+      `${SITE_URL}/_api/web/GetFileByServerRelativePath(decodedUrl='${SITE_LIBRARY_SERVER_PATH}/sharePointMegaMenu.json')/$value`,
+    );
+    expect(getUrls.some((url: string) => url.includes('appcatalog'))).toBe(false);
+
+    // The site cache is isolated under the site storage identity.
+    const cached = JSON.parse(
+      window.localStorage.getItem(siteConfigCacheKey(stub.loginName, 'sharePointMegaMenu.json')) ?? 'null',
+    ) as { config: IWorkspaceMenuConfig } | null;
+    expect(cached?.config).toEqual(config);
+
+    // Site-scope authorization uses the effective-permissions probe and
+    // never the tenant-administrator checks.
+    expect(result.canManageMenu).toBe(true);
+    expect(getUrls).toContain(`${SITE_URL}/_api/web?$select=EffectiveBasePermissions`);
+    expect(stub.graphPaths).not.toContain('/me/memberOf/microsoft.graph.directoryRole');
+
+    // Save persists to the site web with the original file name.
+    const saved = menuConfig({ items: [{ key: 'site', text: 'Site', href: `${SITE_URL}/sites` }] });
+    await result.persistConfig(saved);
+    const writeUrls = stub.post.mock.calls.map(([url]) => url);
+    expect(writeUrls).toContain(
+      `${SITE_URL}/_api/web/GetFolderByServerRelativePath(decodedUrl='${SITE_LIBRARY_SERVER_PATH}')` +
+      `/Files/addUsingPath(DecodedUrl='sharePointMegaMenu.json',Overwrite=true)`,
+    );
+    expect(writeUrls.some((url: string) => url.includes('appcatalog'))).toBe(false);
+  });
+
+  it('grants site/local manage rights to configured editor groups when the web probe denies', async () => {
+    const editorGroupId = '44444444-4444-4444-4444-444444444444';
+    const stub = createStubContext({
+      siteStorage: {
+        webManagePermission: false,
+        configText: JSON.stringify(configEnvelope(menuConfig({ items: [] }))),
+      },
+      checkMemberGroups: (batch: string[]) => (batch.includes(editorGroupId) ? [editorGroupId] : []),
+    });
+
+    const result = await mount(stub, [editorGroupId], { scope: 'site' });
+
+    expect(result.canManageMenu).toBe(true);
+  });
+
+  it('resolves the local scope file from the manifest component ID and configurationId', async () => {
+    const config = menuConfig({ items: [] });
+    const stub = createStubContext({
+      manifestId: MANIFEST_ID,
+      siteStorage: {
+        configText: JSON.stringify(configEnvelope(config)),
+      },
+    });
+
+    const result = await mount(stub, [], { scope: 'local', configurationId: 'header' });
+
+    expect(result.config).toEqual(config);
+    const localFileName = `sharePointMegaMenu-${MANIFEST_ID}-header.json`;
+    const getUrls = stub.get.mock.calls.map(([url]) => url);
+    expect(getUrls).toContain(
+      `${SITE_URL}/_api/web/GetFileByServerRelativePath(decodedUrl='${SITE_LIBRARY_SERVER_PATH}/${localFileName}')/$value`,
+    );
+    expect(getUrls.some((url: string) => url.includes('appcatalog'))).toBe(false);
+    expect(result.canManageMenu).toBe(true);
+
+    // Provisioning + save target the local file name on the site web.
+    const saved = menuConfig({ items: [{ key: 'local', text: 'Local', href: `${SITE_URL}/local` }] });
+    await result.persistConfig(saved);
+    const writeUrls = stub.post.mock.calls.map(([url]) => url);
+    expect(writeUrls).toContain(
+      `${SITE_URL}/_api/web/GetFolderByServerRelativePath(decodedUrl='${SITE_LIBRARY_SERVER_PATH}')` +
+      `/Files/addUsingPath(DecodedUrl='${localFileName}',Overwrite=true)`,
+    );
+    expect(
+      window.localStorage.getItem(siteConfigCacheKey(stub.loginName, localFileName, 'local')),
+    ).not.toBeNull();
+  });
+
+  it('isolates local configurations by component ID and configurationId', async () => {
+    const headerConfig = menuConfig({ items: [{ key: 'header', text: 'Header', href: `${SITE_URL}/header` }] });
+    const footerConfig = menuConfig({ items: [{ key: 'footer', text: 'Footer', href: `${SITE_URL}/footer` }] });
+
+    // Instance A persists the 'header' configuration.
+    const stubA = createStubContext({
+      siteStorage: {
+        configText: JSON.stringify(configEnvelope(headerConfig)),
+      },
+    });
+    const resultA = await mount(stubA, [], { scope: 'local', configurationId: 'header' });
+    expect(resultA.config).toEqual(headerConfig);
+
+    // Instance B on the SAME site web with a different configurationId must
+    // not see A's configuration and must target its own file.
+    const stubB = createStubContext({
+      siteStorage: {},
+    });
+    const resultB = await mount(stubB, [], { scope: 'local', configurationId: 'footer' });
+    expect(resultB.config).toBeUndefined();
+    const localBFileName = `sharePointMegaMenu-${MANIFEST_ID}-footer.json`;
+    expect(stubB.get.mock.calls.map(([url]) => url)).toContain(
+      `${SITE_URL}/_api/web/GetFileByServerRelativePath(decodedUrl='${SITE_LIBRARY_SERVER_PATH}/${localBFileName}')/$value`,
+    );
+    // A's cached configuration exists under A's identity only.
+    expect(
+      window.localStorage.getItem(
+        siteConfigCacheKey(stubA.loginName, `sharePointMegaMenu-${MANIFEST_ID}-header.json`, 'local'),
+      ),
+    ).not.toBeNull();
+    expect(
+      window.localStorage.getItem(siteConfigCacheKey(stubA.loginName, localBFileName, 'local')),
+    ).toBeNull();
+
+    // B's save writes to B's own file, never to A's.
+    await resultB.persistConfig(footerConfig);
+    expect(
+      stubB.post.mock.calls.map(([url]) => url),
+    ).toContain(
+      `${SITE_URL}/_api/web/GetFolderByServerRelativePath(decodedUrl='${SITE_LIBRARY_SERVER_PATH}')` +
+      `/Files/addUsingPath(DecodedUrl='${localBFileName}',Overwrite=true)`,
+    );
+    expect(
+      stubB.post.mock.calls.some(([url]) => url.includes('-header.json')),
+    ).toBe(false);
+
+    // Instance C on the SAME configurationId but a different component ID
+    // resolves an independent file.
+    const stubC = createStubContext({
+      manifestId: '33333333-3333-3333-3333-333333333333',
+      siteStorage: {},
+    });
+    await mount(stubC, [], { scope: 'local', configurationId: 'header' });
+    expect(stubC.get.mock.calls.map(([url]) => url)).toContain(
+      `${SITE_URL}/_api/web/GetFileByServerRelativePath(decodedUrl='${SITE_LIBRARY_SERVER_PATH}/sharePointMegaMenu-33333333-3333-3333-3333-333333333333-header.json')/$value`,
+    );
+  });
+
+  it('issues no storage requests and fails closed for a missing or invalid configurationId', async () => {
+    const stub = createStubContext({ siteStorage: {} });
+
+    const missing = await mount(stub, [], { scope: 'local' });
+    expect(missing.isLoading).toBe(false);
+    expect(missing.config).toBeUndefined();
+    expect(missing.canManageMenu).toBe(false);
+    expect(stub.get).not.toHaveBeenCalled();
+    expect(stub.post).not.toHaveBeenCalled();
+
+    const stubInvalid = createStubContext({ siteStorage: {} });
+    const invalid = await mount(stubInvalid, [], { scope: 'local', configurationId: '../evil' });
+    expect(invalid.config).toBeUndefined();
+    expect(invalid.canManageMenu).toBe(false);
+    expect(stubInvalid.get).not.toHaveBeenCalled();
+    expect(stubInvalid.post).not.toHaveBeenCalled();
+  });
+
+  it('fails closed on a denied or failing web permission probe without the tenant-admin rule', async () => {
+    const stub = createStubContext({
+      siteStorage: { webManagePermission: false },
+    });
+
+    const result = await mount(stub, [], { scope: 'site' });
+
+    expect(result.canManageMenu).toBe(false);
+    // The tenant-scope administrator checks never run for site scope.
+    expect(stub.graphPaths).not.toContain('/me/memberOf/microsoft.graph.directoryRole');
+    // A viewer never provisions or writes.
+    expect(stub.post).not.toHaveBeenCalled();
+  });
+
+  it('never redirects a queued save to another configurationId after a property change', async () => {
+    const config = menuConfig({ items: [] });
+    const stub = createStubContext({
+      siteStorage: { configText: JSON.stringify(configEnvelope(config)) },
+    });
+
+    const controller = await mountLive(
+      stub,
+      [],
+      undefined,
+      undefined,
+      { scope: 'local', configurationId: 'header' },
+    );
+    expect(controller.snapshot.config).toEqual(config);
+
+    // Park the config-file write so the save stays in flight, start the save,
+    // then change configurationId while the write is pending. The captured
+    // outcome avoids an unhandled rejection while the gate is held.
+    stub.holdWrite();
+    const saveOutcome = controller.snapshot.persistConfig(
+      menuConfig({ items: [{ key: 'queued', text: 'Queued', href: `${SITE_URL}/queued` }] }),
+    ).then(
+      () => undefined,
+      (error: unknown) => error,
+    );
+    await controller.settle(stub, [], { scope: 'local', configurationId: 'footer' });
+
+    // Release the parked write and let the hook settle again.
+    stub.releaseWrite();
+    await controller.settle(stub, [], { scope: 'local', configurationId: 'footer' });
+
+    // The save's post-write result is discarded as stale: the save fails.
+    expect(await saveOutcome).toBeInstanceOf(Error);
+
+    // No write ever targeted the NEW configurationId's file; any in-flight
+    // write started under the original 'header' scope and stayed on it.
+    const writeUrls = stub.post.mock.calls
+      .map(([url]) => url)
+      .filter((url: string) => url.includes('Files/addUsingPath'));
+    expect(writeUrls.some((url: string) => url.includes('-footer.json'))).toBe(false);
+    expect(writeUrls.every((url: string) => url.includes('-header.json'))).toBe(true);
+
+    // After settling, the hook reloaded for the NEW configurationId's own
+    // storage target (the stub serves the same envelope for every site-web
+    // config file), not the superseded save's optimistic snapshot.
+    expect(controller.snapshot.config).toEqual(config);
+    expect(controller.snapshot.saveState).not.toBe('saving');
   });
 });

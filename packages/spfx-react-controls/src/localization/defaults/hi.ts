@@ -1488,6 +1488,8 @@ export const hi: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "कोई क्रियाएँ परिभाषित नहीं हैं",
     "WorkspaceMenuNoMenuItemsDefinedText": "कोई मेनू आइटम परिभाषित नहीं हैं",
     "WorkspaceMenuRowActionsTooltipLabel": "क्रियाएँ",
+    "WorkspaceMenuConfigurationIdError": "स्थानीय रूप से सहेजा गया मेनू वैध configurationId के बिना नहीं दिखाया जा सकता। केवल अक्षर, अंक, अंडरस्कोर और बिंदु वाले पहचानकर्ता को प्रदान करें, या कोई अन्य स्कोप चुनें।",
+    "WorkspaceMenuComponentIdError": "SPFx मेनिफ़ेस्ट से कंपोनेंट ID हल नहीं की जा सकी, इसलिए स्थानीय स्कोप का उपयोग नहीं किया जा सकता।",
   }
 ,
   m365ServiceHealth: {

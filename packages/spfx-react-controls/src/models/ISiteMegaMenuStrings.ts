@@ -153,4 +153,8 @@ export interface ISiteMegaMenuStrings {
   WorkspaceMenuNoMenuItemsDefinedText: string;
   /** Source hardcoded the row actions tooltip as "Actions" in the link row. */
   WorkspaceMenuRowActionsTooltipLabel: string;
+  /** SM5-R: shown when the local scope has no (or an invalid) configurationId. */
+  WorkspaceMenuConfigurationIdError: string;
+  /** SM5-R: shown when the local scope cannot resolve the SPFx manifest component ID. */
+  WorkspaceMenuComponentIdError: string;
 }

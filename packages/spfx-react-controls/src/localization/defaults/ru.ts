@@ -1488,6 +1488,8 @@ export const ru: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Действия не заданы",
     "WorkspaceMenuNoMenuItemsDefinedText": "Элементы меню не заданы",
     "WorkspaceMenuRowActionsTooltipLabel": "Действия",
+    "WorkspaceMenuConfigurationIdError": "Локально сохранённое меню не может отображаться без действительного configurationId. Укажите идентификатор, содержащий только буквы, цифры, нижние подчёркивания и точки, или выберите другую область.",
+    "WorkspaceMenuComponentIdError": "Локальную область нельзя использовать, так как не удалось определить ID компонента из манифеста SPFx.",
   }
 ,
   m365ServiceHealth: {

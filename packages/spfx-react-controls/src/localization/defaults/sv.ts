@@ -1488,6 +1488,8 @@ export const sv: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Inga åtgärder har definierats",
     "WorkspaceMenuNoMenuItemsDefinedText": "Inga menyobjekt har definierats",
     "WorkspaceMenuRowActionsTooltipLabel": "Åtgärder",
+    "WorkspaceMenuConfigurationIdError": "Den lokalt sparade menyn kan inte visas utan en giltig configurationId. Ange en identifierare som endast innehåller bokstäver, siffror, understreck och punkter, eller välj ett annat område.",
+    "WorkspaceMenuComponentIdError": "Det lokala området kan inte användas eftersom komponent-ID:t inte kunde lösas från SPFx-manifestet.",
   }
 ,
   m365ServiceHealth: {

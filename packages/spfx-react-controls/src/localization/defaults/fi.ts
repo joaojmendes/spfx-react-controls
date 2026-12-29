@@ -1488,6 +1488,8 @@ export const fi: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Toimintoja ei ole määritetty",
     "WorkspaceMenuNoMenuItemsDefinedText": "Valikon kohteita ei ole määritetty",
     "WorkspaceMenuRowActionsTooltipLabel": "Toiminnot",
+    "WorkspaceMenuConfigurationIdError": "Paikallista tallennettua valikkoa ei voi näyttää ilman voimassa olevaa configurationId-tunnusta. Anna tunniste, joka sisältää vain kirjaimia, numeroita, alaviivoja ja pisteitä, tai valitse toinen laajuus.",
+    "WorkspaceMenuComponentIdError": "Paikallista laajuutta ei voi käyttää, koska komponentin tunnistetta ei voitu ratkaista SPFx-manifestista.",
   }
 ,
   m365ServiceHealth: {

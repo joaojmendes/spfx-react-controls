@@ -1488,6 +1488,8 @@ export const cy: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Dim gweithredoedd wedi'u diffinio",
     "WorkspaceMenuNoMenuItemsDefinedText": "Dim eitemau ddewislys wedi'u diffinio",
     "WorkspaceMenuRowActionsTooltipLabel": "Gweithredoedd",
+    "WorkspaceMenuConfigurationIdError": "Ni ellir dangos y ddewislen a gadwyd yn lleol heb configurationId dilys. Rhowch adnabyddyn sy'n cynnwys llythrennau, digidau, llinellau isel a phynciau yn unig, neu dewch ystod wahan.",
+    "WorkspaceMenuComponentIdError": "Ni ellir defnyddio'r ystod leol oherwydd methu penderfynu hunaniaeth y gydran o fanifest SPFx.",
   }
 ,
   m365ServiceHealth: {

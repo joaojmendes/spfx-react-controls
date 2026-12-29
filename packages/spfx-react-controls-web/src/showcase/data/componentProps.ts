@@ -158,6 +158,7 @@ import type {
   IPollProps,
   IAniversariesProps,
   IMegaMenuProps,
+  ISiteMegaMenuProps,
   PdfViewerProps,
   PhotoAlbumProps,
   QRCodeProps,
@@ -1116,6 +1117,17 @@ const MEGA_MENU_ITEM_DEF: IInterfaceDefinition = {
     { name: 'onClick', type: '(item, event) => void', description: 'Per-item click callback for leaf top-level items.' },
   ],
 };
+
+export const siteMegaMenuProps = defineProps<ISiteMegaMenuProps>({
+  context: { type: 'BaseComponentContext', description: 'SPFx context. Defaults to the SPFxControlsProvider context; without either, an informational message is rendered instead of loading tenant data.' },
+  currentHref: { type: 'string', description: 'Absolute URL of the current page (breadcrumb, selection, relative links). Defaults to window.location.href.' },
+  title: { type: 'string', description: 'Page title shown in the breadcrumb. Defaults to the current web title.' },
+  theme: { type: 'Theme', description: 'Explicit Fluent UI 9 theme. Defaults to the SPFxControlsProvider theme, then the SharePoint default theme.' },
+  locale: { type: 'string', description: 'Explicit locale override for control strings. Defaults to the host culture (page context).' },
+  configurationEditorsGroupIds: { type: 'string[] | string', description: 'Groups allowed to edit the menu. Accepts the property-panel string form ("id1, id2"); values are trimmed, de-duplicated and empty entries dropped.' },
+  scope: { type: "SiteMegaMenuScope", defaultValue: "'tenant'", description: "Configuration persistence scope: 'tenant' (App Catalog library, shared by every site), 'site' (current site library, shared by the site) or 'local' (per component instance file in the current site library). Defaults to 'tenant'." },
+  configurationId: { type: 'string', description: 'Mandatory when scope is "local". Combined with the manifest component ID to resolve sharePointMegaMenu-{componentId}-{configurationId}.json. Must be a safe filename segment; a missing or invalid value renders a localized error without any storage requests.' },
+});
 
 export const megaMenuProps = defineProps<IMegaMenuProps>({
   items: { type: 'IMegaMenuItem[]', required: true, description: 'Top-level menu items. Each item can be a leaf link, sectioned panel, custom panel, or render-hook target.', interfaceDefinition: MEGA_MENU_ITEM_DEF },

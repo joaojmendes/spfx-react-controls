@@ -1488,6 +1488,8 @@ export const ga: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Níl aon ghníomhartha sainithe",
     "WorkspaceMenuNoMenuItemsDefinedText": "Níl aon mhír roghchláir shainithe",
     "WorkspaceMenuRowActionsTooltipLabel": "Gníomhartha",
+    "WorkspaceMenuConfigurationIdError": "Ní féidir an roghchlár áitiúil a shábháladh a thaispeáint gan configurationId bailí. Cuir ar fáil aitheantas ina bhfuil litreacha, digití, fo-línte agus poncanna amháin, nó roghnaigh raon eile.",
+    "WorkspaceMenuComponentIdError": "Ní féidir an raon áitiúil a úsáid toisc nach raibh aitheantas na comhpháirte in ann a réiteach ó manifest SPFx.",
   }
 ,
   m365ServiceHealth: {

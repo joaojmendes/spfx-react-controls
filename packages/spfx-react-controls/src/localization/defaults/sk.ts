@@ -1488,6 +1488,8 @@ export const sk: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Nie sú definované žiadne akcie",
     "WorkspaceMenuNoMenuItemsDefinedText": "Nie sú definované žiadne položinky ponuky",
     "WorkspaceMenuRowActionsTooltipLabel": "Akcie",
+    "WorkspaceMenuConfigurationIdError": "Lokálne uloženú ponuku nie je možné zobraziť bez platného configurationId. Zadajte identifikátor obsahujúci iba písmená, číslice, podtržníky a bodky alebo vyberte iný rozsah.",
+    "WorkspaceMenuComponentIdError": "Miestny rozsah nie je možné použiť, pretože ID komponentu sa nepodarilo určiť z manifestu SPFx.",
   }
 ,
   m365ServiceHealth: {

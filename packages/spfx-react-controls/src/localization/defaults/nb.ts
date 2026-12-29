@@ -1488,6 +1488,8 @@ export const nb: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Ingen handlinger er definert",
     "WorkspaceMenuNoMenuItemsDefinedText": "Ingen menyelementer er definert",
     "WorkspaceMenuRowActionsTooltipLabel": "Handlinger",
+    "WorkspaceMenuConfigurationIdError": "Lokalt lagret meny kan ikke vises uten en gyldig configurationId. Oppgi en identifikator som kun inneholder bokstaver, siffer, understreker og punktum, eller velg et annet omfang.",
+    "WorkspaceMenuComponentIdError": "Det lokale omfanget kan ikke brukes fordi komponent-ID-en ikke kunne bestemmes fra SPFx-manifestet.",
   }
 ,
   m365ServiceHealth: {

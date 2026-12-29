@@ -1488,6 +1488,8 @@ export const ca: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "No hi ha accions definides",
     "WorkspaceMenuNoMenuItemsDefinedText": "No hi ha elements del menú definits",
     "WorkspaceMenuRowActionsTooltipLabel": "Accions",
+    "WorkspaceMenuConfigurationIdError": "No es pot mostrar el menú desat localment sense un configurationId vàlid. Proporcioneu un identificador que només contingui lletres, xifres, guions baixos i punts, o trieu un àmbit diferent.",
+    "WorkspaceMenuComponentIdError": "No es pot utilitzar l'àmbit local perquè no s'ha pogut resoldre la identitat del component al manifest de l'SPFx.",
   }
 ,
   m365ServiceHealth: {

@@ -24,6 +24,7 @@ import { SiteMegaMenu } from './SiteMegaMenu';
 import { SPFxContext } from '../../../spfx/SPFxContext';
 import { SPFxThemeContext, type ISPFxThemeContextValue } from '../../../spfx/SPFxThemeContext';
 import { resolveSharePointTheme } from '../../../spfx/resolveSharePointTheme';
+import { en } from '../../../localization/defaults/en';
 import type { IWorkspaceMenuConfig } from '../models/IWorkspaceMenuConfig';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -326,5 +327,29 @@ describe('SiteMegaMenu — standalone host resolution', () => {
       EDITORS_GROUP_A,
       EDITORS_GROUP_B,
     ]);
+  });
+
+  it('renders the localized configurationId error and issues no requests for an invalid local scope', async () => {
+    const stub = createStubContext();
+
+    renderWithHost(
+      stub.context,
+      <SiteMegaMenu scope="local" configurationId="../evil" />,
+    );
+    await settle(() => false);
+
+    expect(container?.textContent).toContain(en.siteMegaMenu.WorkspaceMenuConfigurationIdError);
+    expect(container?.querySelector('[role="navigation"]')).toBeNull();
+    expect(stub.getUrls).toEqual([]);
+  });
+
+  it('renders the localized configurationId error when the local scope omits it', async () => {
+    const stub = createStubContext();
+
+    renderWithHost(stub.context, <SiteMegaMenu scope="local" />);
+    await settle(() => false);
+
+    expect(container?.textContent).toContain(en.siteMegaMenu.WorkspaceMenuConfigurationIdError);
+    expect(stub.getUrls).toEqual([]);
   });
 });

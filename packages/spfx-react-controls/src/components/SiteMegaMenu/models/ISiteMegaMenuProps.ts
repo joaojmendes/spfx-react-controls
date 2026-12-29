@@ -5,6 +5,7 @@
 // ISiteMegaMenuPresentationProps and stays internal.
 import type { BaseComponentContext } from '@microsoft/sp-component-base';
 import type { Theme } from '@fluentui/react-components';
+import type { SiteMegaMenuScope } from './SiteMegaMenuScope';
 
 export interface ISiteMegaMenuProps {
   /**
@@ -42,4 +43,23 @@ export interface ISiteMegaMenuProps {
    * and empty entries dropped (same normalization as the source customizer).
    */
   configurationEditorsGroupIds?: string[] | string;
+
+  /**
+   * SM5-R: where the menu configuration is persisted.
+   * - `'tenant'` (default): the tenant App Catalog library file — backward
+   *   compatible with existing configurations.
+   * - `'site'`: the hidden "SharePoint Mega Menu" library file on the current
+   *   site; every consumer in the same site shares it.
+   * - `'local'`: a per-component, per-`configurationId` file on the current
+   *   site. Requires `configurationId`.
+   */
+  scope?: SiteMegaMenuScope;
+
+  /**
+   * SM5-R: mandatory when `scope` is `'local'`. Must be a safe filename
+   * segment (letters, digits, dots, underscores and hyphens; alphanumeric
+   * first and last character, at most 64 characters). Missing or invalid
+   * values render a localized error and never issue storage requests.
+   */
+  configurationId?: string;
 }

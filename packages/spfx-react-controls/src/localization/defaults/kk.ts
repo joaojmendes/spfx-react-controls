@@ -1488,6 +1488,8 @@ export const kk: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Әрекеттер анықталмаған",
     "WorkspaceMenuNoMenuItemsDefinedText": "Мәзір элементтері анықталмаған",
     "WorkspaceMenuRowActionsTooltipLabel": "Әрекеттер",
+    "WorkspaceMenuConfigurationIdError": "Жергілікті сақталған мәзір жарамды configurationId болмаса көрсетілмейді. Тек әріптер, сандар, астын сызу белгілері мен нүктелерден тұратын идентификатор беріңіз немесе басқа аймақты таңдаңыз.",
+    "WorkspaceMenuComponentIdError": "SPFx манифестінен компонент идентификаторын анықталмағандықтан, жергілікті аймақ пайдаланылмайды.",
   }
 ,
   m365ServiceHealth: {

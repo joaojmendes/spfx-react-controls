@@ -17,7 +17,11 @@ import { FluentUIProvider } from '../../FluentUIProvider';
 import { resolveSharePointTheme } from '../../../spfx/resolveSharePointTheme';
 import { useSPFxContext } from '../../../spfx/useSPFxContext';
 import { useSPFxTheme } from '../../../spfx/useSPFxTheme';
+import { useSiteMegaMenuStrings } from '../../../hooks/useLocalizationStrings';
 import { resolveDefaultWorkspaceMenuTitle } from '../utils/workspaceMenuBrandResolver';
+import {
+  resolveWorkspaceMenuLocalScopeIdentity,
+} from '../utils/workspaceMenuStorageTarget';
 import { SiteMegaMenuRoot } from './SiteMegaMenuRoot';
 import type { ISiteMegaMenuProps } from '../models/ISiteMegaMenuProps';
 
@@ -48,14 +52,38 @@ export const SiteMegaMenu: React.FC<ISiteMegaMenuProps> = ({
   theme: themeProp,
   locale,
   configurationEditorsGroupIds,
+  scope,
+  configurationId,
 }) => {
   // All hooks run unconditionally so the render order stays stable whether
   // or not an SPFx context is available.
   const providerContext = useSPFxContext();
   const providerTheme = useSPFxTheme();
+  const strings = useSiteMegaMenuStrings();
 
   const context = contextProp ?? providerContext;
   const theme = themeProp ?? providerTheme?.theme ?? resolveSharePointTheme();
+
+  // SM5-R: an unresolvable local scope identity (missing/invalid
+  // configurationId or unavailable manifest component ID) renders a localized
+  // error and never mounts the configuration stack, so no storage request is
+  // ever made for it.
+  const localScopeError = scope === 'local' && context
+    ? resolveWorkspaceMenuLocalScopeIdentity(context, configurationId)
+    : undefined;
+  if (localScopeError && !localScopeError.valid) {
+    return (
+      <FluentUIProvider theme={theme} applicationName="Tenant Wide Mega Menu">
+        <MessageBar intent="error">
+          <MessageBarBody>
+            {localScopeError.error === 'component-id-unavailable'
+              ? strings.WorkspaceMenuComponentIdError
+              : strings.WorkspaceMenuConfigurationIdError}
+          </MessageBarBody>
+        </MessageBar>
+      </FluentUIProvider>
+    );
+  }
 
   if (!context) {
     return (
@@ -79,6 +107,8 @@ export const SiteMegaMenu: React.FC<ISiteMegaMenuProps> = ({
       configurationEditorsGroupIds={normalizeConfigurationEditorsGroupIds(
         configurationEditorsGroupIds,
       )}
+      scope={scope}
+      configurationId={configurationId}
     />
   );
 };

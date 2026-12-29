@@ -1488,6 +1488,8 @@ export const th: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "ไม่ได้กำหนดการกระทำ",
     "WorkspaceMenuNoMenuItemsDefinedText": "ไม่ได้กำหนดรายการเมนู",
     "WorkspaceMenuRowActionsTooltipLabel": "การกระทำ",
+    "WorkspaceMenuConfigurationIdError": "ไม่สามารถแสดงเมนูที่บันทึกไว้ในท้องถิ่นได้โดยไม่มี configurationId ที่ถูกต้อง ระบุตัวระบุที่มีเฉพาะตัวอักษร ตัวเลข ขีดล่าง และจุด หรือเลือกขอบเขตอื่น",
+    "WorkspaceMenuComponentIdError": "ไม่สามารถใช้ขอบเขตท้องถิ่นได้ เนื่องจากไม่สามารถระบุ ID ของส่วนประกอบจาก มانيเฟสต์ของ SPFx ได้",
   }
 ,
   m365ServiceHealth: {

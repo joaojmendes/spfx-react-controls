@@ -504,6 +504,16 @@ export const categories = [
   },
   {
     container: 'components',
+    path: '/sitemegamenu',
+    title: 'SiteMegaMenu',
+    description:
+      'SharePoint site header mega menu: tenant-driven configuration, audience filtering, permission-aware links, and built-in actions. Renders the real control with the SPFx context inside the SPA showcase.',
+    icon: <WindowApps24Regular />,
+    count: 1,
+    color: tokens.colorPaletteBlueBorderActive,
+  },
+  {
+    container: 'components',
     path: '/navigation',
     title: 'Navigation',
     description:

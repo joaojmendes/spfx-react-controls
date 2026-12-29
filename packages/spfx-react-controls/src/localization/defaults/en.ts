@@ -1540,6 +1540,8 @@ export const en: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "No Actions Defined",
     "WorkspaceMenuNoMenuItemsDefinedText": "No Menu Items Defined",
     "WorkspaceMenuRowActionsTooltipLabel": "Actions",
+    "WorkspaceMenuConfigurationIdError": "The locally saved menu cannot be displayed without a valid configurationId. Provide an identifier containing only letters, digits, underscores and dots, or choose a different scope.",
+    "WorkspaceMenuComponentIdError": "The component ID could not be resolved from the SPFx manifest, so the local scope cannot be used.",
   }
 ,
   m365ServiceHealth: {

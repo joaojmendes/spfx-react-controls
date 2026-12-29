@@ -1488,6 +1488,8 @@ export const eu: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Ez dago ekintza definiturik",
     "WorkspaceMenuNoMenuItemsDefinedText": "Ez dago menu-elementu definiturik",
     "WorkspaceMenuRowActionsTooltipLabel": "Ekintzak",
+    "WorkspaceMenuConfigurationIdError": "Tokian gorritako menua ezin da erakutsi configurationId baliodunik gabe. Eman lektrak, zenbakiak, azpimarrak eta puntuak bakarrik dituen identificador bat, edo aukeratu beste irismen bat.",
+    "WorkspaceMenuComponentIdError": "Ezin da irismen lokala erabili, SPFx manifestutik osagaiaren identitatea ezin izan baiten argitu.",
   }
 ,
   m365ServiceHealth: {

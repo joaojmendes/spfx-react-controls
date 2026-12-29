@@ -11,6 +11,7 @@ export { SiteMegaMenuRoot } from "./components/SiteMegaMenuRoot";
 
 export type { ISiteMegaMenuProps } from "./models/ISiteMegaMenuProps";
 export type { ISiteMegaMenuRootProps } from "./models/ISiteMegaMenuRootProps";
+export type { SiteMegaMenuScope } from "./models/SiteMegaMenuScope";
 
 // Configuration contract (tenant "SharePoint Mega Menu" library file).
 export type { IWorkspaceMenuConfig } from "./models/IWorkspaceMenuConfig";

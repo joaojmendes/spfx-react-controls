@@ -1488,6 +1488,8 @@ export const bg: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Няма дефинирани действия",
     "WorkspaceMenuNoMenuItemsDefinedText": "Няма дефинирани елементи на менюто",
     "WorkspaceMenuRowActionsTooltipLabel": "Действия",
+    "WorkspaceMenuConfigurationIdError": "Локално записаното меню не може да се покаже без валиден configurationId. Въведете идентификатор, съдържащ само букви, цифри, долни черти и точки, или изберете друг обхват.",
+    "WorkspaceMenuComponentIdError": "Локалният обхват не може да се използва, защото идентификаторът на компонента не можа да бъде определен от манифеста на SPFx.",
   }
 ,
   m365ServiceHealth: {

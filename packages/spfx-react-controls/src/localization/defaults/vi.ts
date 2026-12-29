@@ -1488,6 +1488,8 @@ export const vi: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Chưa có hành động nào được xác định",
     "WorkspaceMenuNoMenuItemsDefinedText": "Chưa có mục menu nào được xác định",
     "WorkspaceMenuRowActionsTooltipLabel": "Hành động",
+    "WorkspaceMenuConfigurationIdError": "Không thể hiển thị menu đã lưu cục bộ mà không có configurationId hợp lệ. Hãy cung cấp một ID chỉ chứa chữ cái, chữ số, gạch dưới và dấu chấm, hoặc chọn phạm vi khác.",
+    "WorkspaceMenuComponentIdError": "Không thể sử dụng phạm vi cục bộ vì không thể xác định ID thành phần từ manifest SPFx.",
   }
 ,
   m365ServiceHealth: {

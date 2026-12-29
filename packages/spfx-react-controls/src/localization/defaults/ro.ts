@@ -1488,6 +1488,8 @@ export const ro: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Nu există acțiuni definite",
     "WorkspaceMenuNoMenuItemsDefinedText": "Nu există elemente de meniu definite",
     "WorkspaceMenuRowActionsTooltipLabel": "Acțiuni",
+    "WorkspaceMenuConfigurationIdError": "Meniul salvat local nu poate fi afișat fără un configurationId valid. Furnizați un identificator care conține doar litere, cifre, linii joase și puncte sau alegeți alt domeniu.",
+    "WorkspaceMenuComponentIdError": "Domeniul local nu poate fi utilizat pentru că ID-ul componentului nu a putut fi determinat din manifestul SPFx.",
   }
 ,
   m365ServiceHealth: {

@@ -1488,6 +1488,8 @@ export const az: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Əmələr təyin olunmayıb",
     "WorkspaceMenuNoMenuItemsDefinedText": "Menyu elementləri təyin olunmayıb",
     "WorkspaceMenuRowActionsTooltipLabel": "Əməllər",
+    "WorkspaceMenuConfigurationIdError": "Yerli yadda saxlanılan menyu düzgün configurationId olmadan göstərilə bilməz. Yalnız hərflər, rəqəmlər, alt xətlər və nöqtələr ehtiva edən bir müəyyənedici təqdim edin və ya başqa əhatə dairəsi seçin.",
+    "WorkspaceMenuComponentIdError": "SPFx manifestindən komponent müəyyənedicisi təyin edilə bilmədiyi üçün yerli əhatə dairəsindən istifadə edilə bilməz.",
   }
 ,
   m365ServiceHealth: {

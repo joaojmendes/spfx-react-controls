@@ -1488,6 +1488,8 @@ export const uk: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Дії не визначено",
     "WorkspaceMenuNoMenuItemsDefinedText": "Елементи меню не визначено",
     "WorkspaceMenuRowActionsTooltipLabel": "Дії",
+    "WorkspaceMenuConfigurationIdError": "Локально збережене меню не можна відобразити без дійсного configurationId. Вкажіть ідентифікатор, що містить лише літери, цифри, нижні підкреслення та крапки, або виберіть іншу область.",
+    "WorkspaceMenuComponentIdError": "Локальну область не можна використовувати, оскільки не вдалося визначити ID компонента з маніфеста SPFx.",
   }
 ,
   m365ServiceHealth: {

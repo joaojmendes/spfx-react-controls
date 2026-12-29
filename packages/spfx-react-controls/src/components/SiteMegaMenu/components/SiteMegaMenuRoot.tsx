@@ -33,6 +33,8 @@ export const SiteMegaMenuRoot: React.FC<ISiteMegaMenuRootProps> = ({
   theme,
   locale,
   configurationEditorsGroupIds,
+  scope,
+  configurationId,
 }) => {
   const {
     config,
@@ -43,6 +45,8 @@ export const SiteMegaMenuRoot: React.FC<ISiteMegaMenuRootProps> = ({
   } = useSiteMegaMenuConfigService({
     context,
     configurationEditorsGroupIds,
+    scope,
+    configurationId,
   });
   const cultureInfo = context.pageContext?.cultureInfo;
   const uiLocale =

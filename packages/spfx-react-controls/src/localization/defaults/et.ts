@@ -1488,6 +1488,8 @@ export const et: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Tegevusi ei ole määratud",
     "WorkspaceMenuNoMenuItemsDefinedText": "Menüüelemente ei ole määratud",
     "WorkspaceMenuRowActionsTooltipLabel": "Tegevused",
+    "WorkspaceMenuConfigurationIdError": "Kohalikult salvestatud menüü ei saa näidata ilma kehtiva configurationIdta. Esitage identifikaator, mis sisaldab ainult tähti, numbreid, allkriipse ja punkte, või valige teine ulatus.",
+    "WorkspaceMenuComponentIdError": "Kohalikku ulatust ei saa kasutada, kuna komponendi ID-d ei õnnestunud määrata SPFx manifestist.",
   }
 ,
   m365ServiceHealth: {

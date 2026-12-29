@@ -1488,6 +1488,8 @@ export const hu: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Nincsenek műveletek definiálva",
     "WorkspaceMenuNoMenuItemsDefinedText": "Nincsenek menüelemek definiálva",
     "WorkspaceMenuRowActionsTooltipLabel": "Műveletek",
+    "WorkspaceMenuConfigurationIdError": "A helyben mentett menü érvényes configurationId nélkül nem jeleníthető meg. Adjon meg csak betűket, számokat, aláhúzásokat és pontokat tartalmazó azonosítót, vagy válasszon másik hatókört.",
+    "WorkspaceMenuComponentIdError": "A helyi hatókört nem lehet használni, mert a komponens azonosítóját nem sikerült meghatározni az SPFx manifestből.",
   }
 ,
   m365ServiceHealth: {

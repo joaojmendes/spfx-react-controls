@@ -1488,6 +1488,8 @@ export const nl: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Geen acties gedefinieerd",
     "WorkspaceMenuNoMenuItemsDefinedText": "Geen menuitems gedefinieerd",
     "WorkspaceMenuRowActionsTooltipLabel": "Acties",
+    "WorkspaceMenuConfigurationIdError": "Lokaal opgeslagen menu kan niet worden weergegeven zonder een geldige configurationId. Geef een identificatie die alleen letters, cijfers, underscores en punten bevat, of kies een ander bereik.",
+    "WorkspaceMenuComponentIdError": "Het lokale bereik kan niet worden gebruikt omdat de component-ID niet uit het SPFx-manifest kon worden bepaald.",
   }
 ,
   m365ServiceHealth: {

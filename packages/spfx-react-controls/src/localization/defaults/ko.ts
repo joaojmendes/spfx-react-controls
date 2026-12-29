@@ -1488,6 +1488,8 @@ export const ko: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "동작이 정의되지 않았습니다",
     "WorkspaceMenuNoMenuItemsDefinedText": "메뉴 항목이 정의되지 않았습니다",
     "WorkspaceMenuRowActionsTooltipLabel": "동작",
+    "WorkspaceMenuConfigurationIdError": "로컬에 저장된 메뉴는 유효한 configurationId 없이는 표시할 수 없습니다. 문자, 숫자, 밑줄 및 마침표만 포함된 식별자를 지정하거나 다른 범위를 선택하세요.",
+    "WorkspaceMenuComponentIdError": "SPFx 설명문에서 구성 요소 ID를 확인할 수 없어 로컬 범위를 사용할 수 없습니다.",
   }
 ,
   m365ServiceHealth: {

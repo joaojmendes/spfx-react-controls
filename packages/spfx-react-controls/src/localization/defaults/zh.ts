@@ -1488,6 +1488,8 @@ export const zh: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "未定义任何操作",
     "WorkspaceMenuNoMenuItemsDefinedText": "未定义任何菜单项",
     "WorkspaceMenuRowActionsTooltipLabel": "操作",
+    "WorkspaceMenuConfigurationIdError": "没有有效的 configurationId 时，无法显示本地保存的菜单。请提供仅包含字母、数字、下划线和句点的标识符，或选择其他范围。",
+    "WorkspaceMenuComponentIdError": "无法从 SPFx 清单解析组件 ID，因此无法使用本地范围。",
   }
 ,
   m365ServiceHealth: {

@@ -1488,6 +1488,8 @@ export const el: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Δεν έχουν οριστεί ενέργειες",
     "WorkspaceMenuNoMenuItemsDefinedText": "Δεν έχουν οριστεί στοιχεία μενού",
     "WorkspaceMenuRowActionsTooltipLabel": "Ενέργειες",
+    "WorkspaceMenuConfigurationIdError": "Το τοπικά αποθηκευμένο μενού δεν μπορεί να εμφανιστεί χωρίς έγκυρο configurationId. Δώστε ένα αναγνωριστικό που να περιέχει μόνο γράμματα, ψηφία, παύλες κάτω και τελείες ή επιλέξτε άλλη εμβέλεια.",
+    "WorkspaceMenuComponentIdError": "Δεν είναι δυνατή η χρήση της τοπικής εμβέλειας επειδή το αναγνωριστικό του στοιχείου δεν ήταν δυνατός ο προσδιορισμός από το manifest του SPFx.",
   }
 ,
   m365ServiceHealth: {

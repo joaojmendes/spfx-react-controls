@@ -6,7 +6,7 @@
 // they name this port; `context` typed as BaseComponentContext (the source
 // implementation only used BaseComponentContext members even though its
 // options declared ApplicationCustomizerContext).
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { BaseComponentContext } from '@microsoft/sp-component-base';
 import {
   SPHttpClient,
@@ -26,6 +26,7 @@ import type { ISiteMegaMenuAuthorizationGeneration } from '../models/ISiteMegaMe
 import type { ISiteMegaMenuAuthorizationScope } from '../models/ISiteMegaMenuAuthorizationScope';
 import type { ISiteMegaMenuConfigSnapshot } from '../models/ISiteMegaMenuConfigSnapshot';
 import type { IPermissionCacheEntry } from '../models/IPermissionCacheEntry';
+import type { ISharePointWebPermissionsPayload } from '../utils/workspaceMenuSitePermissions';
 import type { IPermissionCheckResult } from '../models/IPermissionCheckResult';
 import type { ISharePointListRestItem } from '../models/ISharePointListRestItem';
 import type { ISharePointMegaMenuConfigFile } from '../models/ISharePointMegaMenuConfigFile';
@@ -35,6 +36,7 @@ import type { IUseSiteMegaMenuConfigServiceOptions } from '../models/IUseSiteMeg
 import type { IUseSiteMegaMenuConfigServiceResult } from '../models/IUseSiteMegaMenuConfigServiceResult';
 import type { IWorkspaceMenuAudienceMembership } from '../models/IWorkspaceMenuAudienceMembership';
 import type { IWorkspaceMenuConfig } from '../models/IWorkspaceMenuConfig';
+import type { IWorkspaceMenuStorageTarget } from '../models/IWorkspaceMenuStorageTarget';
 import type { SharePointMegaMenuSaveState } from '../models/SharePointMegaMenuSaveState';
 import {
   SHAREPOINT_MEGA_MENU_FOLDER_NAME,
@@ -46,6 +48,8 @@ import {
   hasConfiguredEditorGroupMembership,
   hasTenantAdministratorRoleTemplateId,
 } from '../utils/workspaceMenuAuthorization';
+import { resolveWorkspaceMenuStorageTarget } from '../utils/workspaceMenuStorageTarget';
+import { hasWebManagePermissions } from '../utils/workspaceMenuSitePermissions';
 import { assertWorkspaceMenuConfigUrlsAreSafe } from '../utils/workspaceMenuUrlValidation';
 import {
   collectWorkspaceMenuAudienceGroupIds,
@@ -91,7 +95,6 @@ const assertMutationAllowed = (isMutationAllowed: () => boolean): void => {
   }
 };
 
-const CONFIG_FILE_NAME = 'sharePointMegaMenu.json';
 const DOCUMENT_LIBRARY_BASE_TEMPLATE = 101;
 const MICROSOFT_GRAPH_RESOURCE_ENDPOINT = 'https://graph.microsoft.com';
 const APP_CATALOG_PATH = '/sites/appcatalog';
@@ -140,9 +143,15 @@ const writeCachedAppCatalogUrl = (context: BaseComponentContext, appCatalogUrl: 
   }
 };
 
-const createConfigCacheKey = (context: BaseComponentContext, appCatalogUrl: string): string => {
+// SM5-R: the configuration cache is isolated by scope storage identity
+// (scope + storage web + file name) and user, so tenant/site/local targets
+// never share a cached configuration. The 24h TTL is unchanged.
+const createConfigCacheKey = (
+  context: BaseComponentContext,
+  storageTarget: Pick<IWorkspaceMenuStorageTarget, 'identityKey'>,
+): string => {
   const loginName = context.pageContext.user?.loginName ?? context.pageContext.user?.email ?? 'anonymous';
-  return `spteck-mega-menu-config:${appCatalogUrl.toLocaleLowerCase()}:${loginName.toLocaleLowerCase()}`;
+  return `spteck-mega-menu-config:${storageTarget.identityKey}:${loginName.toLocaleLowerCase()}`;
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -150,10 +159,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const readCachedConfig = (
   context: BaseComponentContext,
-  appCatalogUrl: string,
+  storageTarget: Pick<IWorkspaceMenuStorageTarget, 'identityKey'>,
 ): IWorkspaceMenuConfig | undefined => {
   try {
-    const cacheKey = createConfigCacheKey(context, appCatalogUrl);
+    const cacheKey = createConfigCacheKey(context, storageTarget);
     const raw = window.localStorage.getItem(cacheKey);
     if (!raw) return undefined;
     const cached = JSON.parse(raw) as ICachedWorkspaceMenuConfig;
@@ -174,20 +183,23 @@ const readCachedConfig = (
 
 const writeCachedConfig = (
   context: BaseComponentContext,
-  appCatalogUrl: string,
+  storageTarget: Pick<IWorkspaceMenuStorageTarget, 'identityKey'>,
   config: IWorkspaceMenuConfig,
 ): void => {
   try {
     const cached: ICachedWorkspaceMenuConfig = { cachedAt: Date.now(), config };
-    window.localStorage.setItem(createConfigCacheKey(context, appCatalogUrl), JSON.stringify(cached));
+    window.localStorage.setItem(createConfigCacheKey(context, storageTarget), JSON.stringify(cached));
   } catch {
     // The network result remains authoritative when storage is unavailable.
   }
 };
 
-const removeCachedConfig = (context: BaseComponentContext, appCatalogUrl: string): void => {
+const removeCachedConfig = (
+  context: BaseComponentContext,
+  storageTarget: Pick<IWorkspaceMenuStorageTarget, 'identityKey'>,
+): void => {
   try {
-    window.localStorage.removeItem(createConfigCacheKey(context, appCatalogUrl));
+    window.localStorage.removeItem(createConfigCacheKey(context, storageTarget));
   } catch {
     // A stale cache cannot be removed when storage is unavailable.
   }
@@ -468,15 +480,16 @@ const readConfigFileFromLibrary = async (
   context: BaseComponentContext,
   rootWebUrl: string,
   library: ISharePointStorageLibrary,
+  fileName: string,
 ): Promise<ISharePointMegaMenuConfigFile | undefined> => readConfigFileAtPath(
   context,
   rootWebUrl,
-  joinServerRelativePath(library.rootFolderServerRelativeUrl, CONFIG_FILE_NAME),
+  joinServerRelativePath(library.rootFolderServerRelativeUrl, fileName),
 );
 
-const resolveExpectedConfigFilePath = (rootWebUrl: string): string => {
+const resolveExpectedConfigFilePath = (rootWebUrl: string, fileName: string): string => {
   const rootWebPath = new URL(rootWebUrl).pathname.replace(/\/$/, '');
-  return `${rootWebPath}/${SHAREPOINT_MEGA_MENU_FOLDER_NAME}/${CONFIG_FILE_NAME}`;
+  return `${rootWebPath}/${SHAREPOINT_MEGA_MENU_FOLDER_NAME}/${fileName}`;
 };
 
 /**
@@ -489,24 +502,26 @@ const resolveExpectedConfigFilePath = (rootWebUrl: string): string => {
 const readSharePointMegaMenuConfigReadOnly = async (
   context: BaseComponentContext,
   rootWebUrl: string,
+  fileName: string,
 ): Promise<ISharePointMegaMenuReadOnlyResult> => {
-  const expectedFilePath = resolveExpectedConfigFilePath(rootWebUrl);
+  const expectedFilePath = resolveExpectedConfigFilePath(rootWebUrl, fileName);
   const directConfigFile = await readConfigFileAtPath(context, rootWebUrl, expectedFilePath);
   if (directConfigFile) return { configFile: directConfigFile, libraryExists: true };
 
   const library = await fetchSharePointWorkspaceLibrary(context, rootWebUrl);
   if (!library) return { libraryExists: false };
 
-  const expectedLibraryPath = expectedFilePath.slice(0, -(`/${CONFIG_FILE_NAME}`.length));
+  const expectedLibraryPath = expectedFilePath.slice(0, -(`/${fileName}`.length));
   const configFile = library.rootFolderServerRelativeUrl.toLocaleLowerCase() === expectedLibraryPath.toLocaleLowerCase()
     ? undefined
-    : await readConfigFileFromLibrary(context, rootWebUrl, library);
+    : await readConfigFileFromLibrary(context, rootWebUrl, library, fileName);
   return { library, configFile, libraryExists: true };
 };
 
 const readSharePointMegaMenuConfig = async (
   context: BaseComponentContext,
   rootWebUrl: string,
+  fileName: string,
   canEnsureLibrary: boolean,
   isMutationAllowed: () => boolean,
 ): Promise<ISharePointMegaMenuConfigFile | undefined> => {
@@ -516,19 +531,20 @@ const readSharePointMegaMenuConfig = async (
 
   if (!library) return undefined;
 
-  return readConfigFileFromLibrary(context, rootWebUrl, library);
+  return readConfigFileFromLibrary(context, rootWebUrl, library, fileName);
 };
 
 const writeSharePointMegaMenuConfig = async (
   context: BaseComponentContext,
   rootWebUrl: string,
+  fileName: string,
   config: ISharePointMegaMenuConfigFile,
   isMutationAllowed: () => boolean,
 ): Promise<void> => {
   const library = await ensureSharePointWorkspaceLibrary(context, rootWebUrl, isMutationAllowed);
   const endpoint = `${rootWebUrl}/_api/web/GetFolderByServerRelativePath(decodedUrl='${escapeODataString(
     library.rootFolderServerRelativeUrl,
-  )}')/Files/addUsingPath(DecodedUrl='${escapeODataString(CONFIG_FILE_NAME)}',Overwrite=true)`;
+  )}')/Files/addUsingPath(DecodedUrl='${escapeODataString(fileName)}',Overwrite=true)`;
 
   // SM2A final lifecycle hardening (deviation from source): the guard runs
   // again after the provisioning await, immediately before this write.
@@ -593,14 +609,41 @@ const writeCachedPermissions = (cacheKey: string, entry: IPermissionCacheEntry):
 export const useSiteMegaMenuConfigService = ({
   context,
   configurationEditorsGroupIds = [],
+  scope,
+  configurationId,
 }: IUseSiteMegaMenuConfigServiceOptions): IUseSiteMegaMenuConfigServiceResult => {
   const normalizedConfigurationEditorsGroupIds = useStableConfigurationEditorGroupIds(
     configurationEditorsGroupIds,
   );
+  // SM5-R: the App Catalog is only discovered and only used as storage web
+  // for the tenant scope; site/local scopes store on the current site web.
+  const activeScope = scope ?? 'tenant';
   const initialAppCatalogUrlRef = useRef(
-    readCachedAppCatalogUrl(context) ?? resolveFallbackAppCatalogUrl(context),
+    activeScope === 'tenant'
+      ? readCachedAppCatalogUrl(context) ?? resolveFallbackAppCatalogUrl(context)
+      : '',
   );
   const [appCatalogUrl, setAppCatalogUrl] = useState(initialAppCatalogUrlRef.current);
+  // SM5-R storage-target resolver: determines the storage web URL, library
+  // name, configuration file name and scope identity for every read/write and
+  // cache operation. An unresolvable local identity (missing/invalid
+  // configurationId or unavailable manifest component ID) yields null: the
+  // hook then issues NO storage requests and fails closed, and the public
+  // control surfaces the localized error before mounting this hook.
+  const storageTarget = useMemo<IWorkspaceMenuStorageTarget | null>(() => {
+    try {
+      return resolveWorkspaceMenuStorageTarget({
+        context,
+        scope: activeScope,
+        configurationId,
+        tenantWebUrl: appCatalogUrl,
+      });
+    } catch {
+      return null;
+    }
+    // configurationId is a primitive; appCatalogUrl is the active tenant
+    // catalog (empty for site/local scopes, where it is not used).
+  }, [context, activeScope, configurationId, appCatalogUrl]);
   // SM2B hardening: render-phase mirror of the ACTIVE App Catalog URL, so the
   // stable audience-snapshot writer below always stamps snapshots with the
   // current catalog without participating in effect/callback dependency
@@ -624,19 +667,23 @@ export const useSiteMegaMenuConfigService = ({
     context,
     editorsKey: normalizedConfigurationEditorsGroupIds.join(','),
     catalogUrl: initialAppCatalogUrlRef.current,
+    storageKey: storageTarget?.identityKey ?? 'unresolved',
   });
   if (
     authorizationGenerationRef.current.context !== context
     || authorizationGenerationRef.current.editorsKey !== normalizedConfigurationEditorsGroupIds.join(',')
-    || authorizationGenerationRef.current.catalogUrl !== appCatalogUrl
+    || authorizationGenerationRef.current.storageKey !== (storageTarget?.identityKey ?? 'unresolved')
   ) {
     authorizationGenerationRef.current = {
       context,
       editorsKey: normalizedConfigurationEditorsGroupIds.join(','),
       catalogUrl: appCatalogUrl,
+      storageKey: storageTarget?.identityKey ?? 'unresolved',
     };
   }
-  const initialConfigRef = useRef(readCachedConfig(context, appCatalogUrl));
+  const initialConfigRef = useRef(
+    storageTarget ? readCachedConfig(context, storageTarget) : undefined,
+  );
   // SM2A generation-bound authorization (deviation from source): configuration
   // is stored as a snapshot bound to the generation and App Catalog it was
   // loaded or saved under. The exposed configuration is derived: it is only
@@ -652,9 +699,13 @@ export const useSiteMegaMenuConfigService = ({
       }
       : null,
   );
+  // SM5-R: snapshots and decisions are bound to the storage identity, so a
+  // scope/configurationId change (which installs a fresh generation) can never
+  // expose the previous target's configuration, authorization or audience.
   const config = configSnapshot !== null
     && configSnapshot.generation === authorizationGenerationRef.current
-    && configSnapshot.catalogUrl === appCatalogUrl
+    && storageTarget !== null
+    && configSnapshot.generation.storageKey === storageTarget.identityKey
     ? configSnapshot.config
     : undefined;
   // SM2B first-committed-render hardening (deviation from source): the
@@ -682,7 +733,8 @@ export const useSiteMegaMenuConfigService = ({
     });
   }, []);
   const audienceMembership = audienceSnapshot.generation === authorizationGenerationRef.current
-    && audienceSnapshot.catalogUrl === appCatalogUrl
+    && storageTarget !== null
+    && audienceSnapshot.generation.storageKey === storageTarget.identityKey
     ? audienceSnapshot.membership
     : EMPTY_AUDIENCE_MEMBERSHIP;
   // SM2A generation-bound authorization (deviation from source): canManageMenu
@@ -704,7 +756,8 @@ export const useSiteMegaMenuConfigService = ({
   );
   const canManageMenu = authorizationDecision !== null
     && authorizationDecision.generation === authorizationGenerationRef.current
-    && authorizationDecision.catalogUrl === appCatalogUrl
+    && storageTarget !== null
+    && authorizationDecision.generation.storageKey === storageTarget.identityKey
     && authorizationDecision.canManageMenu;
   const [isLoading, setIsLoading] = useState(!initialConfigRef.current);
   const [saveState, setSaveState] = useState<SharePointMegaMenuSaveState>('idle');
@@ -742,11 +795,14 @@ export const useSiteMegaMenuConfigService = ({
   // retained across the unmount.
   useEffect(() => () => {
     authorizationEpochRef.current += 1;
-    authorizationGenerationRef.current = { context: null, editorsKey: '', catalogUrl: '' };
+    authorizationGenerationRef.current = { context: null, editorsKey: '', catalogUrl: '', storageKey: '' };
     authorizationDecisionRef.current = null;
   }, []);
 
+  // SM5-R: the Tenant App Catalog is only discovered for the tenant scope;
+  // site/local scopes never touch the catalog.
   useEffect(() => {
+    if (activeScope !== 'tenant') return undefined;
     let cancelled = false;
     const endpoint = `${context.pageContext.site.absoluteUrl}/_api/SP_TenantSettings_Current`;
 
@@ -765,7 +821,7 @@ export const useSiteMegaMenuConfigService = ({
     return () => {
       cancelled = true;
     };
-  }, [context]);
+  }, [activeScope, context]);
 
   // SM2A security hardening (deviation from source): the load effect keeps
   // this ref in sync with the authorization scope it is running under. Queued
@@ -802,6 +858,23 @@ export const useSiteMegaMenuConfigService = ({
     };
     graphClientCacheRef.current = entry;
     return entry.promise;
+  }, [context]);
+
+  // SM5-R site/local authorization: one lightweight effective-permissions
+  // probe on the current web (approved policy — no additional probes or
+  // authorization layers). SharePoint remains the enforcement boundary; a
+  // failed or denied probe fails closed (no manage permission).
+  const checkCurrentWebManagePermission = useCallback(async (): Promise<boolean> => {
+    try {
+      const payload = await getSharePointJson<ISharePointWebPermissionsPayload>(
+        context,
+        `${context.pageContext.web.absoluteUrl}/_api/web?$select=EffectiveBasePermissions`,
+      );
+      return hasWebManagePermissions(payload);
+    } catch (error) {
+      console.warn('SiteMegaMenu: failed to resolve current-web manage permission.', error);
+      return false;
+    }
   }, [context]);
 
   const checkCurrentUserMembership = useCallback(async (groupIds: readonly string[]): Promise<string[]> => {
@@ -918,14 +991,18 @@ export const useSiteMegaMenuConfigService = ({
       // new tenant. Re-derive the URL from the new tenant's own cache or
       // fallback; when it differs from the active URL, hand loading over to
       // the state-driven re-run so no request ever targets the old tenant.
-      const tenantKey = String(context.pageContext?.legacyPageContext?.aadTenantId ?? '').trim()
-        || context.pageContext.site.absoluteUrl;
-      if (activeTenantKeyRef.current !== tenantKey) {
-        activeTenantKeyRef.current = tenantKey;
-        const tenantCatalogUrl = readCachedAppCatalogUrl(context) ?? resolveFallbackAppCatalogUrl(context);
-        if (tenantCatalogUrl !== appCatalogUrl) {
-          setAppCatalogUrl(tenantCatalogUrl);
-          return;
+      // SM5-R: the App Catalog is tenant-scope storage only; other scopes
+      // never re-derive it.
+      if (activeScope === 'tenant') {
+        const tenantKey = String(context.pageContext?.legacyPageContext?.aadTenantId ?? '').trim()
+          || context.pageContext.site.absoluteUrl;
+        if (activeTenantKeyRef.current !== tenantKey) {
+          activeTenantKeyRef.current = tenantKey;
+          const tenantCatalogUrl = readCachedAppCatalogUrl(context) ?? resolveFallbackAppCatalogUrl(context);
+          if (tenantCatalogUrl !== appCatalogUrl) {
+            setAppCatalogUrl(tenantCatalogUrl);
+            return;
+          }
         }
       }
     }
@@ -937,6 +1014,18 @@ export const useSiteMegaMenuConfigService = ({
     // made under, so a superseded run can never authorize or expose state
     // for the current generation.
     const effectGeneration = authorizationGenerationRef.current;
+    // SM5-R: an unresolvable local identity (or a scope whose storage target
+    // is not ready) issues NO storage request; the control surfaces the
+    // localized error before this hook would render anything.
+    if (!storageTarget) {
+      setIsLoading(false);
+      return () => {
+        cancelled = true;
+      };
+    }
+    const effectStorageTarget = storageTarget;
+    const effectStorageWebUrl = effectStorageTarget.storageWebUrl;
+    const effectFileName = effectStorageTarget.fileName;
 
     const loadConfig = async (): Promise<void> => {
       const canApplyResult = (): boolean =>
@@ -945,10 +1034,10 @@ export const useSiteMegaMenuConfigService = ({
         mutationRevisionAtStart === localMutationRevisionRef.current &&
         authorizationGenerationRef.current === effectGeneration;
 
-      const cachedConfig = readCachedConfig(context, appCatalogUrl);
+      const cachedConfig = readCachedConfig(context, effectStorageTarget);
       if (cachedConfig && mutationRevisionAtStart === localMutationRevisionRef.current) {
         configRef.current = cachedConfig;
-        setConfigSnapshot({ generation: effectGeneration, catalogUrl: appCatalogUrl, config: cachedConfig });
+        setConfigSnapshot({ generation: effectGeneration, catalogUrl: effectStorageWebUrl, config: cachedConfig });
         setAudienceMembership(createInitialAudienceMembership(context, cachedConfig));
         setIsLoading(false);
         resolveAudienceMembership(cachedConfig).then((membership) => {
@@ -961,40 +1050,57 @@ export const useSiteMegaMenuConfigService = ({
       }
 
       const loginName = context.pageContext?.user?.loginName ?? '';
-      const cacheKey = `${appCatalogUrl}|${loginName}|${normalizedConfigurationEditorsGroupIds.join(',')}`;
+      // SM5-R: the permission cache is isolated by scope storage identity
+      // (scope + storage web + file name) and user; the 5-minute TTL is
+      // unchanged.
+      const cacheKey = `${effectStorageTarget.identityKey}|${loginName}|${normalizedConfigurationEditorsGroupIds.join(',')}`;
       const now = Date.now();
       const cachedPermissions = readCachedPermissions(cacheKey);
       const permissionsPromise: Promise<IPermissionCheckResult> =
         cachedPermissions && cachedPermissions.expiresAt > now
           ? Promise.resolve(cachedPermissions)
+          // SM5-R approved authorization policy: the tenant-administrator
+          // check runs ONLY for the tenant scope. Site/local scopes instead
+          // probe the current web's effective ManageWeb/ManageLists permission
+          // (one lightweight request); SharePoint enforces actual permissions
+          // on every read/write regardless of this client-side gate.
           : Promise.all([
-              checkTenantAdministratorRole().catch((error) => {
-                console.warn('SharePointMegaMenu: failed to resolve tenant administrator role.', error);
-                return false;
-              }),
+              activeScope === 'tenant'
+                ? checkTenantAdministratorRole().catch((error) => {
+                    console.warn('SharePointMegaMenu: failed to resolve tenant administrator role.', error);
+                    return false;
+                  })
+                : Promise.resolve(undefined),
+              activeScope === 'tenant'
+                ? Promise.resolve(false)
+                : checkCurrentWebManagePermission(),
               checkConfiguredGroupMembership().catch((error) => {
                 console.warn('SharePointMegaMenu: failed to resolve configured editor group membership.', error);
                 return false;
               }),
-            ]).then(([hasTenantAdministratorRole, isConfiguredEditorGroupMember]) => {
+            ]).then(([hasTenantAdministratorRole, hasWebManagePermission, isConfiguredEditorGroupMember]) => {
               const entry: IPermissionCacheEntry = {
-                hasTenantAdministratorRole,
+                hasTenantAdministratorRole: hasTenantAdministratorRole ?? false,
                 isConfiguredEditorGroupMember,
                 expiresAt: now + PERMISSION_CACHE_TTL_MS,
+                ...(activeScope === 'tenant' ? {} : { hasWebManagePermission: hasWebManagePermission ?? false }),
               };
               writeCachedPermissions(cacheKey, entry);
               return entry;
             });
 
       const userCanManagePromise = permissionsPromise.then((permissions) => {
-        const userCanManage = canManageWorkspaceMenu({
-          isTenantAdministrator: permissions.hasTenantAdministratorRole,
-          isConfiguredEditorGroupMember: permissions.isConfiguredEditorGroupMember,
-        });
+        const userCanManage = activeScope === 'tenant'
+          ? canManageWorkspaceMenu({
+              isTenantAdministrator: permissions.hasTenantAdministratorRole,
+              isConfiguredEditorGroupMember: permissions.isConfiguredEditorGroupMember,
+            })
+          : permissions.hasWebManagePermission === true
+            || permissions.isConfiguredEditorGroupMember;
         if (!cancelled) {
           applyAuthorizationDecision({
             generation: effectGeneration,
-            catalogUrl: appCatalogUrl,
+            catalogUrl: effectStorageWebUrl,
             canManageMenu: userCanManage,
           });
         }
@@ -1005,13 +1111,13 @@ export const useSiteMegaMenuConfigService = ({
         if (!canApplyResult()) return;
         const workspaceMenuConfig = remoteConfig?.workspaceMenuConfig;
         configRef.current = workspaceMenuConfig;
-        setConfigSnapshot({ generation: effectGeneration, catalogUrl: appCatalogUrl, config: workspaceMenuConfig });
+        setConfigSnapshot({ generation: effectGeneration, catalogUrl: effectStorageWebUrl, config: workspaceMenuConfig });
         setAudienceMembership(createInitialAudienceMembership(context, workspaceMenuConfig));
         setSaveState('idle');
         setIsLoading(false);
 
-        if (workspaceMenuConfig) writeCachedConfig(context, appCatalogUrl, workspaceMenuConfig);
-        else removeCachedConfig(context, appCatalogUrl);
+        if (workspaceMenuConfig) writeCachedConfig(context, effectStorageTarget, workspaceMenuConfig);
+        else removeCachedConfig(context, effectStorageTarget);
 
         resolveAudienceMembership(workspaceMenuConfig).then((membership) => {
           if (canApplyResult()) setAudienceMembership(membership);
@@ -1022,7 +1128,11 @@ export const useSiteMegaMenuConfigService = ({
 
       let readOnlyResult: ISharePointMegaMenuReadOnlyResult;
       try {
-        readOnlyResult = await readSharePointMegaMenuConfigReadOnly(context, appCatalogUrl);
+        readOnlyResult = await readSharePointMegaMenuConfigReadOnly(
+          context,
+          effectStorageWebUrl,
+          effectFileName,
+        );
         applyConfig(readOnlyResult.configFile);
       } catch (error) {
         console.error('SharePointMegaMenu: failed to load menu configuration.', error);
@@ -1043,12 +1153,18 @@ export const useSiteMegaMenuConfigService = ({
           // guard is threaded into every mutation inside the provisioning
           // call, so a cancellation during an awaited request still blocks
           // the next POST.
-          applyConfig(await readSharePointMegaMenuConfig(context, appCatalogUrl, true, canApplyResult));
+          applyConfig(await readSharePointMegaMenuConfig(
+            context,
+            effectStorageWebUrl,
+            effectFileName,
+            true,
+            canApplyResult,
+          ));
         } catch (error) {
           console.error('SharePointMegaMenu: failed to provision menu configuration storage.', error);
         }
       } else if (readOnlyResult.library && userCanManage && !readOnlyResult.library.hidden) {
-        setSharePointLibraryHidden(context, appCatalogUrl, readOnlyResult.library.id, canApplyResult).catch((error) => {
+        setSharePointLibraryHidden(context, effectStorageWebUrl, readOnlyResult.library.id, canApplyResult).catch((error) => {
           console.warn('SharePointMegaMenu: failed to re-hide workspace library.', error);
         });
       }
@@ -1063,13 +1179,16 @@ export const useSiteMegaMenuConfigService = ({
       cancelled = true;
     };
   }, [
+    activeScope,
     appCatalogUrl,
     applyAuthorizationDecision,
     checkConfiguredGroupMembership,
+    checkCurrentWebManagePermission,
     checkTenantAdministratorRole,
     context,
     normalizedConfigurationEditorsGroupIds,
     resolveAudienceMembership,
+    storageTarget,
   ]);
 
   // SM2A callback lifecycle fix (deviation from source): bind the callback
@@ -1078,9 +1197,13 @@ export const useSiteMegaMenuConfigService = ({
   // letting a retained callback acquire the current generation after an
   // A -> B -> A transition or an unmount.
   const persistConfigGeneration = authorizationGenerationRef.current;
+  // SM5-R: the save is bound to the storage target (scope storage web + file
+  // name) its generation was created under, so a property change can never
+  // redirect a queued or retained save to another scope/configuration.
+  const persistConfigStorageTarget = storageTarget;
   const persistConfig = useCallback(
     (updated: IWorkspaceMenuConfig): Promise<void> => {
-      if (!canManageMenu || !appCatalogUrl) {
+      if (!canManageMenu || !persistConfigStorageTarget) {
         return Promise.reject(new Error('The shared menu configuration is not available for saving.'));
       }
 
@@ -1116,7 +1239,7 @@ export const useSiteMegaMenuConfigService = ({
         && authorizationDecisionRef.current !== null
         && authorizationDecisionRef.current.canManageMenu
         && authorizationDecisionRef.current.generation === persistConfigGeneration
-        && authorizationDecisionRef.current.catalogUrl === appCatalogUrl;
+        && authorizationDecisionRef.current.generation.storageKey === persistConfigStorageTarget.identityKey;
 
       if (!isSaveScopeCurrent()) {
         return Promise.reject(new SiteMegaMenuStaleScopeError(
@@ -1127,8 +1250,8 @@ export const useSiteMegaMenuConfigService = ({
       const configFile = createConfigFile(context, updated);
       localMutationRevisionRef.current += 1;
       configRef.current = updated;
-      setConfigSnapshot({ generation: persistConfigGeneration, catalogUrl: appCatalogUrl, config: updated });
-      writeCachedConfig(context, appCatalogUrl, updated);
+      setConfigSnapshot({ generation: persistConfigGeneration, catalogUrl: persistConfigStorageTarget.storageWebUrl, config: updated });
+      writeCachedConfig(context, persistConfigStorageTarget, updated);
       setAudienceMembership(createInitialAudienceMembership(context, updated));
       setSaveState('saving');
 
@@ -1144,7 +1267,13 @@ export const useSiteMegaMenuConfigService = ({
           // SM2A final lifecycle hardening (deviation from source): the same
           // guard is threaded into every mutation inside the write, including
           // after the provisioning await inside writeSharePointMegaMenuConfig.
-          return writeSharePointMegaMenuConfig(context, appCatalogUrl, configFile, isSaveScopeCurrent);
+          return writeSharePointMegaMenuConfig(
+            context,
+            persistConfigStorageTarget.storageWebUrl,
+            persistConfigStorageTarget.fileName,
+            configFile,
+            isSaveScopeCurrent,
+          );
         })
         .then(async () => {
           // Re-assert the successfully persisted snapshot. A slower configuration
@@ -1156,8 +1285,8 @@ export const useSiteMegaMenuConfigService = ({
           }
 
           configRef.current = updated;
-          setConfigSnapshot({ generation: persistConfigGeneration, catalogUrl: appCatalogUrl, config: updated });
-          writeCachedConfig(context, appCatalogUrl, updated);
+          setConfigSnapshot({ generation: persistConfigGeneration, catalogUrl: persistConfigStorageTarget.storageWebUrl, config: updated });
+          writeCachedConfig(context, persistConfigStorageTarget, updated);
           const membership = await resolveAudienceMembership(updated);
           if (!isSaveScopeCurrent()) {
             throw new SiteMegaMenuStaleScopeError(
@@ -1182,11 +1311,11 @@ export const useSiteMegaMenuConfigService = ({
       return saveRequest;
     },
     [
-      appCatalogUrl,
       canManageMenu,
       context,
       normalizedConfigurationEditorsGroupIds,
       persistConfigGeneration,
+      persistConfigStorageTarget,
       resolveAudienceMembership,
     ],
   );

@@ -1488,6 +1488,8 @@ export const tr: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Eylem tanımlanmadı",
     "WorkspaceMenuNoMenuItemsDefinedText": "Menü öğesi tanımlanmadı",
     "WorkspaceMenuRowActionsTooltipLabel": "Eylemler",
+    "WorkspaceMenuConfigurationIdError": "Yerel olarak kaydedilen menü, geçerli bir configurationId olmadan gösterilemez. Yalnızca harf, rakam, alt çizgi ve nokta içeren bir kimlik verin veya farklı bir kapsam seçin.",
+    "WorkspaceMenuComponentIdError": "SPFx manifestosundan bileşen kimliği çözülemediği için yerel kapsam kullanılamaz.",
   }
 ,
   m365ServiceHealth: {

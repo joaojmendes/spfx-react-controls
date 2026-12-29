@@ -1488,6 +1488,8 @@ export const lt: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Nėra apibrėžtų veiksmų",
     "WorkspaceMenuNoMenuItemsDefinedText": "Nėra apibrėžtų meniu elementų",
     "WorkspaceMenuRowActionsTooltipLabel": "Veiksmai",
+    "WorkspaceMenuConfigurationIdError": "Vietiškai įrašyto meniu negalima rodyti be galiojančio configurationId. Pateikite identifikatorių, kuriame yra tik raidžių, skaitmenų, pabraukimų ir taškų, arba pasirinkite kitą apimtį.",
+    "WorkspaceMenuComponentIdError": "Vietinės apimties negalima naudoti, nes nepavyko nustatyti komponento ID iš SPFx manifesto.",
   }
 ,
   m365ServiceHealth: {

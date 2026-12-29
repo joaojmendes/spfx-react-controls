@@ -1488,6 +1488,8 @@ export const hr: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Nema definiranih radnji",
     "WorkspaceMenuNoMenuItemsDefinedText": "Nema definiranih stavki izbornika",
     "WorkspaceMenuRowActionsTooltipLabel": "Radnje",
+    "WorkspaceMenuConfigurationIdError": "Lokalno spremljeni izbornik ne može se prikazati bez valjanog configurationId-a. Navedite identifikator koji sadrži samo slova, znamenke, donje crte i točke ili odaberite drugi opseg.",
+    "WorkspaceMenuComponentIdError": "Lokalni opseg se ne može koristiti jer identifikator komponente nije moguće odrediti iz SPFx manifesta.",
   }
 ,
   m365ServiceHealth: {

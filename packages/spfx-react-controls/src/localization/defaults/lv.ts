@@ -1488,6 +1488,8 @@ export const lv: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Nav definēta neviena darbība",
     "WorkspaceMenuNoMenuItemsDefinedText": "Nav definēti izvēlnes elementi",
     "WorkspaceMenuRowActionsTooltipLabel": "Darbības",
+    "WorkspaceMenuConfigurationIdError": "Lokāli saglabāto izvēlni nevar rādīt bez derīgu configurationId. Norādiet identifikatoru, kas satur tikai burtus, ciparus, apakšsvītras un punktus, vai izvēlieties citu diapazonu.",
+    "WorkspaceMenuComponentIdError": "Lokālo diapazonu nevar izmantot, jo komponentes ID neizdevās noteikt no SPFx manifesta.",
   }
 ,
   m365ServiceHealth: {

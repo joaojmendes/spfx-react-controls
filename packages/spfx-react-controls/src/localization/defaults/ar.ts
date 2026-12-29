@@ -1488,6 +1488,8 @@ export const ar: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "لا توجد إجراءات محددة",
     "WorkspaceMenuNoMenuItemsDefinedText": "لا توجد عناصر قائمة محددة",
     "WorkspaceMenuRowActionsTooltipLabel": "الإجراءات",
+    "WorkspaceMenuConfigurationIdError": "لا يمكن عرض القائمة المحفوظة محليًا دون معرّف configurationId صالح. قدّم معرّفًا يحتوي على أحرف وأرقام وشرطات سفلية ونقاط فقط، أو اختر نطاقًا آخر.",
+    "WorkspaceMenuComponentIdError": "تعذّر تحديد معرّف المكوّن من بيان SPFx، لذا لا يمكن استخدام النطاق المحلي.",
   }
 ,
   m365ServiceHealth: {

@@ -12,4 +12,12 @@ export interface ISiteMegaMenuAuthorizationGeneration {
   context: BaseComponentContext | null;
   editorsKey: string;
   catalogUrl: string;
+  /**
+   * SM5-R: configuration scope storage identity
+   * (`{scope}|{storageWebUrl}|{fileName}`, see IWorkspaceMenuStorageTarget).
+   * Replaces catalogUrl as the storage binding for site/local scopes and adds
+   * the scope/file dimension for tenant; a scope, configurationId, storage
+   * web or App Catalog change therefore installs a fresh generation.
+   */
+  storageKey: string;
 }

@@ -60,6 +60,41 @@ separate public export is approved.
 - Localized control labels through the shared library localization namespace
   (`siteMegaMenu` + `common`), available in all 46 locales.
 
+## Configuration scopes
+
+`scope` selects where the menu configuration is persisted. All three scopes
+reuse the same hidden "SharePoint Mega Menu" document library and the same
+configuration schema.
+
+| Scope | Storage location | File name | Sharing |
+| --- | --- | --- | --- |
+| `tenant` (default) | Tenant App Catalog library (discovered via `SP_TenantSettings_Current`, original behavior) | `sharePointMegaMenu.json` | Every site in the tenant. Existing configurations work without migration. |
+| `site` | Current site library (`context.pageContext.web.absoluteUrl`) | `sharePointMegaMenu.json` | Every consumer on the same site. |
+| `local` | Current site library | `sharePointMegaMenu-{componentId}-{configurationId}.json` | One component instance only. `componentId` comes from `context.manifest.id` automatically; `configurationId` is mandatory. |
+
+Behavior details:
+
+- `configurationId` is validated as a safe filename segment; a missing or
+  invalid value (or an unavailable manifest component id) renders a
+  localized error message and issues **no storage requests**.
+- The control never falls back to another scope when the configured one has
+  no configuration.
+- Management rights: tenant scope keeps the original rules (tenant
+  administrator or configured editor group). Site and local scope also grant
+  editing to users with SharePoint **Manage Web / Manage Lists** permissions
+  on the current site (a single lightweight effective-permissions probe), or
+  the configured editor groups. Providing a `configurationId` never grants
+  write access by itself.
+- Configuration and authorization caches are isolated by scope, storage web,
+  file name, and signed-in user; changing scope or `configurationId` cannot
+  make a pending operation write to a different scope or file.
+
+```tsx
+<SiteMegaMenu scope="tenant" />
+<SiteMegaMenu scope="site" />
+<SiteMegaMenu scope="local" configurationId="header" />
+```
+
 ## Usage
 
 ### Standalone control (recommended)
@@ -105,6 +140,8 @@ import { SiteMegaMenuRoot } from '@spteck/spfx-react-controls/site-mega-menu';
 | `theme` | `Theme` | Yes | Fluent UI theme applied to the menu. |
 | `locale` | `string` | No | Explicit locale override for control strings. Defaults to the host culture (page context). |
 | `configurationEditorsGroupIds` | `string[]` | No | Group object ids allowed to edit the menu when management rights are not otherwise resolved. |
+| `scope` | `SiteMegaMenuScope` | No | Configuration persistence scope: `'tenant'`, `'site'`, or `'local'`. Defaults to `'tenant'` (backward compatible). |
+| `configurationId` | `string` | No | Mandatory when `scope="local"`. Combined with the manifest component id to resolve the per-instance configuration file. |
 
 ## `ISiteMegaMenuProps` (standalone control)
 
@@ -116,6 +153,8 @@ import { SiteMegaMenuRoot } from '@spteck/spfx-react-controls/site-mega-menu';
 | `theme` | `Theme` | No | Explicit Fluent UI 9 theme. Defaults to the `SPFxControlsProvider` theme, then the SharePoint default theme. |
 | `locale` | `string` | No | Explicit locale override for control strings. Defaults to the host culture. |
 | `configurationEditorsGroupIds` | `string[] \| string` | No | Groups allowed to edit the menu. Accepts the property-panel string form (`'id1, id2'`); values are trimmed, de-duplicated and empty entries dropped. |
+| `scope` | `SiteMegaMenuScope` | No | Configuration persistence scope: `'tenant'`, `'site'`, or `'local'`. Defaults to `'tenant'` (backward compatible). |
+| `configurationId` | `string` | No | Mandatory when `scope="local"`. Combined with the manifest component id to resolve the per-instance configuration file. Must be a safe filename segment; a missing or invalid value renders a localized error without any storage requests. |
 
 ## Configuration contract
 

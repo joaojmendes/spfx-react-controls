@@ -1488,6 +1488,8 @@ export const sl: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Ni določenih dejanj",
     "WorkspaceMenuNoMenuItemsDefinedText": "Ni določenih elementov menija",
     "WorkspaceMenuRowActionsTooltipLabel": "Dejanja",
+    "WorkspaceMenuConfigurationIdError": "Lokalno shranjenega menija ni mogoče prikazati brez veljavnega configurationId. Navedite identifikator, ki vsebuje samo črke, števke, podčrtaje in pike, ali izberite drug obseg.",
+    "WorkspaceMenuComponentIdError": "Lokalnega obsega ni mogoče uporabiti, ker identifikator komponente ni bilo mogoče določiti iz manifesta SPFx.",
   }
 ,
   m365ServiceHealth: {

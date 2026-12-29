@@ -1488,6 +1488,8 @@ export const ms: ILibraryStrings = {
     "WorkspaceMenuNoActionsDefinedText": "Tiada tindakan ditakrifkan",
     "WorkspaceMenuNoMenuItemsDefinedText": "Tiada item menu ditakrifkan",
     "WorkspaceMenuRowActionsTooltipLabel": "Tindakan",
+    "WorkspaceMenuConfigurationIdError": "Menu yang disimpan secara setempat tidak dapat dipaparkan tanpa configurationId yang sah. Berikan pengecam yang hanya mengandungi huruf, angka, garis bawah dan titik, atau pilih skop lain.",
+    "WorkspaceMenuComponentIdError": "Skop setempat tidak dapat digunakan kerana ID komponen tidak dapat ditentukan daripada manifest SPFx.",
   }
 ,
   m365ServiceHealth: {
