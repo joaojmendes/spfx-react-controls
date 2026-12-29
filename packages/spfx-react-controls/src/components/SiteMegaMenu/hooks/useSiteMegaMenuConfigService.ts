@@ -601,6 +601,12 @@ export const useSiteMegaMenuConfigService = ({
     readCachedAppCatalogUrl(context) ?? resolveFallbackAppCatalogUrl(context),
   );
   const [appCatalogUrl, setAppCatalogUrl] = useState(initialAppCatalogUrlRef.current);
+  // SM2B hardening: render-phase mirror of the ACTIVE App Catalog URL, so the
+  // stable audience-snapshot writer below always stamps snapshots with the
+  // current catalog without participating in effect/callback dependency
+  // identities.
+  const appCatalogUrlRef = useRef(appCatalogUrl);
+  appCatalogUrlRef.current = appCatalogUrl;
   // SM2A generation-bound authorization (deviation from source): every
   // authorization scope owns a unique generation record, installed during
   // render. The load effect never retires it (the record is replaced on the
@@ -651,9 +657,34 @@ export const useSiteMegaMenuConfigService = ({
     && configSnapshot.catalogUrl === appCatalogUrl
     ? configSnapshot.config
     : undefined;
-  const [audienceMembership, setAudienceMembership] = useState<IWorkspaceMenuAudienceMembership>(
-    createInitialAudienceMembership(context, initialConfigRef.current),
-  );
+  // SM2B first-committed-render hardening (deviation from source): the
+  // audience membership is stored as a snapshot bound to the generation and
+  // App Catalog it was resolved under, and the exposed value is derived —
+  // exactly like the configuration snapshot above. The first render after an
+  // identity transition therefore fails closed
+  // ('not-required', which hides every audience-targeted item) instead of
+  // exposing the previous identity's cached 'resolved' membership, and a
+  // superseded generation's membership can never surface for the new one.
+  const [audienceSnapshot, setAudienceSnapshot] = useState<{
+    generation: ISiteMegaMenuAuthorizationGeneration;
+    catalogUrl: string;
+    membership: IWorkspaceMenuAudienceMembership;
+  }>({
+    generation: authorizationGenerationRef.current,
+    catalogUrl: appCatalogUrl,
+    membership: createInitialAudienceMembership(context, initialConfigRef.current),
+  });
+  const setAudienceMembership = useCallback((membership: IWorkspaceMenuAudienceMembership): void => {
+    setAudienceSnapshot({
+      generation: authorizationGenerationRef.current,
+      catalogUrl: appCatalogUrlRef.current,
+      membership,
+    });
+  }, []);
+  const audienceMembership = audienceSnapshot.generation === authorizationGenerationRef.current
+    && audienceSnapshot.catalogUrl === appCatalogUrl
+    ? audienceSnapshot.membership
+    : EMPTY_AUDIENCE_MEMBERSHIP;
   // SM2A generation-bound authorization (deviation from source): canManageMenu
   // is no longer an unscoped boolean reset asynchronously through an effect.
   // It is derived from an explicit decision bound to the generation, context

@@ -69,6 +69,29 @@ export const SiteMegaMenuActions: React.FC<ISiteMegaMenuActionsProps> = ({
     [onNavigate, onOpen],
   );
 
+  // SM2B hardening (React hook-order rule): every hook must execute
+  // unconditionally. The zero-visible-actions early return used to sit
+  // above the tooltipThemeContext hook below, so an instance that
+  // transitioned between "no visible actions" and "visible actions" (for
+  // example when canManageMenu flips) called a different hook count on
+  // consecutive renders and React could not reconcile the component. The
+  // early return now happens after all hooks; rendering still produces
+  // nothing when there are no visible actions.
+  // The source passed the theme directly to CustomTooltip via a `theme` prop.
+  // The library CustomTooltip resolves the theme from SPFxThemeContext instead
+  // (and throws outside a provider), so the smallest faithful adaptation is a
+  // minimal theme-context provider here — no new visual behavior. The fallback
+  // matches FluentUIProvider's own webLightTheme default; CustomTooltip only
+  // reads the theme from this context.
+  const tooltipThemeContext = React.useMemo<ISPFxThemeContextValue>(
+    () => ({
+      theme: theme ?? webLightTheme,
+      isDarkTheme: false,
+      isTeamsContext: false,
+    }),
+    [theme],
+  );
+
   if (visibleActions.length === 0) return null;
 
   const renderActionButton = (
@@ -86,21 +109,6 @@ export const SiteMegaMenuActions: React.FC<ISiteMegaMenuActionsProps> = ({
     >
       {action.showIconOnly ? null : action.text}
     </Button>
-  );
-
-  // The source passed the theme directly to CustomTooltip via a `theme` prop.
-  // The library CustomTooltip resolves the theme from SPFxThemeContext instead
-  // (and throws outside a provider), so the smallest faithful adaptation is a
-  // minimal theme-context provider here — no new visual behavior. The fallback
-  // matches FluentUIProvider's own webLightTheme default; CustomTooltip only
-  // reads the theme from this context.
-  const tooltipThemeContext = React.useMemo<ISPFxThemeContextValue>(
-    () => ({
-      theme: theme ?? webLightTheme,
-      isDarkTheme: false,
-      isTeamsContext: false,
-    }),
-    [theme],
   );
 
   return (

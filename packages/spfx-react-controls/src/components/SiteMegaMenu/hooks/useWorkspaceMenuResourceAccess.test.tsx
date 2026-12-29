@@ -28,6 +28,9 @@ const SITE_URL = 'https://contoso.sharepoint.com/sites/project';
 // Open(17) -> bit 16, ViewPages(18) -> bit 17.
 const FULL_PERMISSIONS_LOW = 0x00ffffff;
 const OPEN_AND_VIEW_PAGES_LOW = (1 << 16) | (1 << 17);
+// Exact probe marker for the auto-resolved /Lists/Tasks list under the
+// managed path of SITE_URL (GetListUsingPath includes the full path).
+const LIST_PROBE_MARKER = "GetListUsingPath(decodedUrl='/sites/project/Lists/Tasks')";
 
 let stubCounter = 0;
 
@@ -60,16 +63,27 @@ interface IResourceAccessStub {
   getUrls: string[];
   holdProbes: () => void;
   releaseProbes: () => void;
+  setProbeBehavior: (behavior: ProbeBehavior) => void;
 }
 
 interface IResourceAccessStubOptions {
   loginName?: string;
   probeBehavior?: ProbeBehavior;
+  tenantId?: string;
 }
 
 const createStubContext = (options: IResourceAccessStubOptions = {}): IResourceAccessStub => {
-  const { loginName = `user${++stubCounter}@contoso.com`, probeBehavior = { kind: 'allow' } } = options;
-  const tenantId = `tenant-${stubCounter}`;
+  const {
+    loginName = `user${++stubCounter}@contoso.com`,
+    probeBehavior: initialBehavior = { kind: 'allow' },
+    // SM2B: an explicit tenant isolates the sessionStorage cache scope in
+    // transition tests that must NOT share cached results between scopes.
+    tenantId = `tenant-${stubCounter}`,
+  } = options;
+  // SM2B: mutable so a test can switch a parked stub from hold to throw,
+  // making an obsolete in-flight request fail only after its scope was
+  // superseded (the behavior is read after the hold gate releases).
+  let probeBehavior = initialBehavior;
 
   const getUrls: string[] = [];
   let resolveHold: (() => void) | undefined;
@@ -104,7 +118,15 @@ const createStubContext = (options: IResourceAccessStubOptions = {}): IResourceA
     spHttpClient: { get },
   } as unknown as BaseComponentContext;
 
-  return { context, loginName, get, getUrls, holdProbes: hold, releaseProbes: release };
+  return {
+    context,
+    loginName,
+    get,
+    getUrls,
+    holdProbes: hold,
+    releaseProbes: release,
+    setProbeBehavior: (behavior: ProbeBehavior): void => { probeBehavior = behavior; },
+  };
 };
 
 interface IHarnessProps {
@@ -361,6 +383,238 @@ describe('useWorkspaceMenuResourceAccess', () => {
     await settleGate(() => false);
     expect(stub.getUrls).toHaveLength(0);
     // The inherited branch resolves without any probed resource keys.
+    expect(latestResult?.branchStates.get('site')?.status).toBe('resolved');
+    expect(latestResult?.branchStates.get('site')?.allowedResourceKeys.size).toBe(0);
+  });
+
+  // ---------------------------------------------------------------------
+  // SM2B regression tests: scope-generation binding for context transitions.
+  // ---------------------------------------------------------------------
+
+  it('fails closed on the first render after a context transition and discards the obsolete scope success', async () => {
+    // Scope A parks every probe. Its config has NO top-level resource (a
+    // pure anchor plus a branch whose parent has no href), so scope A
+    // reaches a resolved empty top level deterministically.
+    const stubA = createStubContext({ probeBehavior: { kind: 'hold' } });
+    stubA.holdProbes();
+    const childHref = `${SITE_URL}/Lists/Tasks/AllItems.aspx`;
+    const branchItem: IWorkspaceMenuItemConfig = {
+      key: 'tasks',
+      text: 'Tasks',
+      items: [{ key: 'all-items', text: 'All Items', href: childHref }],
+    };
+    const configA: IWorkspaceMenuConfig = {
+      items: [{ key: 'anchor', text: 'Anchor', href: '#section' }, branchItem],
+    };
+
+    renderHarness({ context: stubA.context, config: configA });
+    await settleGate(() => latestResult?.topLevelState.status === 'resolved');
+    let firstCall!: Promise<void>;
+    React.act(() => {
+      firstCall = latestResult!.resolveBranch(branchItem);
+    });
+
+    // Scope B: a different user and tenant with its own resolvable site.
+    const stubB = createStubContext({ probeBehavior: { kind: 'allow-site' } });
+    const configB: IWorkspaceMenuConfig = {
+      items: [{ key: 'site', text: 'Site', href: SITE_URL }],
+    };
+    rerenderHarness({ context: stubB.context, config: configB });
+
+    // Fail closed: the very first render of the new scope exposes a resolving
+    // top level with empty sets and NO branch state from scope A — before any
+    // effect or async completion runs.
+    expect(latestResult?.topLevelState.status).toBe('resolving');
+    expect(latestResult?.topLevelState.allowedResourceKeys.size).toBe(0);
+    expect(latestResult?.branchStates.size).toBe(0);
+    expect(latestResult?.branchStates.has('tasks')).toBe(false);
+
+    // Release the obsolete scope: its success must never land in state.
+    stubA.releaseProbes();
+    await React.act(async () => {
+      await firstCall;
+    });
+    await settleGate(() => latestResult?.topLevelState.status === 'resolved'
+      && latestResult.topLevelState.allowedResourceKeys.size === 1);
+
+    expect(latestResult?.topLevelState.status).toBe('resolved');
+    expect(latestResult?.topLevelState.allowedResourceKeys.size).toBe(1);
+    expect(latestResult?.branchStates.size).toBe(0);
+    expect(latestResult?.branchStates.has('tasks')).toBe(false);
+  });
+
+  it('rejects an obsolete branch failure after the scope was superseded', async () => {
+    // Scope A parks its branch probe; only after the scope transition does
+    // the parked request fail.
+    const stubA = createStubContext({ probeBehavior: { kind: 'hold' } });
+    stubA.holdProbes();
+    const childHref = `${SITE_URL}/Lists/Tasks/AllItems.aspx`;
+    const branchItem: IWorkspaceMenuItemConfig = {
+      key: 'tasks',
+      text: 'Tasks',
+      items: [{ key: 'all-items', text: 'All Items', href: childHref }],
+    };
+    const configA: IWorkspaceMenuConfig = { items: [branchItem] };
+
+    renderHarness({ context: stubA.context, config: configA });
+    await settleGate(() => false);
+    let firstCall!: Promise<void>;
+    React.act(() => {
+      firstCall = latestResult!.resolveBranch(branchItem);
+    });
+    expect(latestResult?.branchStates.get('tasks')?.status).toBe('resolving');
+
+    // Transition to scope B before the obsolete request settles.
+    const stubB = createStubContext({ probeBehavior: { kind: 'allow-site' } });
+    const configB: IWorkspaceMenuConfig = {
+      items: [{ key: 'site', text: 'Site', href: SITE_URL }],
+    };
+    rerenderHarness({ context: stubB.context, config: configB });
+
+    // Make the parked obsolete request fail once released, then release it.
+    stubA.setProbeBehavior({ kind: 'throw' });
+    stubA.releaseProbes();
+    await React.act(async () => {
+      await firstCall;
+    });
+    await settleGate(() => latestResult?.topLevelState.status === 'resolved'
+      && latestResult.topLevelState.allowedResourceKeys.size === 1);
+
+    // The current scope's resolved state is intact and carries no failed
+    // branch entry from the obsolete scope.
+    expect(latestResult?.topLevelState.status).toBe('resolved');
+    expect(latestResult?.branchStates.size).toBe(0);
+    expect(latestResult?.branchStates.get('tasks')).toBeUndefined();
+  });
+
+  it('never adopts or evicts an in-flight branch request across a scope transition', async () => {
+    // Both scopes park their probes so the obsolete request is still
+    // in flight while the current scope starts its own resolution.
+    const stubA = createStubContext({ probeBehavior: { kind: 'hold' } });
+    stubA.holdProbes();
+    const stubB = createStubContext({ probeBehavior: { kind: 'hold' } });
+    stubB.holdProbes();
+
+    const childHref = `${SITE_URL}/Lists/Tasks/AllItems.aspx`;
+    const branchItem: IWorkspaceMenuItemConfig = {
+      key: 'tasks',
+      text: 'Tasks',
+      items: [{ key: 'all-items', text: 'All Items', href: childHref }],
+    };
+    const configA: IWorkspaceMenuConfig = { items: [branchItem] };
+    const configB: IWorkspaceMenuConfig = { items: [branchItem] };
+
+    renderHarness({ context: stubA.context, config: configA });
+    await settleGate(() => false);
+    let obsoleteCall!: Promise<void>;
+    React.act(() => {
+      obsoleteCall = latestResult!.resolveBranch(branchItem);
+    });
+
+    rerenderHarness({ context: stubB.context, config: configB });
+
+    // The current scope issues its OWN probe instead of adopting the
+    // obsolete scope's in-flight request. The auto resource for
+    // /sites/project/Lists/Tasks/AllItems.aspx resolves through
+    // GetListUsingPath on the parent list path.
+    let currentCall!: Promise<void>;
+    React.act(() => {
+      currentCall = latestResult!.resolveBranch(branchItem);
+    });
+    await settleGate(() => stubB.getUrls.some((url) => url.includes(LIST_PROBE_MARKER)));
+    expect(stubB.getUrls.some((url) => url.includes(LIST_PROBE_MARKER))).toBe(true);
+
+    // The obsolete request finishes while the current scope's request is
+    // still parked: it must not evict the current scope's in-flight entry.
+    stubA.releaseProbes();
+    await React.act(async () => {
+      await obsoleteCall;
+    });
+
+    // A repeat call while the current request is still parked must not
+    // re-issue a probe (in-flight deduplication within the scope survives).
+    const probesBeforeRelease = stubB.getUrls.length;
+    await React.act(async () => {
+      await latestResult!.resolveBranch(branchItem);
+    });
+    expect(stubB.getUrls).toHaveLength(probesBeforeRelease);
+
+    // Releasing the current scope resolves it exactly once, through its own
+    // request, without any duplicate probe caused by the obsolete one.
+    stubB.releaseProbes();
+    await React.act(async () => {
+      await currentCall;
+    });
+    await settleGate(() => latestResult?.branchStates.get('tasks')?.status === 'resolved');
+
+    const branchState = latestResult?.branchStates.get('tasks');
+    const resource = deriveWorkspaceMenuResourceAccessFromHref(childHref, SITE_URL)!;
+    expect(branchState?.allowedResourceKeys.has(createWorkspaceMenuResourceKey(resource))).toBe(true);
+    const childProbes = stubB.getUrls.filter((url) => url.includes(LIST_PROBE_MARKER));
+    expect(childProbes).toHaveLength(1);
+  });
+
+  it('preserves lazy resolution, tenant-scoped caching and permission inheritance across scope transitions', async () => {
+    // Scope A resolves a site link; its cache entry is tenant/user scoped.
+    const stubA = createStubContext({ probeBehavior: { kind: 'allow-site' } });
+    const configA: IWorkspaceMenuConfig = {
+      items: [{ key: 'site', text: 'Site', href: SITE_URL }],
+    };
+    renderHarness({ context: stubA.context, config: configA });
+    await settleGate(() => latestResult?.topLevelState.status === 'resolved'
+      && latestResult.topLevelState.allowedResourceKeys.size === 1);
+    expect(stubA.getUrls).toHaveLength(1);
+
+    // Scope B shares the login name but lives in a DIFFERENT tenant, so the
+    // sessionStorage cache must not be reused: it issues its own probe.
+    const stubB = createStubContext({
+      loginName: stubA.loginName,
+      tenantId: `tenant-b-${stubCounter}`,
+      probeBehavior: { kind: 'allow-site' },
+    });
+    rerenderHarness({ context: stubB.context, config: configA });
+    await settleGate(() => latestResult?.topLevelState.status === 'resolved'
+      && latestResult.topLevelState.allowedResourceKeys.size === 1);
+    expect(stubB.getUrls).toHaveLength(1);
+
+    // Scope C shares the SAME tenant and user as scope B: the transition
+    // keeps the tenant/user-scoped cache, so no probe is re-issued and the
+    // explicit inheritFromParent inheritance is still honoured without
+    // probing the branch.
+    const stubC = createStubContext({
+      loginName: stubA.loginName,
+      tenantId: `tenant-b-${stubCounter}`,
+      probeBehavior: { kind: 'allow-site' },
+    });
+    const configC: IWorkspaceMenuConfig = {
+      items: [{
+        key: 'site',
+        text: 'Site',
+        href: SITE_URL,
+        items: [{
+          key: 'inherited-child',
+          text: 'Inherited child',
+          href: `${SITE_URL}/Lists/Tasks`,
+          resourceAccess: {
+            type: 'library',
+            siteUrl: SITE_URL,
+            listId: 'inherited-list-id',
+            inheritFromParent: true,
+          },
+        }],
+      }],
+    };
+    rerenderHarness({ context: stubC.context, config: configC });
+    await settleGate(() => latestResult?.topLevelState.status === 'resolved'
+      && latestResult.topLevelState.allowedResourceKeys.size === 1);
+    expect(stubC.getUrls).toHaveLength(0);
+
+    const branchItem = configC.items[0];
+    await React.act(async () => {
+      await latestResult!.resolveBranch(branchItem);
+    });
+    // Inherited branch: resolved without probing under the new scope.
+    expect(stubC.getUrls).toHaveLength(0);
     expect(latestResult?.branchStates.get('site')?.status).toBe('resolved');
     expect(latestResult?.branchStates.get('site')?.allowedResourceKeys.size).toBe(0);
   });

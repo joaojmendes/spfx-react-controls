@@ -176,12 +176,23 @@ export const SiteMegaMenu: React.FC<ISiteMegaMenuProps> = ({
   // Keep an authoritative in-component snapshot for the editor. The save callback
   // persists asynchronously through the root service; the settings drawer must not
   // reopen from an older prop snapshot while that parent update is propagating.
+  // SM2B hardening (deviation from source): the prop sync runs during render
+  // (React's adjust-state-when-props-change pattern) instead of in an effect,
+  // so after an identity transition the FIRST committed render never exposes
+  // the previous context's configuration through the navigation, audience
+  // filtering or the settings drawer. A locally saved snapshot (source prop
+  // unchanged) is still preferred over the lagging parent prop until the
+  // parent update arrives.
   const [editorConfig, setEditorConfig] = React.useState<
     IWorkspaceMenuConfig | undefined
   >(config);
-  React.useEffect(() => {
+  const [editorConfigSource, setEditorConfigSource] = React.useState<
+    IWorkspaceMenuConfig | undefined
+  >(config);
+  if (editorConfigSource !== config) {
+    setEditorConfigSource(config);
     setEditorConfig(config);
-  }, [config]);
+  }
 
   const normalizedConfig = React.useMemo(
     () => normalizeWorkspaceMenuConfig(editorConfig, strings, common),

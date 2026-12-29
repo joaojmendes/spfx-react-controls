@@ -60,6 +60,24 @@ const EMPTY_RESOLVED_STATE: IWorkspaceMenuResourceAccessState = {
   deniedResourceKeys: new Set<string>(),
 };
 
+const EMPTY_BRANCH_STATES: ReadonlyMap<string, IWorkspaceMenuResourceAccessState> =
+  new Map<string, IWorkspaceMenuResourceAccessState>();
+
+/** One authorization/evaluation generation for a (context, config) scope pair. */
+interface IScopeRecord {
+  key: Readonly<{ context: BaseComponentContext | undefined; config: IWorkspaceMenuConfig }>;
+  context: BaseComponentContext | undefined;
+  config: IWorkspaceMenuConfig;
+}
+
+type IScopeKey = IScopeRecord['key'];
+
+/** In-flight branch requests are tagged with the scope that created them. */
+interface IInFlightBranchRequest {
+  scopeKey: IScopeKey;
+  request: Promise<IWorkspaceMenuResourceAccessState>;
+}
+
 const escapeODataString = (value: string): string => value.replace(/'/g, "''");
 const normalizeGuid = (value: string): string => value.trim().replace(/[{}]/g, '');
 const trimTrailingSlash = (value: string): string => value.trim().replace(/\/$/, '');
@@ -327,20 +345,77 @@ export const useWorkspaceMenuResourceAccess = (
   context: BaseComponentContext | undefined,
   config: IWorkspaceMenuConfig,
 ): IUseWorkspaceMenuResourceAccessResult => {
-  const [topLevelState, setTopLevelState] = React.useState<IWorkspaceMenuResourceAccessState>(EMPTY_RESOLVED_STATE);
-  const [branchStates, setBranchStates] = React.useState<ReadonlyMap<string, IWorkspaceMenuResourceAccessState>>(
-    new Map<string, IWorkspaceMenuResourceAccessState>(),
-  );
-  const inFlightRef = React.useRef(new Map<string, Promise<IWorkspaceMenuResourceAccessState>>());
-  const branchStatesRef = React.useRef(branchStates);
-  branchStatesRef.current = branchStates;
-  const cachePrefix = React.useMemo(() => context ? createCachePrefix(context) : '', [context]);
+  // SM2B hardening (deviation from source): asynchronous results are bound to
+  // an explicit scope generation. The source guarded only the top-level
+  // promise with a closure-local `cancelled` flag, so (1) a superseded
+  // branch resolution could still write its success or failure into state,
+  // (2) an obsolete `resolveBranch` finally-block could delete the CURRENT
+  // scope's in-flight entry for the same key (letting a later call fire a
+  // duplicate request), and (3) the first render after a context or config
+  // change still exposed the previous scope's `resolved` allow/deny sets.
+  // Every scope now owns a unique generation record installed during render;
+  // async completions only apply while their captured generation is still the
+  // active one, and the exposed state fails closed (resolving, empty sets)
+  // whenever the stored snapshot does not match the active scope — including
+  // the very first render after an identity transition, before any effect
+  // runs. Lazy resolution, the sessionStorage cache (already tenant/user
+  // scoped) and explicit permission inheritance are unchanged.
+  const scopeRef = React.useRef<IScopeRecord>({
+    key: { context: undefined, config: { items: [] } },
+    context: undefined,
+    config: { items: [] },
+  });
+  if (scopeRef.current.context !== context || scopeRef.current.config !== config) {
+    // A fresh scope record per actual scope change — idempotent across
+    // re-renders and strict-mode double renders because the identity inputs
+    // are unchanged when nothing changed.
+    scopeRef.current = {
+      key: { context, config },
+      context,
+      config,
+    };
+  }
+  const activeScope = scopeRef.current;
+  const activeScopeKey = activeScope.key;
+
+  const [topLevelSnapshot, setTopLevelSnapshot] = React.useState<{
+    scopeKey: Readonly<{ context: BaseComponentContext | undefined; config: IWorkspaceMenuConfig }>;
+    state: IWorkspaceMenuResourceAccessState;
+  }>({ scopeKey: activeScopeKey, state: EMPTY_RESOLVED_STATE });
+  const [branchSnapshot, setBranchSnapshot] = React.useState<{
+    scopeKey: Readonly<{ context: BaseComponentContext | undefined; config: IWorkspaceMenuConfig }>;
+    states: ReadonlyMap<string, IWorkspaceMenuResourceAccessState>;
+  }>({ scopeKey: activeScopeKey, states: new Map<string, IWorkspaceMenuResourceAccessState>() });
+  const inFlightRef = React.useRef(new Map<string, IInFlightBranchRequest>());
+  const cachePrefix = React.useMemo(() => (context ? createCachePrefix(context) : ''), [context]);
+
+  // Fail closed: state produced under an obsolete scope is never exposed.
+  // A scope transition therefore yields an empty `resolving` state on the
+  // first committed render, until this scope's own resolution completes.
+  const topLevelState = topLevelSnapshot.scopeKey === activeScopeKey
+    ? topLevelSnapshot.state
+    : { status: 'resolving' as const, allowedResourceKeys: new Set<string>(), deniedResourceKeys: new Set<string>() };
+  const branchStates = branchSnapshot.scopeKey === activeScopeKey
+    ? branchSnapshot.states
+    : EMPTY_BRANCH_STATES;
+
+  // Mirror only the ACTIVE scope's branch states (same render-phase mirror
+  // pattern as the source). The mirror feeds the lazy deduplication check in
+  // resolveBranch: after a scope transition — and before this scope's effect
+  // commits its own empty state — the mirror must be empty, so obsolete
+  // scope states can never suppress a resolution started under the current
+  // scope.
+  const branchStatesRef = React.useRef(branchSnapshot.states);
+  branchStatesRef.current = branchSnapshot.scopeKey === activeScopeKey
+    ? branchSnapshot.states
+    : EMPTY_BRANCH_STATES;
 
   const resolveResources = React.useCallback(async (
+    scope: { context: BaseComponentContext | undefined; config: IWorkspaceMenuConfig },
     resources: readonly IWorkspaceMenuResourceAccessConfig[],
   ): Promise<IWorkspaceMenuResourceAccessState> => {
     const unique = deduplicateWorkspaceMenuResources(resources);
-    if (!context || unique.length === 0) return EMPTY_RESOLVED_STATE;
+    if (!scope.context || unique.length === 0) return EMPTY_RESOLVED_STATE;
 
     const allowed = new Set<string>();
     const denied = new Set<string>();
@@ -354,76 +429,130 @@ export const useWorkspaceMenuResourceAccess = (
       else pending.push(resource);
     });
 
+    const scopeContext = scope.context;
     await resolveWithConcurrency(pending, MAX_CONCURRENCY, async (resource) => {
       const key = createWorkspaceMenuResourceKey(resource);
-      const result = await resolveResourceAccess(context, resource);
+      const result = await resolveResourceAccess(scopeContext, resource);
       (result.allowed ? allowed : denied).add(key);
       if (result.cacheable) writeCachedResult(`${cachePrefix}${key}`, result.allowed);
     });
 
     return { status: 'resolved', allowedResourceKeys: allowed, deniedResourceKeys: denied };
-  }, [cachePrefix, context]);
+  }, [cachePrefix]);
 
   React.useEffect(() => {
     let cancelled = false;
-    const currentWebUrl = context?.pageContext.web.absoluteUrl ?? window.location.origin;
-    const resources = collectWorkspaceMenuTopLevelResources(config, currentWebUrl);
-    setBranchStates(new Map<string, IWorkspaceMenuResourceAccessState>());
-    inFlightRef.current.clear();
+    const { key: scopeKey, context: scopeContext, config: scopeConfig } = activeScope;
+    const currentWebUrl = scopeContext?.pageContext.web.absoluteUrl ?? window.location.origin;
+    const resources = collectWorkspaceMenuTopLevelResources(scopeConfig, currentWebUrl);
 
     if (resources.length === 0) {
-      setTopLevelState(EMPTY_RESOLVED_STATE);
+      setTopLevelSnapshot({ scopeKey, state: EMPTY_RESOLVED_STATE });
+      setBranchSnapshot({ scopeKey, states: new Map<string, IWorkspaceMenuResourceAccessState>() });
+      inFlightRef.current.clear();
       return () => { cancelled = true; };
     }
 
-    setTopLevelState({ status: 'resolving', allowedResourceKeys: new Set(), deniedResourceKeys: new Set() });
-    resolveResources(resources).then((state) => {
-      if (!cancelled) setTopLevelState(state);
+    setTopLevelSnapshot({
+      scopeKey,
+      state: { status: 'resolving', allowedResourceKeys: new Set(), deniedResourceKeys: new Set() },
+    });
+    setBranchSnapshot({ scopeKey, states: new Map<string, IWorkspaceMenuResourceAccessState>() });
+    inFlightRef.current.clear();
+
+    resolveResources(activeScope, resources).then((state) => {
+      // Reject obsolete successes: only the still-active scope may commit.
+      if (!cancelled && scopeKey === scopeRef.current.key) {
+        setTopLevelSnapshot({ scopeKey, state });
+      }
     }).catch((error) => {
       console.warn('SharePointMegaMenu: failed to resolve top-level resource access.', error);
-      if (!cancelled) setTopLevelState({ status: 'failed', allowedResourceKeys: new Set(), deniedResourceKeys: new Set() });
+      // Reject obsolete failures: an obsolete error never overwrites the
+      // current scope's state.
+      if (!cancelled && scopeKey === scopeRef.current.key) {
+        setTopLevelSnapshot({
+          scopeKey,
+          state: { status: 'failed', allowedResourceKeys: new Set(), deniedResourceKeys: new Set() },
+        });
+      }
     });
 
     return () => { cancelled = true; };
-  }, [config, context, resolveResources]);
+  }, [activeScope, resolveResources]);
 
   const resolveBranch = React.useCallback(async (item: IWorkspaceMenuItemConfig): Promise<void> => {
-    const existing = branchStatesRef.current.get(item.key);
+    const scope = activeScope;
+    const scopeKey = scope.key;
+    const currentBranchStates = branchStatesRef.current;
+    const existing = currentBranchStates.get(item.key);
     if (existing?.status === 'resolved' || existing?.status === 'resolving') return;
 
-    const currentWebUrl = context?.pageContext.web.absoluteUrl ?? window.location.origin;
+    // Every functional updater re-checks the scope key: when the scope was
+    // superseded between the await and the state update, the updater is a
+    // no-op and obsolete successes and failures are rejected.
+    const applyBranchState = (
+      branchKey: string,
+      state: IWorkspaceMenuResourceAccessState,
+    ): void => {
+      setBranchSnapshot((current) => (
+        current.scopeKey === scopeKey
+          ? {
+            scopeKey,
+            states: new Map(current.states).set(branchKey, state),
+          }
+          : current
+      ));
+    };
+
+    const currentWebUrl = scope.context?.pageContext.web.absoluteUrl ?? window.location.origin;
     const resources = collectWorkspaceMenuBranchResources(item, currentWebUrl);
     if (resources.length === 0) {
-      setBranchStates((current) => new Map(current).set(item.key, EMPTY_RESOLVED_STATE));
+      applyBranchState(item.key, EMPTY_RESOLVED_STATE);
       return;
     }
 
-    setBranchStates((current) => new Map(current).set(item.key, {
+    applyBranchState(item.key, {
       status: 'resolving',
       allowedResourceKeys: new Set(),
       deniedResourceKeys: new Set(),
-    }));
+    });
 
-    let request = inFlightRef.current.get(item.key);
-    if (!request) {
-      request = resolveResources(resources);
-      inFlightRef.current.set(item.key, request);
+    // Only reuse an in-flight request when it belongs to the SAME scope: a
+    // request created under a superseded scope must never be adopted here,
+    // and a retained callback from an obsolete scope can never join or
+    // replace the current scope's request.
+    const existingRequest = inFlightRef.current.get(item.key);
+    const entry: IInFlightBranchRequest = existingRequest?.scopeKey === scopeKey
+      ? existingRequest
+      : { scopeKey, request: resolveResources(activeScope, resources) };
+    if (entry !== existingRequest) {
+      inFlightRef.current.set(item.key, entry);
     }
 
     try {
-      const state = await request;
-      setBranchStates((current) => new Map(current).set(item.key, state));
+      const state = await entry.request;
+      // Reject obsolete successes: a resolution whose scope was superseded
+      // mid-flight never lands in the current state (applyBranchState is a
+      // no-op when the snapshot no longer belongs to this scope).
+      applyBranchState(item.key, state);
     } catch (error) {
       console.warn(`SharePointMegaMenu: failed to resolve branch "${item.key}".`, error);
-      setBranchStates((current) => new Map(current).set(item.key, {
+      // Reject obsolete failures: an obsolete error never overwrites the
+      // current scope's branch state.
+      applyBranchState(item.key, {
         status: 'failed',
         allowedResourceKeys: new Set(),
         deniedResourceKeys: new Set(),
-      }));
+      });
     } finally {
-      inFlightRef.current.delete(item.key);
+      // An obsolete request must never remove the CURRENT scope's in-flight
+      // entry for the same key: only delete when this request is still the
+      // registered one.
+      if (inFlightRef.current.get(item.key) === entry) {
+        inFlightRef.current.delete(item.key);
+      }
     }
-  }, [context, resolveResources]);
+  }, [activeScope, resolveResources]);
 
   return { topLevelState, branchStates, resolveBranch };
 };

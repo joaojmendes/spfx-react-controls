@@ -146,4 +146,60 @@ describe('SiteMegaMenuActions', () => {
     expect(findButtonByLabel('Settings')).toBeDefined();
     expect(findButtonByLabel('Documents')).toBeDefined();
   });
+
+  // SM2B runtime-integration hardening regressions: every hook must execute
+  // unconditionally, so the SAME component instance can transition between
+  // zero and multiple visible actions in both directions without React
+  // hook-order reconciliation errors.
+  const rerenderHarness = (props: IHarnessProps['props']): void => {
+    React.act(() => {
+      root!.render(<Harness props={props} />);
+    });
+  };
+
+  it('transitions the same instance from multiple visible actions to zero and back without hook-order errors', () => {
+    // Multiple visible actions first (settings + link).
+    renderHarness({
+      canManageMenu: true,
+      actions: [settingsAction, linkAction],
+    });
+    expect(findButtonByLabel('Settings')).toBeDefined();
+    expect(findButtonByLabel('Documents')).toBeDefined();
+
+    // -> zero visible actions: authorization revoked and the link retired.
+    rerenderHarness({
+      canManageMenu: false,
+      actions: [settingsAction, unavailableAction],
+    });
+    expect(container!.querySelector('button')).toBeNull();
+
+    // -> zero visible actions via an empty list.
+    rerenderHarness({ canManageMenu: true, actions: [] });
+    expect(container!.querySelector('button')).toBeNull();
+
+    // -> multiple visible actions again.
+    rerenderHarness({
+      canManageMenu: true,
+      actions: [settingsAction, linkAction],
+    });
+    expect(findButtonByLabel('Settings')).toBeDefined();
+    expect(findButtonByLabel('Documents')).toBeDefined();
+  });
+
+  it('transitions the same instance from zero visible actions to multiple and back driven only by canManageMenu', () => {
+    // Start with zero visible actions: only the manager-gated settings action.
+    renderHarness({
+      canManageMenu: false,
+      actions: [settingsAction],
+    });
+    expect(container!.querySelector('button')).toBeNull();
+
+    // -> multiple visible actions when management is granted.
+    rerenderHarness({ canManageMenu: true, actions: [settingsAction] });
+    expect(findButtonByLabel('Settings')).toBeDefined();
+
+    // -> zero again when management is revoked on the same instance.
+    rerenderHarness({ canManageMenu: false, actions: [settingsAction] });
+    expect(container!.querySelector('button')).toBeNull();
+  });
 });

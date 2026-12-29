@@ -99,6 +99,9 @@ interface IRootStubOptions {
   /** Config-file GET behavior; defaults to a 404 (empty catalog). */
   configBehavior?: 'not-found' | 'server-error' | ((config: IWorkspaceMenuConfig) => IStubResponse);
   menuConfig?: IWorkspaceMenuConfig;
+  /** SM2B: explicit login name so a second stub can share the user identity
+   * (and therefore the user-scoped caches) while changing the context. */
+  loginName?: string;
   /** Tenant-administrators token claim; false yields a non-admin user. */
   isTenantAdmin?: boolean;
   /** checkMemberGroups result; used when the config declares audiences. */
@@ -137,6 +140,7 @@ const createStubContext = (options: IRootStubOptions = {}): IRootStub => {
   const {
     configBehavior = 'not-found',
     menuConfig,
+    loginName: explicitLoginName,
     isTenantAdmin = false,
     memberGroups = [],
     probeBehavior = () => jsonResponse(200, {
@@ -147,7 +151,7 @@ const createStubContext = (options: IRootStubOptions = {}): IRootStub => {
   } = options;
 
   stubCounter += 1;
-  const loginName = `user${stubCounter}@contoso.com`;
+  const loginName = explicitLoginName ?? `user${stubCounter}@contoso.com`;
   const tenantId = `tenant-${stubCounter}`;
 
   const getUrls: string[] = [];
@@ -279,13 +283,38 @@ let root: Root | undefined;
 let container: HTMLElement | undefined;
 let latestProps: IHarnessProps | undefined;
 
+// SM2B: records the committed menu DOM of EVERY render through a
+// useLayoutEffect probe, so identity-transition tests can prove that no
+// previous-context configuration, audience membership or authorization state
+// appears in any committed render — including the very first one.
+interface ICommittedMenuRender {
+  navText: string | null;
+  hasSettings: boolean;
+}
+
+const committedMenuRenders: ICommittedMenuRender[] = [];
+
+const LayoutEffectMenuProbe: React.FC = () => {
+  React.useLayoutEffect(() => {
+    const nav = document.querySelector('[role="navigation"][aria-label="Workspace navigation"]');
+    committedMenuRenders.push({
+      navText: nav?.textContent ?? null,
+      hasSettings: document.querySelector('button[aria-label="Settings"]') !== null,
+    });
+  });
+  return null;
+};
+
 const renderSiteMegaMenuRoot = (props: IHarnessProps): React.ReactElement => (
-  <SiteMegaMenuRoot
-    context={props.stub.context}
-    currentHref={props.currentHref}
-    title="Project"
-    theme={props.theme}
-  />
+  <>
+    <SiteMegaMenuRoot
+      context={props.stub.context}
+      currentHref={props.currentHref}
+      title="Project"
+      theme={props.theme}
+    />
+    <LayoutEffectMenuProbe />
+  </>
 );
 
 const renderRoot = (props: IHarnessProps): void => {
@@ -337,6 +366,7 @@ const configEnvelopeText = (config: IWorkspaceMenuConfig): string => JSON.string
 beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  committedMenuRenders.length = 0;
   window.localStorage.clear();
   window.sessionStorage.clear();
   container = document.createElement('div');
@@ -480,6 +510,84 @@ describe('SiteMegaMenuRoot — authorization and filtering', () => {
 
     expect(findMenuNav()?.textContent).toContain('Open library');
     expect(findMenuNav()?.textContent).not.toContain('Secret library');
+  });
+
+  it('never renders previous-context configuration, audience membership or authorization state after an identity transition', async () => {
+    // Identity A: a tenant administrator who IS an audience member. Every
+    // menu link (including a resource-free anchor canary and an
+    // audience-targeted link) is authorized and visible.
+    const stubA = createStubContext({
+      isTenantAdmin: true,
+      memberGroups: [AUDIENCE_GROUP_ID],
+      configBehavior: (config) => textResponse(200, configEnvelopeText(config)),
+      menuConfig: {
+        items: [
+          { key: 'public', text: 'Public site', href: `${SITE_URL}/Public` },
+          { key: 'docs', text: 'Docs anchor', href: '#docs-section' },
+          {
+            key: 'leadership',
+            text: 'Leadership site',
+            href: `${SITE_URL}/Leadership`,
+            audience: { group: { id: AUDIENCE_GROUP_ID, displayName: 'Leadership' } },
+          },
+        ],
+      },
+    });
+
+    renderRoot({ stub: stubA, theme: webLightTheme, currentHref: `${SITE_URL}/SitePages/home.aspx` });
+    await settleGate(() => findMenuNav()?.textContent?.includes('Leadership site') === true);
+
+    // Explicit pre-transition window: everything is authorized and visible.
+    expect(findMenuNav()?.textContent).toContain('Public site');
+    expect(findMenuNav()?.textContent).toContain('Docs anchor');
+    expect(findMenuNav()?.textContent).toContain('Leadership site');
+    expect(
+      Array.from(container!.querySelectorAll('button'))
+        .some((button) => button.getAttribute('aria-label') === 'Settings'),
+    ).toBe(true);
+
+    // Identity B: a different user (different login name, different tenant),
+    // NOT an administrator and NOT an audience member. Its configuration read
+    // is parked so the transition window stays deterministic.
+    const stubB = createStubContext({
+      isTenantAdmin: false,
+      memberGroups: [],
+      configBehavior: (config) => textResponse(200, configEnvelopeText(config)),
+      menuConfig: { items: [{ key: 'other', text: 'Other team site', href: `${SITE_URL}/Other` }] },
+    });
+    stubB.holdConfig();
+
+    try {
+      committedMenuRenders.length = 0;
+      rerenderRoot({ stub: stubB, theme: webLightTheme, currentHref: `${SITE_URL}/SitePages/home.aspx` });
+
+      // The FIRST committed render after the transition (and every committed
+      // render while the new context's configuration is pending) must not
+      // expose ANY previous-context link, audience-targeted item or
+      // administrator action.
+      expect(committedMenuRenders.length).toBeGreaterThan(0);
+      for (const render of committedMenuRenders) {
+        expect(render.navText).not.toContain('Public site');
+        expect(render.navText).not.toContain('Docs anchor');
+        expect(render.navText).not.toContain('Leadership site');
+        expect(render.navText).not.toContain('Leadership');
+        expect(render.hasSettings).toBe(false);
+      }
+
+      // The new context eventually renders its OWN configuration only.
+      stubB.releaseConfig();
+      await settleGate(() => findMenuNav()?.textContent?.includes('Other team site') === true);
+      expect(findMenuNav()?.textContent).toContain('Other team site');
+
+      for (const render of committedMenuRenders) {
+        expect(render.navText).not.toContain('Public site');
+        expect(render.navText).not.toContain('Docs anchor');
+        expect(render.navText).not.toContain('Leadership');
+        expect(render.hasSettings).toBe(false);
+      }
+    } finally {
+      stubB.releaseConfig();
+    }
   });
 
   it('exposes management actions only to tenant administrators', async () => {

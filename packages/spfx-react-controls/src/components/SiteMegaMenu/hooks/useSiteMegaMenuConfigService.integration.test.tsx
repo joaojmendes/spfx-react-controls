@@ -13,6 +13,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import type { BaseComponentContext } from '@microsoft/sp-component-base';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IWorkspaceMenuConfig } from '../models/IWorkspaceMenuConfig';
+import type { IWorkspaceMenuAudienceMembership } from '../models/IWorkspaceMenuAudienceMembership';
 import {
   useSiteMegaMenuConfigService,
   type IUseSiteMegaMenuConfigServiceResult,
@@ -430,13 +431,21 @@ interface IHarnessProps {
    * transition could still expose the previous authorization.
    */
   onCommitEffect?: (result: IUseSiteMegaMenuConfigServiceResult) => void;
+  /**
+   * SM2B first-committed-render probe: invoked DURING the render phase, so
+   * it observes the hook output of the very first render after a context
+   * transition — before any effect (including the hook's own fail-closed
+   * effect reset) can run.
+   */
+  onRender?: (result: IUseSiteMegaMenuConfigServiceResult) => void;
 }
 
-const Harness: React.FC<IHarnessProps> = ({ stub, editorsGroupIds, onReady, onCommitEffect }) => {
+const Harness: React.FC<IHarnessProps> = ({ stub, editorsGroupIds, onReady, onCommitEffect, onRender }) => {
   const result = useSiteMegaMenuConfigService({
     context: stub.context,
     configurationEditorsGroupIds: editorsGroupIds,
   });
+  onRender?.(result);
   React.useEffect(() => onReady(result), [onReady, result]);
   React.useEffect(() => {
     onCommitEffect?.(result);
@@ -520,6 +529,7 @@ const mountLive = async (
   initialStub: IStubContext,
   initialEditorsGroupIds: string[] = [],
   onCommitEffect?: (result: IUseSiteMegaMenuConfigServiceResult) => void,
+  onRender?: (result: IUseSiteMegaMenuConfigServiceResult) => void,
 ): Promise<IController> => {
   const host = document.createElement('div');
   document.body.append(host);
@@ -539,6 +549,7 @@ const mountLive = async (
           editorsGroupIds={editorsGroupIds}
           onReady={onReady}
           onCommitEffect={onCommitEffect}
+          onRender={onRender}
         />,
       );
     });
@@ -1202,6 +1213,71 @@ describe('useSiteMegaMenuConfigService — SM2A context-lifecycle hardening', ()
     expect(writes).not.toContain(`${APP_CATALOG_URL}/_api/web/lists`);
     expect(writes).not.toContain(FOLDER_FILES_ENDPOINT);
     expect(writes.every((url) => !url.includes("lists(guid'"))).toBe(true);
+  });
+
+  it('never exposes the previous identity audience membership on the first committed render after an identity transition', async () => {
+    // SM2B first-committed-render hardening: the audience membership is a
+    // snapshot bound to the authorization generation and App Catalog. The
+    // render-phase probe observes the hook output of the VERY FIRST render
+    // after the transition, before any effect can reset it.
+    const audienceGroupId = '55555555-5555-5555-5555-555555555555';
+    const config = menuConfig({
+      items: [
+        ...menuConfig().items,
+        {
+          key: 'hr',
+          text: 'HR',
+          href: 'https://contoso.sharepoint.com/hr',
+          audience: { group: { id: audienceGroupId, displayName: 'HR' } },
+        },
+      ],
+    });
+    const stubA = createStubContext({
+      directConfigText: JSON.stringify(configEnvelope(config)),
+      directConfigStatus: 200,
+      checkMemberGroups: () => [audienceGroupId],
+    });
+
+    const committedAudiences: IWorkspaceMenuAudienceMembership[] = [];
+    const controller = await mountLive(
+      stubA,
+      [],
+      undefined,
+      (result) => committedAudiences.push(result.audienceMembership),
+    );
+    expect(controller.snapshot.audienceMembership).toEqual({
+      status: 'resolved',
+      groupIds: [audienceGroupId],
+    });
+
+    // Identity B: the SAME user (so the user-scoped audience cache would
+    // answer for it) in a different tenant, with a config that has no
+    // audiences at all.
+    const stubB = createStubContext({
+      loginName: stubA.loginName,
+      directConfigText: JSON.stringify(configEnvelope(menuConfig({ items: [] }))),
+      directConfigStatus: 200,
+    });
+    committedAudiences.length = 0;
+    await controller.rerender(stubB);
+    await flush();
+
+    // SM2B first-committed-render guarantee: the VERY FIRST render of the
+    // new scope fails closed. The previous identity's resolved membership is
+    // never exposed while the new scope re-resolves (its own cached or Graph
+    // resolution may legitimately land in LATER renders — the audience cache
+    // is user-scoped and this is the same user).
+    expect(committedAudiences.length).toBeGreaterThan(0);
+    expect(committedAudiences[0]).toEqual({ status: 'not-required', groupIds: [] });
+
+    await controller.settle(stubB);
+    expect(controller.snapshot.config?.items).toEqual([]);
+    // stubB's own configuration has no audiences: its membership resolves to
+    // not-required through its OWN resolution path.
+    expect(controller.snapshot.audienceMembership).toEqual({
+      status: 'not-required',
+      groupIds: [],
+    });
   });
 
   it('scopes the cached Graph client to the active context and user identity', async () => {
