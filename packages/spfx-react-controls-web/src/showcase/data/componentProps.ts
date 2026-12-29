@@ -158,6 +158,7 @@ import type {
   IPollProps,
   IAniversariesProps,
   IMegaMenuProps,
+  ISiteMegaMenuProps,
   PdfViewerProps,
   PhotoAlbumProps,
   QRCodeProps,
@@ -1142,6 +1143,18 @@ export const megaMenuProps = defineProps<IMegaMenuProps>({
   renderPanel: { type: '(item, defaultRender, context) => React.ReactNode', description: 'Customize or replace the desktop/mobile panel for a menu item.' },
   renderSection: { type: '(section, defaultRender, context) => React.ReactNode', description: 'Customize panel section rendering.' },
   renderLink: { type: '(item, defaultRender, context) => React.ReactNode', description: 'Customize individual panel links.' },
+});
+
+export const siteMegaMenuProps = defineProps<ISiteMegaMenuProps>({
+  currentHref: { type: 'string', required: true, description: 'Absolute URL of the current page. Used for breadcrumb resolution, selected-key matching, and relative link resolution.' },
+  title: { type: 'string', required: true, description: 'Current page title shown in the breadcrumb.' },
+  config: { type: 'IWorkspaceMenuConfig', description: 'Tenant menu configuration (brand, options, actions, tools, items). When omitted, built-in default options and actions are used.' },
+  audienceMembership: { type: 'IWorkspaceMenuAudienceMembership', required: true, description: 'Resolved audience membership for the current user. Items/links with audience targeting are filtered by membership status and group ids.' },
+  canManageMenu: { type: 'boolean', required: true, description: 'Whether the current user may edit the menu. Enables the settings action and editor when true.' },
+  spfxContext: { type: 'BaseComponentContext', description: 'SPFx context used to resolve the site root, default branding, and resource permission probes. Optional for non-SPFx hosts.' },
+  locale: { type: 'string', description: 'Explicit locale override for control strings. Defaults to the LocalizationProvider locale.' },
+  theme: { type: 'Theme', description: 'Optional Fluent UI theme applied to the menu surface.' },
+  onConfigChange: { type: '(config: IWorkspaceMenuConfig) => void | Promise<void>', description: 'Called when the built-in editor saves configuration changes. Wire this to your persistence layer (e.g. the tenant library file).' },
 });
 
 export const breadcrumbProps = defineProps<IBreadcrumbProps>({

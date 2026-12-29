@@ -504,6 +504,16 @@ export const categories = [
   },
   {
     container: 'components',
+    path: '/sitemegamenu',
+    title: 'SiteMegaMenu',
+    description:
+      'SharePoint site header mega menu with tenant-driven configuration, audience filtering, permission-aware links, tools, and built-in actions.',
+    icon: <PanelRight24Regular />,
+    count: 3,
+    color: tokens.colorPaletteBlueBorderActive,
+  },
+  {
+    container: 'components',
     path: '/navigation',
     title: 'Navigation',
     description:

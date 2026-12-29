@@ -96,6 +96,12 @@
       "require": "./dist/flexible-layout.cjs",
       "default": "./dist/flexible-layout.mjs"
     },
+    "./site-mega-menu": {
+      "types": "./dist/site-mega-menu.d.ts",
+      "import": "./dist/site-mega-menu.mjs",
+      "require": "./dist/site-mega-menu.cjs",
+      "default": "./dist/site-mega-menu.mjs"
+    },
     "./theme-manager": {
       "types": "./dist/theme-manager.d.ts",
       "import": "./dist/theme-manager.mjs",
