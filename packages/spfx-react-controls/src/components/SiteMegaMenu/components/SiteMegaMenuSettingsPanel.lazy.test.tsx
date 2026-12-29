@@ -20,7 +20,7 @@ import { resolve } from 'node:path';
 import { webLightTheme } from '@fluentui/react-components';
 import type { BaseComponentContext } from '@microsoft/sp-component-base';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SiteMegaMenu } from './SiteMegaMenu';
+import { SiteMegaMenuPresentation } from './SiteMegaMenuPresentation';
 import type { IWorkspaceMenuAudienceMembership } from '../models/IWorkspaceMenuAudienceMembership';
 import type { IWorkspaceMenuConfig } from '../models/IWorkspaceMenuConfig';
 
@@ -108,7 +108,7 @@ let container: HTMLElement | undefined;
 let latestState: IHarnessState | undefined;
 
 const Harness: React.FC = () => (
-  <SiteMegaMenu
+  <SiteMegaMenuPresentation
     currentHref={`${SITE_URL}/SitePages/home.aspx`}
     title="Project"
     config={MENU_CONFIG}
@@ -185,9 +185,9 @@ afterEach(async () => {
 });
 
 describe('SiteMegaMenu settings panel lazy loading', () => {
-  it('keeps the production dynamic-import contract in SiteMegaMenu.tsx', () => {
+  it('keeps the production dynamic-import contract in SiteMegaMenuPresentation.tsx', () => {
     const source = readFileSync(
-      resolve(process.cwd(), 'src/components/SiteMegaMenu/components/SiteMegaMenu.tsx'),
+      resolve(process.cwd(), 'src/components/SiteMegaMenu/components/SiteMegaMenuPresentation.tsx'),
       'utf-8',
     );
     // The settings panel must remain behind React.lazy with a dynamic import.

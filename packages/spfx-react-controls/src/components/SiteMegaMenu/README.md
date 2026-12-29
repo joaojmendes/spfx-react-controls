@@ -12,18 +12,25 @@ the package root).
 
 ## Components
 
+### `SiteMegaMenu`
+
+The standalone SPFx control. Resolves every host value from the prop first,
+then the ambient `SPFxControlsProvider`, then the source-customizer defaults
+(current URL for `currentHref`, current web title for `title`, SharePoint
+theme, host culture for `locale`), and delegates to `SiteMegaMenuRoot`.
+Rendered outside SharePoint with no resolvable context, it shows an
+informational message instead of loading tenant data.
+
 ### `SiteMegaMenuRoot`
 
 SPFx integration wrapper. Loads the tenant configuration from the
 "SharePoint Mega Menu" library file, resolves audience membership and
-management rights, and renders `SiteMegaMenu` with the resolved state. Use it
-from an SPFx extension or WebPart that has a `BaseComponentContext`.
+management rights, and renders the internal controlled presentation with the
+resolved state. Use it when the host already resolved `context`,
+`currentHref`, `title` and `theme` itself.
 
-### `SiteMegaMenu`
-
-The presentation and behavior control. Accepts the configuration and resolved
-state directly, which also allows non-SPFx hosts (and the showcase) to drive
-it with their own data source.
+The controlled presentation (`SiteMegaMenuPresentation`) is internal until a
+separate public export is approved.
 
 ## Features
 
@@ -55,7 +62,25 @@ it with their own data source.
 
 ## Usage
 
-### SPFx host
+### Standalone control (recommended)
+
+```tsx
+import { SiteMegaMenu } from '@spteck/spfx-react-controls/site-mega-menu';
+
+// Minimal: context from SPFxControlsProvider, everything else resolved
+// from the host (current URL, web title, SharePoint theme, host culture).
+<SiteMegaMenu />;
+
+// Explicit overrides (same semantics as the source application customizer):
+<SiteMegaMenu
+  context={this.context}
+  currentHref={window.location.href}
+  title="Contoso Portal"
+  configurationEditorsGroupIds="<group-object-id-1>, <group-object-id-2>"
+/>;
+```
+
+### SPFx host with explicit resolution
 
 ```tsx
 import { SiteMegaMenuRoot } from '@spteck/spfx-react-controls/site-mega-menu';
@@ -70,42 +95,6 @@ import { SiteMegaMenuRoot } from '@spteck/spfx-react-controls/site-mega-menu';
 />;
 ```
 
-### Custom host
-
-```tsx
-import { SiteMegaMenu } from '@spteck/spfx-react-controls/site-mega-menu';
-import type { IWorkspaceMenuConfig } from '@spteck/spfx-react-controls/site-mega-menu';
-
-const config: IWorkspaceMenuConfig = {
-  brand: { title: 'Contoso Portal', icon: 'fluent:home-24-regular' },
-  items: [
-    {
-      key: 'projects',
-      text: 'Projects',
-      icon: 'fluent:briefcase-24-regular',
-      sections: [
-        {
-          key: 'active',
-          title: 'Active projects',
-          items: [
-            { key: 'alpha', text: 'Project Alpha', href: '/sites/projects/alpha' },
-          ],
-        },
-      ],
-    },
-  ],
-};
-
-<SiteMegaMenu
-  currentHref="https://contoso.sharepoint.com/sites/portal/projects"
-  title="Projects"
-  config={config}
-  audienceMembership={{ status: 'not-required', groupIds: [] }}
-  canManageMenu={false}
-  onConfigChange={(next) => persistConfig(next)}
-/>;
-```
-
 ## `ISiteMegaMenuRootProps`
 
 | Property | Type | Required | Description |
@@ -114,21 +103,19 @@ const config: IWorkspaceMenuConfig = {
 | `currentHref` | `string` | Yes | Absolute URL of the current page. |
 | `title` | `string` | Yes | Current page title shown in the breadcrumb. |
 | `theme` | `Theme` | Yes | Fluent UI theme applied to the menu. |
+| `locale` | `string` | No | Explicit locale override for control strings. Defaults to the host culture (page context). |
 | `configurationEditorsGroupIds` | `string[]` | No | Group object ids allowed to edit the menu when management rights are not otherwise resolved. |
 
-## `ISiteMegaMenuProps`
+## `ISiteMegaMenuProps` (standalone control)
 
 | Property | Type | Required | Description |
 | --- | --- | --- | --- |
-| `currentHref` | `string` | Yes | Absolute URL of the current page (breadcrumb, selection, relative links). |
-| `title` | `string` | Yes | Current page title shown in the breadcrumb. |
-| `config` | `IWorkspaceMenuConfig` | No | Tenant menu configuration. Defaults to built-in options/actions with an empty item list. |
-| `audienceMembership` | `IWorkspaceMenuAudienceMembership` | Yes | Resolved membership: `status` (`not-required` \| `resolving` \| `resolved` \| `failed`) plus matched `groupIds`. |
-| `canManageMenu` | `boolean` | Yes | Enables the settings action and editor when true. |
-| `spfxContext` | `BaseComponentContext` | No | Enables site-root resolution, default branding, and resource permission probes. |
-| `locale` | `string` | No | Explicit locale override for control strings. |
-| `theme` | `Theme` | No | Optional Fluent UI theme. |
-| `onConfigChange` | `(config: IWorkspaceMenuConfig) => void \| Promise<void>` | No | Emitted on every editor save. |
+| `context` | `BaseComponentContext` | No | SPFx context. Defaults to the `SPFxControlsProvider` context; without either, an informational message is rendered. |
+| `currentHref` | `string` | No | Absolute URL of the current page. Defaults to `window.location.href`. |
+| `title` | `string` | No | Page title shown in the breadcrumb. Defaults to the current web title. |
+| `theme` | `Theme` | No | Explicit Fluent UI 9 theme. Defaults to the `SPFxControlsProvider` theme, then the SharePoint default theme. |
+| `locale` | `string` | No | Explicit locale override for control strings. Defaults to the host culture. |
+| `configurationEditorsGroupIds` | `string[] \| string` | No | Groups allowed to edit the menu. Accepts the property-panel string form (`'id1, id2'`); values are trimmed, de-duplicated and empty entries dropped. |
 
 ## Configuration contract
 

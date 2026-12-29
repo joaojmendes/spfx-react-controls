@@ -76,7 +76,6 @@ import { PollShowcase } from './pages/PollShowcase';
 import { AniversariesShowcase } from './pages/AniversariesShowcase';
 import { GanttChartShowcase } from './pages/GanttChartShowcase';
 import { MegaMenuShowcase } from './pages/MegaMenuShowcase';
-import { SiteMegaMenuShowcase } from './pages/SiteMegaMenuShowcase';
 import { PdfViewerShowcase } from './pages/PdfViewerShowcase';
 import { TextControlE2EPage } from './pages/TextControlE2EPage';
 import { ImageTextOverlayShowcase } from './pages/ImageTextOverlayShowcase';
@@ -120,7 +119,6 @@ export const App: React.FC<IAppProps> = ({
         <Route path="/forms" element={<FormShowcase />} />
         <Route path="/ganttchart" element={<GanttChartShowcase />} />
         <Route path="/megamenu" element={<MegaMenuShowcase />} />
-        <Route path="/sitemegamenu" element={<SiteMegaMenuShowcase />} />
         <Route path="/pdfviewer" element={<PdfViewerShowcase />} />
         <Route path="/photoalbum" element={<PhotoAlbumShowcase />} />
         <Route path="/qrcode" element={<QRCodeShowcase />} />

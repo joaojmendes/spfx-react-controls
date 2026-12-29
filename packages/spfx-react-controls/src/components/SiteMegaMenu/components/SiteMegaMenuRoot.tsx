@@ -15,7 +15,7 @@
 import * as React from 'react';
 
 import { FluentUIProvider } from '../../FluentUIProvider';
-import { SiteMegaMenu } from './SiteMegaMenu';
+import { SiteMegaMenuPresentation } from './SiteMegaMenuPresentation';
 import { SiteMegaMenuSkeleton } from './SiteMegaMenuSkeleton';
 import { useSiteMegaMenuConfigService } from '../hooks/useSiteMegaMenuConfigService';
 import {
@@ -31,6 +31,7 @@ export const SiteMegaMenuRoot: React.FC<ISiteMegaMenuRootProps> = ({
   currentHref,
   title,
   theme,
+  locale,
   configurationEditorsGroupIds,
 }) => {
   const {
@@ -61,14 +62,14 @@ export const SiteMegaMenuRoot: React.FC<ISiteMegaMenuRootProps> = ({
   const menuContent = isLoading ? (
     <SiteMegaMenuSkeleton />
   ) : (
-    <SiteMegaMenu
+    <SiteMegaMenuPresentation
       currentHref={currentHref}
       title={title}
       config={config}
       audienceMembership={audienceMembership}
       canManageMenu={canManageMenu}
       spfxContext={context}
-      locale={uiLocale}
+      locale={locale ?? uiLocale}
       theme={theme}
       onConfigChange={persistConfig}
     />

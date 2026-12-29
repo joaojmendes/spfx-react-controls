@@ -1,13 +1,16 @@
-// Public API for the SiteMegaMenu control (SM4).
-// Exposes the two integration components and the configuration/props
-// contracts needed to consume them. Everything else (editor PropertyFields,
-// hooks, popovers, URL/authorization helpers and the private M365 Service
-// Health widget) stays internal to the component folder.
-export { SiteMegaMenuRoot } from "./components/SiteMegaMenuRoot";
+// Public API for the SiteMegaMenu control (SM4, aligned in SM4-R).
+// Exposes the standalone SiteMegaMenu control, the SiteMegaMenuRoot
+// integration component and the configuration/props contracts needed to
+// consume them. The controlled presentation
+// (SiteMegaMenuPresentation/ISiteMegaMenuPresentationProps) stays internal
+// until a separate public export is approved. Everything else (editor
+// PropertyFields, hooks, popovers, URL/authorization helpers and the private
+// M365 Service Health widget) stays internal to the component folder.
 export { SiteMegaMenu } from "./components/SiteMegaMenu";
+export { SiteMegaMenuRoot } from "./components/SiteMegaMenuRoot";
 
-export type { ISiteMegaMenuRootProps } from "./models/ISiteMegaMenuRootProps";
 export type { ISiteMegaMenuProps } from "./models/ISiteMegaMenuProps";
+export type { ISiteMegaMenuRootProps } from "./models/ISiteMegaMenuRootProps";
 
 // Configuration contract (tenant "SharePoint Mega Menu" library file).
 export type { IWorkspaceMenuConfig } from "./models/IWorkspaceMenuConfig";

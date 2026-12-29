@@ -14,5 +14,10 @@ export interface ISiteMegaMenuRootProps {
   currentHref: string;
   title: string;
   theme: Theme;
+  /**
+   * SM4-R: explicit locale override for control strings. When omitted, the
+   * host culture (page context) is used, preserving the SM2 behavior.
+   */
+  locale?: string;
   configurationEditorsGroupIds?: string[];
 }
