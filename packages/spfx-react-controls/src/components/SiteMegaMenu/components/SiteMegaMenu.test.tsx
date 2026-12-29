@@ -303,6 +303,64 @@ describe('SiteMegaMenu — navigation behavior', () => {
     expect(openSpy).not.toHaveBeenCalled();
   });
 
+  it('resolves branch resource access lazily when a trigger is hovered', async () => {
+    const stub = createStubContext();
+    const childHref = `${SITE_URL}/Lists/Tasks/AllItems.aspx`;
+    renderMenu({
+      canManageMenu: false,
+      audienceMembership: membership('not-required'),
+      config: {
+        items: [{
+          key: 'tasks',
+          text: 'Tasks',
+          href: `${SITE_URL}/Lists/Tasks`,
+          items: [{ key: 'all-items', text: 'All Items', href: childHref }],
+        }],
+      },
+      context: stub.context,
+    });
+    await settleGate(() => !!findNav());
+    const urlsBeforeHover = stub.getUrls.length;
+    expect(urlsBeforeHover).toBe(1);
+
+    await React.act(async () => {
+      // React synthesizes onMouseEnter from the bubbling mouseover event.
+      findTriggerButton('Tasks')!.dispatchEvent(
+        new window.MouseEvent('mouseover', { bubbles: true }),
+      );
+    });
+    await settleGate(() => stub.getUrls.length > urlsBeforeHover);
+    // The branch child was probed on hover; no navigation happened.
+    expect(stub.getUrls.length).toBe(urlsBeforeHover + 1);
+    expect(locationStub.href).toBe(originalLocation.href);
+  });
+
+  it('does not reopen the settings drawer when management is restored after revocation', async () => {
+    const stub = createStubContext();
+    renderMenu({
+      canManageMenu: true,
+      audienceMembership: membership('not-required'),
+      config: targetedConfig(),
+      context: stub.context,
+    });
+    await settleGate(() => !!findNav());
+
+    await clickButton(findTriggerButton('Settings'));
+    await settleGate(() => document.body.textContent?.includes('Mega Menu properties') === true);
+    expect(document.body.textContent).toContain('Mega Menu properties');
+
+    // Revocation closes the drawer...
+    rerenderMenu({ canManageMenu: false });
+    await settleGate(() => document.body.textContent?.includes('Mega Menu properties') === false);
+
+    // ...and restoring the capability must NOT silently reopen it: reopening
+    // is an explicit user action only.
+    rerenderMenu({ canManageMenu: true });
+    await settleGate(() => !!findTriggerButton('Settings'));
+    await settleGate(() => false);
+    expect(document.body.textContent).not.toContain('Mega Menu properties');
+  });
+
   it('resolves branch resource access lazily when a trigger receives keyboard focus', async () => {
     const stub = createStubContext();
     const childHref = `${SITE_URL}/Lists/Tasks/AllItems.aspx`;

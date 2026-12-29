@@ -17,6 +17,12 @@ import { webDarkTheme, webLightTheme } from '@fluentui/react-components';
 import type { Theme } from '@fluentui/react-components';
 import type { BaseComponentContext } from '@microsoft/sp-component-base';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+// Test-only module warm-up (accepted SM2B pattern, identical to
+// SiteMegaMenu.test.tsx): forces vitest to transform the lazy settings-panel
+// dependency graph up-front so the bounded settle loop never competes with
+// on-demand transforms. The lazy-loading contract itself is verified
+// separately in SiteMegaMenuSettingsPanel.lazy.test.tsx.
+import './SiteMegaMenuSettingsPanel';
 import { SiteMegaMenuRoot } from './SiteMegaMenuRoot';
 import type { IWorkspaceMenuConfig } from '../models/IWorkspaceMenuConfig';
 
@@ -99,6 +105,8 @@ interface IRootStubOptions {
   memberGroups?: string[];
   /** Probe response selector for resource-access URLs. */
   probeBehavior?: (url: string) => IStubResponse;
+  /** POST behavior for save tests; defaults to failing like an unwired client. */
+  postBehavior?: (url: string, body: string) => IStubResponse;
   /** pageContext.list/listItem for breadcrumb entry coverage. */
   listContext?: {
     list: { id: number; title: string; serverRelativeUrl: string };
@@ -106,11 +114,17 @@ interface IRootStubOptions {
   };
 }
 
+interface IPostRecord {
+  url: string;
+  body: string;
+}
+
 interface IRootStub {
   context: BaseComponentContext;
   get: ReturnType<typeof vi.fn>;
   post: ReturnType<typeof vi.fn>;
   getUrls: string[];
+  postRecords: IPostRecord[];
   configGate: IStubGate;
   graphGate: IStubGate;
   holdConfig: () => void;
@@ -128,6 +142,7 @@ const createStubContext = (options: IRootStubOptions = {}): IRootStub => {
     probeBehavior = () => jsonResponse(200, {
       EffectiveBasePermissions: { Low: 0x00ffffff },
     }),
+    postBehavior,
     listContext,
   } = options;
 
@@ -175,8 +190,14 @@ const createStubContext = (options: IRootStubOptions = {}): IRootStub => {
     throw new Error(`Unexpected SharePoint GET: ${url}`);
   });
 
-  const post = vi.fn(async (url: string): Promise<IStubResponse> => {
+  const postRecords: IPostRecord[] = [];
+  const post = vi.fn(async (url: string, _config: unknown, requestOptions?: { body?: string }): Promise<IStubResponse> => {
     getUrls.push(`POST ${url}`);
+    if (postBehavior) {
+      const body = requestOptions?.body ?? '';
+      postRecords.push({ url, body });
+      return postBehavior(url, body);
+    }
     throw new Error(`Unexpected SharePoint POST: ${url}`);
   });
 
@@ -238,6 +259,7 @@ const createStubContext = (options: IRootStubOptions = {}): IRootStub => {
     get,
     post,
     getUrls,
+    postRecords,
     configGate,
     graphGate,
     holdConfig: configGate.hold,
@@ -517,5 +539,55 @@ describe('SiteMegaMenuRoot — request economy', () => {
     await settleGate(() => false);
 
     expect(stub.getUrls).toHaveLength(requestCount);
+  });
+});
+describe('SiteMegaMenuRoot — settings management through the real service', () => {
+  it('persists a settings-panel save through the real configuration service write path', async () => {
+    const menuConfig: IWorkspaceMenuConfig = {
+      items: [{ key: 'reports', text: 'Reports', href: `${SITE_URL}/Reports` }],
+    };
+    const stub = createStubContext({
+      isTenantAdmin: true,
+      configBehavior: (config) => textResponse(200, configEnvelopeText(config)),
+      menuConfig,
+      postBehavior: (url) => {
+        expect(url).toContain('Files/addUsingPath');
+        return jsonResponse(200, { name: 'sharePointMegaMenu.json' });
+      },
+    });
+
+    renderRoot({ stub, theme: webLightTheme, currentHref: `${SITE_URL}/SitePages/home.aspx` });
+    await settleGate(() => findMenuNav()?.textContent?.includes('Reports') === true);
+
+    // Open the management drawer as a tenant administrator.
+    const settingsButton = Array.from(container!.querySelectorAll('button'))
+      .find((button) => button.getAttribute('aria-label') === 'Settings');
+    expect(settingsButton, 'settings action').toBeDefined();
+    await React.act(async () => {
+      settingsButton!.click();
+    });
+    await settleGate(() => document.body.textContent?.includes('Mega Menu properties') === true);
+
+    // Save through the real settings panel -> real persistConfig -> real
+    // SharePoint write path (Files/addUsingPath on the hidden catalog library).
+    const saveButton = Array.from(document.querySelectorAll('button'))
+      .find((button) => button.textContent?.includes('Save menu'));
+    expect(saveButton, 'save action').toBeDefined();
+    await React.act(async () => {
+      saveButton!.click();
+    });
+    await settleGate(() => stub.postRecords.length === 1);
+
+    const [record] = stub.postRecords;
+    expect(record.url).toContain(
+      `GetFolderByServerRelativePath(decodedUrl='${LIBRARY_SERVER_PATH}')`,
+    );
+    const envelope = JSON.parse(record.body) as { schemaVersion: number; workspaceMenuConfig: IWorkspaceMenuConfig };
+    expect(envelope.schemaVersion).toBe(1);
+    expect(envelope.workspaceMenuConfig.items?.some((item) => item.text === 'Reports')).toBe(true);
+
+    // The drawer dismisses after a successful save and the menu keeps rendering.
+    await settleGate(() => document.body.textContent?.includes('Mega Menu properties') === false);
+    expect(findMenuNav()?.textContent).toContain('Reports');
   });
 });

@@ -32,23 +32,62 @@ interface IPageContextStub {
   listItem?: { id: number };
 }
 
+// Re-armable gate (SM2A harness pattern): starts open; hold() parks every
+// subsequent awaiter until release() resolves the armed promise.
+interface ITitleGate {
+  readonly promise: Promise<void>;
+  hold: () => void;
+  release: () => void;
+}
+
+const createTitleGate = (): ITitleGate => {
+  let resolveGate: () => void = () => undefined;
+  let gatePromise: Promise<void> = Promise.resolve();
+  return {
+    get promise(): Promise<void> {
+      return gatePromise;
+    },
+    hold: () => {
+      gatePromise = new Promise<void>((resolve) => {
+        resolveGate = resolve;
+      });
+    },
+    release: () => resolveGate(),
+  };
+};
+
 const createStubContext = (
   pageContextStub: IPageContextStub,
-  options: { titleResponse?: unknown; titleBehavior?: 'ok' | 'not-found' | 'throw' } = {},
+  options: {
+    titleResponse?: unknown;
+    titleBehavior?: 'ok' | 'not-found' | 'throw';
+    /** Re-armable gate parked inside the title probe for stale-response tests. */
+    titleGate?: ITitleGate;
+    /** Per-call payloads; the last entry repeats for extra calls. */
+    titleResponses?: unknown[];
+  } = {},
 ): { context: BaseComponentContext; get: ReturnType<typeof vi.fn>; getUrls: string[] } => {
   const getUrls: string[] = [];
   const titleBehavior = options.titleBehavior ?? 'ok';
+  let callIndex = 0;
 
   const get = vi.fn(async (): Promise<IStubResponse> => {
     getUrls.push('called');
+    const index = callIndex;
+    callIndex += 1;
+    if (options.titleGate) await options.titleGate.promise;
     if (titleBehavior === 'throw') throw new Error('network unavailable');
     if (titleBehavior === 'not-found') {
       return { ok: false, status: 404, json: async () => ({ error: 'not found' }) };
     }
+    const responses = options.titleResponses;
+    const payload = responses?.length
+      ? responses[Math.min(index, responses.length - 1)]
+      : options.titleResponse ?? { Title: 'Quarterly plan', FileLeafRef: '7_.aspx' };
     return {
       ok: true,
       status: 200,
-      json: async () => options.titleResponse ?? { Title: 'Quarterly plan', FileLeafRef: '7_.aspx' },
+      json: async () => payload,
     };
   });
 
@@ -75,10 +114,20 @@ const Harness: React.FC<IHarnessProps> = ({ context, currentHref }) => {
 let root: Root | undefined;
 let container: HTMLElement | undefined;
 
+let latestHarnessProps: IHarnessProps | undefined;
+
 const renderHarness = (props: IHarnessProps): void => {
+  latestHarnessProps = props;
   root = createRoot(container!);
   React.act(() => {
     root!.render(<Harness {...props} />);
+  });
+};
+
+const rerenderHarness = (patch: Partial<IHarnessProps>): void => {
+  latestHarnessProps = { ...latestHarnessProps!, ...patch };
+  React.act(() => {
+    root!.render(<Harness {...latestHarnessProps!} />);
   });
 };
 
@@ -220,5 +269,51 @@ describe('useWorkspaceMenuBreadcrumbContext', () => {
 
     const itemEntry = latestContext?.entries.find((entry) => entry.key === `item-${listItemId}`);
     expect(itemEntry?.label).toBe('quarterly plan');
+  });
+
+  it('discards a stale title response when the current URL changes mid-flight', async () => {
+    // Unique ids keep this test isolated from the module-level title cache.
+    const listId = 900009;
+    const listItemId = 900010;
+    const titleGate = createTitleGate();
+    titleGate.hold();
+
+    try {
+      const { context, get } = createStubContext({
+        web: { id: 11, absoluteUrl: WEB_URL, title: 'Project' },
+        list: { id: listId, title: 'Tasks', serverRelativeUrl: '/sites/project/Lists/Tasks' },
+        listItem: { id: listItemId },
+      }, {
+        titleGate,
+        titleResponses: [
+          { Title: 'Stale title', FileLeafRef: 'old.aspx' },
+          { Title: 'Fresh title', FileLeafRef: 'new.aspx' },
+        ],
+      });
+
+      // First render on the OLD url parks its title probe on the gate.
+      renderHarness({ context, currentHref: `${WEB_URL}/Lists/Tasks/old.aspx` });
+      await settleGate(() => get.mock.calls.length === 1);
+      expect(latestContext?.currentHref).toBe(`${WEB_URL}/Lists/Tasks/old.aspx`);
+
+      // The URL changes mid-flight: the effect cleanup cancels the first
+      // probe and a second probe is issued for the new context.
+      rerenderHarness({ currentHref: `${WEB_URL}/Lists/Tasks/new.aspx` });
+      await settleGate(() => get.mock.calls.length === 2);
+
+      // Release both parked responses: the stale one must be discarded.
+      titleGate.release();
+      await settleGate(() => latestContext?.entries.some(
+        (entry) => entry.key === `item-${listItemId}` && entry.label === 'Fresh title',
+      ) === true);
+      await settleGate(() => false);
+
+      const itemEntry = latestContext?.entries.find((entry) => entry.key === `item-${listItemId}`);
+      expect(itemEntry?.label).toBe('Fresh title');
+      expect(latestContext?.entries.some((entry) => entry.label === 'Stale title')).toBe(false);
+    } finally {
+      // Guaranteed cleanup: the gate must never stay armed.
+      titleGate.release();
+    }
   });
 });

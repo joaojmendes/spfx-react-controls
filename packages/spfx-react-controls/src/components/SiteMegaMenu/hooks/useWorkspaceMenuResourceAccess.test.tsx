@@ -322,4 +322,46 @@ describe('useWorkspaceMenuResourceAccess', () => {
       createWorkspaceMenuResourceKey(resource),
     )).toBe(true);
   });
+
+  it('never probes explicit inheritFromParent resources at the top level or in branches', async () => {
+    // An explicitly declared inherited resource must be excluded from the
+    // probe sets (inheritance is never inferred), so no request is issued
+    // for it — neither during the top-level resolution nor the lazy branch.
+    const stub = createStubContext();
+    const config: IWorkspaceMenuConfig = {
+      items: [{
+        key: 'site',
+        text: 'Site',
+        href: SITE_URL,
+        resourceAccess: { type: 'site', siteUrl: SITE_URL, inheritFromParent: true },
+        items: [{
+          key: 'inherited-child',
+          text: 'Inherited child',
+          href: `${SITE_URL}/Lists/Tasks`,
+          resourceAccess: {
+            type: 'library',
+            siteUrl: SITE_URL,
+            listId: 'inherited-list-id',
+            inheritFromParent: true,
+          },
+        }],
+      }],
+    };
+
+    renderHarness({ context: stub.context, config });
+    await settleGate(() => false);
+
+    // Every probe in this run would come from the inherited resources.
+    expect(stub.getUrls).toHaveLength(0);
+
+    const branchItem = config.items[0];
+    await React.act(async () => {
+      await latestResult!.resolveBranch(branchItem);
+    });
+    await settleGate(() => false);
+    expect(stub.getUrls).toHaveLength(0);
+    // The inherited branch resolves without any probed resource keys.
+    expect(latestResult?.branchStates.get('site')?.status).toBe('resolved');
+    expect(latestResult?.branchStates.get('site')?.allowedResourceKeys.size).toBe(0);
+  });
 });
