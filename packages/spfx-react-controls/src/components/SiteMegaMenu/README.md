@@ -77,6 +77,8 @@ Behavior details:
 - `configurationId` is validated as a safe filename segment; a missing or
   invalid value (or an unavailable manifest component id) renders a
   localized error message and issues **no storage requests**.
+- Viewing a page never creates the library. The first save by someone who may
+  manage the menu creates it.
 - The control never falls back to another scope when the configured one has
   no configuration.
 - Management rights: tenant scope keeps the original rules (tenant

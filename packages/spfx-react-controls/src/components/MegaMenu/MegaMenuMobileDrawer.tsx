@@ -155,7 +155,7 @@ export const MegaMenuMobileDrawer: React.FC<IMegaMenuMobileDrawerProps> = ({
         className={styles.mobileNav}
         style={mobileNavStyles}
       >
-        <Stack className={styles.brand}>{brand}</Stack>
+        <Stack className={styles.mobileBrand}>{brand}</Stack>
         <Stack direction="horizontal" alignItems="center" gap="s">
           {actions}
           <Button

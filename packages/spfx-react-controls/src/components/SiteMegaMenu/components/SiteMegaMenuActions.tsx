@@ -154,7 +154,7 @@ export const SiteMegaMenuActions: React.FC<ISiteMegaMenuActionsProps> = ({
   return (
     <SPFxThemeContext.Provider value={tooltipThemeContext}>
       <FluentUIProvider theme={theme as Theme} applicationName={'Menu-actions-'} styles={{ background: 'transparent', padding: 0 }}>
-        <StackV2 direction="horizontal" alignItems="center" gap="s" className={styles.actionBar}>
+        <StackV2 direction="horizontal" alignItems="center" gap="s" wrap className={styles.actionBar}>
           {visibleActions.map((action) => {
             const actionKey = action.actionKey || action.key;
             if (actionKey === 'tools') {

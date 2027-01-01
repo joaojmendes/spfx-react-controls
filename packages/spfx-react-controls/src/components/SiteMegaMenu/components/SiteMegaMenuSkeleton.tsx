@@ -23,8 +23,6 @@ const rootStyle = css({
   alignItems: "center",
   paddingLeft: tokens.spacingHorizontalM,
   paddingRight: tokens.spacingHorizontalM,
-  borderTopLeftRadius: tokens.borderRadius3XLarge,
-  borderTopRightRadius: tokens.borderRadius3XLarge,
   backgroundColor: tokens.colorNeutralBackground1,
   boxShadow: tokens.shadow2,
   overflow: "hidden",

@@ -31,9 +31,14 @@ export const SiteMegaMenuBrand: React.FC<IWorkspaceMenuBrandProps> = ({
           src={imageUrl}
         />
       ) : (
-        <Icon icon={resolvedBrand.icon} width={BRAND_ICON_SIZE} height={BRAND_ICON_SIZE} />
+        <Icon
+          icon={resolvedBrand.icon}
+          width={BRAND_ICON_SIZE}
+          height={BRAND_ICON_SIZE}
+          className={styles.brandIcon}
+        />
       )}
-      <TypographyControl fontWeight="semibold">{resolvedBrand.title}</TypographyControl>
+      <TypographyControl fontWeight="semibold" truncate wrap={false}>{resolvedBrand.title}</TypographyControl>
     </StackV2>
   );
 };

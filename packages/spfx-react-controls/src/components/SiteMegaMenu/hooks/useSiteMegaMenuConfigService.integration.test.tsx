@@ -762,7 +762,7 @@ describe('useSiteMegaMenuConfigService — discovery and storage contract', () =
     expect(window.localStorage.getItem(APP_CATALOG_CACHE_KEY)).toBeNull();
   });
 
-  it('provisions the hidden "SharePoint Mega Menu" library and writes sharePointMegaMenu.json only for managers', async () => {
+  it('creates the hidden "SharePoint Mega Menu" library when a manager saves, never on load', async () => {
     const stub = createStubContext({
       tokenWids: [GLOBAL_ADMIN_TEMPLATE_ID],
       listPostBehavior: 'created',
@@ -770,6 +770,7 @@ describe('useSiteMegaMenuConfigService — discovery and storage contract', () =
 
     const result = await mount(stub);
     expect(result.canManageMenu).toBe(true);
+    expect(stub.post).not.toHaveBeenCalled();
 
     const config = menuConfig({ items: [...menuConfig().items, { key: 'docs', text: 'Docs', href: 'https://contoso.sharepoint.com/docs' }] });
     await React.act(async () => {
@@ -805,13 +806,15 @@ describe('useSiteMegaMenuConfigService — discovery and storage contract', () =
       tokenWids: [GLOBAL_ADMIN_TEMPLATE_ID],
       listPostBehavior: 'conflict',
       librarySequence: ['not-found', 'not-found', libraryItem(false)],
-      libraryConfigText: JSON.stringify(configEnvelope(menuConfig())),
     });
 
     const result = await mount(stub);
-
     expect(result.canManageMenu).toBe(true);
-    expect(result.config?.items).toHaveLength(1);
+
+    await React.act(async () => {
+      await expect(result.persistConfig(menuConfig())).resolves.toBeUndefined();
+    });
+
     expect(stub.post.mock.calls.map(([url]) => url)).toContain(`${APP_CATALOG_URL}/_api/web/lists`);
     expect(stub.post.mock.calls.map(([url]) => url)).toContain(
       `${APP_CATALOG_URL}/_api/web/lists(guid'library-guid')`,
@@ -1456,35 +1459,6 @@ describe('useSiteMegaMenuConfigService — SM2A context-lifecycle hardening', ()
     expect(storedB?.isConfiguredEditorGroupMember).toBe(false);
   });
 
-  it('a canceled load never initiates library provisioning', async () => {
-    // The admin decision goes through Graph (token wids empty) so holdGraph
-    // actually parks the authorization window.
-    const firstStub = createStubContext({
-      tokenWids: [],
-      directoryRoles: [GLOBAL_ADMIN_TEMPLATE_ID],
-    });
-    firstStub.holdGraph();
-    const controller = await mountLive(firstStub);
-
-    // Cancel the pending load by transitioning to another context before the
-    // permission check resolves, then let the obsolete check complete.
-    const secondStub = createStubContext(adminOptions);
-    await controller.rerender(secondStub);
-    await flush();
-    firstStub.releaseGraph();
-    await flush();
-    await controller.settle(secondStub);
-
-    // The obsolete scope never created (or touched) the storage library.
-    const firstPosts = firstStub.post.mock.calls.map(([url]) => url);
-    expect(firstPosts).not.toContain(`${APP_CATALOG_URL}/_api/web/lists`);
-    expect(firstPosts).not.toContain(FOLDER_FILES_ENDPOINT);
-    expect(firstPosts.every((url) => !url.includes("lists(guid'"))).toBe(true);
-    // The active scope completed its own load.
-    expect(controller.snapshot.canManageMenu).toBe(true);
-    expect(controller.snapshot.isLoading).toBe(false);
-  });
-
   it('a canceled load never initiates the re-hide update', async () => {
     const firstStub = createStubContext({
       // The admin decision goes through Graph (token wids empty) so holdGraph
@@ -1634,21 +1608,18 @@ describe('useSiteMegaMenuConfigService — SM2A final lifecycle hardening', () =
   const countPosts = (stub: IStubContext, predicate: (url: string) => boolean): number =>
     stub.post.mock.calls.filter(([url]) => predicate(url)).length;
 
-  it('initiates zero POSTs from an obsolete scope when the context changes while the library GET is pending', async () => {
-    // The admin decision goes through Graph so holdGraph parks it; the
-    // provisioning path then parks on the library GET inside ensure.
-    const firstStub = createStubContext({
-      tokenWids: [],
-      directoryRoles: [GLOBAL_ADMIN_TEMPLATE_ID],
-    });
-    firstStub.holdGraph();
+  it('initiates zero POSTs from an obsolete save when the context changes while the library GET is pending', async () => {
+    const firstStub = createStubContext({ tokenWids: [GLOBAL_ADMIN_TEMPLATE_ID] });
     const controller = await mountLive(firstStub);
-    expect(controller.snapshot.isLoading).toBe(false);
+    expect(controller.snapshot.canManageMenu).toBe(true);
 
-    // Park the provisioning library GET, resolve the permission check so
-    // provisioning starts, then cancel via a context transition.
+    // Park the provisioning library GET of a save, then cancel it via a
+    // context transition.
     firstStub.holdLibraryGet();
-    firstStub.releaseGraph();
+    const saveOutcome = persistFromSnapshot(controller.snapshot, menuConfig()).then(
+      () => 'resolved',
+      () => 'rejected',
+    );
     await flush();
     const secondStub = createStubContext(adminOptions);
     await controller.rerender(secondStub);
@@ -1660,6 +1631,7 @@ describe('useSiteMegaMenuConfigService — SM2A final lifecycle hardening', () =
     await flush();
     await controller.settle(secondStub);
 
+    await expect(saveOutcome).resolves.toBe('rejected');
     expect(firstStub.post).not.toHaveBeenCalled();
     expect(countPosts(firstStub, (url) => url.includes('/_api/web/'))).toBe(0);
     // The active scope completed its own load.
