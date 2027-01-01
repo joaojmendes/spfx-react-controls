@@ -105,7 +105,7 @@ const InterfaceTable: React.FC<{
                   fontSize="xs"
                   fontWeight="semibold"
                   color={tokens.colorBrandForeground1}
-                  style={{ fontFamily: tokens.fontFamilyMonospace }}
+                  style={{ fontFamily: tokens.fontFamilyMonospace, wordBreak: 'break-word' }}
                 >
                   {p.name}
                 </TypographyControl>
@@ -174,7 +174,7 @@ export const ControlProps: React.FC<ControlPropsProps> = ({ properties, addition
           {properties.map((prop) => (
             <TableRow key={prop.name}>
               <TableCell>
-                <TypographyControl fontSize="xs" fontWeight="semibold" color={tokens.colorBrandForeground1} style={{ fontFamily: tokens.fontFamilyMonospace }}>
+                <TypographyControl fontSize="xs" fontWeight="semibold" color={tokens.colorBrandForeground1} style={{ fontFamily: tokens.fontFamilyMonospace, wordBreak: 'break-word' }}>
                   {prop.name}
                 </TypographyControl>
               </TableCell>

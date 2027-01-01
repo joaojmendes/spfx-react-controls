@@ -300,6 +300,7 @@ export * from "./components/ShowMessage";
 export * from "./components/CustomControlBar";
 export { GenericOverFlowMenu } from "./components/GenericOverFlowMenu";
 export * from "./components/MegaMenu";
+export * from "./components/SiteMegaMenu";
 export * from "./components/Navigation";
 export * from "./components/Apps";
 

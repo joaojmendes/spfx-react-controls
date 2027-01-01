@@ -19,6 +19,12 @@ const focusedEntries = Object.fromEntries(
 // `test` options, so this must be spread into each project explicitly).
 const spfxTestSettings = {
   environment: 'happy-dom' as const,
+  // SM2B test determinism: the shared Iconify fixture must be installed
+  // BEFORE each test file's module graph evaluates, because @iconify/react
+  // captures the global fetch at module evaluation time. It intercepts every
+  // Iconify host request (Icon loader + IconPicker REST hooks) with a tiny
+  // deterministic icon set; production code is untouched.
+  setupFiles: [resolve(configRoot, 'src/test/setup/vitest-setup.ts')],
   alias: {
     // The real @microsoft/sp-core-library imports the unpublished
     // `@msinternal/odsp-core-bundle` — unit tests use a stub instead.

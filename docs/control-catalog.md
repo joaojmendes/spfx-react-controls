@@ -61,6 +61,7 @@ Most also have a focused entry point, for example
 | [`Breadcrumb`](../packages/spfx-react-controls/src/components/Breadcrumb/README.md) | Breadcrumb with overflow menu. |
 | [`Navigation`](../packages/spfx-react-controls/src/components/Navigation/README.md) | Data-driven side navigation on the Fluent `NavDrawer`. |
 | [`MegaMenu`](../packages/spfx-react-controls/src/components/MegaMenu/README.md) | Responsive, composable mega menu. |
+| [`SiteMegaMenu`](../packages/spfx-react-controls/src/components/SiteMegaMenu/README.md) | SharePoint site header mega menu migrated from the Mega Menu application customizer: tenant-, site-, or local-scoped configuration persistence, audience filtering, permission-aware links, tools popover, and built-in actions with lazy-loaded editor. Entry point `@spteck/spfx-react-controls/site-mega-menu`. |
 | [`CustomControlBar`](../packages/spfx-react-controls/src/components/CustomControlBar/README.md) | Overflow-aware toolbar. |
 | [`GenericOverFlowMenu`](../packages/spfx-react-controls/src/components/GenericOverFlowMenu/README.md) | "+N items" overflow menu for Fluent `Overflow`. |
 | [`ListToolbar`](../packages/spfx-react-controls/src/components/ListToolbar/README.md) | Command bar for lists and data grids. |

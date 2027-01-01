@@ -1,4 +1,4 @@
-import { useContext, createContext } from 'react';
+import { useContext, createContext, useMemo } from 'react';
 import { ILibraryStrings } from '../localization/ILibraryStrings';
 import { en } from '../localization/defaults/en';
 import type { ILocalizationContext } from '../models/IUseLocalizationStrings';
@@ -54,11 +54,16 @@ function useMergedComponentStrings<K extends keyof ILibraryStrings>(
   const fallback = en[namespace];
   const current = strings[namespace];
 
-  if (isStringRecord(fallback) && isStringRecord(current)) {
-    return Object.assign({}, fallback, current) as NonNullable<ILibraryStrings[K]>;
-  }
+  // Memoized so the returned namespace keeps a stable object identity
+  // across renders (consumers such as the Service Health socket hook use
+  // the strings object as an effect dependency).
+  return useMemo(() => {
+    if (isStringRecord(fallback) && isStringRecord(current)) {
+      return Object.assign({}, fallback, current) as NonNullable<ILibraryStrings[K]>;
+    }
 
-  return (current ?? fallback) as NonNullable<ILibraryStrings[K]>;
+    return (current ?? fallback) as NonNullable<ILibraryStrings[K]>;
+  }, [fallback, current]);
 }
 
 // ─── Convenience Hooks ──────────────────────────────────────────
@@ -196,6 +201,16 @@ export const useCallToActionGroupStrings = () => useMergedComponentStrings('call
 
 /** Hook for ThemeManager / ThemePicker strings */
 export const useThemeManagerStrings = () => useComponentStrings('themeManager');
+
+/** Hook for SiteMegaMenu strings */
+export const useSiteMegaMenuStrings = () => useComponentStrings('siteMegaMenu');
+
+/**
+ * Hook for M365 Service Health widget strings (private SiteMegaMenu widget).
+ * Merged with the English defaults so host providers that predate the
+ * m365ServiceHealth namespace keep resolving the widget texts.
+ */
+export const useM365ServiceHealthStrings = () => useMergedComponentStrings('m365ServiceHealth');
 
 export const useProgressStrings = () => useMergedComponentStrings('progress');
 

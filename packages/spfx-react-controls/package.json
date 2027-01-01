@@ -96,6 +96,12 @@
       "require": "./dist/flexible-layout.cjs",
       "default": "./dist/flexible-layout.mjs"
     },
+    "./site-mega-menu": {
+      "types": "./dist/site-mega-menu.d.ts",
+      "import": "./dist/site-mega-menu.mjs",
+      "require": "./dist/site-mega-menu.cjs",
+      "default": "./dist/site-mega-menu.mjs"
+    },
     "./theme-manager": {
       "types": "./dist/theme-manager.d.ts",
       "import": "./dist/theme-manager.mjs",
@@ -465,6 +471,7 @@
     "react-pdf": "^10.4.1",
     "react-player": "^2.16.0",
     "react-window": "^1.8.11",
+    "socket.io-client": "^4.8.3",
     "survey-core": "2.5.38",
     "textarea-caret": "^3.1.0",
     "uuid": "^11.1.0",
