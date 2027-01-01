@@ -13,10 +13,6 @@ import { tokens } from '@fluentui/react-components';
 export const useWorkspaceMenuStyles = () => ({
   styles: {
     root: css({
-      borderTopLeftRadius: tokens.borderRadius3XLarge,
-      borderTopRightRadius: tokens.borderRadius3XLarge,
-      borderBottomRightRadius: 0,
-      borderBottomLeftRadius: 0,
       overflow: 'hidden',
       position: 'sticky',
       top: 0,
@@ -78,6 +74,9 @@ export const useWorkspaceMenuStyles = () => ({
     }),
     brand: css({
       minWidth: 180,
+    }),
+    brandIcon: css({
+      flexShrink: 0,
     }),
     brandImage: css({
       width: 24,

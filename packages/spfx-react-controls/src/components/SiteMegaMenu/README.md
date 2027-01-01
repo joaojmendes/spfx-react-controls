@@ -56,7 +56,11 @@ separate public export is approved.
   URL validation (protocol allowlist, control-character and protocol-relative
   rejection) before rendering.
 - Responsive: desktop bar with overflow, and a drawer layout below
-  `mobileBreakpoint`.
+  `mobileBreakpoint`. The mobile bar fits screens down to 280px with the
+  built-in actions: the brand title is truncated first, and the actions wrap
+  only when they need more than one row.
+- Square corners: the bar and its loading skeleton fill the full width edge to
+  edge.
 - Localized control labels through the shared library localization namespace
   (`siteMegaMenu` + `common`), available in all 46 locales.
 
@@ -77,6 +81,9 @@ Behavior details:
 - `configurationId` is validated as a safe filename segment; a missing or
   invalid value (or an unavailable manifest component id) renders a
   localized error message and issues **no storage requests**.
+- Viewing a page never creates the library. The first save by someone who may
+  manage the menu creates it. If the library exists but was made visible,
+  opening the page as a menu manager hides it again.
 - The control never falls back to another scope when the configured one has
   no configuration.
 - Management rights: tenant scope keeps the original rules (tenant

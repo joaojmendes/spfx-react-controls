@@ -126,6 +126,7 @@ import { Link } from '@fluentui/react-components';
 - When `panel` is set, it replaces the generated panel body; `featuredContent`, `sections`, and `items` are ignored and only `panelFooter` is added below it. Otherwise the panel renders `featuredContent`, then `sections`, then `items`, then `panelFooter`.
 - `renderTrigger` is used only for triggers on the desktop bar, not for overflow menu entries or the mobile drawer. For items with a panel, the returned element becomes the Fluent `PopoverTrigger` child.
 - Items with `visible: false` are not rendered.
+- In the mobile header, `brand` takes the space that `actions` and the menu button leave, and is clipped when it does not fit. Give long brand text an ellipsis (for example `truncate` and `wrap={false}` on `TypographyControl`), and let `actions` wrap if there can be many of them.
 
 ## Props
 

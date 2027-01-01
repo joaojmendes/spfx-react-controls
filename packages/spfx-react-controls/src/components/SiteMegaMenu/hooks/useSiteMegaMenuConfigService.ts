@@ -493,11 +493,9 @@ const resolveExpectedConfigFilePath = (rootWebUrl: string, fileName: string): st
 };
 
 /**
- * Fast, read-only config lookup. Never creates or un-hides the workspace
- * library, so - unlike readSharePointMegaMenuConfig - it doesn't need to know
- * whether the current user can manage the menu first. This lets it run in
- * parallel with the tenant-admin/group-membership permission checks instead
- * of waiting on them.
+ * Read-only config lookup. It never creates the workspace library (only a save
+ * does), so it runs in parallel with the permission checks instead of waiting
+ * on them.
  */
 const readSharePointMegaMenuConfigReadOnly = async (
   context: BaseComponentContext,
@@ -506,32 +504,16 @@ const readSharePointMegaMenuConfigReadOnly = async (
 ): Promise<ISharePointMegaMenuReadOnlyResult> => {
   const expectedFilePath = resolveExpectedConfigFilePath(rootWebUrl, fileName);
   const directConfigFile = await readConfigFileAtPath(context, rootWebUrl, expectedFilePath);
-  if (directConfigFile) return { configFile: directConfigFile, libraryExists: true };
+  if (directConfigFile) return { configFile: directConfigFile };
 
   const library = await fetchSharePointWorkspaceLibrary(context, rootWebUrl);
-  if (!library) return { libraryExists: false };
+  if (!library) return {};
 
   const expectedLibraryPath = expectedFilePath.slice(0, -(`/${fileName}`.length));
   const configFile = library.rootFolderServerRelativeUrl.toLocaleLowerCase() === expectedLibraryPath.toLocaleLowerCase()
     ? undefined
     : await readConfigFileFromLibrary(context, rootWebUrl, library, fileName);
-  return { library, configFile, libraryExists: true };
-};
-
-const readSharePointMegaMenuConfig = async (
-  context: BaseComponentContext,
-  rootWebUrl: string,
-  fileName: string,
-  canEnsureLibrary: boolean,
-  isMutationAllowed: () => boolean,
-): Promise<ISharePointMegaMenuConfigFile | undefined> => {
-  const library = canEnsureLibrary
-    ? await ensureSharePointWorkspaceLibrary(context, rootWebUrl, isMutationAllowed)
-    : await fetchSharePointWorkspaceLibrary(context, rootWebUrl);
-
-  if (!library) return undefined;
-
-  return readConfigFileFromLibrary(context, rootWebUrl, library, fileName);
+  return { library, configFile };
 };
 
 const writeSharePointMegaMenuConfig = async (
@@ -1167,27 +1149,13 @@ export const useSiteMegaMenuConfigService = ({
       const userCanManage = await userCanManagePromise;
 
       // SM2A security hardening (deviation from source): a canceled or
-      // superseded load must never initiate provisioning or re-hide writes,
-      // even when the permission check resolves after cancellation.
+      // superseded load must never initiate the re-hide write, even when the
+      // permission check resolves after cancellation.
       if (!canApplyResult()) return;
 
-      if (!readOnlyResult.libraryExists && userCanManage) {
-        try {
-          // SM2A final lifecycle hardening (deviation from source): the same
-          // guard is threaded into every mutation inside the provisioning
-          // call, so a cancellation during an awaited request still blocks
-          // the next POST.
-          applyConfig(await readSharePointMegaMenuConfig(
-            context,
-            effectStorageWebUrl,
-            effectFileName,
-            true,
-            canApplyResult,
-          ));
-        } catch (error) {
-          console.error('SharePointMegaMenu: failed to provision menu configuration storage.', error);
-        }
-      } else if (readOnlyResult.library && userCanManage && !readOnlyResult.library.hidden) {
+      // Deviation from source: loading never creates a missing library. Saving
+      // the configuration provisions it, so viewing a page has no such effect.
+      if (readOnlyResult.library && userCanManage && !readOnlyResult.library.hidden) {
         setSharePointLibraryHidden(context, effectStorageWebUrl, readOnlyResult.library.id, canApplyResult).catch((error) => {
           console.warn('SharePointMegaMenu: failed to re-hide workspace library.', error);
         });

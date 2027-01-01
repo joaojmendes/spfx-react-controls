@@ -19,12 +19,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `SiteMegaMenu`: the menu bar and its loading skeleton have square top corners.
 - `ThemeManager` rewritten as a composition of `ThemePicker` + live `ThemePreview` + custom theme section on the serializable `IThemeConfiguration` contract: appearance (light/dark/system/host) and canvas (neutral/brand) are independent draft fields; `previewAppearance` never commits; read-only mode hides all mutation UI while keeping the active (including custom) theme identifiable.
 - **Breaking:** `PalettePicker` removed (never published — no deprecated alias); `resolveTheme` accepts an optional `presetCatalog` parameter; `NewThemeDialog` takes `existingThemes` instead of `takenIds`.
 - All monorepo packages aligned on version `1.4.0` (library, web showcase and workspace root).
 
 ### Fixed
 
+- `SiteMegaMenu`: opening a page as a menu manager no longer creates the missing "SharePoint Mega Menu" library. The first save creates it.
+- `MegaMenu` / `SiteMegaMenu`: the mobile menu button no longer leaves the screen on narrow phones. The brand shrinks (its title is truncated in `SiteMegaMenu`) and `SiteMegaMenu` actions wrap when they need more than one row.
 - Theme preview cards resolved canvas colors through provider-scoped `var(--colorNeutralBackground1)` CSS variables (defect 5.1) — resolution now uses the shared foundation resolver with documented token exceptions only.
 - Duplicating a custom theme regenerated its ramp from `brandRamp[80]`, losing hand-tuned ramps (defect 5.2) — duplicates now preserve the exact ramp and surfaces objects.
 - Importing a theme file replaced the whole configuration including `applicationId` and selection (defect 5.3) — single-theme files merge, full configurations require an explicit decision, and colliding ids import as copies instead of overwriting.

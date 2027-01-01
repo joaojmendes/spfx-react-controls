@@ -11,6 +11,7 @@ export interface IMegaMenuStyleClasses {
   desktopNav: string;
   mobileNav: string;
   brand: string;
+  mobileBrand: string;
   desktopItems: string;
   desktopActions: string;
   overflowItem: string;
@@ -88,6 +89,16 @@ export const useMegaMenuStyles = (
       brand: css({
         flex: "0 0 auto",
         minWidth: 0,
+      }),
+      // Takes the space the actions leave, so the menu button always stays on
+      // screen. "&&" lets it override a minimum width set by the brand itself.
+      mobileBrand: css({
+        flex: "1 1 0",
+        minWidth: 0,
+        overflow: "hidden",
+        "&& > *": {
+          minWidth: 0,
+        },
       }),
       desktopItems: css({
         flex: "1 1 auto",
