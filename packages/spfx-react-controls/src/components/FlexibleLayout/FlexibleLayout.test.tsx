@@ -200,6 +200,17 @@ describe("FlexibleLayout edit mode (Phase 2, Step 2)", () => {
     expect(handleButton("Move a")).toBeNull();
   });
 
+  it("stacks flush items at the same width as items with the default gap", async () => {
+    const width = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 390, 0));
+    await renderLayout({ editMode: true, grid: { gap: 0 } });
+    expect(container.querySelector("[data-flexible-layout-editing]")).toBeNull();
+
+    width.mockReturnValue(new DOMRect(0, 0, 420, 0));
+    await renderLayout({ editMode: true, grid: { gap: 0 } });
+    expect(container.querySelector("[data-flexible-layout-editing]")).not.toBeNull();
+    width.mockRestore();
+  });
+
   it("requests selection when pressing inside an item", async () => {
     const onSelectionChange = vi.fn();
     await renderLayout({ editMode: true, onSelectionChange });
@@ -224,6 +235,27 @@ describe("FlexibleLayout edit mode (Phase 2, Step 2)", () => {
       );
     });
     expect(onSelectionChange).toHaveBeenCalledWith("c");
+  });
+
+  it("leaves Enter and Space pressed inside the content to the content", async () => {
+    const onSelectionChange = vi.fn();
+    await renderLayout({ editMode: true, onSelectionChange });
+    const event = new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true });
+    await React.act(async () => {
+      itemElement("b")!.querySelector("div > *")!.dispatchEvent(event);
+    });
+    expect(event.defaultPrevented).toBe(false);
+    expect(onSelectionChange).not.toHaveBeenCalled();
+  });
+
+  it("names the item and its handles after the label", async () => {
+    await renderLayout({
+      editMode: true,
+      selectedItemId: "a",
+      items: [{ id: "a", label: "Weather", geometry: { x: 0, y: 0, width: 4, height: 4 }, data: { label: "A" } }],
+    });
+    expect(handleButton("Move Weather")).not.toBeNull();
+    expect(handleButton("Resize Weather")).not.toBeNull();
   });
 
   it("never commits during pointer moves; a valid drop commits once", async () => {

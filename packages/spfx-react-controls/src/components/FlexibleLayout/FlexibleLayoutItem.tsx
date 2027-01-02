@@ -25,6 +25,7 @@ export const FlexibleLayoutItem = <T,>({
   renderItemActions,
 }: IFlexibleLayoutItemProps<T>): React.ReactElement => {
   const styles = useFlexibleLayoutStyles();
+  const label = item.label ?? item.id;
   const movable = item.constraints?.movable !== false;
 
   return (
@@ -33,14 +34,16 @@ export const FlexibleLayoutItem = <T,>({
       data-flexible-layout-item-id={item.id}
       role="group"
       aria-roledescription={editMode ? "Layout item" : undefined}
-      aria-label={editMode ? `Layout item ${item.id}` : undefined}
+      aria-label={editMode ? `Layout item ${label}` : undefined}
       tabIndex={editMode ? 0 : undefined}
       onPointerDownCapture={editMode ? () => onSelect(item.id) : undefined}
       onKeyDown={
         editMode
           ? (event) => {
               // Keyboard selection seam: Enter/Space select the focused cell,
-              // then Tab reaches its gesture handles.
+              // then Tab reaches its gesture handles. Keys pressed inside the
+              // content, including its portals, belong to the content.
+              if (event.target !== event.currentTarget) return;
               if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
                 event.stopPropagation();
@@ -55,7 +58,7 @@ export const FlexibleLayoutItem = <T,>({
           <Button
             appearance="subtle"
             size="small"
-            aria-label={`Move ${item.id}`}
+            aria-label={`Move ${label}`}
             title="Move: drag, or use arrow keys"
             icon={<DragRegular aria-hidden={true} />}
             className={styles.dragHandleButton}

@@ -40,6 +40,7 @@ Also re-exported from the main entry point `@spteck/spfx-react-controls`.
 | Field | Type | Description |
 | --- | --- | --- |
 | `id` | `string` | Stable instance identifier (React key and collision identity) |
+| `label` | `string` | Name used by screen readers for the item and its handles while editing. Defaults to `id` |
 | `geometry` | `IFlexibleLayoutGeometry` | Canonical geometry `{ x, y, width, height }` in grid cells (x = inline-start coordinate; mirrored in RTL containers) |
 | `data` | `T` | Host payload rendered by `renderItem`; only serializable data belongs in a persisted layout document |
 | `constraints` | `IFlexibleLayoutConstraints` | Optional editor constraints (min/max span, `movable`, `resizable`); not part of the serialized geometry |
