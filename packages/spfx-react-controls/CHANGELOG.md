@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `FlexibleLayout`: grids with any number of columns, for example 48 for finer steps, can be edited at the same width as the default 12. Layouts can have up to 1000 rows (was 200).
 - `SiteMegaMenu` / `SiteMegaMenuRoot`: new `showUser` prop (default `false`) shows the signed-in user's avatar at the end of the bar. It opens an account popup with the organization, photo, name, email, and the sign out, account, Microsoft 365 profile, and switch account links. New localized strings in all 46 locales.
 - `FlexibleLayout`: items accept an optional `label`, used by screen readers for the item and its handles while editing.
 - `SPFxThemeScope`: new component that gives part of an application its own theme, inside `SPFxControlsProvider`.

@@ -2,7 +2,7 @@
  * MVP document bounds (ADR-1): reject pathological layouts at validation time.
  */
 export const FLEXIBLE_LAYOUT_MAX_ITEMS = 100;
-export const FLEXIBLE_LAYOUT_MAX_ROWS = 200;
+export const FLEXIBLE_LAYOUT_MAX_ROWS = 1000;
 
 /** MVP canonical grid defaults (ADR-1). */
 export const FLEXIBLE_LAYOUT_DEFAULT_COLUMNS = 12;

@@ -211,6 +211,14 @@ describe("FlexibleLayout edit mode (Phase 2, Step 2)", () => {
     width.mockRestore();
   });
 
+  it.each([6, 48])("can be edited with %i columns, at the same width as with 12", async (columns) => {
+    const width = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 420, 0));
+    const fineItems = [{ id: "a", geometry: { x: 0, y: 0, width: 2, height: 2 }, data: { label: "A" } }];
+    await renderLayout({ editMode: true, items: fineItems, grid: { columns, rowHeight: 10, gap: 0 } });
+    expect(container.querySelector("[data-flexible-layout-editing]")).not.toBeNull();
+    width.mockRestore();
+  });
+
   it("requests selection when pressing inside an item", async () => {
     const onSelectionChange = vi.fn();
     await renderLayout({ editMode: true, onSelectionChange });

@@ -25,7 +25,7 @@ Also re-exported from the main entry point `@spteck/spfx-react-controls`.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `items` | `readonly IFlexibleLayoutItem<T>[]` | **Required** | Canonical items (id + geometry + host data). Caller owns them |
-| `grid` | `Partial<IFlexibleLayoutGrid>` | 12 columns / 40px rows / 12px gap | Canonical grid settings. `rowGap`/`columnGap` override `gap` per axis; `gap: 0` renders flush widgets |
+| `grid` | `Partial<IFlexibleLayoutGrid>` | 12 columns / 40px rows / 12px gap | Canonical grid settings. More columns and lower rows make moving and resizing finer. `rowGap`/`columnGap` override `gap` per axis; `gap: 0` renders flush widgets |
 | `editMode` | `boolean` | **Required** | Edit mode shows chrome (selection, drag/resize handles) and enables gestures |
 | `selectedItemId` | `string` | — | Controlled selected item id |
 | `onSelectionChange` | `(id: string \| undefined) => void` | — | Emitted on selection change; `undefined` deselects |
