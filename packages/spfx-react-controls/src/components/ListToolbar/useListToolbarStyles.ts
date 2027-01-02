@@ -111,6 +111,12 @@ export const useListToolbarStyles = (): IListToolbarStyles => {
     /** Far-item button */
     farItemButton: css`
       flex-shrink: 0;
+      /* The label is hidden, so the button only needs room for its icon. */
+      @media (max-width: 768px) {
+        && {
+          min-width: auto;
+        }
+      }
     `,
 
     /** Label text inside far-item buttons — hidden on mobile */

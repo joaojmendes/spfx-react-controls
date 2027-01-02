@@ -18,6 +18,8 @@ export interface IRenderDrawerProps {
   size?: "small" | "medium" | "large" | "full";
   separator?: boolean;
   type?: "overlay" | "inline";
+  /** Use "non-modal" to keep the page usable while an overlay drawer is open. */
+  modalType?: "modal" | "non-modal" | "alert";
   style?: React.CSSProperties;
   children: React.ReactNode;
   position?: "start" | "end";
@@ -38,6 +40,7 @@ export const RenderDrawer: React.FunctionComponent<IRenderDrawerProps> = (
     size,
     separator,
     type,
+    modalType,
     style,
     children,
     position,
@@ -85,6 +88,7 @@ export const RenderDrawer: React.FunctionComponent<IRenderDrawerProps> = (
     <OverlayDrawer
       open={isOpen}
       onOpenChange={handleOpenChange}
+      modalType={modalType}
       size={size}
       style={style}
       position={position}
