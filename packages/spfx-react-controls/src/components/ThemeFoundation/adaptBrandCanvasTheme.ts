@@ -102,6 +102,7 @@ export const adaptBrandCanvasTheme = (
     colorBrandBackground: "#ffffff",
     colorBrandBackgroundHover: "#f0f0f0",
     colorBrandBackgroundPressed: "#e0e0e0",
+    colorBrandBackgroundSelected: "#e0e0e0",
     colorBrandForeground1: darkLabel,
     colorBrandForeground2: darkLabel,
     colorBrandStroke1: "#ffffff",
@@ -112,6 +113,9 @@ export const adaptBrandCanvasTheme = (
     colorNeutralForegroundStaticInverted: darkLabel,
     // Compound brand controls (checkboxes, switches, progress) stay white
     // marks on the canvas instead of dark brand colors.
+    colorCompoundBrandBackground: "#ffffff",
+    colorCompoundBrandBackgroundHover: "#f0f0f0",
+    colorCompoundBrandBackgroundPressed: "#e0e0e0",
     colorCompoundBrandForeground1: "#ffffff",
     colorCompoundBrandForeground1Hover: "#ffffff",
     colorCompoundBrandForeground1Pressed: "rgba(255, 255, 255, 0.8)",

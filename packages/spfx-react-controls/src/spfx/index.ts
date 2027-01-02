@@ -1,5 +1,7 @@
 export { SPFxControlsProvider } from './SPFxControlsProvider';
 export type { ISPFxControlsProviderProps } from './SPFxControlsProvider';
+export { SPFxThemeScope } from './SPFxThemeScope';
+export type { ISPFxThemeScopeProps } from './ISPFxThemeScopeProps';
 export { useSPFxContext } from './useSPFxContext';
 export { useSPFxTheme } from './useSPFxTheme';
 export { useSPFxCulture } from './useSPFxCulture';
