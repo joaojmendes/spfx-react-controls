@@ -61,8 +61,25 @@ separate public export is approved.
   only when they need more than one row.
 - Square corners: the bar and its loading skeleton fill the full width edge to
   edge.
+- Signed-in user: `showUser` adds the user's avatar at the end of the bar. It
+  opens an account popup with the organization, photo, name, email, and the
+  sign out, account, profile, and switch account links.
 - Localized control labels through the shared library localization namespace
   (`siteMegaMenu` + `common`), available in all 46 locales.
+
+## Signed-in user
+
+```tsx
+<SiteMegaMenu showUser />
+```
+
+- `showUser` is off by default. Nothing is shown to anonymous guests.
+- The name, email, and photo come from SharePoint. The organization name comes
+  from one Microsoft Graph request (`GET /organization`, delegated `User.Read`)
+  made when the popup opens; without that permission the name is left out.
+- The profile link needs the Microsoft Entra identity of the page context and is
+  left out without it.
+- The account and profile links target the worldwide Microsoft 365 cloud.
 
 ## Configuration scopes
 
@@ -149,6 +166,7 @@ import { SiteMegaMenuRoot } from '@spteck/spfx-react-controls/site-mega-menu';
 | `configurationEditorsGroupIds` | `string[]` | No | Group object ids allowed to edit the menu when management rights are not otherwise resolved. |
 | `scope` | `SiteMegaMenuScope` | No | Configuration persistence scope: `'tenant'`, `'site'`, or `'local'`. Defaults to `'tenant'` (backward compatible). |
 | `configurationId` | `string` | No | Mandatory when `scope="local"`. Combined with the manifest component id to resolve the per-instance configuration file. |
+| `showUser` | `boolean` | No | Shows the signed-in user's avatar and account popup. Defaults to `false`. |
 
 ## `ISiteMegaMenuProps` (standalone control)
 
@@ -162,6 +180,7 @@ import { SiteMegaMenuRoot } from '@spteck/spfx-react-controls/site-mega-menu';
 | `configurationEditorsGroupIds` | `string[] \| string` | No | Groups allowed to edit the menu. Accepts the property-panel string form (`'id1, id2'`); values are trimmed, de-duplicated and empty entries dropped. |
 | `scope` | `SiteMegaMenuScope` | No | Configuration persistence scope: `'tenant'`, `'site'`, or `'local'`. Defaults to `'tenant'` (backward compatible). |
 | `configurationId` | `string` | No | Mandatory when `scope="local"`. Combined with the manifest component id to resolve the per-instance configuration file. Must be a safe filename segment; a missing or invalid value renders a localized error without any storage requests. |
+| `showUser` | `boolean` | No | Shows the signed-in user's avatar and account popup. Defaults to `false`. |
 
 ## Configuration contract
 

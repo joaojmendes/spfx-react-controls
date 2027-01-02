@@ -35,6 +35,7 @@ import {
 } from '../workspaceMenuDefaults';
 import { useWorkspaceMenuStyles } from '../hooks/useWorkspaceMenuStyles';
 import { SiteMegaMenuActions } from './SiteMegaMenuActions';
+import { SiteMegaMenuUserAccount } from './SiteMegaMenuUserAccount';
 import {
   normalizeWorkspaceMenuHomeHref,
   resolveWorkspaceMenuBreadcrumb,
@@ -154,6 +155,7 @@ export const SiteMegaMenuPresentation: React.FC<ISiteMegaMenuPresentationProps> 
   spfxContext,
   locale,
   theme,
+  showUser = false,
   onConfigChange,
 }) => {
   const strings = useSiteMegaMenuStrings();
@@ -494,18 +496,23 @@ export const SiteMegaMenuPresentation: React.FC<ISiteMegaMenuPresentationProps> 
           }
           items={menuItems}
           actions={
-            <SiteMegaMenuActions
-              actions={resourceFilteredConfig.actions}
-              canManageMenu={canManageMenu}
-              tools={tools}
-              onOpen={(toolKey) => handleAction(toolKey)}
-              onToolAdd={handleToolAdd}
-              onToolEdit={handleToolEdit}
-              onToolDelete={handleToolDelete}
-              onToolsReorder={persistTools}
-              onNavigate={openNavigationTarget}
-              theme={menuTheme as Theme}
-            />
+            <>
+              <SiteMegaMenuActions
+                actions={resourceFilteredConfig.actions}
+                canManageMenu={canManageMenu}
+                tools={tools}
+                onOpen={(toolKey) => handleAction(toolKey)}
+                onToolAdd={handleToolAdd}
+                onToolEdit={handleToolEdit}
+                onToolDelete={handleToolDelete}
+                onToolsReorder={persistTools}
+                onNavigate={openNavigationTarget}
+                theme={menuTheme as Theme}
+              />
+              {showUser && spfxContext && (
+                <SiteMegaMenuUserAccount context={spfxContext} />
+              )}
+            </>
           }
           selectedKey={selectedKey}
           onItemSelect={handleItemSelect}

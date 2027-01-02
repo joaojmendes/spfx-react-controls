@@ -21,6 +21,7 @@ const UserCardComponent: React.FC<IUserCardProps> = ({
   textPosition = "after",
   className,
   avatarOnly = false,
+  showPresence = true,
   secondaryText,
   tertiaryText,
   quaternaryText,
@@ -136,6 +137,13 @@ const UserCardComponent: React.FC<IUserCardProps> = ({
       }
     : undefined;
 
+  const presenceBadge = showPresence
+    ? {
+        status: presenceInfo.status,
+        outOfOffice: presenceInfo.outOfOffice,
+      }
+    : undefined;
+
   const content = (
     <div className={mergeClasses(styles.root, className)}>
       {avatarOnly ? (
@@ -144,10 +152,7 @@ const UserCardComponent: React.FC<IUserCardProps> = ({
           image={image}
           size={avatarSize}
           name={displayName}
-          badge={{
-            status: presenceInfo.status,
-            outOfOffice: presenceInfo.outOfOffice,
-          }}
+          badge={presenceBadge}
           initials={initials}
         />
       ) : (
@@ -158,10 +163,7 @@ const UserCardComponent: React.FC<IUserCardProps> = ({
             </Body1Strong>
           }
           textPosition={textPosition}
-          presence={{
-            status: presenceInfo.status,
-            outOfOffice: presenceInfo.outOfOffice,
-          }}
+          presence={presenceBadge}
           secondaryText={
             secondaryText?.showSecondaryText ? (
               <span className={styles.textStyle}>
