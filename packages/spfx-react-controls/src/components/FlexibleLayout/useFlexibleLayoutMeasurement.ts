@@ -1,5 +1,5 @@
 import * as React from "react";
-import { FLEXIBLE_LAYOUT_DEFAULT_GAP } from "./FlexibleLayout.constants";
+import { FLEXIBLE_LAYOUT_DEFAULT_COLUMNS, FLEXIBLE_LAYOUT_DEFAULT_GAP } from "./FlexibleLayout.constants";
 import type { IFlexibleLayoutResolvedGrid } from "./IFlexibleLayoutResolvedGrid";
 
 export interface IFlexibleLayoutMeasurement {
@@ -43,18 +43,16 @@ export const useFlexibleLayoutMeasurement = (
     // Flush layouts stack at the same width as the default gap, because a
     // smaller gap does not make a phone wide enough for more columns.
     const columnGap = Math.max(grid.columnGap, FLEXIBLE_LAYOUT_DEFAULT_GAP);
-    const fit = (columns: number): boolean => {
+    // For the same reason a grid finer than the default, which only makes the
+    // steps smaller, needs no more width than the default.
+    const fit = (gridColumns: number): boolean => {
+      const columns = Math.min(gridColumns, FLEXIBLE_LAYOUT_DEFAULT_COLUMNS);
       const cell = (containerWidth - columnGap * (columns - 1)) / columns;
       return cell >= 24;
     };
-    let projectedColumns = projectionLadder[projectionLadder.length - 1];
-    for (const columns of projectionLadder) {
-      if (columns > grid.columns) continue;
-      if (containerWidth === 0 || fit(columns)) {
-        projectedColumns = columns;
-        break;
-      }
-    }
+    const rungs = [grid.columns, ...projectionLadder.filter((columns) => columns < grid.columns)];
+    const projectedColumns =
+      rungs.find((columns) => containerWidth === 0 || fit(columns)) ?? rungs[rungs.length - 1];
     return { containerWidth, projectedColumns };
   }, [containerWidth, grid.columns, grid.columnGap, projectionLadder]);
 
