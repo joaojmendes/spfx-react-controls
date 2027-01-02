@@ -61,13 +61,14 @@ export const useUserProfile = (
    * The Graph client is acquired asynchronously from the SPFx factory (which
    * caches clients internally), so it lands in state once ready.
    */
+  const needsGraph = Boolean(userId);
   const [graphClient, setGraphClient] = useState<MSGraphClientV3 | undefined>(undefined);
 
   useEffect(() => {
     let mounted = true;
     setGraphClient(undefined);
 
-    if (context) {
+    if (context && needsGraph) {
       context.msGraphClientFactory.getClient("3")
         .then((client) => {
           if (mounted) {
@@ -82,7 +83,7 @@ export const useUserProfile = (
     return () => {
       mounted = false;
     };
-  }, [context]);
+  }, [context, needsGraph]);
 
   const runtime = useMemo(
     () => (graphClient ? getUserProfileRuntime(toRuntimeClient(graphClient)) : undefined),

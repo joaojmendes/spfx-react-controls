@@ -1,4 +1,5 @@
 import * as React from "react";
+import { FLEXIBLE_LAYOUT_DEFAULT_GAP } from "./FlexibleLayout.constants";
 import type { IFlexibleLayoutResolvedGrid } from "./IFlexibleLayoutResolvedGrid";
 
 export interface IFlexibleLayoutMeasurement {
@@ -39,8 +40,11 @@ export const useFlexibleLayoutMeasurement = (
   const measurement = React.useMemo<IFlexibleLayoutMeasurement>(() => {
     // First ladder rung whose cell stays usable (>= 24px) at the measured
     // width; falls back to the narrowest rung. Canonical columns come first.
+    // Flush layouts stack at the same width as the default gap, because a
+    // smaller gap does not make a phone wide enough for more columns.
+    const columnGap = Math.max(grid.columnGap, FLEXIBLE_LAYOUT_DEFAULT_GAP);
     const fit = (columns: number): boolean => {
-      const cell = (containerWidth - grid.columnGap * (columns - 1)) / columns;
+      const cell = (containerWidth - columnGap * (columns - 1)) / columns;
       return cell >= 24;
     };
     let projectedColumns = projectionLadder[projectionLadder.length - 1];

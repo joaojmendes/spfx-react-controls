@@ -80,6 +80,8 @@ export const useFlexibleLayoutStyles = (): {
     userSelect: "none",
   }),
   itemSelected: css({
+    // Keeps the outline above the neighbours when the gap is small.
+    zIndex: 1,
     outline: `2px solid ${tokens.colorBrandStroke2}`,
     outlineOffset: "2px",
     borderRadius: tokens.borderRadiusSmall,

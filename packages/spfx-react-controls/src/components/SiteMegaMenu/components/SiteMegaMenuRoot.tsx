@@ -35,6 +35,7 @@ export const SiteMegaMenuRoot: React.FC<ISiteMegaMenuRootProps> = ({
   configurationEditorsGroupIds,
   scope,
   configurationId,
+  showUser,
 }) => {
   const {
     config,
@@ -75,6 +76,7 @@ export const SiteMegaMenuRoot: React.FC<ISiteMegaMenuRootProps> = ({
       spfxContext={context}
       locale={locale ?? uiLocale}
       theme={theme}
+      showUser={showUser}
       onConfigChange={persistConfig}
     />
   );

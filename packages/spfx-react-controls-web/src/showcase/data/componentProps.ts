@@ -1127,6 +1127,7 @@ export const siteMegaMenuProps = defineProps<ISiteMegaMenuProps>({
   configurationEditorsGroupIds: { type: 'string[] | string', description: 'Groups allowed to edit the menu. Accepts the property-panel string form ("id1, id2"); values are trimmed, de-duplicated and empty entries dropped.' },
   scope: { type: "SiteMegaMenuScope", defaultValue: "'tenant'", description: "Configuration persistence scope: 'tenant' (App Catalog library, shared by every site), 'site' (current site library, shared by the site) or 'local' (per component instance file in the current site library). Defaults to 'tenant'." },
   configurationId: { type: 'string', description: 'Mandatory when scope is "local". Combined with the manifest component ID to resolve sharePointMegaMenu-{componentId}-{configurationId}.json. Must be a safe filename segment; a missing or invalid value renders a localized error without any storage requests.' },
+  showUser: { type: 'boolean', defaultValue: 'false', description: "Shows the signed-in user's avatar at the end of the bar. Selecting it opens the account popup." },
 });
 
 export const megaMenuProps = defineProps<IMegaMenuProps>({
@@ -1274,6 +1275,7 @@ export const renderDrawerProps = defineProps<IRenderDrawerProps>({
   size: { type: '"small" | "medium" | "large" | "full"', description: 'Drawer size' },
   separator: { type: 'boolean', description: 'Show section separators' },
   type: { type: '"overlay" | "inline"', description: 'Drawer type' },
+  modalType: { type: '"modal" | "non-modal" | "alert"', description: 'Use non-modal to keep the page usable while an overlay drawer is open' },
   position: { type: '"start" | "end"', description: 'Drawer position' },
   style: { type: 'React.CSSProperties', description: 'Inline styles' },
   children: { type: 'React.ReactNode', required: true, description: 'Drawer body content' },
@@ -3599,6 +3601,7 @@ export const userCardProps = defineProps<IUserCardProps>({
   tertiaryText: { type: '{ showTertiaryText?: boolean; text?: string }', description: 'Third line. Falls back to mail or UPN.' },
   quaternaryText: { type: '{ showQuaternaryText?: boolean; text?: string }', description: 'Fourth line. Falls back to the presence label.' },
   avatarOnly: { type: 'boolean', description: 'Render only the avatar, without any text.', defaultValue: 'false' },
+  showPresence: { type: 'boolean', description: 'Show the presence badge on the avatar. Turn it off when the supplied user has no presence.', defaultValue: 'true' },
   initials: { type: 'string', description: 'Initials shown when no photo is available.' },
 });
 

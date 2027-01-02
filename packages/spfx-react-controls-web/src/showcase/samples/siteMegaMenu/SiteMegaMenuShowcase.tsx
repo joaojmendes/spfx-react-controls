@@ -68,6 +68,7 @@ export const SiteMegaMenuShowcase: React.FC = () => {
           </RadioGroup>
 
           <SiteMegaMenu
+            showUser
             scope={scope}
             configurationId={
               scope === 'local' ? DEMO_LOCAL_CONFIGURATION_ID : undefined

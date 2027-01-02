@@ -43,6 +43,13 @@ export interface IUserCardProps {
    * @default false
    */
   avatarOnly?: boolean;
+
+  /**
+   * Whether the avatar shows the presence badge. Turn it off when the supplied
+   * `user` has no presence, which would otherwise be shown as offline.
+   * @default true
+   */
+  showPresence?: boolean;
   // Optional initials to display in the avatar if photo is not available
   initials?: string;  
 }

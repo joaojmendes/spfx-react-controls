@@ -9,6 +9,8 @@ import type { IFlexibleLayoutGeometry } from "./IFlexibleLayoutGeometry";
 export interface IFlexibleLayoutItem<T = unknown> {
   /** Stable instance identifier (React key and collision identity). */
   id: string;
+  /** Name used by screen readers while editing. Defaults to `id`. */
+  label?: string;
   /** Canonical grid geometry owned by the caller (controlled API). */
   geometry: IFlexibleLayoutGeometry;
   /** Host payload rendered by the caller's renderItem. */

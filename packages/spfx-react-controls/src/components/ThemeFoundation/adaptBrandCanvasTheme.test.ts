@@ -24,6 +24,15 @@ const luminance = (hex: string): number => {
  * labels. This sweeps the whole token contract, not a hand-picked list.
  */
 describe("adaptBrandCanvasTheme", () => {
+  it("keeps switches, sliders and selected brand surfaces visible on the brand canvas", () => {
+    const ramp = generateBrandRamp("#7053B5");
+    const theme = adaptBrandCanvasTheme(createLightTheme(ramp), ramp, ramp[80]);
+
+    expect(theme.colorCompoundBrandBackground).toBe("#ffffff");
+    expect(theme.colorBrandBackgroundSelected).not.toBe(ramp[60]);
+    expect(theme.colorNeutralForegroundInverted).toBe(ramp[20]);
+  });
+
   it("blends neutral surfaces into the brand canvas", () => {
     const adapted = adaptBrandCanvasTheme(webLightTheme, ramp, canvas);
     for (const key of [

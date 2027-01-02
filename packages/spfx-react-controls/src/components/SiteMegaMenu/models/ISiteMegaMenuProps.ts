@@ -62,4 +62,10 @@ export interface ISiteMegaMenuProps {
    * values render a localized error and never issue storage requests.
    */
   configurationId?: string;
+
+  /**
+   * Shows the signed-in user's avatar at the end of the menu bar. Selecting it
+   * opens the account popup. Defaults to `false`.
+   */
+  showUser?: boolean;
 }

@@ -25,4 +25,6 @@ export interface ISiteMegaMenuRootProps {
    */
   locale?: string;
   configurationEditorsGroupIds?: string[];
+  /** Shows the signed-in user's avatar and account popup. Defaults to false. */
+  showUser?: boolean;
 }

@@ -134,14 +134,14 @@ export const useFlexibleLayoutGestures = <T,>({
             : ` Moved ${displacedIds.join(", ")} down to make room.`;
       const verb = current.kind === "move" ? "Moved" : "Resized";
       setAnnouncement(
-        `${verb} ${item.id} to column ${current.candidateGeometry.x + 1}, row ${
+        `${verb} ${item.label ?? item.id} to column ${current.candidateGeometry.x + 1}, row ${
           current.candidateGeometry.y + 1
         }, ${current.candidateGeometry.width} by ${current.candidateGeometry.height}.${suffix}`,
       );
     } else if (!commit) {
-      setAnnouncement(`Cancelled move of ${item.id}.`);
+      setAnnouncement(`Cancelled move of ${item.label ?? item.id}.`);
     } else {
-      setAnnouncement(`Invalid position for ${item.id}; reverted.`);
+      setAnnouncement(`Invalid position for ${item.label ?? item.id}; reverted.`);
     }
     setGesture(undefined);
     // Focus returns to the initiating handle after cancel/drop (doc §6).
@@ -335,7 +335,7 @@ export const useFlexibleLayoutGestures = <T,>({
       if (free) {
         onLayoutChangeRef.current?.(changed);
         setAnnouncement(
-          `${edge === "move" ? "Moved" : "Resized"} ${item.id} to column ${candidate.x + 1}, row ${
+          `${edge === "move" ? "Moved" : "Resized"} ${item.label ?? item.id} to column ${candidate.x + 1}, row ${
             candidate.y + 1
           }, ${candidate.width} by ${candidate.height}.`,
         );
@@ -345,12 +345,12 @@ export const useFlexibleLayoutGestures = <T,>({
       // for determinism); the item's own constraints still apply.
       const spansOk = canPlace(candidate, item.constraints, grid, []);
       if (displacementMode !== "hybrid" || !spansOk || !isGeometryValid(candidate, grid)) {
-        setAnnouncement(`Invalid ${edge} change for ${item.id}; not applied.`);
+        setAnnouncement(`Invalid ${edge} change for ${item.label ?? item.id}; not applied.`);
         return;
       }
       const resolved = resolveDisplacement(candidate, item, grid, items, { allowSwap: false });
       if (resolved.kind === "blocked") {
-        setAnnouncement(`Invalid ${edge} change for ${item.id}; not applied.`);
+        setAnnouncement(`Invalid ${edge} change for ${item.label ?? item.id}; not applied.`);
         return;
       }
       const changesById = new Map(resolved.changes.map((change) => [change.id, change.geometry]));
@@ -361,7 +361,7 @@ export const useFlexibleLayoutGestures = <T,>({
       onLayoutChangeRef.current?.(changed);
       const displacedIds = resolved.changes.map((change) => change.id).filter((id) => id !== item.id);
       setAnnouncement(
-        `${edge === "move" ? "Moved" : "Resized"} ${item.id} to column ${candidate.x + 1}, row ${
+        `${edge === "move" ? "Moved" : "Resized"} ${item.label ?? item.id} to column ${candidate.x + 1}, row ${
           candidate.y + 1
         }, ${candidate.width} by ${candidate.height}.${
           displacedIds.length > 0 ? ` Moved ${displacedIds.join(", ")} down to make room.` : ""

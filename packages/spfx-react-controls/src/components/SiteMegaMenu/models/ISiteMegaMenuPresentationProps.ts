@@ -18,5 +18,6 @@ export interface ISiteMegaMenuPresentationProps {
   spfxContext?: BaseComponentContext;
   locale?: string;
   theme?: Theme;
+  showUser?: boolean;
   onConfigChange?: (config: IWorkspaceMenuConfig) => void | Promise<void>;
 }

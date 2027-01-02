@@ -57,6 +57,21 @@ import { webDarkTheme } from '@fluentui/react-components';
 </SPFxControlsProvider>
 ```
 
+### Give part of an application its own theme
+
+Use `SPFxThemeScope` inside the provider. Everything in the scope, including its
+dialogs and drawers, and `useSPFxTheme()` use the new theme. The rest keeps the
+theme of the provider:
+
+```tsx
+import { SPFxThemeScope } from '@spteck/spfx-react-controls/spfx';
+import { webDarkTheme } from '@fluentui/react-components';
+
+<SPFxThemeScope theme={webDarkTheme} isDarkTheme>
+  <Section />
+</SPFxThemeScope>
+```
+
 ### Styling rules for control authors
 
 - Use Fluent UI `tokens` for colors, spacing, radius, and shadows. Never

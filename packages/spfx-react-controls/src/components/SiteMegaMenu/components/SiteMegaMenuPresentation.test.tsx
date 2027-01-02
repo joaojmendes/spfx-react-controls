@@ -92,6 +92,7 @@ interface IHarnessState {
   audienceMembership: IWorkspaceMenuAudienceMembership;
   config: IWorkspaceMenuConfig;
   context: BaseComponentContext | undefined;
+  showUser?: boolean;
 }
 
 let root: Root | undefined;
@@ -109,6 +110,7 @@ const Harness: React.FC = () => {
       canManageMenu={state.canManageMenu}
       spfxContext={state.context}
       theme={webLightTheme}
+      showUser={state.showUser}
     />
   );
 };
@@ -387,5 +389,23 @@ describe('SiteMegaMenuPresentation — navigation behavior', () => {
     // The branch child was probed on focus; no navigation happened.
     expect(stub.getUrls.length).toBe(urlsBeforeFocus + 1);
     expect(locationStub.href).toBe(originalLocation.href);
+  });
+});
+
+describe('SiteMegaMenuPresentation — signed-in user', () => {
+  it('shows the account button only when showUser is enabled', () => {
+    const findAccountButton = (): Element | null =>
+      container!.querySelector('button[aria-label^="Account: "]');
+
+    renderMenu({
+      canManageMenu: false,
+      audienceMembership: membership('not-required'),
+      config: targetedConfig(),
+      context: createStubContext().context,
+    });
+    expect(findAccountButton()).toBeNull();
+
+    rerenderMenu({ showUser: true });
+    expect(findAccountButton()).not.toBeNull();
   });
 });

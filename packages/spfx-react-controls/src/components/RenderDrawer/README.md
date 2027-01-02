@@ -26,6 +26,7 @@ Also available from the focused entry point `@spteck/spfx-react-controls/render-
 | `position` | `"start" \| "end"` | No | `"start"` (Fluent default) | Which side the drawer opens from |
 | `size` | `"small" \| "medium" \| "large" \| "full"` | No | `"small"` (Fluent default) | Width preset |
 | `type` | `"overlay" \| "inline"` | No | `"overlay"` | Renders a Fluent `OverlayDrawer` or `InlineDrawer` |
+| `modalType` | `"modal" \| "non-modal" \| "alert"` | No | `"modal"` (Fluent default) | `"non-modal"` keeps the page usable while the drawer is open. Overlay drawers only |
 | `separator` | `boolean` | No | `false` (Fluent default) | Shows a separator line. Inline drawers only |
 | `style` | `React.CSSProperties` | No | — | Inline styles for the drawer |
 | `classNameHeader` | `string` | No | `""` | CSS class for the `DrawerHeader` |

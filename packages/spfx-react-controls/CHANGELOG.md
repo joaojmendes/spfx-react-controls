@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `SiteMegaMenu` / `SiteMegaMenuRoot`: new `showUser` prop (default `false`) shows the signed-in user's avatar at the end of the bar. It opens an account popup with the organization, photo, name, email, and the sign out, account, Microsoft 365 profile, and switch account links. New localized strings in all 46 locales.
+- `FlexibleLayout`: items accept an optional `label`, used by screen readers for the item and its handles while editing.
+- `SPFxThemeScope`: new component that gives part of an application its own theme, inside `SPFxControlsProvider`.
+- `RenderDrawer`: new `modalType` prop for overlay drawers. `"non-modal"` keeps the page usable while the drawer is open.
+- `UserCard`: new `showPresence` prop (default `true`) hides the presence badge when presence is not known.
 - `SiteMegaMenu` / `SiteMegaMenuRoot` configuration scopes: new `scope` prop (`'tenant' | 'site' | 'local'`, default `'tenant'` — backward compatible) and `configurationId` prop, plus the exported `SiteMegaMenuScope` type. Tenant scope preserves the original App Catalog discovery and `sharePointMegaMenu.json`; site scope stores the same file in the current site's hidden "SharePoint Mega Menu" library; local scope stores `sharePointMegaMenu-{componentId}-{configurationId}.json` (component id from `context.manifest.id`, `configurationId` mandatory and validated as a safe filename segment — missing/invalid values render a localized error with no storage requests). Site/local editing additionally respects the current-site Manage Web permission via a single lightweight effective-permissions probe; configuration and authorization caches are isolated by scope, storage web, file name, and user, and pending saves never redirect after a scope change. New localized strings in all 46 locales.
 - `SiteMegaMenu` / `SiteMegaMenuRoot`: SharePoint site header mega menu migrated from the SharePoint Mega Menu application customizer — tenant-driven `IWorkspaceMenuConfig` (brand, options, actions, tools, items with sections/links/badges/footers), audience filtering, permission-aware links with lazy session-cached SharePoint probes, tools popover, menu settings editor with `onConfigChange`, and lazy-loaded popovers. Exposed through the new `./site-mega-menu` entrypoint and the package root export; the private M365 Service Health widget is not part of the public API.
 - `SiteMegaMenu` is now the standalone SPFx control (approved public contract): optional `context`, `currentHref`, `title`, `theme`, `locale` and `configurationEditorsGroupIds` props resolved from the prop, the ambient `SPFxControlsProvider` or the source-customizer defaults, delegating to `SiteMegaMenuRoot`; rendered outside SharePoint without a resolvable context it shows an informational message. The controlled presentation moved to the internal `SiteMegaMenuPresentation` (no public export until separately approved). The SPFx SPA showcase (`spfx-showcase-spa`) now renders the real control as its page header.
@@ -26,6 +31,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Inverted themes (`adaptBrandCanvasTheme`): switches, sliders, checked boxes, progress bars and selected brand surfaces are visible on the brand canvas.
+- `UserCard`: a card that receives its `user` no longer loads the Microsoft Graph client.
+- `ListToolbar`: far items without a visible label are only as wide as their icon, so more of them fit on a phone.
+- `FlexibleLayout`: with a gap smaller than 12px, items stack on phones at the same width as with the default gap, and neighbours no longer hide the outline of the selected item.
+- `FlexibleLayout`: in edit mode, Enter and Space pressed inside an item reach its content again, so its buttons and text fields work from the keyboard.
 - `SiteMegaMenu`: opening a page as a menu manager no longer creates the missing "SharePoint Mega Menu" library. The first save creates it.
 - `MegaMenu` / `SiteMegaMenu`: the mobile menu button no longer leaves the screen on narrow phones. The brand shrinks (its title is truncated in `SiteMegaMenu`) and `SiteMegaMenu` actions wrap when they need more than one row.
 - Theme preview cards resolved canvas colors through provider-scoped `var(--colorNeutralBackground1)` CSS variables (defect 5.1) — resolution now uses the shared foundation resolver with documented token exceptions only.

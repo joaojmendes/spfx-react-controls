@@ -54,6 +54,7 @@ export const SiteMegaMenu: React.FC<ISiteMegaMenuProps> = ({
   configurationEditorsGroupIds,
   scope,
   configurationId,
+  showUser,
 }) => {
   // All hooks run unconditionally so the render order stays stable whether
   // or not an SPFx context is available.
@@ -109,6 +110,7 @@ export const SiteMegaMenu: React.FC<ISiteMegaMenuProps> = ({
       )}
       scope={scope}
       configurationId={configurationId}
+      showUser={showUser}
     />
   );
 };

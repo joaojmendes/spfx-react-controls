@@ -115,6 +115,11 @@ export interface ISiteMegaMenuStrings {
   WorkspaceMenuM365ServiceHealthActionLabel: string;
   WorkspaceMenuM365ServiceHealthPopoverTitle: string;
   WorkspaceMenuVivaDashboardPopoverTitle: string;
+  WorkspaceMenuUserAccountLabel: string;
+  WorkspaceMenuUserSignOutLabel: string;
+  WorkspaceMenuUserViewAccountLabel: string;
+  WorkspaceMenuUserProfileLabel: string;
+  WorkspaceMenuUserSwitchAccountLabel: string;
   /** Default overflow menu label ("More"); source hardcoded this in English. */
   WorkspaceMenuMoreLabel: string;
   /** Accessible label of the loading skeleton ("Loading the menu"); source hardcoded Portuguese. */
